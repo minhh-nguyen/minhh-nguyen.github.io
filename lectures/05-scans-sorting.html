@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 05 — Scans, Sorting, and Synopsis</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lectures / 05
+</nav>
+
+<h1>Lecture 05 — Scans, Sorting, and Synopsis</h1>
+<p class="lede">From reduction to prefix sum: the most powerful pattern in parallel programming, and how it produces partition, compaction and sorting.</p>
+
+<div class="win">
+	<span class="label">After this lecture</span>
+	You can run an inclusive scan of eight values by hand, separate Hillis–Steele from Blelloch, and explain why partition and compaction are "scan then scatter". This is the exam's algorithms half.
+</div>
+
+<div class="toc">
+	<span class="label">On this page</span>
+	<ol>
+		<li><a href="#goals">Learning goals</a></li>
+		<li><a href="#scan">What a scan is</a></li>
+		<li><a href="#hillis">Hillis–Steele</a></li>
+		<li><a href="#blelloch">Work-efficient scan (Blelloch)</a></li>
+		<li><a href="#large">Scanning large arrays</a></li>
+		<li><a href="#partition">Partition and stream compaction</a></li>
+		<li><a href="#sorting">Sorting</a></li>
+		<li><a href="#merge">Merge path</a></li>
+		<li><a href="#bank">Bank conflicts</a></li>
+		<li><a href="#exercises">Exercises</a></li>
+		<li><a href="#quiz">Quick check</a></li>
+	</ol>
+</div>
+
+<h2 id="goals">1. Learning goals</h2>
+
+<p>Three goals: understand scans, get the basics of sorting, and refresh terminology. The final slides devote a whole page to terminology — a clear sign that the exam values precise definitions.</p>
+
+<h2 id="scan">2. What a scan is</h2>
+
+<p>Reduction gives one number: the total. A scan gives an array: the running total at every position.</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Kind</th><th>Formula</th><th>Example on [3, 1, 4, 1]</th></tr></thead>
+	<tbody>
+		<tr><td>Inclusive scan</td><td><code>b[j] = a[0] + … + a[j]</code></td><td>[3, 4, 8, 9]</td></tr>
+		<tr><td>Exclusive scan</td><td><code>b[j] = a[0] + … + a[j−1]</code>, <code>b[0] = 0</code></td><td>[0, 3, 4, 8]</td></tr>
+		<tr><td>Reduction</td><td><code>b = a[0] + … + a[n−1]</code></td><td>9</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>The serial version is one loop, <code>O(n)</code>:</p>
+
+<pre><code>void inclusive_scan_serial(std::span&lt;float const&gt; a, std::span&lt;float&gt; b)
+{
+	b[0] = a[0];
+	for(std::size_t i = 1, n = a.size(); i &lt; n; ++i)
+		b[i] = b[i - 1] + a[i];
+}
+
+void exclusive_scan_serial(std::span&lt;float const&gt; a, std::span&lt;float&gt; b)
+{
+	b[0] = -0.f;
+	for(std::size_t i = 1, n = a.size(); i &lt; n; ++i)
+		b[i] = b[i - 1] + a[i - 1];
+}</code></pre>
+
+<p>Problem: this loop has a data dependency — <code>b[i]</code> depends on <code>b[i−1]</code> — so it cannot simply be split across threads. As with reduction, the solution is to use <strong>associativity</strong> to reorder the additions.</p>
+
+<h2 id="hillis">3. Hillis–Steele</h2>
+
+<p>Idea: at each step, every element adds the element <code>d</code> positions before it, with <code>d = 1, 2, 4, 8, …</code>. After <code>log2(n)</code> steps every position has accumulated all preceding elements.</p>
+
+<div class="figure">d = 1:  b[i] = a[i] + a[i-1]
+d = 2:  b[i] = a[i] + a[i-2]
+d = 4:  b[i] = a[i] + a[i-4]
+...
+→ log2(n) steps</div>
+
+<p>On <code>[3, 1, 4, 1, 5, 9, 2, 6]</code>:</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Step</th><th>Result</th></tr></thead>
+	<tbody>
+		<tr><td>initial</td><td>3, 1, 4, 1, 5, 9, 2, 6</td></tr>
+		<tr><td>d = 1</td><td>3, 4, 5, 5, 6, 14, 11, 8</td></tr>
+		<tr><td>d = 2</td><td>3, 4, 8, 9, 11, 19, 17, 22</td></tr>
+		<tr><td>d = 4</td><td>3, 4, 8, 9, 14, 23, 25, 31</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>Properties:</p>
+
+<ul>
+	<li><strong>Work</strong>: <code>O(n log n)</code> — not work-efficient.</li>
+	<li><strong>Time</strong>: <code>O(log n)</code> given at least <code>n</code> threads.</li>
+	<li><strong>Memory</strong>: if <code>p &lt; n</code>, it cannot run in place; it needs double buffering because each step reads and writes the same array.</li>
+</ul>
+
+<div class="warn">
+	<span class="label">Why double buffering</span>
+	Reading and writing <code>a[i]</code> in the same step lets a later thread read a value an earlier thread already modified → wrong result. With <code>p = n</code> and a barrier between steps in-place is fine; with <code>p &lt; n</code> it is not.
+</div>
+
+<h2 id="blelloch">4. Work-efficient scan (Blelloch)</h2>
+
+<p>Two phases, total work <code>O(n)</code>:</p>
+
+<ol class="steps">
+	<li><strong>Up-sweep</strong> — like a reduction, but each node sums the partial sums of its subtree into the rightmost element. After this phase the last element holds the total.</li>
+	<li><strong>Down-sweep</strong> — set the last element to zero, then walk back down the tree swapping values between parents and children to turn totals into prefix sums.</li>
+</ol>
+
+<p>Example with <code>[3, 1, 4, 1, 5, 9, 2, 6]</code>:</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Phase</th><th>Array</th></tr></thead>
+	<tbody>
+		<tr><td>initial</td><td>3, 1, 4, 1, 5, 9, 2, 6</td></tr>
+		<tr><td>up d=1</td><td>3, 4, 4, 5, 5, 14, 2, 8</td></tr>
+		<tr><td>up d=2</td><td>3, 4, 4, 9, 5, 14, 2, 22</td></tr>
+		<tr><td>up d=4</td><td>3, 4, 4, 9, 5, 14, 2, 31</td></tr>
+		<tr><td>last = 0</td><td>3, 4, 4, 9, 5, 14, 2, 0</td></tr>
+		<tr><td>down d=4</td><td>3, 4, 4, 0, 5, 14, 2, 9</td></tr>
+		<tr><td>down d=2</td><td>3, 0, 4, 4, 5, 9, 2, 23</td></tr>
+		<tr><td>down d=1</td><td>0, 3, 4, 8, 9, 14, 23, 25</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>The result is the <strong>exclusive scan</strong>. For inclusive, add <code>a[i]</code>.</p>
+
+<p>Advantage: work <code>O(n)</code>, and it can run in place in shared memory because up-sweep and down-sweep never read and write conflicting locations. Disadvantage: more barriers (<code>2 log n</code> levels), so for small arrays it can be slower than Hillis–Steele.</p>
+
+<div class="note">
+	<span class="label">Exam question</span>
+	"Blelloch is work-efficient — why is it not always faster?" Because less work but a longer critical path (more barrier levels) and a larger constant factor. On a GPU, barrier cost and memory latency can outweigh the work saving.
+</div>
+
+<h2 id="large">5. Scanning large arrays</h2>
+
+<p>Like reduction, a scan is built per block and then combined:</p>
+
+<ol class="steps">
+	<li>Each block scans its own portion.</li>
+	<li>Each block writes its total to an auxiliary array.</li>
+	<li>Scan that array of totals (recursively, or in a second kernel).</li>
+	<li>Add each block's offset to every element in that block.</li>
+</ol>
+
+<p>That is why scans exist in CUB (<code>DeviceScan</code>), Thrust (<code>inclusive_scan</code>, <code>exclusive_scan</code>) and cooperative groups. In practice you rarely hand-write a large-array scan.</p>
+
+<h3>5.1 Applications</h3>
+
+<ul>
+	<li><strong>Partition</strong> — splitting an array by a predicate; the basis of many sorting algorithms.</li>
+	<li><strong>Stream compaction</strong> — removing unwanted elements while preserving order.</li>
+	<li><strong>Summed area table (SAT)</strong> — in image processing, gives any-size box filter in <code>O(1)</code> after building the table.</li>
+</ul>
+
+<p>SAT is a nice bridge to the exercise: a naive 3×3 box filter needs 9 additions per pixel; with a SAT it needs four lookups per pixel, whatever the window size. The cost is memory and a build phase (a 2D scan).</p>
+
+<h2 id="partition">6. Partition and stream compaction</h2>
+
+<h3>6.1 Partition</h3>
+
+<p>Given array <code>d</code> and predicate <code>P</code>: reorder so all elements with <code>P = 0</code> precede all with <code>P = 1</code>.</p>
+
+<p>Algorithm (as in the slides):</p>
+
+<ol class="steps">
+	<li>Compute <code>e_i = ¬P(d_i)</code> (1 if false).</li>
+	<li>Exclusive scan <code>e</code> → <code>f_i</code> = number of false elements before <code>i</code>.</li>
+	<li><code>m = f_{n−1} + e_{n−1}</code> = total number of false = the split point.</li>
+	<li>For a true element: new position <code>t_i = i − f_i + m</code>.</li>
+	<li>For a false element: new position <code>f_i</code>.</li>
+	<li>Scatter <code>d_i</code> to its new position.</li>
+</ol>
+
+<p>Slide example with <code>P = [0, 1, 1, 0, 1, 0, 1, 0]</code>:</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+	<tbody>
+		<tr><td><code>P</code></td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+		<tr><td><code>f</code> (scan of ¬P)</td><td>0</td><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td><td>3</td></tr>
+		<tr><td>new position</td><td>0</td><td>4</td><td>5</td><td>1</td><td>6</td><td>2</td><td>7</td><td>3</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p><code>m = 3 + 1 = 4</code>. Result: <code>d0 d3 d5 d7 | d1 d2 d4 d6</code> — four false then four true.</p>
+
+<h3>6.2 Stream compaction</h3>
+
+<p>Keep elements with <code>P = 1</code>, drop the rest, preserve relative order:</p>
+
+<ol class="steps">
+	<li>Exclusive scan <code>P</code> → <code>j_i</code> = number of true elements before <code>i</code>.</li>
+	<li>Total kept: <code>j_{n−1} + P_{n−1}</code>.</li>
+	<li>Allocate output of exactly that size.</li>
+	<li>If <code>P_i = 1</code>, write <code>d_i</code> to <code>out[j_i]</code>.</li>
+</ol>
+
+<p>Slide example: <code>P = [1,1,0,0,0,0,1,1]</code> → scan <code>[0,1,2,2,2,2,2,3]</code> → keep four elements <code>d0 d1 d6 d7</code>.</p>
+
+<div class="note">
+	<span class="label">Graphics link</span>
+	Stream compaction is the "garbage collection" step of marching cubes: visit every cell, keep only those the surface crosses, compact the list, then emit triangles. That is exactly the skill the final project (lecture 06) needs.
+</div>
+
+<h2 id="sorting">7. Sorting</h2>
+
+<p>The slides warn immediately: <strong>asymptotic complexity is a poor predictor of performance</strong>, even in serial code.</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Algorithm</th><th>Complexity</th><th>Strength</th><th>Weakness</th></tr></thead>
+	<tbody>
+		<tr><td>Radix sort</td><td><code>O(bn)</code> with <code>b</code> bits per datum</td><td>Fast for small fixed-width data</td><td>Large constant; cannot use an arbitrary comparator</td></tr>
+		<tr><td>Quicksort</td><td><code>O(n log n)</code> average, <code>O(n²)</code> worst</td><td>Great cache locality</td><td>Bad worst case</td></tr>
+		<tr><td>Bubble sort</td><td><code>O(n²)</code></td><td><code>O(n)</code> on nearly sorted data, tiny constant</td><td>Not for large data</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>Selection criteria: stability requirements, whether comparison-based sorting is possible, element count, datum size, cache size and locality, and how presorted the input already is.</p>
+
+<h3>7.1 Sorting networks</h3>
+
+<p>A sorting network sorts a fixed number of values with a fixed sequence of comparisons that is <strong>independent of the data</strong>. Hence easy to parallelise: comparators of the same colour run concurrently.</p>
+
+<ul>
+	<li>Bitonic mergesort and Batcher odd-even mergesort are the popular examples.</li>
+	<li>Not work-efficient: <code>O(n log² n)</code> comparisons.</li>
+	<li>Excellent for sorting <em>within a block</em>.</li>
+	<li>For 8 elements a bitonic network has <code>log2(8)·(log2(8)+1)/2 = 6</code> comparator layers.</li>
+</ul>
+
+<h3>7.2 Sorting large arrays</h3>
+
+<p>Strategy: sort each block with a network, then <strong>merge</strong> repeatedly:</p>
+
+<span class="math">k₀ = n/m₀ blocks of size m₀ → k₁ = k₀/2 blocks of size 2m₀ → … → 1 block of size n</span>
+
+<p>Serially merging two sorted arrays is <code>O(n+m)</code>, but efficient parallel merging is hard. Hence merge path.</p>
+
+<h2 id="merge">8. Merge path</h2>
+
+<p>Given two sorted arrays <code>a</code> and <code>b</code>, consider the matrix:</p>
+
+<span class="math">A[i][j] = 1 if a[i] ≥ b[j], else 0</span>
+
+<p>The matrix is monotone: each row and column switches from 1 to 0 exactly once. The boundary between the 1 and 0 regions is the <strong>merge path</strong>. Walking that path yields the merged array: vertical segments come from <code>a</code>, horizontal segments from <code>b</code>.</p>
+
+<p>Parallel idea: binary search along diagonals to split the merge path into <code>p</code> segments of equal output size. Each thread merges one segment with no contention.</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Phase</th><th>Operations</th><th>Time</th></tr></thead>
+	<tbody>
+		<tr><td>Partition (split)</td><td><code>O(p log n)</code></td><td><code>O(log n)</code></td></tr>
+		<tr><td>Merge each segment</td><td><code>O(n)</code></td><td><code>O(n/p)</code></td></tr>
+	</tbody>
+</table>
+</div>
+
+<h3>8.1 GPU merge path</h3>
+
+<p>Merging large chunks serially per thread is not coalesced. The improvement is a <strong>moving window</strong>:</p>
+
+<ol class="steps">
+	<li>Load <code>k</code> values from <code>a</code> and <code>k</code> from <code>b</code> into shared memory (coalesced).</li>
+	<li>Determine the merge path for <code>k</code> outputs, searching only in shared memory.</li>
+	<li>Each thread writes one output (coalesced).</li>
+	<li>Refill shared memory with <code>k</code> new values, repeat.</li>
+</ol>
+
+<p>This keeps both merge-path parallelism and coalescing.</p>
+
+<h2 id="bank">9. Bank conflicts</h2>
+
+<p>Shared memory is split into <strong>32 banks</strong> of 4 bytes, mapped to successive words. A warp touches 32 addresses; if two threads hit the same bank at different addresses, access is <strong>serialised</strong>.</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Stride (words)</th><th>Bank of thread <code>i</code></th><th>Result</th></tr></thead>
+	<tbody>
+		<tr><td>1</td><td><code>i mod 32</code></td><td>no conflict</td></tr>
+		<tr><td>2</td><td><code>2i mod 32</code></td><td>2-way conflict</td></tr>
+		<tr><td>3</td><td><code>3i mod 32</code></td><td>no conflict (gcd(3,32)=1)</td></tr>
+		<tr><td>4</td><td><code>4i mod 32</code></td><td>4-way conflict</td></tr>
+		<tr><td>8</td><td><code>8i mod 32</code></td><td>8-way conflict</td></tr>
+		<tr><td>32</td><td><code>0</code></td><td>32-way conflict</td></tr>
+		<tr><td>33</td><td><code>i</code></td><td>no conflict (padding)</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>Two important exceptions:</p>
+
+<ul>
+	<li><strong>Broadcast</strong>: many threads reading the <em>same word</em> → no conflict, hardware broadcasts once per warp.</li>
+	<li><strong>Padding</strong>: add one element per row to turn an even stride into an odd one. E.g. a 32×32 tile becomes 32×33.</li>
+</ul>
+
+<div class="note">
+	<span class="label">Convolution link</span>
+	The 34×34 tile from lecture 03 has stride 34 (even). Reading down a column gives bank <code>(x + y·34) mod 32</code>; since 34 ≡ 2 (mod 32), successive rows shift by 2 banks → 2-way conflict. Padding to 35 removes it. This is an advanced optimisation, not required for task 1.3.
+</div>
+
+<h2 id="exercises">10. Exercises</h2>
+
+<h3>10.1 Paper</h3>
+
+<div class="exercise">
+	<span class="label">Exercise 5.1 — Basic scan</span>
+	<p>For <code>[3, 1, 4, 1, 5, 9, 2, 6]</code>, compute the inclusive and the exclusive scan.</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>Inclusive: <code>[3, 4, 8, 9, 14, 23, 25, 31]</code>.</p>
+			<p>Exclusive: <code>[0, 3, 4, 8, 9, 14, 23, 25]</code> — the inclusive scan shifted right by one, with 0 prepended.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 5.2 — Hillis–Steele</span>
+	<p>Step through Hillis–Steele inclusive scan on the same array. How many steps, and what is the work?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>d=1: <code>[3,4,5,5,6,14,11,8]</code>; d=2: <code>[3,4,8,9,11,19,17,22]</code>; d=4: <code>[3,4,8,9,14,23,25,31]</code>. Three steps = <code>log2(8)</code>.</p>
+			<p>Each step touches <code>n</code> elements → work <code>O(n log n)</code>. For <code>n = 8</code> that is roughly 24 additions, versus 7 for the serial version.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 5.3 — Blelloch</span>
+	<p>Why does Blelloch need two phases? What do you get from up-sweep alone?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>Up-sweep only produces the total in the last element — that is a reduction, not a scan. Down-sweep propagates the partial totals back down so each position receives the correct prefix. Total work stays <code>O(n)</code> because each phase traverses the tree once.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 5.4 — Partition</span>
+	<p>With <code>P = [1, 0, 1, 0, 0, 1, 0, 1]</code>, compute <code>f</code>, <code>m</code>, and the new position of each element. What is the final order?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p><code>¬P = [0,1,0,1,1,0,1,0]</code>; exclusive scan <code>f = [0,0,1,1,2,3,3,4]</code>. False count <code>m = f[7] + ¬P[7] = 4 + 0 = 4</code>.</p>
+			<p>False use <code>f_i</code>: d1→0, d3→1, d4→2, d6→3. True use <code>i − f_i + m</code>: d0→0−0+4=4, d2→2−1+4=5, d5→5−3+4=6, d7→7−4+4=7.</p>
+			<p>Result: <code>d1 d3 d4 d6 | d0 d2 d5 d7</code>.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 5.5 — Compaction</span>
+	<p>With <code>P = [0, 1, 1, 0, 1, 0, 0, 1]</code>, run stream compaction keeping <code>P = 1</code>. Which elements go where?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>Exclusive scan of <code>P</code>: <code>[0,0,1,2,2,3,3,3]</code>. Kept total: <code>3 + 1 = 4</code>.</p>
+			<p>Writes: d1→0, d2→1, d4→2, d7→3. Output: <code>d1 d2 d4 d7</code>.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 5.6 — Bank conflicts</span>
+	<p>For <code>s[threadIdx.x * stride]</code> with stride 1, 2, 3, 32: how many conflict ways? How do you remove them?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>1 → none; 2 → 2-way; 3 → none because 3 is coprime with 32; 32 → 32-way (all threads hit bank 0).</p>
+			<p>Remove by padding: change the row size from 32 to 33, or otherwise make the stride odd.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 5.7 — Link to the histogram</span>
+	<p>The 32-bin histogram sums to 12,192,768. How would you compute its CDF and its mean? What does this have to do with scans?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>The CDF is the inclusive scan of the histogram. The mean is <code>(Σ bin_i · centre_i) / total</code>, with <code>centre_i = i·8 + 3.5</code>. If the histogram is correct, <code>CDF[31]</code> must equal <code>12,192,768</code> — an excellent cross-check, since a broken histogram makes the final CDF wrong.</p>
+		</div>
+	</details>
+</div>
+
+<h3>10.2 Code and verification</h3>
+
+<div class="exercise">
+	<span class="label">No TODO for lecture 05 yet</span>
+	<p>Exercise 1 does not require a scan. To practise, write a small scan kernel in a scratch file (not in the exercise) and compare against <code>std::exclusive_scan</code> on the host. Start with 256 elements in a single block using shared memory. The goal is understanding, not submission.</p>
+</div>
+
+<h2 id="quiz">11. Quick check</h2>
+
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Question 1. What is the work complexity of Hillis–Steele?</p>
+	<div class="options">
+		<label><input type="radio" name="q5q1" value="a"> Linear in the input size n</label>
+		<label><input type="radio" name="q5q1" value="b"> Log-linear, n multiplied by log n</label>
+		<label><input type="radio" name="q5q1" value="c"> Quadratic in the input size n</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>log n</code> steps each touching <code>n</code> elements → <code>O(n log n)</code>. Blelloch is the <code>O(n)</code> one.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q">Question 2. In stream compaction, what does the scan actually provide?</p>
+	<div class="options">
+		<label><input type="radio" name="q5q2" value="a"> It sorts the kept elements in place</label>
+		<label><input type="radio" name="q5q2" value="b"> It counts how many elements are kept</label>
+		<label><input type="radio" name="q5q2" value="c"> It gives each element its output position</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>The exclusive scan of the predicate tells each element how many earlier elements were kept — exactly its output index. The final total gives the output size.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Question 3. A stride of 32 words in shared memory causes how many conflict ways?</p>
+	<div class="options">
+		<label><input type="radio" name="q5q3" value="a"> Thirty-two-way serialisation</label>
+		<label><input type="radio" name="q5q3" value="b"> Two-way serialisation only</label>
+		<label><input type="radio" name="q5q3" value="c"> No serialisation at all</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>32i mod 32 = 0</code> for every <code>i</code>, so the whole warp hits bank 0 → 32-way conflict. Padding to stride 33 fixes it.</div>
+</div>
+
+<h2>12. Further reading</h2>
+
+<ul>
+	<li><strong>Primary source:</strong> <a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">Lecture 05 slides</a>, pages 8–26.</li>
+	<li><a href="https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda">GPU Gems 3, ch. 39 — Parallel Prefix Sum (Scan)</a>.</li>
+	<li><a href="https://doi.org/10.1145/7902.7903">Hillis &amp; Steele — Data Parallel Algorithms</a>.</li>
+	<li><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#shared-memory-bank-conflicts">CUDA Guide — Shared Memory Bank Conflicts</a>.</li>
+	<li><a href="../lessons/0007-scan-and-compaction.html">Lesson 0007 — Scan &amp; stream compaction</a></li>
+	<li><a href="../reference/patterns.html">Reference — Patterns</a></li>
+</ul>
+
+<div class="progress-item">
+	<label><input type="checkbox" data-progress="l5"> Lecture 05 complete</label>
+</div>
+
+<footer>
+	<p>If anything is unclear, ask the agent. Next: <a href="06-final-project.html">06 — Final Project Topics</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0009 — Interleaved review</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+<script src="../assets/review-deck.js" defer></script>
+<script src="../assets/drills.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lessons / 0009
+</nav>
+
+<h1>Interleaved review</h1>
+<p class="lede">Not a new topic — a practice routine. Ten minutes, every two or three days, until the exam. This is the page that turns "I read it once" into "I can do it under pressure".</p>
+
+<div class="win">
+	<span class="label">After this lesson</span>
+	You have a repeatable habit: pull every idea from lessons 0001–0011 out of memory in mixed order, grade yourself honestly, and let the schedule decide what comes back when.
+</div>
+
+<h2>1. Why this format</h2>
+
+<p>Re-reading a lesson feels productive but mostly builds <em>fluency</em> — the material looks familiar, so you think you know it. What predicts exam performance is <em>retrieval</em>: producing the answer from memory before seeing it. Two of the most robust findings in learning research:</p>
+
+<ul>
+	<li><strong>Retrieval practice</strong> — testing yourself beats re-studying for long-term retention, even when it feels harder (<a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">Roediger &amp; Karpicke, 2006</a>).</li>
+	<li><strong>Distributed and interleaved practice</strong> — spreading practice over days and mixing topics outperforms massed, blocked practice (<a href="https://doi.org/10.1177/1529100612453266">Dunlosky et al., 2013</a>, rated "high utility" for both).</li>
+</ul>
+
+<p>Interleaving matters especially for this course: in the exam nobody tells you "this is a coalescing question". You must recognise <em>which</em> concept applies. A shuffled deck trains exactly that.</p>
+
+<h2>2. How to use the deck</h2>
+
+<ol class="steps">
+	<li><strong>Write before you reveal.</strong> Type your answer in the box — even one line. A vague "I kind of know" is not retrieval.</li>
+	<li><strong>Grade honestly.</strong> <em>Missed</em> = wrong or blank. <em>Partly / shaky</em> = right idea, missing a number or a reason. <em>Solid</em> = you could defend it to the lecturer.</li>
+	<li><strong>Trust the schedule.</strong> Missed cards come back tomorrow; solid cards wait 1 → 3 → 7 → 16 → 35 days. The saved state lives in this browser only.</li>
+	<li><strong>For every miss, follow the "Revisit" link</strong> and re-read only that section — then bring the question to the agent (see section 4).</li>
+</ol>
+
+<div class="note">
+	<span class="label">Card kinds</span>
+	<strong>Recall</strong> — explain an idea. <strong>Predict</strong> — compute a number or outcome; do the arithmetic on paper. <strong>Find the bug</strong> — generic course code with one defect; name the defect <em>and</em> its symptom.
+</div>
+
+<h2>3. Today's cards</h2>
+
+<div data-review-deck data-mode="due"></div>
+
+<h2>4. Go deeper with the agent (Socratic mode)</h2>
+
+<p>The deck checks retrieval; it cannot ask you <em>why</em> or push back. For that, ask the agent in chat. Phrases it understands:</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Say</th><th>What happens</th></tr></thead>
+	<tbody>
+		<tr><td><code>quiz me on tiling</code></td><td>One question at a time, no hints; wrong answers get a narrower question, not the answer.</td></tr>
+		<tr><td><code>show progress</code></td><td>The agent renders your skill map (levels 0–5).</td></tr>
+		<tr><td><code>harder</code> / <code>easier</code></td><td>Adjusts the difficulty of the next question.</td></tr>
+		<tr><td><code>just tell me</code></td><td>Override Socratic mode for the current question only.</td></tr>
+		<tr><td><code>save state</code></td><td>A compact block of your levels and misconceptions to paste into a later session.</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>Levels on the <a href="../reference/skill-map.html">skill map</a> are raised only on evidence from these sessions and from your exercise code — never from the self-grades on this page.</p>
+
+<h2>5. Your self-review so far</h2>
+
+<div data-review-stats></div>
+
+<div class="progress-item">
+	<label><input type="checkbox" data-progress="lesson-0009"> First full pass through the deck done</label>
+</div>
+
+<footer>
+	<p>If a card's model answer seems wrong or unclear, tell the agent — cards get corrected, not defended. Back to the <a href="../index.html">course map</a> · <a href="../reference/skill-map.html">Skill map</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>

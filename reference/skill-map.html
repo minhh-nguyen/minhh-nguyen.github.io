@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill map</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/drills.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / reference / skill map
+</nav>
+
+<h1>Skill map</h1>
+<p class="lede">Where you stand on each subskill the exam and exercises need — judged on evidence, not on how familiar the material feels.</p>
+
+<h2>1. The scale</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Level</th><th>Meaning</th><th>Typical evidence</th></tr></thead>
+	<tbody>
+		<tr><td>0</td><td>unaware</td><td>—</td></tr>
+		<tr><td>1</td><td>heard of it</td><td>read the lesson</td></tr>
+		<tr><td>2</td><td>can follow along</td><td>understands a worked example; a misconception was just corrected</td></tr>
+		<tr><td>3</td><td>can do with help</td><td>got it right in the exercise, with a hint or after one fix</td></tr>
+		<tr><td>4</td><td>can do independently</td><td>2+ independent correct checks, at least one unprompted recall days later</td></tr>
+		<tr><td>5</td><td>can teach it</td><td>handles an edge case or adversarial question and explains it clearly</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>Target for the exam: <strong>4 on everything</strong>, 5 on the core (indexing, memory spaces, barriers, atomics). Levels move only on evidence recorded in <a href="../learning-records/0001-starting-point-and-index-misconception.md">learning records</a>; self-grades in the review deck do not raise them.</p>
+
+<h2>2. Current map</h2>
+
+<p class="lede" style="font-size:0.95rem;margin-bottom:1rem">As of 2026-11-22, from learning record 0001 (Exercise 1 submitted). Starting a fresh Socratic diagnostic on 2026-11-22.</p>
+
+<pre><code>Topic: CUDA / PMPP                            overall: ████░░░░░░ 38%
+-------------------------------------------------------------------
+launch config → thread mapping  [██████░░░░]  3/5
+index arithmetic &amp; bounds       [██████░░░░]  3/5
+host/device memory &amp; copies     [██████░░░░]  3/5
+map &amp; stencil kernels (global)  [██████░░░░]  3/5
+device-code constraints         [████░░░░░░]  2/5
+races &amp; atomics                 [████░░░░░░]  2/5
+shared memory &amp; barriers        [██░░░░░░░░]  1/5   &lt;- current focus
+warps, coalescing, banks        [██░░░░░░░░]  1/5
+reduction                       [██░░░░░░░░]  1/5
+scan &amp; compaction               [██░░░░░░░░]  1/5
+streams, events, async errors   [██░░░░░░░░]  1/5
+-------------------------------------------------------------------</code></pre>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Subskill</th><th>Level</th><th>Evidence so far</th><th>What would raise it</th></tr></thead>
+	<tbody>
+		<tr><td>Launch config → thread mapping</td><td><span class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>3</td><td>2D grayscale mapping correct; the 1D histogram launch was misread as 2D (only row 0 processed), then corrected.</td><td>Predict the mapping of an unseen launch correctly, unprompted. Deck: <code>d-0002-1d-launch</code>.</td></tr>
+		<tr><td>Index arithmetic &amp; bounds</td><td><span class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>3</td><td>Bounds checks on both axes; <code>int64_t</code> + clamp in 1.3 after the unsigned-underflow bug was found.</td><td>Spot an unsigned-wrap bug in unseen code. Deck: <code>d-exam-unsigned</code>.</td></tr>
+		<tr><td>Host/device memory &amp; copies</td><td><span class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>3</td><td>1.1a/1.1b done without help beyond the concept; recognised the pointer types decide the allocator.</td><td>Explain managed vs device memory and the PCIe cost from memory.</td></tr>
+		<tr><td>Map &amp; stencil kernels (global memory)</td><td><span class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>3</td><td>Grayscale and 3×3 convolution match the CPU reference (tap order, clamp, rounding).</td><td>Design a new stencil (e.g. 5×5 blur) on paper with all six reference decisions.</td></tr>
+		<tr><td>Device-code constraints</td><td><span class="level"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>2</td><td><code>std::min</code>/<code>std::max</code> in device code failed to compile; connected it to <code>--expt-relaxed-constexpr</code>.</td><td>Say which host functions are callable from a kernel and why.</td></tr>
+		<tr><td>Races &amp; atomics</td><td><span class="level"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>2</td><td>Misconception corrected: <code>+=</code> on a shared counter is not safe.</td><td>Diagnose a race from output alone; justify both barriers of a privatised histogram unprompted.</td></tr>
+		<tr><td><strong>Shared memory &amp; barriers</strong></td><td><span class="level focus"><i class="on"></i><i></i><i></i><i></i><i></i></span>1</td><td>Lessons 0004 and 0008 available; no evidence yet.</td><td>Lesson 0008 drills + a Socratic session on tiling (early-return trap, barrier placement).</td></tr>
+		<tr><td>Warps, coalescing, banks</td><td><span class="level"><i class="on"></i><i></i><i></i><i></i><i></i></span>1</td><td>Lesson 0005 available; no evidence yet.</td><td>Count transactions and bank-conflict degree for given access patterns.</td></tr>
+		<tr><td>Reduction</td><td><span class="level"><i class="on"></i><i></i><i></i><i></i><i></i></span>1</td><td>Lesson 0004 available; no evidence yet.</td><td>Trace a tree reduction by hand; explain the <code>break</code> deadlock.</td></tr>
+		<tr><td>Scan &amp; compaction</td><td><span class="level"><i class="on"></i><i></i><i></i><i></i><i></i></span>1</td><td>Lessons 0007 and 0011 available; no evidence yet.</td><td>Run Hillis–Steele, the work-efficient scan and a partition by hand.</td></tr>
+		<tr><td>Streams, events, async errors</td><td><span class="level"><i class="on"></i><i></i><i></i><i></i><i></i></span>1</td><td>Lesson 0010 available; no evidence yet.</td><td>Read a two-stream timeline; explain where a kernel error surfaces.</td></tr>
+	</tbody>
+</table>
+</div>
+
+<div class="note">
+	<span class="label">Why the levels look strict</span>
+	A level is earned through repeated, independent checks — at least one of them recalled from memory days later, not right after seeing the answer. Getting Exercise 1 working is real evidence, but it was with hints and fixes, so it sits at 3. Ask the agent to <em>"quiz me on &lt;subskill&gt;"</em> to collect the evidence for 4.
+</div>
+
+<h2>3. Your self-review signal</h2>
+
+<p>Saved in this browser from the <a href="../lessons/0009-interleaved-review.html">review deck</a>. Use it to pick what to bring to the agent: many misses on a tag = book a Socratic session on that lesson.</p>
+
+<div data-review-stats></div>
+
+<h2>Related</h2>
+<ul>
+	<li><a href="../lessons/0009-interleaved-review.html">Lesson 0009 — Interleaved review</a></li>
+	<li><a href="../lessons/0008-tiled-stencil-with-halo.html">Lesson 0008 — Tiled stencil with halo</a> (current focus)</li>
+	<li><a href="slide-checklist.html">Slide checklist</a> — the knowledge half of the exam</li>
+	<li><a href="glossary.html">Glossary</a></li>
+</ul>
+
+</main>
+</body>
+</html>

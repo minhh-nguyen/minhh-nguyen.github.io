@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0014 — Lecture 03 in keywords</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lessons / 0014 · <a href="../../slides/03-Programming_Massively_Parallel_Processors-Memory_Spaces_and_Synchronization.pdf">slides</a> · <a href="../lectures/03-memory-spaces.html">lecture hub</a> · prev: <a href="0013-l02-programming-model-keywords.html">0013</a>
+</nav>
+
+<h1>Lecture 03 — memory spaces and synchronisation, in 25 keywords</h1>
+<p class="lede">Learn the keywords, then explain the lecture's block reduction: where each value lives, why the barrier is there, and why there is no break.</p>
+
+<div class="win">
+	<span class="label">Your win today · about 35–40 minutes</span>
+	You can explain all 25 keywords, trace the shared-memory reduction <code>second_kernel</code>, answer the lecture's discussion question "why not <code>break</code> when <code>threadIdx.x &gt;= m</code>?", and say for any access pattern whether it coalesces and whether a warp diverges.
+</div>
+
+<p>Every keyword below follows the same pattern: <strong>term → one-line definition → why it matters → slide</strong>. Read a card, then try to say it back before moving on. Citations like <span class="cite">L03 p.18</span> are the page of the PDF in <code>slides/</code>.</p>
+
+<ul class="kw-strip">
+<li><a href="#k-cudamalloc"><code>cudaMalloc</code> / device memory</a></li><li><a href="#k-memcpy"><code>cudaMemcpy</code> + <code>cudaMemcpyKind</code></a></li><li><a href="#k-memcpyvar"><code>cudaMemcpy2D/3D</code> · <code>cudaMemcpyAsync</code></a></li><li><a href="#k-pcie">PCIe bottleneck</a></li><li><a href="#k-shared">shared memory</a></li><li><a href="#k-syncthreads"><code>__syncthreads()</code></a></li><li><a href="#k-barrier">barrier = memory fence</a></li><li><a href="#k-race">data race</a></li><li><a href="#k-deadlock">deadlock at a barrier</a></li><li><a href="#k-syncvariants"><code>__syncthreads_count/and/or</code> · <code>__syncwarp(mask)</code></a></li><li><a href="#k-reduction">parallel reduction</a></li><li><a href="#k-assoc">associativity</a></li><li><a href="#k-comm">commutativity</a></li><li><a href="#k-redcost"><code>O(n log p / p)</code></a></li><li><a href="#k-warp">warp</a></li><li><a href="#k-lane">lane</a></li><li><a href="#k-simt">SIMT vs SIMD</a></li><li><a href="#k-its">independent thread scheduling</a></li><li><a href="#k-divergence">divergence</a></li><li><a href="#k-wavefront">wavefront / sub-group</a></li><li><a href="#k-coalescing">coalescing</a></li><li><a href="#k-global">global memory</a></li><li><a href="#k-local">local memory</a></li><li><a href="#k-constant">constant · texture · surface memory</a></li><li><a href="#k-uva">unified 64-bit address space</a></li>
+</ul>
+
+<h2>1 · Host and device memory</h2>
+<dl class="kw">
+<div id="k-cudamalloc"><dt><code>cudaMalloc</code> / device memory</dt>
+<dd>Allocates memory on the device only: no oversubscription (fails when full), and the pointer must not be dereferenced on the host (<code>*p</code>, <code>p[i]</code>, <code>p-&gt;</code> are UB). Host memory is likewise not usable on the device. <span class="cite">L03 pp.12–13</span>
+<span class="so">Explicit memory means you control and can measure every transfer — the reason the course prefers it to managed memory.</span></dd></div>
+<div id="k-memcpy"><dt><code>cudaMemcpy</code> + <code>cudaMemcpyKind</code></dt>
+<dd>Copies between memories with a direction: <code>HostToDevice</code>, <code>DeviceToHost</code>, <code>DeviceToDevice</code>, <code>HostToHost</code> (a costlier memcpy), <code>Default</code> (inferred). It is <strong>synchronous</strong>. <span class="cite">L03 p.14</span>
+<span class="so">Because it is synchronous, the explicit-memory example needs no <code>cudaDeviceSynchronize()</code>.</span></dd></div>
+<div id="k-memcpyvar"><dt><code>cudaMemcpy2D/3D</code> · <code>cudaMemcpyAsync</code></dt>
+<dd>2-D/3-D copies for strided arrays (images, voxels); async variants take a stream and return immediately. <span class="cite">L03 p.15</span>
+<span class="so">Async copies are the building block of copy/compute overlap (lecture 04).</span></dd></div>
+<div id="k-pcie"><dt>PCIe bottleneck</dt>
+<dd>GPU memory 8.2 TB/s, CPU memory 768 GB/s, PCIe 5.0 ×16 only 63 GB/s — more than 100× slower than GPU memory, with high latency. <span class="cite">L03 p.16</span>
+<span class="so">Design rule: copy in once, run many kernels, copy out once.</span></dd></div>
+</dl>
+<h2>2 · Shared memory and barriers</h2>
+<dl class="kw">
+<div id="k-shared"><dt>shared memory <span class="alt"><code>__shared__</code></span></dt>
+<dd>On-chip memory visible to all threads of one block; much faster than global memory, effectively a programmable L1 cache. Static: <code>__shared__ float s[512];</code>. Dynamic: <code>extern __shared__ float s[];</code> sized by the 3rd launch parameter. <span class="cite">L03 p.18</span>
+<span class="so">The place where threads of a block exchange intermediate results — reductions, tiles, histograms.</span></dd></div>
+<div id="k-syncthreads"><dt><code>__syncthreads()</code> <span class="alt">block barrier</span></dt>
+<dd>Every thread of the block waits until all threads of the block have reached it. <span class="cite">L03 p.18</span>
+<span class="so">Needed so all shared-memory writes are complete before anyone reads them.</span></dd></div>
+<div id="k-barrier"><dt>barrier = memory fence</dt>
+<dd>Memory accesses (global and shared) are serialised across a barrier: writes before it are visible to all threads of the group after it. <span class="cite">L03 p.25</span>
+<span class="so">A barrier is both "wait" and "make visible" — both halves are needed for correctness.</span></dd></div>
+<div id="k-race"><dt>data race</dt>
+<dd>Two threads access the same location, at least one writes, and nothing orders them — the result depends on timing. <span class="cite">L03 p.18; L04 p.3</span>
+<span class="so">Races do not crash; they give plausible wrong numbers that change between runs.</span></dd></div>
+<div id="k-deadlock"><dt>deadlock at a barrier</dt>
+<dd>If some threads of the group never reach the barrier (e.g. they <code>break</code> out of the loop), the others wait forever. <span class="cite">L03 pp.19–20, 25</span>
+<span class="so">Why the reduction loop uses <code>if(threadIdx.x &lt; m)</code> around the addition but keeps <code>__syncthreads()</code> outside it.</span></dd></div>
+<div id="k-syncvariants"><dt><code>__syncthreads_count/and/or</code> · <code>__syncwarp(mask)</code></dt>
+<dd>Block barriers that also evaluate a predicate across the block; and a barrier for the warp lanes whose bit is set in <code>mask</code> (identical for all participating lanes). <span class="cite">L03 p.26</span>
+<span class="so">Cheaper or more informative synchronisation when you only need a warp or a vote.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Quiz 1. Lecture discussion: why does the reduction loop not <code>break</code> when <code>threadIdx.x &gt;= m</code>?</p>
+	<div class="options">
+		<label><input type="radio" name="k0014q1" value="a"> A break would make the loop run more slowly</label>
+		<label><input type="radio" name="k0014q1" value="b"> Threads that leave never reach the barrier</label>
+		<label><input type="radio" name="k0014q1" value="c"> A break is not allowed inside device code</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>__syncthreads()</code> waits for every thread of the block; threads that broke out never arrive → deadlock <span class="cite">L03 p.20</span>.</div>
+</div>
+<h2>3 · Parallel reduction</h2>
+<dl class="kw">
+<div id="k-reduction"><dt>parallel reduction</dt>
+<dd>Combine n values into one by a tree: add the top half onto the bottom half and halve the active threads each step — <code>O(log p)</code> steps. <code>second_kernel</code> reduces <code>blockDim.x</code> values in shared memory (from <code>2·blockDim.x</code> inputs). <span class="cite">L03 pp.17, 20</span>
+<span class="so">The first algorithm where threads must cooperate; the template for scan, histogram and scalar product.</span></dd></div>
+<div id="k-assoc"><dt>associativity <span class="alt">required</span></dt>
+<dd><code>(a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)</code> — lets you turn a chain of operations into a tree. <span class="cite">L03 pp.21–22</span>
+<span class="so">Without it there is no parallel reduction. Associative but not commutative: quaternion and square-matrix multiplication, concatenation.</span></dd></div>
+<div id="k-comm"><dt>commutativity <span class="alt">for performance</span></dt>
+<dd><code>a ⊕ b = b ⊕ a</code> — lets you reorder operands, e.g. pair <code>a0⊕a2</code> and <code>a1⊕a3</code>. <span class="cite">L03 pp.21, 23</span>
+<span class="so">Reordering keeps active threads contiguous: less divergence and coalesced loads.</span></dd></div>
+<div id="k-redcost"><dt><code>O(n log p / p)</code></dt>
+<dd>Runtime of the pure synchronised tree: because of the barriers all cores stay occupied even when idle. <span class="cite">L03 p.22; L04 p.14</span>
+<span class="so">Lecture 04 improves it to <code>O(n/p + log p)</code> by summing serially per thread first.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Quiz 2. Matrix multiplication of square matrices is associative but not commutative. Can it be reduced in parallel?</p>
+	<div class="options">
+		<label><input type="radio" name="k0014q2" value="a"> Yes, if the operand order is kept intact</label>
+		<label><input type="radio" name="k0014q2" value="b"> No, a reduction requires commutativity</label>
+		<label><input type="radio" name="k0014q2" value="c"> Only if the matrices are all diagonal</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Associativity is the requirement; commutativity only allows reordering <span class="cite">L03 p.21</span>.</div>
+</div>
+<h2>4 · Warps and the hardware</h2>
+<dl class="kw">
+<div id="k-warp"><dt>warp <span class="alt">32 threads</span></dt>
+<dd>The SM creates, schedules and executes threads in groups of 32, formed from consecutive linearised thread IDs. <span class="cite">L03 p.28</span>
+<span class="so">Not part of the programming model, but it decides performance: divergence and coalescing happen per warp.</span></dd></div>
+<div id="k-lane"><dt>lane</dt>
+<dd>The index of a thread within its warp (or of an element within a SIMD vector). <span class="cite">L03 p.29</span>
+<span class="so"><code>lane = tid % 32</code>, <code>warp = tid / 32</code> — used in every warp-level question.</span></dd></div>
+<div id="k-simt"><dt>SIMT vs SIMD</dt>
+<dd>SIMD exposes the vector width to software; SIMT instructions describe one thread and the scheduler merges threads into warp-wide operations. <span class="cite">L03 p.28</span>
+<span class="so">You write scalar per-thread code; the hardware vectorises it — but only when threads do the same thing.</span></dd></div>
+<div id="k-its"><dt>independent thread scheduling</dt>
+<dd>Since Volta each thread in a warp has its own program counter; re-convergence after a branch is not guaranteed, and <code>__syncwarp()</code> can help. <span class="cite">L03 pp.28, 30</span>
+<span class="so">Never assume lockstep execution — e.g. racing increments in a warp have no defined result.</span></dd></div>
+<div id="k-divergence"><dt>divergence</dt>
+<dd>Threads of one warp take different control paths; only threads on the same path execute together, the others idle. <span class="cite">L03 p.30</span>
+<span class="so">Branching on <code>blockIdx</code> is free; branching on data or on <code>threadIdx.x % 2</code> halves throughput.</span></dd></div>
+<div id="k-wavefront"><dt>wavefront / sub-group</dt>
+<dd>AMD's equivalent of a warp (64 threads on GCN/RDNA); OpenCL calls it a sub-group, whose size is not in the spec. <span class="cite">L03 p.29</span>
+<span class="so">Knowing the target's sub-group size matters for performance portability.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Quiz 3. Block of 32 × 32 threads. Which threads form warp 1?</p>
+	<div class="options">
+		<label><input type="radio" name="k0014q3" value="a"> Threads with threadIdx.x equal to one</label>
+		<label><input type="radio" name="k0014q3" value="b"> All threads of the second row, y equal to one</label>
+		<label><input type="radio" name="k0014q3" value="c"> Threads thirty-two to sixty-three along x</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Linear ID <code>x + 32·y</code>: IDs 32–63 are <code>y = 1</code>, <code>x = 0..31</code> — one row per warp <span class="cite">L03 p.28</span>.</div>
+</div>
+<h2>5 · Coalescing and memory spaces</h2>
+<dl class="kw">
+<div id="k-coalescing"><dt>coalescing</dt>
+<dd>A warp's loads/stores are merged into aligned 32-, 64- or 128-byte transactions (low 5/6/7 address bits zero) when threads access correctly aligned, consecutive words of 1, 2, 4, 8 or 16 bytes. <span class="cite">L03 p.31</span>
+<span class="so">Unaligned or scattered accesses need more transactions; fix with padding or transposed data layouts.</span></dd></div>
+<div id="k-global"><dt>global memory</dt>
+<dd>Lives in device memory (GPU RAM); visible to all threads and to the host via copies. <span class="cite">L03 p.32</span>
+<span class="so">Large but slow — the memory every optimisation tries to touch less.</span></dd></div>
+<div id="k-local"><dt>local memory</dt>
+<dd>Also in device memory but private to one thread, internally interleaved so same-relative-address accesses coalesce; used for non-unrollable arrays, the stack and register spills. <span class="cite">L03 p.32</span>
+<span class="so">"Local" does not mean fast: too many live variables spill registers into slow memory.</span></dd></div>
+<div id="k-constant"><dt>constant · texture · surface memory</dt>
+<dd>Further memory spaces the lecture skips (look them up in the Programming Guide); constant memory broadcasts one value to a whole warp. <span class="cite">L03 p.32</span>
+<span class="so">Constant memory suits small read-only data read uniformly, e.g. a filter kernel.</span></dd></div>
+<div id="k-uva"><dt>unified 64-bit address space</dt>
+<dd>On modern GPUs all global and host memory share one 64-bit virtual address space. <span class="cite">L03 pp.14, 32</span>
+<span class="so">Makes <code>cudaMemcpyDefault</code> possible: the runtime can tell from the address where memory lives.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Quiz 4. 32 threads read 4-byte floats at 0x800, 0x804, …, 0x87C. How many transactions?</p>
+	<div class="options">
+		<label><input type="radio" name="k0014q4" value="a"> Thirty-two separate small transactions</label>
+		<label><input type="radio" name="k0014q4" value="b"> One single 128-byte transaction</label>
+		<label><input type="radio" name="k0014q4" value="c"> Four separate 32-byte transactions</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>128 consecutive bytes, 128-byte aligned → one transaction — the exact example on <span class="cite">L03 p.31</span>.</div>
+</div>
+
+<h2>6 · Keyword recall drill</h2>
+<p>Cover the page. For each keyword, say a one-sentence definition <em>and</em> why it matters, then open it to check. If you miss one, click it in the strip at the top and re-read only that card. Then do the shuffled <a href="0009-interleaved-review.html">review deck</a>, which mixes keywords from all lectures.</p>
+<div class="kw-recall">
+<details><summary><code>cudaMalloc</code> / device memory</summary><div class="body">Device-only allocation; no oversubscription; host deref is UB.</div></details>
+<details><summary><code>cudaMemcpy</code> + <code>cudaMemcpyKind</code></summary><div class="body">Direction enum; synchronous → no device sync needed.</div></details>
+<details><summary><code>cudaMemcpy2D/3D</code> · <code>cudaMemcpyAsync</code></summary><div class="body">Strided 2D/3D copies; async copies in a stream.</div></details>
+<details><summary>PCIe bottleneck</summary><div class="body">63 GB/s vs 8.2 TB/s → minimise host↔device transfers.</div></details>
+<details><summary>shared memory</summary><div class="body">On-chip, per block, fast; static or extern dynamic (3rd launch arg).</div></details>
+<details><summary><code>__syncthreads()</code></summary><div class="body">Block-wide barrier; ensures shared writes are done before reads.</div></details>
+<details><summary>barrier = memory fence</summary><div class="body">Writes before the barrier are visible to the group after it.</div></details>
+<details><summary>data race</summary><div class="body">Unordered conflicting accesses → timing-dependent results.</div></details>
+<details><summary>deadlock at a barrier</summary><div class="body">Not all threads reach the barrier → others wait forever; barrier outside the if.</div></details>
+<details><summary><code>__syncthreads_count/and/or</code> · <code>__syncwarp(mask)</code></summary><div class="body">Barrier + predicate vote; warp-level barrier with a lane mask.</div></details>
+<details><summary>parallel reduction</summary><div class="body">Tree of pairwise combines, log p steps, top half onto bottom half.</div></details>
+<details><summary>associativity</summary><div class="body">Regrouping allowed → chain becomes tree; required.</div></details>
+<details><summary>commutativity</summary><div class="body">Reordering allowed → contiguous active threads, less divergence, better coalescing.</div></details>
+<details><summary><code>O(n log p / p)</code></summary><div class="body">Synchronised tree cost; improved later by serial-then-tree.</div></details>
+<details><summary>warp</summary><div class="body">32 threads by linear ID, scheduled together; performance-relevant.</div></details>
+<details><summary>lane</summary><div class="body">Thread's index inside its warp.</div></details>
+<details><summary>SIMT vs SIMD</summary><div class="body">SIMD: width visible; SIMT: per-thread code merged by hardware.</div></details>
+<details><summary>independent thread scheduling</summary><div class="body">Per-thread PC; no guaranteed lockstep or re-convergence.</div></details>
+<details><summary>divergence</summary><div class="body">Different paths in one warp → serialised, idle lanes.</div></details>
+<details><summary>wavefront / sub-group</summary><div class="body">AMD 64-thread warp; OpenCL sub-group.</div></details>
+<details><summary>coalescing</summary><div class="body">Consecutive aligned words in a warp → one transaction; else many.</div></details>
+<details><summary>global memory</summary><div class="body">Device RAM, visible to all threads; slow.</div></details>
+<details><summary>local memory</summary><div class="body">Per-thread but in device RAM; arrays, stack, spills.</div></details>
+<details><summary>constant · texture · surface memory</summary><div class="body">Other spaces; constant = broadcast of small read-only data.</div></details>
+<details><summary>unified 64-bit address space</summary><div class="body">Host and device memory in one virtual address space.</div></details>
+</div>
+
+<h2>7 · Exam-style questions (written)</h2>
+<p>The exam is written: half simple knowledge questions on these keywords, half applied questions <span class="cite">L02 p.8</span>. Write full sentences, using the keywords, then bring your answers to the chat — the agent grades them like an examiner.</p>
+<ol class="examq">
+<li><strong>Explain.</strong> In <code>second_kernel</code>, why is there a <code>__syncthreads()</code> after loading into <code>s</code>, and another one inside the loop? What could go wrong without each <span class="cite">L03 pp.17–20</span>?</li>
+<li><strong>Explain.</strong> Why must the reduction loop not <code>break</code> for <code>threadIdx.x &gt;= m</code>? Use the keywords <em>barrier</em> and <em>deadlock</em> <span class="cite">L03 pp.19–20</span>.</li>
+<li><strong>Compare.</strong> What do associativity and commutativity each contribute to a parallel reduction? Give one operation that is associative but not commutative <span class="cite">L03 pp.21–23</span>.</li>
+<li><strong>Compute.</strong> <code>blockDim = (16, 16)</code>. Which warp and lane is thread <code>(5, 3)</code>? Do the 32 lanes of its warp read consecutive addresses of a row-major image? <span class="cite">L03 pp.28, 31</span></li>
+<li><strong>Explain.</strong> What is the difference between SIMD and SIMT, and what does independent thread scheduling change <span class="cite">L03 p.28</span>?</li>
+<li><strong>Compare.</strong> Global, shared and local memory: where does each physically live, who can access it, and when is local memory used <span class="cite">L03 p.32</span>?</li>
+<li><strong>Argue.</strong> Managed memory is easier. Give two reasons from lecture 03 for using <code>cudaMalloc</code> + <code>cudaMemcpy</code> anyway <span class="cite">L03 p.16</span>.</li>
+</ol>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#shared-memory">CUDA Programming Guide — Shared Memory</a> and the Best Practices Guide's <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/#coalesced-access-to-global-memory">coalesced access</a> section. Practice: lessons <a href="0003-choosing-memory-spaces.html">0003</a>, <a href="0004-shared-memory-and-reduction.html">0004</a>, <a href="0005-warps-divergence-coalescing.html">0005</a>, <a href="0008-tiled-stencil-with-halo.html">0008</a>. Checklist: <a href="../reference/slide-checklist.html#l03">lecture 03</a>.</p>
+
+<div class="progress-item">
+	<label><input type="checkbox" data-progress="lesson-0014"> Lesson 0014 complete</label>
+</div>
+
+<footer>
+	<p>Something unclear? Ask in chat — say <em>"I don't get X"</em> and the agent explains it again step by step, starting from what X builds on (in Vietnamese first if you ask, then in English). Say <em>"quiz me on lecture NN"</em> for a Socratic drill. Next: <a href="0015-l04-sync-across-blocks-keywords.html">0015 · Lecture 04 in keywords</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>

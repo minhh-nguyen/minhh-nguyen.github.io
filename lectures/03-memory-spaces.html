@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 03 — Memory Spaces and Synchronization</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lectures / 03
+</nav>
+
+<h1>Lecture 03 — Memory Spaces and Synchronization</h1>
+<p class="lede">Where data lives, who may read it, and how to keep many threads working without stepping on each other.</p>
+
+<div class="win">
+	<span class="label">After this lecture</span>
+	You can separate global / shared / local memory, explain barriers and why a missing one causes a race, run a tree reduction by hand, and predict the transaction count of an access pattern. This is the direct foundation of task 1.3.
+</div>
+
+<div class="toc">
+	<span class="label">On this page</span>
+	<ol>
+		<li><a href="#goals">Learning goals</a></li>
+		<li><a href="#spaces">Memory spaces</a></li>
+		<li><a href="#shared">Shared memory</a></li>
+		<li><a href="#barrier">Barriers and <code>__syncthreads()</code></a></li>
+		<li><a href="#reduction">Tree reduction</a></li>
+		<li><a href="#warp">Warps, SIMT, divergence</a></li>
+		<li><a href="#coalescing">Coalescing</a></li>
+		<li><a href="#float">Non-associative floating point</a></li>
+		<li><a href="#conv">Convolution — task 1.3</a></li>
+		<li><a href="#exercises">Exercises</a></li>
+		<li><a href="#quiz">Quick check</a></li>
+	</ol>
+</div>
+
+<h2 id="goals">1. Learning goals</h2>
+
+<p>Three goals: understand memory spaces, understand reductions, understand synchronisation. They are tightly linked: reduction is the example problem that forces you to use shared memory <em>and</em> barriers; omit either and the result is wrong or the program hangs.</p>
+
+<h2 id="spaces">2. Memory spaces</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Space</th><th>Where</th><th>Accessible by</th><th>Lifetime</th><th>Used for</th></tr></thead>
+	<tbody>
+		<tr><td>global</td><td>device memory (GPU RAM)</td><td>all threads, all blocks</td><td>whole program</td><td>main data: images, arrays</td></tr>
+		<tr><td>shared</td><td>on-chip, inside an SM</td><td>threads of one block</td><td>one block</td><td>data tiles, reduction, block-local histograms</td></tr>
+		<tr><td>local</td><td>device memory</td><td>one thread</td><td>one thread</td><td>non-unrollable arrays, stack, register spills</td></tr>
+		<tr><td>host</td><td>CPU RAM</td><td>host code</td><td>whole program</td><td>source data, I/O</td></tr>
+		<tr><td>constant / texture / surface</td><td>device, dedicated caches</td><td>all threads</td><td>whole program</td><td>read-only parameters, textures — out of scope</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>Easily confused: <strong>local memory is not inside the SM</strong>. It lives in device memory and is merely private per thread. "Local" describes access scope, not speed. The slides add a nice detail: local memory is internally transposed so that 4-byte loads at the same relative address are still coalesced when all threads access it simultaneously.</p>
+
+<p>On modern GPUs, global and host memory share one 64-bit address space (unified virtual addressing). That does <em>not</em> mean host code can efficiently dereference device pointers — it means addresses do not collide and validity can be checked.</p>
+
+<div class="note">
+	<span class="label">Quick selection rule</span>
+	Read once, use many times within the block → shared. Read once, use once → global. Small, private to the thread → register. Array indexed dynamically → may fall to local memory.
+</div>
+
+<h2 id="shared">3. Shared memory</h2>
+
+<p>Shared memory is on-chip memory shared within a block. The slides call it "effectively a programmable L1 cache". Two declarations:</p>
+
+<pre><code>// size known at compile time
+__shared__ float s[512];
+
+// size known at launch, passed as the third <<<>>> parameter
+extern __shared__ float s[];</code></pre>
+
+<p>For the dynamic form, the size in bytes goes in the third launch parameter:</p>
+
+<pre><code>kernel&lt;&lt;&lt;grid, block, sizeof(float) * n_block&gt;&gt;&gt;(...);</code></pre>
+
+<div class="warn">
+	<span class="label">Limit</span>
+	Shared memory is a contended resource among blocks resident on the same SM. Using too much reduces concurrent residency (occupancy) and therefore the ability to hide latency. A 32×32 <code>uint32</code> tile is 4 KB; a 34×34 tile with halo is about 4.5 KB. Comfortable — but never allocate proportional to the image.
+</div>
+
+<h2 id="barrier">4. Barriers and <code>__syncthreads()</code></h2>
+
+<p>A barrier is a stopping point: every thread in scope must arrive before any may continue. In CUDA, <code>__syncthreads()</code> synchronises the <strong>whole block</strong>. It does two things:</p>
+
+<ol>
+	<li><strong>Control synchronisation</strong>: no thread passes before all have arrived.</li>
+	<li><strong>Memory fence</strong>: every write to global/shared before the barrier is visible after it, within the same block.</li>
+</ol>
+
+<p>The life-or-death consequence: <strong>all threads in the block must reach the barrier</strong>. If one returns early or is stuck in another branch, the others wait forever — deadlock, or undefined behaviour on real hardware.</p>
+
+<div class="warn">
+	<span class="label">Why you cannot <code>break</code> out of a reduction loop</span>
+	The loop has the shape <code>if(threadIdx.x &lt; m) ...; __syncthreads();</code>. Writing <code>if(threadIdx.x &gt;= m) break;</code> makes those threads leave the loop and skip later barriers → deadlock. This is a classic exam question.
+</div>
+
+<p>Other barrier intrinsics:</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Function</th><th>Scope</th><th>Note</th></tr></thead>
+	<tbody>
+		<tr><td><code>__syncthreads()</code></td><td>block</td><td>barrier plus memory fence</td></tr>
+		<tr><td><code>__syncthreads_count(pred)</code></td><td>block</td><td>counts threads whose predicate is true</td></tr>
+		<tr><td><code>__syncthreads_and(pred)</code></td><td>block</td><td>AND of the predicate</td></tr>
+		<tr><td><code>__syncthreads_or(pred)</code></td><td>block</td><td>OR of the predicate</td></tr>
+		<tr><td><code>__syncwarp(mask)</code></td><td>warp</td><td>mask must be identical for all participating lanes</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h2 id="reduction">5. Tree reduction</h2>
+
+<p>Problem: sum <code>n</code> elements. Serially that is <code>O(n)</code>. It parallelises because addition has two properties:</p>
+
+<ul>
+	<li><strong>Associativity</strong>: <code>(a+b)+c = a+(b+c)</code> — turns a chain into a tree. This is <em>required</em>.</li>
+	<li><strong>Commutativity</strong>: <code>a+b = b+a</code> — allows reordering for nicer memory access. This is a <em>performance</em> property.</li>
+</ul>
+
+<p>The tree in shared memory:</p>
+
+<div class="figure">step 1:  a0  a1  a2  a3  a4  a5  a6  a7
+step 2:  a0+a1  a2+a3  a4+a5  a6+a7
+step 3:  (a0+a1)+(a2+a3)   (a4+a5)+(a6+a7)
+step 4:  sum of everything
+          └── log2(8) = 3 steps ──┘</div>
+
+<p>Each step halves the number of working threads. But because of the barrier, <em>all</em> threads must participate, even those with no work left. Hence the canonical structure is <code>if(threadIdx.x &lt; m)</code>, not <code>return</code>/<code>break</code>.</p>
+
+<h3>5.1 Complexity</h3>
+
+<p>Lecture 03 gives <code>O(n log p / p)</code> for a pure tree with barriers. Lecture 04 refines it: if each thread first sums <code>n/p</code> elements serially and only then builds the tree, the cost is <code>O(n/p + log p)</code>.</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Approach</th><th>Work</th><th>Critical path</th><th>Note</th></tr></thead>
+	<tbody>
+		<tr><td>Pure tree</td><td><code>O(n log p)</code></td><td><code>O(n log p / p)</code></td><td>every level touches the whole array</td></tr>
+		<tr><td>Serial sum first</td><td><code>O(n)</code></td><td><code>O(n/p + log p)</code></td><td>practical, fewer barriers</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>A common exam question: why is the pure tree not work-efficient? The total number of additions is <code>n−1</code>, but if every level still employs <code>p</code> threads and synchronises the block, time is dominated by levels with little work that still wait at barriers.</p>
+
+<h2 id="warp">6. Warps, SIMT, divergence</h2>
+
+<p>An SM creates, manages, schedules and executes threads in groups of <strong>32</strong> called <em>warps</em>. A block is partitioned into warps by <strong>linearised thread index</strong>:</p>
+
+<pre><code>tid = threadIdx.x
+    + threadIdx.y * blockDim.x
+    + threadIdx.z * blockDim.x * blockDim.y;
+warp = tid / 32;
+lane = tid % 32;</code></pre>
+
+<p>Warps are <strong>not</strong> part of the CUDA programming model — they are a performance-relevant hardware property. Some intrinsics (votes, matches, shuffles, warp reductions) make them explicit.</p>
+
+<h3>6.1 SIMD vs SIMT</h3>
+
+<div class="cols">
+<div>
+<h3>SIMD</h3>
+<p>Vector width is exposed to software. The programmer (or compiler) writes operations on vectors. Example: AVX-512 processes 16 floats at once.</p>
+</div>
+<div>
+<h3>SIMT</h3>
+<p>Instructions describe the behaviour of <em>one</em> thread. The scheduler coalesces threads executing the same instruction into a warp-wide operation. Programmers write thread code; hardware handles the parallelism.</p>
+</div>
+</div>
+
+<p>Modern GPUs use <strong>independent thread scheduling</strong>: each thread has its own program counter. This allows finer-grained interleaving, but also means <em>re-convergence after a branch is not guaranteed</em>. <code>__syncwarp()</code> can help the scheduler re-coalesce.</p>
+
+<h3>6.2 Divergence</h3>
+
+<p>When threads within a warp take different control-flow paths they <strong>diverge</strong>. Only threads performing the same operation are coalesced into a vector operation; the rest are masked and sit <em>idle</em>. Consequences:</p>
+
+<ul>
+	<li>Branching on <code>threadIdx</code> or data costs performance, especially when both paths are substantial.</li>
+	<li>Branching on <code>blockIdx</code> is free — the whole block goes the same way.</li>
+	<li>Loops with different trip counts per thread also diverge.</li>
+</ul>
+
+<p>In reduction, <code>if(threadIdx.x &lt; m)</code> diverges deliberately: half the warp idles in the last steps. That is the price of the barrier, not a bug.</p>
+
+<h2 id="coalescing">7. Coalescing</h2>
+
+<p>Global memory is accessed via <strong>32, 64 or 128-byte transactions</strong> and addresses must be aligned: the low 5, 6 or 7 bits must be zero. Each thread reads or writes 1, 2, 4, 8 or 16 bytes. For a warp to merge into one transaction, threads must access <strong>consecutive, aligned words</strong>.</p>
+
+<p>The slides' canonical example: 32 threads reading a 4-byte <code>float</code>, thread 0 at <code>0x800</code>, thread 1 at <code>0x804</code>, …, thread 31 at <code>0x87c</code>. That is 128 consecutive bytes, 128-aligned → <strong>one</strong> transaction.</p>
+
+<div class="figure">Thread:    0     1     2   ...   31
+Address: 0x800 0x804 0x808 ... 0x87C
+          └──────── 128 bytes ────────┘
+          → 1 transaction (when aligned)</div>
+
+<p>If threads are strided by <code>w</code> pixels (for example because you swapped the roles of the two axes), each thread lands in a different transaction → 32 transactions instead of 1. Effective bandwidth drops by roughly 32×.</p>
+
+<div class="note">
+	<span class="label">Images</span>
+	In an image kernel, <code>threadIdx.x</code> should run along columns (the fastest axis of row-major memory). Threads with the same <code>y</code> and consecutive <code>x</code> read consecutive addresses. If each thread owns a row and <code>threadIdx.x</code> walks rows, each access is <code>w·4</code> bytes apart → coalescing destroyed.
+</div>
+
+<h3>7.1 Local memory and register spills</h3>
+
+<p>If an array is indexed dynamically (e.g. <code>arr[i]</code> with runtime <code>i</code>), the compiler may place it in local memory. Local memory lives in device memory, so access is far slower than registers. This is why a "clean-looking" kernel can still be slow: too many live variables → registers spill → local memory.</p>
+
+<h2 id="float">8. Non-associative floating point</h2>
+
+<p>Floating-point addition is <strong>commutative but not associative</strong>, because every intermediate result is rounded to the nearest representable value:</p>
+
+<span class="math">(a + b) + c ≠ a + (b + c)</span>
+
+<p>Numeric example in <code>float</code>: <code>(1e20 + (−1e20)) + 1 = 1</code>, but <code>1e20 + (−1e20 + 1) = 0</code>. Same numbers, different order, different result.</p>
+
+<p>So why is parallel reduction allowed? Because the error of <strong>pairwise summation</strong> (a tree) is <code>O(ε log n)</code>, while serial summation is <code>O(ε n)</code>. The tree is not only faster, it is <em>more accurate</em>. That is Higham's result cited in the slides.</p>
+
+<div class="warn">
+	<span class="label">Practical consequence</span>
+	Because addition is not associative, a parallel reduction can differ from the serial one in the last bits. For images (integers 0–255) this rarely matters; for scientific computing it does. And with atomics on floats, the order changes between runs → results are <em>not deterministic</em>.
+</div>
+
+<h2 id="conv">9. Convolution — task 1.3</h2>
+
+<p>A 3×3 convolution is a <strong>stencil</strong>: each output pixel is a weighted sum over a neighbourhood of input pixels. For a 3×3 filter, that neighbourhood is 3×3 around the pixel, centred on it.</p>
+
+<div class="figure">input around (x,y):        filter:
+(x-1,y-1) (x,y-1) (x+1,y-1)     w0 w1 w2
+(x-1,y)   (x,y)   (x+1,y)       w3 w4 w5
+(x-1,y+1) (x,y+1) (x+1,y+1)     w6 w7 w8
+
+output(x,y) = Σ input(x-1+i, y-1+j) · w[i + j·3]</div>
+
+<p>In the repo the filter is stored row-major with index <code>i + j·fw</code>, where <code>i</code> is the column and <code>j</code> the row. This is the easiest detail to get wrong: swap <code>i</code> and <code>j</code> and the filter is transposed, so the output is wrong even though it "still looks like an edge image".</p>
+
+<h3>9.1 Decisions that must match the CPU reference</h3>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Decision</th><th>CPU reference</th><th>If done differently</th></tr></thead>
+	<tbody>
+		<tr><td>Offset</td><td><code>fw/2</code>, <code>fh/2</code></td><td>centre shifts, image displaced</td></tr>
+		<tr><td>Border</td><td>clamp into <code>[0, w−1]</code>, <code>[0, h−1]</code></td><td>zero-padding gives different edge values</td></tr>
+		<tr><td>Tap order</td><td><code>i + j·fw</code></td><td>filter transposed</td></tr>
+		<tr><td>Rounding</td><td><code>+0.5f</code> then cast to <code>unsigned char</code></td><td>off by one in many pixels</td></tr>
+		<tr><td><code>use_abs_value</code></td><td><code>|rf| / 2</code></td><td>negative values clipped to 0 or brightness wrong</td></tr>
+		<tr><td>Channels</td><td>compute r, g, b separately then repack</td><td>channels mixed</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h3>9.2 The signed-integer trap</h3>
+
+<p>The source coordinate is <code>x − x_offset</code>. With <code>x = 0</code> and offset 1 the value is <strong>−1</strong>. Computed in <code>uint64</code>, <code>0 − 1</code> is not −1 but <code>18,446,744,073,709,551,615</code>. Then <code>std::max(0, ...)</code> clamps nothing, because every unsigned value is already <code>≥ 0</code>.</p>
+
+<p>The symptom is distinctive: the image is correct everywhere except <strong>one row or column at the border</strong>, or the program crashes reading an enormous address. Avoid it by doing all index arithmetic in a <strong>signed</strong> type (<code>int64_t</code>) and casting to unsigned only when forming the final address.</p>
+
+<h3>9.3 Cost and optimisation</h3>
+
+<p>Naive: each output reads 9 pixels × 3 channels = 27 loads. Over 12,192,768 pixels that is ~329 million loads — mostly redundant, since neighbouring pixels share their 3×3 neighbourhoods. L1/L2 absorb some, but the traffic is still wasteful.</p>
+
+<p>The standard optimisation: each block loads a <strong>tile plus halo</strong> into shared memory. For a 32×32 tile and a 3×3 filter you need 34×34 pixels. Global reads drop from 9 per pixel to about 1.13 per pixel. In exchange you manage the halo and a barrier.</p>
+
+<div class="figure">tile 32×32 + 1-pixel halo on each side = 34×34
+┌──────────────────────────┐
+│ ░░░░░░░░░░░░░░░░░░░░░░░░ │ ← halo
+│ ░ ┌──────────────────┐ ░ │
+│ ░ │  tile 32×32      │ ░ │
+│ ░ └──────────────────┘ ░ │
+│ ░░░░░░░░░░░░░░░░░░░░░░░░ │
+└──────────────────────────┘
+shared: 34·34·4 B ≈ 4.5 KB</div>
+
+<p>Task 1.3 does <strong>not</strong> require shared memory. But this is the place to see why lecture 03 teaches shared memory before convolution: a stencil is the most natural application of tile + halo.</p>
+
+<h2 id="exercises">10. Exercises</h2>
+
+<h3>10.1 Paper</h3>
+
+<div class="exercise">
+	<span class="label">Exercise 3.1 — Reduction by hand</span>
+	<p>Given <code>[3, 1, 4, 1, 5, 9, 2, 6]</code> in shared memory with 8 threads, write the shared-memory state after each step of the tree. How many steps and how many barriers?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>Step 1 (<code>m = 4</code>): <code>[3+5, 1+9, 4+2, 1+6, 5, 9, 2, 6] = [8, 10, 6, 7, 5, 9, 2, 6]</code>.</p>
+			<p>Step 2 (<code>m = 2</code>): <code>[8+6, 10+7, …] = [14, 17, 6, 7, …]</code>.</p>
+			<p>Step 3 (<code>m = 1</code>): <code>[14+17, …] = [31, …]</code>. Total 31.</p>
+			<p>3 steps = <code>log2(8)</code>. One barrier per step plus one after loading → 4 barriers.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 3.2 — Deadlock</span>
+	<p>Explain precisely what happens if, inside the reduction loop, you write <code>if(threadIdx.x &gt;= m) break;</code> instead of <code>if(threadIdx.x &lt; m) { ... }</code>.</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>Threads with <code>threadIdx.x ≥ m</code> exit the loop and never reach the later <code>__syncthreads()</code>. The remaining threads wait at the barrier. Since a barrier requires <em>all</em> threads of the block, they wait forever → deadlock (or undefined behaviour on hardware).</p>
+			<p>Correct form: every thread executes the whole loop; only the <em>body</em> is guarded.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 3.3 — Coalescing</span>
+	<p>A warp of 32 threads each reads one consecutive <code>uint32</code>, starting at an address divisible by 128. How many transactions? And if each thread reads with a stride of 32 elements?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>Case 1: 32 × 4 B = 128 consecutive bytes, aligned → <strong>1</strong> transaction.</p>
+			<p>Case 2: stride <code>32·4 = 128 B</code> → 32 addresses in 32 different 128-byte segments → up to <strong>32</strong> transactions. Effective bandwidth falls ~32×.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 3.4 — Shared memory for a tile</span>
+	<p>How much shared memory does a 32×32 <code>uint32</code> tile need? And with a 1-pixel halo for a 3×3 filter? Does it fit?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>32·32·4 = 4,096 B = 4 KB. With halo: 34·34·4 = 4,624 B ≈ 4.5 KB. Comfortably within budget — an SM typically has tens to hundreds of KB, shared among resident blocks.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 3.5 — Unsigned underflow</span>
+	<p>Evaluate <code>0ull - 1</code> in C++. Why does <code>std::max(0ull, 0ull - 1)</code> fail to clamp to 0?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p><code>0ull - 1 = 18,446,744,073,709,551,615</code> (2⁶⁴−1) through underflow. Every unsigned value is <code>≥ 0</code>, so <code>std::max(0ull, x)</code> always returns <code>x</code> — the clamp is a no-op. Hence: do indices in <code>int64_t</code>.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 3.6 — Floating point</span>
+	<p>Demonstrate with an example that <code>float</code> addition is not associative. What does that imply for parallel reduction?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p><code>(1e20f + -1e20f) + 1.0f = 1.0f</code>, but <code>1e20f + (-1e20f + 1.0f) = 0.0f</code>, because <code>-1e20f + 1.0f</code> is still <code>-1e20f</code> — 1 is below the representable precision at that magnitude.</p>
+			<p>A parallel reduction reorders additions, so results can differ from the serial version in the final bits. In exchange the error bound improves from <code>O(εn)</code> to <code>O(ε log n)</code>.</p>
+		</div>
+	</details>
+</div>
+
+<h3>10.2 Code exercise — task 1.3 convolution</h3>
+
+<div class="exercise">
+	<span class="label">Task 1.3 — Convolution</span>
+	<p class="where">src/filtering.cu:48</p>
+	<p>Before writing, be able to answer these five:</p>
+	<ol>
+		<li>Which pixel does each thread own? Is the given launch 2D or 1D, and is the block 32×32?</li>
+		<li>For a 3×3 filter, what is the offset? What is the smallest possible source coordinate, and which type can hold it?</li>
+		<li>The filter is stored row-major with index <code>i + j·fw</code>. In your loop, which variable is the column and which is the row?</li>
+		<li>Is the border handled by clamping or zero-padding? What does the CPU reference at <code>filtering.cpp:46-47</code> do?</li>
+		<li>When <code>use_abs_value</code> is set, what is the formula? After dividing by 2 can the value exceed 255, and what happens on the cast to <code>unsigned char</code>?</li>
+	</ol>
+	<details>
+		<summary>How to read the result if it looks wrong</summary>
+		<div class="body">
+			<p>Compare <code>out/cornell_cpu_filtered_h.ppm</code> with <code>out/cornell_gpu_filtered_h.ppm</code>. If the images match except at the border → border handling. If the pattern looks transposed → <code>i</code>/<code>j</code> swapped. If it is much darker → missing <code>abs</code> or missing the divide by 2. If it is blown out → missing 255 clamp or wrong accumulation.</p>
+		</div>
+	</details>
+</div>
+
+<h3>10.3 Cluster verification</h3>
+
+<div class="exercise">
+	<span class="label">Measure and compare</span>
+	<p>Run the job, then compare each CPU/GPU pair with <code>cmp</code>. Then temporarily remove <code>__syncthreads()</code> (if you use shared memory) to observe the result <em>changing between runs</em> — the most convincing demonstration of a race. Restore it afterwards.</p>
+</div>
+
+<h2 id="quiz">11. Quick check</h2>
+
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Question 1. Who may access a block's shared memory?</p>
+	<div class="options">
+		<label><input type="radio" name="q3q1" value="a"> Every thread in the whole grid</label>
+		<label><input type="radio" name="q3q1" value="b"> Only the threads of the same block</label>
+		<label><input type="radio" name="q3q1" value="c"> Only thread zero of the same block</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Shared memory belongs to the block. Sharing across blocks must go through global memory (or cooperative groups).</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q">Question 2. Why must <code>__syncthreads()</code> sit inside the reduction loop?</p>
+	<div class="options">
+		<label><input type="radio" name="q3q2" value="a"> To increase the number of active threads</label>
+		<label><input type="radio" name="q3q2" value="b"> To reduce the number of global memory reads</label>
+		<label><input type="radio" name="q3q2" value="c"> So every thread sees the previous level's result</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Each level writes shared memory that the next level reads. Without a barrier a thread can read a stale value → race.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Question 3. 32 threads read 32 consecutive <code>uint32</code>, 128-byte aligned. How many transactions?</p>
+	<div class="options">
+		<label><input type="radio" name="q3q3" value="a"> Exactly one single transaction</label>
+		<label><input type="radio" name="q3q3" value="b"> Exactly four separate transactions</label>
+		<label><input type="radio" name="q3q3" value="c"> Thirty-two separate transactions</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>32 × 4 B = 128 consecutive bytes, correctly aligned → merged into one 128-byte transaction.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Question 4. Which properties does <code>float</code> addition have?</p>
+	<div class="options">
+		<label><input type="radio" name="q3q4" value="a"> Associative but not commutative</label>
+		<label><input type="radio" name="q3q4" value="b"> Commutative but not associative</label>
+		<label><input type="radio" name="q3q4" value="c"> Associative and commutative both</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Swapping operands does not change the result, but regrouping does, because each intermediate is rounded.</div>
+</div>
+
+<h2>12. Further reading</h2>
+
+<ul>
+	<li><strong>Primary source:</strong> <a href="../../slides/03-Programming_Massively_Parallel_Processors-Memory_Spaces_and_Synchronization.pdf">Lecture 03 slides</a>, pages 13–35.</li>
+	<li><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#shared-memory">CUDA Guide — Shared Memory</a> and <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#device-memory-accesses">Device Memory Accesses</a>.</li>
+	<li><a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/#coalesced-access-to-global-memory">Best Practices — Coalesced Access</a>.</li>
+	<li><a href="../lessons/0004-shared-memory-and-reduction.html">Lesson 0004 — Shared memory &amp; reduction</a></li>
+	<li><a href="../lessons/0005-warps-divergence-coalescing.html">Lesson 0005 — Warps, divergence, coalescing</a></li>
+	<li><a href="../reference/memory-sync.html">Reference — Memory &amp; synchronization</a></li>
+</ul>
+
+<div class="progress-item">
+	<label><input type="checkbox" data-progress="l3"> Lecture 03 complete</label>
+</div>
+
+<footer>
+	<p>If anything is unclear, ask the agent. Next: <a href="04-synchronization-across-blocks.html">04 — Synchronization Across Blocks</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>

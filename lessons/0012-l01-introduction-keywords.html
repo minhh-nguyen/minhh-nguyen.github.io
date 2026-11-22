@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0012 — Lecture 01 in keywords</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lessons / 0012 · <a href="../../slides/01-Programming_Massively_Parallel_Processors-Introduction.pdf">slides</a> · <a href="../lectures/01-introduction.html">lecture hub</a>
+</nav>
+
+<h1>Lecture 01 — why massively parallel, in 20 keywords</h1>
+<p class="lede">Learn the keywords, then use them to argue — with numbers — why we program GPUs and why a CUDA core is not a CPU core.</p>
+
+<div class="win">
+	<span class="label">Your win today · about 25–30 minutes</span>
+	You can define all 20 keywords in one sentence each, compute an Amdahl bound, explain the power wall from <code>P ~ C·V²·f</code>, and answer the two show-of-hands questions of lecture 01 ("are CUDA cores comparable to CPU cores?", "are CPUs and GPUs converging?") the way the lecturer did.
+</div>
+
+<p>Every keyword below follows the same pattern: <strong>term → one-line definition → why it matters → slide</strong>. Read a card, then try to say it back before moving on. Citations like <span class="cite">L03 p.18</span> are the page of the PDF in <code>slides/</code>.</p>
+
+<ul class="kw-strip">
+<li><a href="#k-moore">Moore's law</a></li><li><a href="#k-clock">clock-rate stagnation</a></li><li><a href="#k-power">dynamic power</a></li><li><a href="#k-amdahl">Amdahl's law</a></li><li><a href="#k-pgrows">p grows with problem size</a></li><li><a href="#k-green">Green500 / flop/s per watt</a></li><li><a href="#k-latency">latency-oriented design</a></li><li><a href="#k-ooo">branch prediction · superscalar · out-of-order</a></li><li><a href="#k-simd">SIMD</a></li><li><a href="#k-smt">simultaneous multithreading</a></li><li><a href="#k-throughput">throughput-oriented design</a></li><li><a href="#k-bandwidth">memory bandwidth / bus width</a></li><li><a href="#k-coproc">coprocessor (host / device)</a></li><li><a href="#k-manycore">manycore processor / MPP</a></li><li><a href="#k-notgpu">MPP ≠ GPU</a></li><li><a href="#k-sm">SM vs "CUDA core"</a></li><li><a href="#k-special">specialisation, not convergence</a></li><li><a href="#k-embedded">HPC to embedded</a></li><li><a href="#k-raii">RAII</a></li><li><a href="#k-rule5">rule of zero / rule of five</a></li>
+</ul>
+
+<h2>1 · Why parallelism at all</h2>
+<dl class="kw">
+<div id="k-moore"><dt>Moore's law <span class="alt">observation, not a law</span></dt>
+<dd>Transistor count per chip doubles roughly every two years — still valid today, though an end to transistor scaling is expected soon. <span class="cite">L01 p.22</span>
+<span class="so">More transistors no longer mean a faster single core; they must be spent on parallel hardware.</span></dd></div>
+<div id="k-clock"><dt>clock-rate stagnation <span class="alt">since ~2003</span></dt>
+<dd>Clock rates grew exponentially until about 2003, then stalled because of power limits. <span class="cite">L01 p.22</span>
+<span class="so">The "free" speedup from waiting for a faster CPU ended; parallelism is the only way left to compensate.</span></dd></div>
+<div id="k-power"><dt>dynamic power <span class="alt">P ~ C · V² · f</span></dt>
+<dd>Dynamic power grows with gate capacitance <code>C</code>, voltage squared <code>V²</code>, and frequency <code>f</code>; a higher <code>f</code> needs a higher <code>V</code> to reach the gate threshold faster. <span class="cite">L01 pp.23–24</span>
+<span class="so">So power rises super-linearly with frequency (the "power wall"), while power grows only linearly with the number of cores.</span></dd></div>
+<div id="k-amdahl"><dt>Amdahl's law <span class="alt">S = 1 / ((1−p) + p/N)</span></dt>
+<dd>Speedup <code>S</code> on <code>N</code> processors when a fraction <code>p</code> of the work is parallel; the serial part <code>1−p</code> caps <code>S</code> at <code>1/(1−p)</code>. <span class="cite">L01 p.24</span>
+<span class="so">Many cores only pay off with almost perfectly parallel code: massively parallel processors require massively parallel algorithms.</span></dd></div>
+<div id="k-pgrows"><dt>p grows with problem size</dt>
+<dd>In many real-world problems the parallel fraction <code>p</code> increases as the problem gets larger. <span class="cite">L01 p.25</span>
+<span class="so">This is why Amdahl's cap is less scary for big simulations and images than for small inputs.</span></dd></div>
+<div id="k-green"><dt>Green500 / flop/s per watt</dt>
+<dd>The Green500 ranks the 500 fastest public HPC systems by energy efficiency; all of the June-2025 top 10 use GPU accelerators. <span class="cite">L01 p.25</span>
+<span class="so">Energy is a major HPC cost: GPUs are not only faster but more efficient — MPPs are essential for HPC and green computing.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Quiz 1. Doubling the clock of a CPU core would roughly do what to its dynamic power?</p>
+	<div class="options">
+		<label><input type="radio" name="k0012q1" value="a"> Roughly double it, since power is linear in f</label>
+		<label><input type="radio" name="k0012q1" value="b"> Increase it by much more than a factor of two</label>
+		<label><input type="radio" name="k0012q1" value="c"> Leave it the same, since only voltage matters</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Raising <code>f</code> forces raising <code>V</code>, and <code>V</code> enters squared → super-linear growth <span class="cite">L01 p.23</span>.</div>
+</div>
+<h2>2 · Two design philosophies</h2>
+<dl class="kw">
+<div id="k-latency"><dt>latency-oriented design <span class="alt">CPU</span></dt>
+<dd>Hardware built to finish one instruction stream as fast as possible: low-latency ALUs/FPUs, large last-level caches, sophisticated control. <span class="cite">L01 p.29</span>
+<span class="so">That control logic and cache cost chip area and power that a GPU spends on arithmetic units instead.</span></dd></div>
+<div id="k-ooo"><dt>branch prediction · superscalar · out-of-order</dt>
+<dd>CPU tricks that keep one thread busy: guess branch outcomes, issue several instructions per cycle, and execute them in a different order than written. <span class="cite">L01 pp.29, 32</span>
+<span class="so">GPUs have limited or no branch prediction and no out-of-order execution — they hide latency with many threads instead.</span></dd></div>
+<div id="k-simd"><dt>SIMD <span class="alt">single instruction, multiple data</span></dt>
+<dd>Vector instructions that apply one operation to several data elements at once (e.g. AVX on CPUs); the vector width is visible to software. <span class="cite">L01 p.30; L03 p.28</span>
+<span class="so">Modern CPUs are parallel too (multicore + SIMD + SMT); GPUs push the idea much further with SIMT.</span></dd></div>
+<div id="k-smt"><dt>simultaneous multithreading <span class="alt">SMT</span></dt>
+<dd>A core runs several hardware threads at once, switching between them to hide memory latency and use units more efficiently. <span class="cite">L01 p.30</span>
+<span class="so">The same latency-hiding idea, taken to the extreme, is how a GPU SM keeps thousands of threads in flight.</span></dd></div>
+<div id="k-throughput"><dt>throughput-oriented design <span class="alt">MPP / GPU</span></dt>
+<dd>Hardware built to maximise total work per second: many simple FP units, wide memory buses, few cache levels plus programmable on-chip memory, very wide SIMD/SIMT units. <span class="cite">L01 p.31</span>
+<span class="so">Individual threads are slow, but the aggregate is huge — the reason the programming model is about millions of threads.</span></dd></div>
+<div id="k-bandwidth"><dt>memory bandwidth / bus width</dt>
+<dd>B300: 2 × 4096-bit bus, 2 × 4.1 TB/s. Xeon 6990E+: 768-bit bus, 768 GB/s. <span class="cite">L01 p.31</span>
+<span class="so">About 10× more bandwidth on the GPU — most kernels are limited by memory traffic, so this number usually decides performance.</span></dd></div>
+<div id="k-coproc"><dt>coprocessor (host / device)</dt>
+<dd>A GPU usually cannot run the OS or do I/O; it needs a CPU (host) that sends it work. Exception: Intel Xeon Phi KNL. <span class="cite">L01 p.32</span>
+<span class="so">Every CUDA program is host code plus device kernels, with data moved between them (lecture 02–03).</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q">Quiz 2. Which feature belongs to a throughput-oriented processor?</p>
+	<div class="options">
+		<label><input type="radio" name="k0012q2" value="a"> Out-of-order execution with deep branch prediction</label>
+		<label><input type="radio" name="k0012q2" value="b"> Very large last-level caches for one fast thread</label>
+		<label><input type="radio" name="k0012q2" value="c"> Wide memory buses plus programmable on-chip memory</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Throughput design: wide buses, fewer caches, programmable on-chip (shared) memory, simple control <span class="cite">L01 pp.31–32</span>.</div>
+</div>
+<h2>3 · Counting cores honestly</h2>
+<dl class="kw">
+<div id="k-manycore"><dt>manycore processor / MPP</dt>
+<dd>Another name for a massively parallel processor: lower clocks (~1.2 GHz base, &lt; 4 GHz boost) and many simple cores. <span class="cite">L01 p.32</span>
+<span class="so">"MPP" is the course's umbrella term — not a synonym for GPU.</span></dd></div>
+<div id="k-notgpu"><dt>MPP ≠ GPU</dt>
+<dd>GPUs are the most important MPPs because they are everywhere, but others exist: Xeon Phi (discontinued), PEZY-SCx, Sunway SW26010P, Cerebras WSE-3. <span class="cite">L01 p.33</span>
+<span class="so">Exam knowledge question: "Are all massively parallel processors GPUs?" — no.</span></dd></div>
+<div id="k-sm"><dt>SM vs "CUDA core" <span class="alt">SM ≈ CPU core</span></dt>
+<dd>A "CUDA core" is roughly one FP32/INT32 arithmetic unit; the streaming multiprocessor (SM) is the self-contained compute engine. Blackwell Ultra: 160 SMs × 128 CUDA cores. <span class="cite">L01 p.34</span>
+<span class="so">18,944 "CUDA cores" are not comparable to 96–288 CPU cores; compare SMs to CPU cores instead.</span></dd></div>
+<div id="k-special"><dt>specialisation, not convergence</dt>
+<dd>CPUs and GPUs are not converging: power limits apply to both, so latency vs throughput specialisation stays, and SoCs combine heterogeneous processors. <span class="cite">L01 p.35</span>
+<span class="so">MPP programming stays relevant — the lecture's closing argument.</span></dd></div>
+<div id="k-embedded"><dt>HPC to embedded</dt>
+<dd>Programmable GPUs are in HPC, gaming PCs, consoles, phones and embedded boards (e.g. Jetson Nano). <span class="cite">L01 p.26</span>
+<span class="so">MPP skills apply in every domain of computing, not only supercomputers.</span></dd></div>
+</dl>
+<h2>4 · C++ habits the course expects</h2>
+<dl class="kw">
+<div id="k-raii"><dt>RAII <span class="alt">resource acquisition is initialization</span></dt>
+<dd>Tie every resource (memory, streams, events, locks) to an object's lifetime: acquire in the constructor, release in the destructor. Avoid paired functions like <code>malloc/free</code>, <code>cudaMalloc/cudaFree</code>. <span class="cite">L01 p.20; L02 pp.23–25</span>
+<span class="so">The exercise's <code>cuda_ptr</code> = <code>std::unique_ptr</code> with a <code>cudaFree</code> deleter — no leaks, even on exceptions.</span></dd></div>
+<div id="k-rule5"><dt>rule of zero / rule of five</dt>
+<dd>If you define one of destructor, copy/move constructor, copy/move assignment, define (or delete) all five; better, define none and compose standard types. One resource per class. <span class="cite">L01 p.20</span>
+<span class="so">Prevents double frees and leaks when RAII wrappers are copied by accident.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Quiz 3. Why does the course prefer <code>std::unique_ptr</code> over <code>std::shared_ptr</code> for GPU buffers?</p>
+	<div class="options">
+		<label><input type="radio" name="k0012q3" value="a"> Shared ownership is to be avoided where possible</label>
+		<label><input type="radio" name="k0012q3" value="b"> unique_ptr frees memory faster on the device side</label>
+		<label><input type="radio" name="k0012q3" value="c"> shared_ptr cannot hold pointers from cudaMalloc</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Lecture 01's C++ tips: avoid shared ownership; one owner, one resource <span class="cite">L01 p.20</span>.</div>
+</div>
+
+<h2>5 · Keyword recall drill</h2>
+<p>Cover the page. For each keyword, say a one-sentence definition <em>and</em> why it matters, then open it to check. If you miss one, click it in the strip at the top and re-read only that card. Then do the shuffled <a href="0009-interleaved-review.html">review deck</a>, which mixes keywords from all lectures.</p>
+<div class="kw-recall">
+<details><summary>Moore's law</summary><div class="body">Transistor count doubles every ~2 years; still holds; transistors go into parallel units, not speed.</div></details>
+<details><summary>clock-rate stagnation</summary><div class="body">Clocks stopped rising ~2003 because of power → parallelism instead.</div></details>
+<details><summary>dynamic power</summary><div class="body">P ~ C·V²·f; raising f forces raising V → super-linear power; cores scale power linearly.</div></details>
+<details><summary>Amdahl's law</summary><div class="body">S = 1/((1−p)+p/N); max 1/(1−p); MPPs need massively parallel algorithms.</div></details>
+<details><summary>p grows with problem size</summary><div class="body">Parallel fraction p increases with problem size → large problems scale better.</div></details>
+<details><summary>Green500 / flop/s per watt</summary><div class="body">Ranks HPC by flop/s per W; all top 10 use GPUs → MPPs are energy-efficient.</div></details>
+<details><summary>latency-oriented design</summary><div class="body">CPU style: low-latency units, big caches, complex control; costs area and power.</div></details>
+<details><summary>branch prediction · superscalar · out-of-order</summary><div class="body">CPU single-thread tricks; GPUs drop them and use many threads to hide latency.</div></details>
+<details><summary>SIMD</summary><div class="body">One instruction on a vector of data; width exposed to software.</div></details>
+<details><summary>simultaneous multithreading</summary><div class="body">Several hardware threads per core to hide latency.</div></details>
+<details><summary>throughput-oriented design</summary><div class="body">Many simple units, wide buses, programmable on-chip memory → maximum aggregate throughput.</div></details>
+<details><summary>memory bandwidth / bus width</summary><div class="body">GPU ~8.2 TB/s vs CPU 768 GB/s via much wider buses; bandwidth usually decides speed.</div></details>
+<details><summary>coprocessor (host / device)</summary><div class="body">GPU needs a CPU for OS/I/O; host drives device.</div></details>
+<details><summary>manycore processor / MPP</summary><div class="body">MPP = many simple, lower-clocked cores.</div></details>
+<details><summary>MPP ≠ GPU</summary><div class="body">Not all MPPs are GPUs: Xeon Phi, PEZY, Sunway, Cerebras.</div></details>
+<details><summary>SM vs "CUDA core"</summary><div class="body">CUDA core ≈ one ALU; SM ≈ CPU core (160 SMs × 128).</div></details>
+<details><summary>specialisation, not convergence</summary><div class="body">Power limits force specialisation; heterogeneous SoCs; no convergence.</div></details>
+<details><summary>HPC to embedded</summary><div class="body">GPUs from supercomputers to phones and embedded boards.</div></details>
+<details><summary>RAII</summary><div class="body">Constructor acquires, destructor releases; no paired calls; unique_ptr + deleter.</div></details>
+<details><summary>rule of zero / rule of five</summary><div class="body">Define all five special functions or none; one resource per class.</div></details>
+</div>
+
+<h2>6 · Exam-style questions (written)</h2>
+<p>The exam is written: half simple knowledge questions on these keywords, half applied questions <span class="cite">L02 p.8</span>. Write full sentences, using the keywords, then bring your answers to the chat — the agent grades them like an examiner.</p>
+<ol class="examq">
+<li><strong>Explain.</strong> Moore's law still holds, yet single-thread performance stopped growing quickly around 2003. Use <code>P ~ C·V²·f</code> to explain why, and what hardware designers did instead <span class="cite">L01 pp.22–24</span>.</li>
+<li><strong>Compute.</strong> A program is 95 % parallel. What is its maximum speedup on 1,000 cores, and in the limit of infinitely many cores? What does that imply for algorithm design on an MPP <span class="cite">L01 p.24</span>?</li>
+<li><strong>Compare.</strong> List three features of a latency-oriented CPU and three of a throughput-oriented GPU, and for each GPU feature say what the GPU gains by it <span class="cite">L01 pp.29–32</span>.</li>
+<li><strong>Argue.</strong> A vendor sells a GPU with "18,944 cores" and a CPU has 288 cores. Are these numbers comparable? What is the right comparison <span class="cite">L01 p.34</span>?</li>
+<li><strong>True/False + justify.</strong> "All massively parallel processors are GPUs." <span class="cite">L01 p.33</span></li>
+<li><strong>Explain.</strong> Why does the lecturer expect CPUs and GPUs to stay distinct rather than converge <span class="cite">L01 p.35</span>?</li>
+</ol>
+
+<h2>Read next</h2>
+<p>Primary source: Hwu, Kirk &amp; El Hajj, <em>Programming Massively Parallel Processors</em>, chapter 1 (recommended on <span class="cite">L03 p.6</span>). Deeper explanations with worked numbers: <a href="../lectures/01-introduction.html">Lecture 01 hub</a>. Exam checklist: <a href="../reference/slide-checklist.html#l01">slide checklist, lecture 01</a>.</p>
+
+<div class="progress-item">
+	<label><input type="checkbox" data-progress="lesson-0012"> Lesson 0012 complete</label>
+</div>
+
+<footer>
+	<p>Something unclear? Ask in chat — say <em>"I don't get X"</em> and the agent explains it again step by step, starting from what X builds on (in Vietnamese first if you ask, then in English). Say <em>"quiz me on lecture NN"</em> for a Socratic drill. Next: <a href="0013-l02-programming-model-keywords.html">0013 · Lecture 02 in keywords</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>

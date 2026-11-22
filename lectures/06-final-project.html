@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 06 — Final Project Topics</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lectures / 06
+</nav>
+
+<h1>Lecture 06 — Final Project Topics</h1>
+<p class="lede">From 1D exercises to the final project: implicit geometry, marching cubes, and how to turn a geometry problem into a parallel pipeline.</p>
+
+<div class="win">
+	<span class="label">After this lecture</span>
+	You have a skills checklist for the final project, and you can design a parallel pipeline for a new geometry problem yourself — not by copying Exercise 1, but by analysing the data structure and the stages.
+</div>
+
+<div class="toc">
+	<span class="label">On this page</span>
+	<ol>
+		<li><a href="#goals">Learning goals</a></li>
+		<li><a href="#project">The assignment</a></li>
+		<li><a href="#implicit">Implicit geometry</a></li>
+		<li><a href="#marching">Marching cubes</a></li>
+		<li><a href="#discretize">Discretise and refine</a></li>
+		<li><a href="#pipeline">Designing a parallel pipeline</a></li>
+		<li><a href="#metrics">What to report</a></li>
+		<li><a href="#exercises">Exercises</a></li>
+		<li><a href="#quiz">Quick check</a></li>
+	</ol>
+</div>
+
+<h2 id="goals">1. Learning goals</h2>
+
+<p>Three goals: understand the final project assignment, know how to turn a geometry problem into a parallel pipeline, and know how to present results.</p>
+
+<div class="note">
+	<span class="label">What changes compared with the exercises</span>
+	The final project has no ground truth. There is no CPU reference to compare against, no <code>cmp</code>. That shifts the requirements: you must define correctness yourself, argue it, and measure it.
+</div>
+
+<h2 id="project">2. The assignment</h2>
+
+<p>Topic: <strong>GPU-accelerated implicit complexes</strong>. Four parts:</p>
+
+<ol class="steps">
+	<li>Read the paper: <a href="https://dl.acm.org/doi/abs/10.1145/3658215">Adaptive grid generation for discretizing implicit complexes</a>.</li>
+	<li>Implement the GPU data structures.</li>
+	<li>Implement proxy construction.</li>
+	<li>Implement GPU-parallel refinement.</li>
+</ol>
+
+<p>The slides stress that you need a genuinely parallel pipeline; a literal transcription of the paper is not required.</p>
+
+<div class="note">
+	<span class="label">Bonus conditions</span>
+	Up to ⅔ of a grade, e.g. 1.7 → 1.0 or 2.3 → 1.7. <strong>The exam must be passed</strong> for the bonus to apply. So the written/oral part still matters, not only the code.
+</div>
+
+<h2 id="implicit">3. Implicit geometry</h2>
+
+<p>Not every shape has an explicit equation <code>y = f(x, z)</code>. Some are defined by an <strong>implicit function</strong> <code>f(x, y, z)</code> (or a field). The surface is where <code>f = 0</code>.</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Representation</th><th>Meaning</th><th>Property</th></tr></thead>
+	<tbody>
+		<tr><td>Explicit surface</td><td>Equation known in closed form</td><td>Easy to draw, easy to compute normals</td></tr>
+		<tr><td>Implicit representation</td><td>Only the function is known; surface is <code>f = 0</code></td><td>Shape unknown in advance; must be searched for</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>Given <code>f: ℝ³ → ℝ</code>, the surface <code>S = { p : f(p) = 0 }</code> is an <strong>implicit complex</strong>. To extract it you <em>search</em>: partition space into cells and test whether the sign of <code>f</code> changes within a cell. A sign change means the surface passes through it.</p>
+
+<h2 id="marching">4. Marching cubes</h2>
+
+<p>Marching cubes is the classic surface extraction algorithm for implicit functions. Partition space into small cells, evaluate the function at the cell's vertices; if one vertex is positive and another negative, the surface crosses that cell. From the crossing pattern, emit triangles.</p>
+
+<p>The important framing in the slides: marching cubes produces a <strong>complex</strong> — vertices, edges, faces — not a fixed triangle mesh. "Adaptive methods" therefore means <em>refining</em> the grid, not changing the algorithm.</p>
+
+<div class="note">
+	<span class="label">Why this needs a GPU</span>
+	Marching cubes on a CPU is a branch-heavy algorithm: a cell can have 0–8 crossing edges, each with a different output structure. Branching hurts vectorisation and occupancy. A GPU approach processes tiles: each tile is an independent part of the grid, so tiling yields natural parallelism.
+</div>
+
+<h2 id="discretize">5. Discretise and refine</h2>
+
+<p>The pipeline:</p>
+
+<ol class="steps">
+	<li><strong>Discretise</strong> — partition space into cells.</li>
+	<li><strong>Extract</strong> — per cell, evaluate the implicit function to build a proxy.</li>
+	<li><strong>Refine</strong> — subdivide cells, repeat.</li>
+</ol>
+
+<p>The subtlety: refinement can be <strong>uniform</strong> (subdivide everything) or <strong>adaptive</strong> (subdivide only cells whose error is large). Adaptive refinement is the goal of the paper the assignment asks you to read.</p>
+
+<h3>5.1 From Exercise 1 to the final project</h3>
+
+<p>Exercise 1 and the final project share the same vocabulary:</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Concept</th><th>In Exercise 1</th><th>In the final project</th></tr></thead>
+	<tbody>
+		<tr><td>Map</td><td>Grayscale: each pixel becomes a new value</td><td>Each cell becomes a proxy structure</td></tr>
+		<tr><td>Stencil</td><td>3×3 convolution</td><td>Extracting edges/contacts within a complex</td></tr>
+		<tr><td>Reduction</td><td>Histogram: summing bins</td><td>Collapsing the complex into the list of faces to draw</td></tr>
+		<tr><td>Scan</td><td>—</td><td>Partitioning or prioritising refinement work</td></tr>
+		<tr><td>Tile + shared</td><td>32×32 convolution tile</td><td>Grid tiles processed independently</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>This table is worth memorising: the final project is not a new problem, it is the <strong>same toolbox</strong> applied to different data.</p>
+
+<h2 id="pipeline">6. Designing a parallel pipeline</h2>
+
+<p>A generic pipeline:</p>
+
+<ol class="steps">
+	<li><strong>Load</strong> — read the input (an image, or an implicit field).</li>
+	<li><strong>Map</strong> — turn each cell into a proxy structure.</li>
+	<li><strong>Extract</strong> — build the complex from the proxies.</li>
+	<li><strong>Refine</strong> — subdivide and repeat.</li>
+	<li><strong>Output</strong> — write results.</li>
+</ol>
+
+<p>Design questions, in order:</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Question</th><th>Answer</th></tr></thead>
+	<tbody>
+		<tr><td>What is the independent unit?</td><td>Grid cells (tiles). Tiles are independent → one block per tile.</td></tr>
+		<tr><td>Where does data live?</td><td>Global memory, or shared if the tile is small and reused.</td></tr>
+		<tr><td>Where is synchronisation needed?</td><td>Wherever tile A needs tile B's result. If nowhere, none.</td></tr>
+		<tr><td>How much memory is used?</td><td>Shared for tiles, global for bulk data. Measure occupancy.</td></tr>
+		<tr><td>What is the access pattern?</td><td>Coalesced, no bank conflicts.</td></tr>
+		<tr><td>How many atomics?</td><td>Only where many threads write the same address. Avoid elsewhere.</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h3>6.1 Marching cubes and parallelism</h3>
+
+<p>A simple design:</p>
+
+<ol class="steps">
+	<li>Split the grid into tiles; one block per tile.</li>
+	<li>Inside a block, each thread handles part of the tile and builds local proxies.</li>
+	<li>Write results to global memory (or shared, if the tile is small).</li>
+	<li>Combine the parts, or return them per tile.</li>
+</ol>
+
+<p>Situation to avoid: <strong>overlapping tiles</strong> (a cell belonging to several tiles) unless you can detect it. Overlap duplicates work, and without a barrier it introduces races.</p>
+
+<h2 id="metrics">7. What to report</h2>
+
+<p>The slides require reporting on two axes:</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Axis</th><th>Content</th></tr></thead>
+	<tbody>
+		<tr><td>Memory use</td><td>Peak and final — how much, where, when the peak occurs.</td></tr>
+		<tr><td>Runtime</td><td>Time for various inputs.</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>Do not present the <strong>topic</strong> itself (several groups share topics). Present <strong>challenges and results</strong>, e.g. performance metrics.</p>
+
+<h3>7.1 How to measure</h3>
+
+<ul>
+	<li>Time: <code>time</code>, or profile with Nsight / NVTX ranges.</li>
+	<li>Memory: <code>nvidia-smi --query-gpu=memory.used</code>, or <code>cudaMemGetInfo</code> inside the program.</li>
+	<li>Deeper: occupancy, achieved bandwidth, and per-kernel time from Nsight Compute.</li>
+</ul>
+
+<div class="note">
+	<span class="label">Advice</span>
+	Measure on the cluster. The local machine has no CUDA, so CUDA timings cannot be taken there. Host-side timing with <code>time</code> is fine, but anything GPU-side must run on cluster nodes.
+</div>
+
+<h2 id="exercises">8. Exercises</h2>
+
+<h3>8.1 Paper</h3>
+
+<div class="exercise">
+	<span class="label">Exercise 6.1 — Marching cubes cases</span>
+	<p>A 2×2×2 cell has 3 positive and 1 negative vertex (ignore the rest). How many triangles does marching cubes emit, and why?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>Each positive–negative edge pair is crossed by the surface. With 3 positive vertices around 1 negative, three such edges cross → three intersections → three triangles around that corner.</p>
+			<p>General principle: the number of emitted triangles is a function of the sign pattern, which is why the algorithm is branch-heavy.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 6.2 — Uniform vs adaptive</span>
+	<p>One cell has error 0.1 and another 0.001. Uniform refinement subdivides both twice. Adaptive subdivides only the large-error cell. Compare cell counts and work.</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>Uniform: both cells subdivide, so the cell count grows as <code>8² = 64</code> per original cell in 3D (4× per level in 2D). Adaptive: only the high-error cell grows, so the total cell count rises far less while accuracy where it matters is unchanged. That trade is what adaptive refinement buys.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 6.3 — Tiles and races</span>
+	<p>Design a pipeline: each 16×16 tile is processed by one block, results written to global memory. Is a barrier needed? An atomic? Why?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>No barrier: no tile depends on another tile's result. No atomic: each block writes to its own region. Both become necessary only if tiles overlap or share output locations.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 6.4 — Coalescing a tile read</span>
+	<p>A thread reads 16 consecutive <code>uint32</code> starting at an address divisible by 128. How many transactions? What if each thread reads one scattered <code>uint32</code>?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>16 × 4 B = 64 B, 64-aligned → one 64-byte transaction. Scattered reads → up to 16 transactions.</p>
+			<p>Note the asymmetry: per-thread wide reads are efficient, per-thread scattered reads are not.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 6.5 — Shared memory budget</span>
+	<p>How much shared memory does a 16×16 <code>uint32</code> tile need? How would threads in the block share it?</p>
+	<details>
+		<summary>Answer</summary>
+		<div class="body">
+			<p>16·16·4 = 1,024 B = 1 KB. Declare <code>__shared__</code> memory and index it by <code>threadIdx.y * 16 + threadIdx.x</code>; add <code>__syncthreads()</code> between filling and reading.</p>
+		</div>
+	</details>
+</div>
+
+<div class="exercise">
+	<span class="label">Exercise 6.6 — Design from scratch</span>
+	<p>Given an implicit field <code>f(x,y,z)</code> sampled on a 256³ grid, sketch a parallel pipeline that produces an isosurface at <code>f = 0</code>. State the unit of parallelism, the memory hierarchy, and where synchronisation is required.</p>
+	<details>
+		<summary>Model answer</summary>
+		<div class="body">
+			<p>Unit: one cell (or one tile of cells) per thread/block. Memory: the sampled field in global memory (256³ floats ≈ 64 MB), a tile + halo in shared memory. Synchronisation: only within a block after loading the tile; between stages (extract → compact) use separate kernels, since output counts are data-dependent and require a scan plus compaction.</p>
+			<p>The dead end to avoid: trying to have every thread append to a shared output list without a scan — that needs atomics and produces a nondeterministic order.</p>
+		</div>
+	</details>
+</div>
+
+<h3>8.2 Code and verification</h3>
+
+<div class="exercise">
+	<span class="label">No TODO for lecture 06</span>
+	<p>Exercise 1 does not include the final project. To practise, build a small pipeline of your own: read an image, split it into tiles, process tiles independently, write the output. Start with 16×16 tiles and a 16×16 block, then measure time and memory.</p>
+</div>
+
+<h2 id="quiz">9. Quick check</h2>
+
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Question 1. A cell has 3 positive and 1 negative vertex. How many triangles does marching cubes emit?</p>
+	<div class="options">
+		<label><input type="radio" name="q6q1" value="a"> Exactly one triangle only</label>
+		<label><input type="radio" name="q6q1" value="b"> Exactly three triangles there</label>
+		<label><input type="radio" name="q6q1" value="c"> Exactly six triangles there</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Three edges connect the negative vertex to positive ones, and each crossing edge yields one triangle.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q">Question 2. In a tile pipeline, when are atomics required?</p>
+	<div class="options">
+		<label><input type="radio" name="q6q2" value="a"> Always, for every tile write</label>
+		<label><input type="radio" name="q6q2" value="b"> Whenever tiles depend on each other</label>
+		<label><input type="radio" name="q6q2" value="c"> When threads share one output address</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Atomics protect read-modify-write on a shared address. If each thread writes its own location, no atomic is needed.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Question 3. A thread reads 16 consecutive <code>uint32</code>, 128-byte aligned. How many transactions?</p>
+	<div class="options">
+		<label><input type="radio" name="q6q3" value="a"> Exactly one transaction only</label>
+		<label><input type="radio" name="q6q3" value="b"> Exactly four separate transactions</label>
+		<label><input type="radio" name="q6q3" value="c"> Exactly sixteen separate transactions</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>64 consecutive bytes, 64-aligned → a single 64-byte transaction.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Question 4. How does adaptive refinement differ from uniform refinement?</p>
+	<div class="options">
+		<label><input type="radio" name="q6q4" value="a"> It only works on very large data sets</label>
+		<label><input type="radio" name="q6q4" value="b"> It subdivides only cells whose error is large</label>
+		<label><input type="radio" name="q6q4" value="c"> It subdivides along one axis at a time</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Adaptive refinement concentrates work where it matters, at the cost of more complex bookkeeping (and worse load balance).</div>
+</div>
+
+<h2>10. Further reading</h2>
+
+<ul>
+	<li><strong>Primary source:</strong> <a href="../../slides/06-Programming_Massively_Parallel_Processors-Final_Project_Topics.pdf">Lecture 06 slides</a>, pages 3–7.</li>
+	<li><a href="https://dl.acm.org/doi/abs/10.1145/3658215">Ju et al. — Adaptive grid generation for discretizing implicit complexes</a> — the paper the assignment requires.</li>
+	<li><a href="https://doi.org/10.1016/C2024-0-03956-2">Hwu, Kirk, El Hajj — PMPP</a> — later chapters on stencils and unstructured grids.</li>
+	<li><a href="../reference/patterns.html">Reference — Patterns</a></li>
+	<li><a href="../lectures/05-scans-sorting.html">Lecture 05 — Scans and compaction</a> (the step that makes cell lists usable)</li>
+</ul>
+
+<div class="progress-item">
+	<label><input type="checkbox" data-progress="l6"> Lecture 06 complete</label>
+</div>
+
+<footer>
+	<p>If anything is unclear, ask the agent — it is your teacher, not a code generator.</p>
+</footer>
+
+</main>
+</body>
+</html>

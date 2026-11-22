@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0016 — Lecture 05 in keywords</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lessons / 0016 · <a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">slides</a> · <a href="../lectures/05-scans-sorting.html">lecture hub</a> · prev: <a href="0015-l04-sync-across-blocks-keywords.html">0015</a>
+</nav>
+
+<h1>Lecture 05 — scans, sorting, and synopsis, in 21 keywords</h1>
+<p class="lede">Learn the keywords, then compare the two scans by work and steps, partition an array with one scan, and explain how a GPU merges sorted blocks.</p>
+
+<div class="win">
+	<span class="label">Your win today · about 35 minutes</span>
+	You can define all 21 keywords, compute work and step counts for both scans, run the slide's partition, and explain merge path and bank conflicts with the right vocabulary.
+</div>
+
+<p>Every keyword below follows the same pattern: <strong>term → one-line definition → why it matters → slide</strong>. Read a card, then try to say it back before moving on. Citations like <span class="cite">L03 p.18</span> are the page of the PDF in <code>slides/</code>.</p>
+
+<ul class="kw-strip">
+<li><a href="#k-scan">scan / prefix sum</a></li><li><a href="#k-hs">Hillis–Steele scan</a></li><li><a href="#k-workeff">work efficiency</a></li><li><a href="#k-dbuf">double buffering</a></li><li><a href="#k-blelloch">work-efficient scan</a></li><li><a href="#k-largescan">scanning large arrays</a></li><li><a href="#k-partition">partitioning</a></li><li><a href="#k-compact">stream compaction</a></li><li><a href="#k-sat">summed-area table</a></li><li><a href="#k-sortfactors">choosing a sort</a></li><li><a href="#k-stable">stable sort</a></li><li><a href="#k-radix">radix sort</a></li><li><a href="#k-asym">complexity ≠ performance</a></li><li><a href="#k-network">sorting network</a></li><li><a href="#k-bitonic">bitonic mergesort · odd-even mergesort</a></li><li><a href="#k-mergelarge">sorting large arrays by merging</a></li><li><a href="#k-mergematrix">merge matrix</a></li><li><a href="#k-mergepath">merge path</a></li><li><a href="#k-gpumerge">GPU merge path</a></li><li><a href="#k-bank">bank conflict</a></li><li><a href="#k-broadcast">broadcast · padding</a></li>
+</ul>
+
+<h2>1 · Scans</h2>
+<dl class="kw">
+<div id="k-scan"><dt>scan / prefix sum <span class="alt">inclusive · exclusive</span></dt>
+<dd>Every prefix of a sequence: inclusive <code>b[j] = a[0] ⊕ … ⊕ a[j]</code>, exclusive up to <code>a[j−1]</code> (starting with the neutral element). Serial cost <code>O(n)</code>. <span class="cite">L05 p.7</span>
+<span class="so">The exclusive scan answers "how many came before me?" — the basis of partition, compaction and sorting.</span></dd></div>
+<div id="k-hs"><dt>Hillis–Steele scan</dt>
+<dd>At step d every element adds the element d positions left, d = 1, 2, 4, …; from APL (Iverson 1962) and Hillis &amp; Steele. <span class="cite">L05 p.8</span>
+<span class="so"><code>O(log n)</code> time only if <code>p ≥ n</code>; on GPUs <code>n ≫ p</code>, so its extra work costs real time.</span></dd></div>
+<div id="k-workeff"><dt>work efficiency</dt>
+<dd>An algorithm is work-efficient if it does asymptotically no more operations than the best serial one. Hillis–Steele does <code>O(n log n)</code> instead of <code>O(n)</code>. <span class="cite">L05 pp.8, 10</span>
+<span class="so">With fewer processors than elements, total work, not step count, decides runtime.</span></dd></div>
+<div id="k-dbuf"><dt>double buffering</dt>
+<dd>Read from one array, write to another, swap each step — needed by Hillis–Steele when <code>p &lt; n</code>, because elements are read and written in the same step. <span class="cite">L05 p.8</span>
+<span class="so">Doubles the memory; the work-efficient scan avoids it by working in place.</span></dd></div>
+<div id="k-blelloch"><dt>work-efficient scan <span class="alt">up-sweep · down-sweep</span></dt>
+<dd>Up-sweep: a reduction towards the rightmost element, building a tree of partial sums. Down-sweep: set the root to the neutral element and travel back down, updating partial sums. <code>O(n)</code> work, in place. <span class="cite">L05 pp.9–10</span>
+<span class="so">The scan used in practice (CUB, Thrust); about <code>2n</code> operations in <code>2 log n</code> steps.</span></dd></div>
+<div id="k-largescan"><dt>scanning large arrays</dt>
+<dd>Scan each block, store the block sums in an auxiliary array, scan that array, then add the scanned block sums to every value of the corresponding block. <span class="cite">L05 p.11</span>
+<span class="so">Same multi-kernel structure as the two-pass reduction (launch = join).</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Quiz 1. Why can Hillis–Steele not run in place when there are fewer processors than elements?</p>
+	<div class="options">
+		<label><input type="radio" name="k0016q1" value="a"> Each step reads values it also overwrites</label>
+		<label><input type="radio" name="k0016q1" value="b"> It requires atomics on every element</label>
+		<label><input type="radio" name="k0016q1" value="c"> Its total work is only linear in n</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Element i reads i − d in the same step that i − d is updated → double buffering <span class="cite">L05 p.8</span>.</div>
+</div>
+<h2>2 · What scans are for</h2>
+<dl class="kw">
+<div id="k-partition"><dt>partitioning</dt>
+<dd>Reorder so all elements with <code>P = 0</code> come before all with <code>P = 1</code>: <code>f = exscan(¬P)</code>, <code>m = f[n−1] + ¬P[n−1]</code>, <code>t[i] = i − f[i] + m</code>, new index <code>f[i]</code> or <code>t[i]</code>, scatter. <span class="cite">L05 pp.12–13</span>
+<span class="so">One scan gives every element a unique slot — deterministic and stable, no atomics. Essential for many sorting algorithms.</span></dd></div>
+<div id="k-compact"><dt>stream compaction</dt>
+<dd>Keep only elements with <code>P = 1</code>: exclusive scan of <code>P</code> gives each kept element its output index; count = last scan value + last flag. <span class="cite">L05 pp.12, 14</span>
+<span class="so">"Discarding unwanted results" — e.g. empty cells in marching cubes.</span></dd></div>
+<div id="k-sat"><dt>summed-area table <span class="alt">SAT</span></dt>
+<dd>A 2-D inclusive scan of an image; any box sum then needs four lookups. <span class="cite">L05 p.12</span>
+<span class="so">Box filters of arbitrary size in <code>O(1)</code> per pixel.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Quiz 2. <code>P = [0, 1, 1, 0]</code>. After partitioning, at which index does <code>d1</code> land?</p>
+	<div class="options">
+		<label><input type="radio" name="k0016q2" value="a"> Index one, right after the first element</label>
+		<label><input type="radio" name="k0016q2" value="b"> Index two, the first slot of the true group</label>
+		<label><input type="radio" name="k0016q2" value="c"> Index three, the very last slot of the array</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>¬P = [1,0,0,1]</code>, <code>f = [0,1,1,1]</code>, <code>m = 2</code>; <code>t[1] = 1 − 1 + 2 = 2</code> <span class="cite">L05 p.13</span>.</div>
+</div>
+<h2>3 · Sorting</h2>
+<dl class="kw">
+<div id="k-sortfactors"><dt>choosing a sort</dt>
+<dd>The best algorithm depends on stability requirements, whether non-comparison sorting is possible, number and size of data, cache size and locality, and presortedness. Fast GPU sorts combine strategies per warp, block and grid. <span class="cite">L05 p.16</span>
+<span class="so">Exam answers that just say "O(n log n)" miss the point.</span></dd></div>
+<div id="k-stable"><dt>stable sort</dt>
+<dd>Equal keys keep their original relative order. <span class="cite">L05 p.16</span>
+<span class="so">Required e.g. for radix sort's digit passes and sort-by-key; partition via scan is stable.</span></dd></div>
+<div id="k-radix"><dt>radix sort <span class="alt">O(b·n)</span></dt>
+<dd>Non-comparison sort over the bits/digits of the key; <code>O(n)</code> for a fixed key size but a large constant, and it cannot sort by an arbitrary comparator. <span class="cite">L05 p.17</span>
+<span class="so">Asymptotics are a poor predictor of real performance.</span></dd></div>
+<div id="k-asym"><dt>complexity ≠ performance</dt>
+<dd>Quicksort: <code>O(n log n)</code> average, <code>O(n²)</code> worst, great cache locality. Bubble sort: <code>O(n²)</code>, but <code>O(n)</code> with a tiny constant on presorted data. <span class="cite">L05 p.17</span>
+<span class="so">Constant factors, locality and input shape matter as much as the big-O.</span></dd></div>
+<div id="k-network"><dt>sorting network</dt>
+<dd>Sorts a fixed number of values with a fixed, data-independent sequence of compare-and-swap operations; each stage is fully parallel. <code>O(n log² n)</code> comparisons — not work-efficient, but great within blocks. <span class="cite">L05 p.18</span>
+<span class="so">No data-dependent branches → little divergence.</span></dd></div>
+<div id="k-bitonic"><dt>bitonic mergesort · odd-even mergesort</dt>
+<dd>The two popular sorting networks (bitonic shown on the slide; Batcher's odd-even mergesort). <span class="cite">L05 p.18</span>
+<span class="so">Names to know for the knowledge half of the exam.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Quiz 3. Why are sorting networks well suited to sorting inside a block?</p>
+	<div class="options">
+		<label><input type="radio" name="k0016q3" value="a"> They are work-efficient for every input size</label>
+		<label><input type="radio" name="k0016q3" value="b"> Their comparisons are fixed and data-independent</label>
+		<label><input type="radio" name="k0016q3" value="c"> They never need any shared memory at all</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Same operations for any input → easy to parallelise, no divergence <span class="cite">L05 p.18</span>.</div>
+</div>
+<h2>4 · Merging and shared memory</h2>
+<dl class="kw">
+<div id="k-mergelarge"><dt>sorting large arrays by merging</dt>
+<dd>Sort blocks of size <code>m₀</code>, then merge pairs repeatedly (<code>m₀ → 2m₀ → 4m₀ …</code>) until one block remains. <span class="cite">L05 p.19</span>
+<span class="so">Turns the problem into: how do many threads merge two sorted arrays?</span></dd></div>
+<div id="k-mergematrix"><dt>merge matrix</dt>
+<dd>The matrix <code>M[i][j] = (a[i] ≥ b[j])</code>; its 0/1 boundary is a staircase. <span class="cite">L05 p.20</span>
+<span class="so">Merging becomes geometry: find where a path crosses a diagonal.</span></dd></div>
+<div id="k-mergepath"><dt>merge path</dt>
+<dd>The path along that boundary (vertical step = take from a, horizontal = from b). Binary search along cross-diagonals splits the output into equal segments; each thread merges its segment without conflicts. Partitioning <code>O(p log n)</code> work, merging <code>O(n)</code>, time <code>O(log n + n/p)</code>. <span class="cite">L05 p.20</span>
+<span class="so">Load-balanced parallel merging — each thread finds its start independently.</span></dd></div>
+<div id="k-gpumerge"><dt>GPU merge path <span class="alt">moving window</span></dt>
+<dd>Load k values from each input into shared memory (coalesced), find the merge path for k outputs inside shared memory, write one output per thread (coalesced), refill, repeat. <span class="cite">L05 p.21</span>
+<span class="so">Serial per-thread merging of big chunks would not coalesce; the window fixes that.</span></dd></div>
+<div id="k-bank"><dt>bank conflict</dt>
+<dd>Shared memory has 32 banks of successive 32-bit words; threads of a warp hitting the same bank at different addresses are serialised — an n-way conflict is an n× slowdown. Odd strides avoid conflicts, even strides cause them. <span class="cite">L05 p.23</span>
+<span class="so">Strided shared-memory algorithms (scan trees, transposes) need care.</span></dd></div>
+<div id="k-broadcast"><dt>broadcast · padding</dt>
+<dd>Several threads reading the <em>same</em> word: no conflict (broadcast). Padding an array (e.g. row width 33 instead of 32) turns an even stride into an odd one. <span class="cite">L05 p.23</span>
+<span class="so">The standard fix for conflicts in tiles and scan trees.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Quiz 4. A warp reads <code>s[lane * 2]</code> from shared memory (4-byte words). What happens?</p>
+	<div class="options">
+		<label><input type="radio" name="k0016q4" value="a"> No conflict, because two is a small stride</label>
+		<label><input type="radio" name="k0016q4" value="b"> A two-way bank conflict and serialisation</label>
+		<label><input type="radio" name="k0016q4" value="c"> A thirty-two-way conflict on bank zero</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Even stride 2 → lanes <code>i</code> and <code>i+16</code> share a bank → 2-way <span class="cite">L05 p.23</span>.</div>
+</div>
+
+<h2>5 · Keyword recall drill</h2>
+<p>Cover the page. For each keyword, say a one-sentence definition <em>and</em> why it matters, then open it to check. If you miss one, click it in the strip at the top and re-read only that card. Then do the shuffled <a href="0009-interleaved-review.html">review deck</a>, which mixes keywords from all lectures.</p>
+<div class="kw-recall">
+<details><summary>scan / prefix sum</summary><div class="body">All prefix sums; exclusive = sum of elements before me.</div></details>
+<details><summary>Hillis–Steele scan</summary><div class="body">Add element d to the left, doubling d; log n steps.</div></details>
+<details><summary>work efficiency</summary><div class="body">No more total operations than serial O(n); Hillis–Steele fails this.</div></details>
+<details><summary>double buffering</summary><div class="body">Separate source/destination arrays because a step reads what it overwrites.</div></details>
+<details><summary>work-efficient scan</summary><div class="body">Reduce up to the root, then sweep down; O(n), in place.</div></details>
+<details><summary>scanning large arrays</summary><div class="body">Block scans + scan of block sums + add back.</div></details>
+<details><summary>partitioning</summary><div class="body">exscan of ¬P gives false slots; i − f + m gives true slots; scatter.</div></details>
+<details><summary>stream compaction</summary><div class="body">exscan of P → output index of each kept element.</div></details>
+<details><summary>summed-area table</summary><div class="body">2-D scan → any rectangle sum from 4 lookups.</div></details>
+<details><summary>choosing a sort</summary><div class="body">Stability, keys, size, cache, presortedness; combine levels.</div></details>
+<details><summary>stable sort</summary><div class="body">Equal keys keep input order.</div></details>
+<details><summary>radix sort</summary><div class="body">Digit-wise, O(bn), big constant, no custom comparator.</div></details>
+<details><summary>complexity ≠ performance</summary><div class="body">Big-O misleads: constants, locality, presortedness.</div></details>
+<details><summary>sorting network</summary><div class="body">Fixed comparator sequence; parallel stages; n log² n; good inside blocks.</div></details>
+<details><summary>bitonic mergesort · odd-even mergesort</summary><div class="body">The two classic sorting networks (Batcher).</div></details>
+<details><summary>sorting large arrays by merging</summary><div class="body">Sort blocks, merge pairwise until one.</div></details>
+<details><summary>merge matrix</summary><div class="body">a[i] ≥ b[j] matrix; staircase boundary.</div></details>
+<details><summary>merge path</summary><div class="body">Diagonal binary search → equal output segments per thread.</div></details>
+<details><summary>GPU merge path</summary><div class="body">Shared-memory window: coalesced loads, path search, coalesced writes.</div></details>
+<details><summary>bank conflict</summary><div class="body">Same bank, different words → serialised; n-way = n× slower.</div></details>
+<details><summary>broadcast · padding</summary><div class="body">Same word = free broadcast; pad to make strides odd.</div></details>
+</div>
+
+<h2>6 · Exam-style questions (written)</h2>
+<p>The exam is written: half simple knowledge questions on these keywords, half applied questions <span class="cite">L02 p.8</span>. Write full sentences, using the keywords, then bring your answers to the chat — the agent grades them like an examiner.</p>
+<ol class="examq">
+<li><strong>Compare.</strong> For <code>n = 1024</code>, compute the number of additions and steps of Hillis–Steele and of the work-efficient scan. Which is better on a GPU, and why <span class="cite">L05 pp.8–10</span>?</li>
+<li><strong>Trace.</strong> Run the work-efficient (up-sweep/down-sweep) scan on <code>[2, 1, 3, 4]</code>, writing the array after every step <span class="cite">L05 pp.9–10</span>.</li>
+<li><strong>Apply.</strong> Partition <code>P = [1, 0, 1, 1, 0, 0]</code> with the scan-based method; give <code>f</code>, <code>m</code>, <code>t</code> and the final order <span class="cite">L05 p.13</span>.</li>
+<li><strong>Explain.</strong> How do you scan an array much larger than one block? Why does this need several kernel launches <span class="cite">L05 p.11; L04 p.9</span>?</li>
+<li><strong>Argue.</strong> Radix sort is <code>O(n)</code> and quicksort <code>O(n log n)</code>. Why is the radix sort not always faster, and which factors decide the choice of a sorting algorithm <span class="cite">L05 pp.16–17</span>?</li>
+<li><strong>Explain.</strong> What is the merge path, and how do p threads find their part of the output independently <span class="cite">L05 pp.20–21</span>?</li>
+<li><strong>Explain.</strong> When do shared-memory bank conflicts occur, when does a broadcast avoid them, and how does padding help <span class="cite">L05 p.23</span>?</li>
+</ol>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda">GPU Gems 3, ch. 39</a> (scan) and <em>PMPP</em> chapters 11–13, as listed on <span class="cite">L05 pp.15, 22</span>. Practice: lessons <a href="0007-scan-and-compaction.html">0007</a> and <a href="0011-work-efficient-scan-partition-sort.html">0011</a>. Checklist: <a href="../reference/slide-checklist.html#l05">lecture 05</a>.</p>
+
+<div class="progress-item">
+	<label><input type="checkbox" data-progress="lesson-0016"> Lesson 0016 complete</label>
+</div>
+
+<footer>
+	<p>Something unclear? Ask in chat — say <em>"I don't get X"</em> and the agent explains it again step by step, starting from what X builds on (in Vietnamese first if you ask, then in English). Say <em>"quiz me on lecture NN"</em> for a Socratic drill. Next: <a href="0009-interleaved-review.html">0009 · Interleaved review</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>

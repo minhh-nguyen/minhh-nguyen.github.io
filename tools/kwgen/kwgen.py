@@ -1,0 +1,127 @@
+"""Generate keyword-format lessons for PMPP-AI-study.
+
+Each lesson module defines LESSON = dict(
+    num, slug, lecture, deck, title, subtitle, win, minutes,
+    sections=[ (heading, [kw, ...], quiz_or_None) ],
+    examq=[html, ...], readnext=html, prev=(file,label)|None, next=(file,label)|None)
+kw = (id, term, alt, definition_html, why_html, cite, short_answer)
+quiz = (question_html, [opt_a, opt_b, opt_c], correct_index, explanation_html)
+"""
+import html, importlib, sys, os
+
+OUT = sys.argv[1]
+LETTERS = "abc"
+
+
+def cite(c):
+    return f' <span class="cite">{c}</span>' if c else ""
+
+
+def render(L):
+    n = L["num"]
+    allkw = [k for _, kws, _ in L["sections"] for k in kws]
+    L["title"] = L["title"].replace("{N}", str(len(allkw)))
+    L["win"] = L["win"].replace("{N}", str(len(allkw)))
+    strip = "".join(f'<li><a href="#k-{k[0]}">{k[1]}</a></li>' for k in allkw)
+    body = []
+    qn = 0
+    for si, (heading, kws, quiz) in enumerate(L["sections"], 1):
+        body.append(f"<h2>{si} · {heading}</h2>\n<dl class=\"kw\">")
+        for (kid, term, alt, d, why, c, _short) in kws:
+            alt_html = f' <span class="alt">{alt}</span>' if alt else ""
+            body.append(
+                f'<div id="k-{kid}"><dt>{term}{alt_html}</dt>\n'
+                f'<dd>{d}{cite(c)}\n<span class="so">{why}</span></dd></div>'
+            )
+        body.append("</dl>")
+        if quiz:
+            qn += 1
+            q, opts, ans, expl = quiz
+            name = f"k{n}q{qn}"
+            labels = "\n".join(
+                f'\t\t<label><input type="radio" name="{name}" value="{LETTERS[i]}"> {o}</label>'
+                for i, o in enumerate(opts)
+            )
+            body.append(
+                f'<div class="quiz" data-quiz data-answer="{LETTERS[ans]}">\n'
+                f'\t<p class="q">Quiz {qn}. {q}</p>\n\t<div class="options">\n{labels}\n\t</div>\n'
+                f'\t<button type="button" data-check>Check</button>\n\t<p class="feedback"></p>\n'
+                f'\t<div class="explain" hidden>{expl}</div>\n</div>'
+            )
+    ns = len(L["sections"])
+    recall = "\n".join(
+        f'<details><summary>{k[1]}</summary><div class="body">{k[6]}</div></details>' for k in allkw
+    )
+    examq = "\n".join(f"<li>{q}</li>" for q in L["examq"])
+    prev = f' · prev: <a href="{L["prev"][0]}">{L["prev"][1]}</a>' if L.get("prev") else ""
+    nxt = f'Next: <a href="{L["next"][0]}">{L["next"][1]}</a>.' if L.get("next") else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{n} — {html.escape(L['title_short'])}</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lessons / {n} · <a href="{L['deck']}">slides</a> · <a href="../lectures/{L['hub']}">lecture hub</a>{prev}
+</nav>
+
+<h1>{L['title']}</h1>
+<p class="lede">{L['subtitle']}</p>
+
+<div class="win">
+	<span class="label">Your win today · about {L['minutes']} minutes</span>
+	{L['win']}
+</div>
+
+<p>Every keyword below follows the same pattern: <strong>term → one-line definition → why it matters → slide</strong>. Read a card, then try to say it back before moving on. Citations like <span class="cite">L03 p.18</span> are the page of the PDF in <code>slides/</code>.</p>
+
+<ul class="kw-strip">
+{strip}
+</ul>
+
+{chr(10).join(body)}
+
+<h2>{ns + 1} · Keyword recall drill</h2>
+<p>Cover the page. For each keyword, say a one-sentence definition <em>and</em> why it matters, then open it to check. If you miss one, click it in the strip at the top and re-read only that card. Then do the shuffled <a href="0009-interleaved-review.html">review deck</a>, which mixes keywords from all lectures.</p>
+<div class="kw-recall">
+{recall}
+</div>
+
+<h2>{ns + 2} · Exam-style questions (written)</h2>
+<p>The exam is written: half simple knowledge questions on these keywords, half applied questions <span class="cite">L02 p.8</span>. Write full sentences, using the keywords, then bring your answers to the chat — the agent grades them like an examiner.</p>
+<ol class="examq">
+{examq}
+</ol>
+
+<h2>Read next</h2>
+<p>{L['readnext']}</p>
+
+<div class="progress-item">
+	<label><input type="checkbox" data-progress="lesson-{n}"> Lesson {n} complete</label>
+</div>
+
+<footer>
+	<p>Something unclear? Ask in chat — say <em>"I don't get X"</em> and the agent explains it again step by step, starting from what X builds on (in Vietnamese first if you ask, then in English). Say <em>"quiz me on lecture NN"</em> for a Socratic drill. {nxt}</p>
+</footer>
+
+</main>
+</body>
+</html>
+"""
+
+
+sys.path.insert(0, os.path.dirname(__file__))
+for mod in sys.argv[2:]:
+    L = importlib.import_module(mod).LESSON
+    path = os.path.join(OUT, f"{L['num']}-{L['slug']}.html")
+    with open(path, "w") as f:
+        f.write(render(L))
+    kws = sum(len(k) for _, k, _ in L["sections"])
+    print(path, kws, "keywords")

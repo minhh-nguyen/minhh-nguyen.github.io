@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference — Glossary</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / reference / glossary
+</nav>
+
+<h1>Glossary</h1>
+<p class="lede">Course terminology in the six groups lecture 05 uses for revision. Self-test by covering the definitions.</p>
+
+<h2>1. High-level concepts</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Term</th><th>Definition</th></tr></thead>
+	<tbody>
+		<tr><td>GPGPU</td><td>General-purpose computing on GPUs — using a GPU for non-graphics computation.</td></tr>
+		<tr><td>HPC</td><td>High-performance computing.</td></tr>
+		<tr><td>Amdahl's law</td><td><code>S = 1/((1−p) + p/N)</code>; speedup is capped by the serial fraction <code>1−p</code>.</td></tr>
+		<tr><td>Green500</td><td>Ranking of HPC systems by flop/s per watt.</td></tr>
+		<tr><td>Monoid</td><td>A set plus an associative operation plus a neutral element. The best case for parallel reduction.</td></tr>
+		<tr><td>Semigroup</td><td>A set plus an associative operation but <em>no</em> neutral element → missing elements need conditionals.</td></tr>
+		<tr><td>Work-efficient</td><td>A parallel algorithm whose total operation count matches the serial one asymptotically (<code>O(n)</code>, not <code>O(n log n)</code>).</td></tr>
+		<tr><td>Data parallelism</td><td>One operation applied to many data elements.</td></tr>
+		<tr><td>Task parallelism</td><td>Different operations running concurrently (streams).</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h2>2. CPU and GPU architecture</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Term</th><th>Definition</th></tr></thead>
+	<tbody>
+		<tr><td>Latency-oriented</td><td>Design optimised for the latency of <em>one</em> thread: large caches, branch prediction, out-of-order execution, high clock.</td></tr>
+		<tr><td>Throughput-oriented</td><td>Design optimised for aggregate throughput: many arithmetic units, wide buses, simple control.</td></tr>
+		<tr><td>SM (streaming multiprocessor)</td><td>The GPU's self-contained compute engine; holds CUDA cores, shared memory, L1. <strong>SM ≈ CPU core</strong>.</td></tr>
+		<tr><td>CUDA core / scalar core</td><td>One arithmetic unit inside an SM. Not equivalent to a CPU core.</td></tr>
+		<tr><td>Warp</td><td>A group of 32 threads created and scheduled together by an SM. A hardware property, not part of the programming model.</td></tr>
+		<tr><td>Lane</td><td>The index of a thread inside its warp (0–31).</td></tr>
+		<tr><td>Wavefront / subgroup</td><td>The AMD / OpenCL counterpart of a warp (64 threads on GCN/RDNA).</td></tr>
+		<tr><td>SIMD</td><td>Single instruction, multiple data — vector width exposed to software.</td></tr>
+		<tr><td>SIMT</td><td>Single instruction, multiple thread — instructions describe one thread; hardware coalesces.</td></tr>
+		<tr><td>Coprocessor</td><td>A GPU needs a CPU for OS and I/O; it does not run a program on its own.</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h2>3. CUDA programming model</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Term</th><th>Definition</th></tr></thead>
+	<tbody>
+		<tr><td>Host / device</td><td>The CPU and its memory / the GPU and its memory.</td></tr>
+		<tr><td>Kernel</td><td>A function run on the device, marked <code>__global__</code>, invoked from the host with <code>&lt;&lt;&lt;&gt;&gt;&gt;</code>.</td></tr>
+		<tr><td>Grid</td><td>All blocks of one launch.</td></tr>
+		<tr><td>Block</td><td>A group of threads sharing shared memory and a barrier.</td></tr>
+		<tr><td><code>dim3</code> / <code>uint3</code></td><td>Three-component vector types; <code>dim3</code> initialises missing components to 1.</td></tr>
+		<tr><td>Compute capability</td><td>GPU architecture version (e.g. 9.x for H100/H200); decides which features exist.</td></tr>
+		<tr><td>Managed / unified memory</td><td><code>cudaMallocManaged</code>; migrates automatically via page faults, supports oversubscription.</td></tr>
+		<tr><td>Unified virtual address space</td><td>Host and device memory in one 64-bit address space (does not make cross-access fast).</td></tr>
+		<tr><td>RAII</td><td>Resource Acquisition Is Initialization — manage resources via constructors/destructors. In this repo: <code>cuda_ptr</code> + <code>cuda_deleter</code>.</td></tr>
+		<tr><td>Rule of zero / five</td><td>If you write one special member (destructor, copy/move), write or <code>= delete</code> them all.</td></tr>
+		<tr><td>Execution configuration</td><td><code>&lt;&lt;&lt;grid, block, shared_bytes, stream&gt;&gt;&gt;</code>.</td></tr>
+		<tr><td>Bounds check</td><td>Stopping threads that represent no element; mandatory because thread counts are multiples of the block size.</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h2>4. Performance</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Term</th><th>Definition</th></tr></thead>
+	<tbody>
+		<tr><td>Coalescing</td><td>Merging a warp's accesses into one transaction when threads read consecutive, aligned words.</td></tr>
+		<tr><td>Transaction</td><td>The unit of global memory access: 32 / 64 / 128 bytes, with corresponding alignment.</td></tr>
+		<tr><td>Divergence</td><td>Threads in a warp taking different control paths → some lanes idle. Re-convergence is not guaranteed.</td></tr>
+		<tr><td>Occupancy</td><td>Resident warps relative to the SM maximum; limited by registers, shared memory, block size.</td></tr>
+		<tr><td>Register spill</td><td>Too few registers → variables pushed to local memory → slow.</td></tr>
+		<tr><td>Bank conflict</td><td>Threads of one warp touching different words in the same shared-memory bank → serialisation.</td></tr>
+		<tr><td>Broadcast</td><td>Many threads reading the same word → served once, no conflict.</td></tr>
+		<tr><td>Padding</td><td>Adding an element per row to turn an even stride odd, removing bank conflicts.</td></tr>
+		<tr><td>Contention</td><td>Many threads competing for one address; dominates atomic cost.</td></tr>
+		<tr><td>Memory-bound / compute-bound</td><td>Problem limited by memory bandwidth / by arithmetic throughput.</td></tr>
+		<tr><td>Kernel fusion</td><td>Merging steps into one kernel to avoid global-memory round trips and launch overhead.</td></tr>
+		<tr><td>Grid-stride loop</td><td>Loop with <code>i0 += blockDim.x * gridDim.x</code>; decouples launch size from data size.</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h2>5. Algorithms</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Term</th><th>Definition</th></tr></thead>
+	<tbody>
+		<tr><td>Map</td><td>One thread per output, no dependencies.</td></tr>
+		<tr><td>Stencil / convolution</td><td>Each output depends on an input neighbourhood; optimised with tile + halo.</td></tr>
+		<tr><td>Reduction</td><td>Many elements → one value; uses a tree because the operator is associative.</td></tr>
+		<tr><td>Histogram</td><td>Counting per bin; needs atomics; optimised by shared privatisation.</td></tr>
+		<tr><td>Scan / prefix sum</td><td><code>b[j] = Σ(i≤j) a[i]</code> (inclusive) or <code>Σ(i&lt;j)</code> (exclusive).</td></tr>
+		<tr><td>Hillis–Steele</td><td>Scan with <code>O(n log n)</code> work and <code>O(log n)</code> time; needs double buffering when p &lt; n.</td></tr>
+		<tr><td>Blelloch</td><td>Work-efficient <code>O(n)</code> scan: up-sweep then down-sweep.</td></tr>
+		<tr><td>Partition</td><td>Move false elements before true ones; based on an exclusive scan.</td></tr>
+		<tr><td>Stream compaction</td><td>Keep elements satisfying a predicate, preserving order; based on a scan.</td></tr>
+		<tr><td>Summed area table (SAT)</td><td>2D cumulative-sum table giving any-size box filter in <code>O(1)</code>.</td></tr>
+		<tr><td>Sorting network</td><td>Fixed comparator sequence independent of data; <code>O(n log² n)</code> work; good within a block.</td></tr>
+		<tr><td>Merge path</td><td>Splitting a merge into <code>p</code> segments via binary search on diagonals of the comparison matrix.</td></tr>
+		<tr><td>Marching cubes</td><td>Surface extraction from an implicit function; each sign-changing cell emits triangles.</td></tr>
+		<tr><td>Implicit complex</td><td>Geometry defined by <code>f(x,y,z) = 0</code>.</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h2>6. Keywords, functions, flags</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Keyword</th><th>Meaning</th></tr></thead>
+	<tbody>
+		<tr><td><code>__global__</code></td><td>Kernel: runs on device, called from host. OpenCL: <code>__kernel</code>.</td></tr>
+		<tr><td><code>__device__</code></td><td>Function runs on the device, called from a kernel.</td></tr>
+		<tr><td><code>__host__</code></td><td>Function runs on the host (the default).</td></tr>
+		<tr><td><code>__host__ __device__</code></td><td>Callable from both sides.</td></tr>
+		<tr><td><code>__shared__</code></td><td>Variable in the block's shared memory.</td></tr>
+		<tr><td><code>extern __shared__</code></td><td>Dynamically sized shared memory; size passed as the third launch parameter.</td></tr>
+		<tr><td><code>__syncthreads()</code></td><td>Block-wide barrier plus memory fence.</td></tr>
+		<tr><td><code>__syncwarp(mask)</code></td><td>Warp-level barrier.</td></tr>
+		<tr><td><code>cudaMalloc</code> / <code>cudaFree</code></td><td>Allocate/free device memory (no oversubscription).</td></tr>
+		<tr><td><code>cudaMallocManaged</code></td><td>Allocate managed memory.</td></tr>
+		<tr><td><code>cudaMemcpy</code></td><td>Synchronous copy; enums <code>HostToDevice</code>, <code>DeviceToHost</code>, <code>DeviceToDevice</code>, <code>HostToHost</code>, <code>Default</code>.</td></tr>
+		<tr><td><code>cudaMemcpyAsync</code></td><td>Asynchronous copy taking a <code>cudaStream_t</code>.</td></tr>
+		<tr><td><code>cudaDeviceSynchronize</code></td><td>Waits for all device work; expensive, do not call casually.</td></tr>
+		<tr><td><code>cudaGetLastError</code></td><td>Returns the most recent error; launch errors often surface asynchronously.</td></tr>
+		<tr><td><code>atomicAdd</code> … <code>atomicCAS</code></td><td>Atomic read-modify-write on global or shared memory.</td></tr>
+		<tr><td><code>--expt-relaxed-constexpr</code></td><td>Allows calling <code>constexpr __host__</code> functions (such as <code>std::min</code>) in device code.</td></tr>
+		<tr><td><code>--extended-lambda</code></td><td>Allows <code>__host__</code>/<code>__device__</code> on lambdas.</td></tr>
+		<tr><td><code>--default-stream legacy/per-thread</code></td><td>Selects default-stream semantics.</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h2>7. Self-test</h2>
+
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Question 1. What does "SM ≈ CPU core" actually mean?</p>
+	<div class="options">
+		<label><input type="radio" name="gq1" value="a"> Every SM clocks exactly like one CPU core</label>
+		<label><input type="radio" name="gq1" value="b"> An SM is a self-contained engine at core granularity</label>
+		<label><input type="radio" name="gq1" value="c"> Every SM contains exactly one single CUDA core</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>An SM holds many CUDA cores, shared memory and L1. Hierarchically it is the analogue of a CPU core; a CUDA core is the analogue of a SIMD lane.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q">Question 2. What does "work-efficient" refer to?</p>
+	<div class="options">
+		<label><input type="radio" name="gq2" value="a"> The algorithm with the fastest wall-clock time</label>
+		<label><input type="radio" name="gq2" value="b"> The algorithm needing the smallest memory footprint</label>
+		<label><input type="radio" name="gq2" value="c"> The algorithm whose operation count matches the serial one</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Work-efficiency is about <em>operation count</em>, not runtime. Blelloch scan is <code>O(n)</code>; Hillis–Steele is <code>O(n log n)</code>.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Question 3. OpenCL "local memory" corresponds to which CUDA space?</p>
+	<div class="options">
+		<label><input type="radio" name="gq3" value="a"> The CUDA shared memory space</label>
+		<label><input type="radio" name="gq3" value="b"> The CUDA local memory space</label>
+		<label><input type="radio" name="gq3" value="c"> The CUDA register file space</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>OpenCL local memory is per-work-group shared memory = CUDA shared memory. Per-work-item memory is "private memory" = CUDA local memory.</div>
+</div>
+
+<h2>Related</h2>
+
+<ul>
+	<li><a href="../lectures/05-scans-sorting.html">Lecture 05 — the terminology section</a></li>
+	<li><a href="cuda-indexing.html">Indexing &amp; bounds</a> · <a href="memory-sync.html">Memory &amp; synchronization</a> · <a href="patterns.html">Patterns</a></li>
+</ul>
+
+<footer>
+	<p>This glossary is the canonical vocabulary for all of <code>learn/</code>. Where a lesson uses a term differently, the glossary wins.</p>
+</footer>
+
+</main>
+</body>
+</html>
