@@ -3,510 +3,388 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>0015 — Lecture 04 in keywords</title>
+<title>0015 · Synchronisation across blocks in keywords</title>
 <link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
+<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
 <script src="../assets/course.js" defer></script>
-<script src="../assets/drills.js" defer></script>
 </head>
 <body>
 <main class="wrap">
 
-<nav class="breadcrumb">
-	<a href="../index.html">learn</a> / lessons / 0015 · <a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">slides</a> · <a href="../lectures/04-synchronization-across-blocks.html">lecture hub</a> · prev: <a href="0014-l03-memory-sync-keywords.html">0014</a>
-</nav>
+<nav class="breadcrumb"><a href="../index.html">PMPP</a> · Lecture 04 · Lesson 0015 · <a href="../reference/l04-sync-across-blocks.html">L04 cheat sheet</a> · <a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">slides</a> · prev: <a href="0014-l03-memory-sync-keywords.html">0014</a></nav>
 
-<h1>Lecture 04 — synchronisation across blocks, in 24 keywords</h1>
-<p class="lede">Learn the keywords, then explain the two-kernel scalar product, read a stream/event timeline, and argue when atomics are the wrong tool.</p>
+<h1>Synchronisation across blocks, in 24 keywords</h1>
+<p class="lede">Inside a block, threads wait at a barrier. Between blocks there is no barrier — so you end the kernel, or you use streams, events, atomics or graphs.</p>
 
-<div class="win">
-	<span class="label">Your win today · about 40 minutes</span>
-	You can define all 24 keywords, explain every line of <code>scalar_product_kernel</code> and its second launch, answer the lecture's three Particify questions (float associativity, "are both events necessary?", "why not <code>atomicAdd</code>?"), and name the three ways to synchronise beyond a block.
-</div>
-
-<p>Every keyword below follows the same pattern: <strong>term → one-line definition → why it matters → slide</strong>. Read a card, then try to say it back before moving on. Citations like <span class="cite">L03 p.18</span> are the page of the PDF in <code>slides/</code>.</p>
+<div class="win"><span class="label">Your win today</span>
+You can explain the 24 keywords, walk through the two-kernel scalar product, draw the timeline of the stream/event example, and answer the lecture's three Particify questions: is float addition associative, are both events needed, and why not just use <code>atomicAdd</code>? About 50 minutes.</div>
 
 <ul class="kw-strip">
-<li><a href="#k-hd"><code>__host__ __device__</code></a></li><li><a href="#k-flags"><code>--extended-lambda</code> · <code>--expt-relaxed-constexpr</code></a></li><li><a href="#k-fp">floating-point non-associativity</a></li><li><a href="#k-pairwise">pairwise summation error</a></li><li><a href="#k-join">kernel launch as a join</a></li><li><a href="#k-gridstride">grid-stride loop</a></li><li><a href="#k-neutral">neutral element</a></li><li><a href="#k-monoid">monoid vs semigroup</a></li><li><a href="#k-fusion">kernel fusion</a></li><li><a href="#k-cost"><code>O(n/p + log p)</code></a></li><li><a href="#k-cub">CUB</a></li><li><a href="#k-thrust">Thrust / nvc++</a></li><li><a href="#k-stream">stream</a></li><li><a href="#k-overlap">copy overlap / copy engines</a></li><li><a href="#k-concurrent">concurrent kernels</a></li><li><a href="#k-event">event</a></li><li><a href="#k-defaultstream">default stream: legacy vs per-thread</a></li><li><a href="#k-adapt">adapting algorithms</a></li><li><a href="#k-atomic">atomic operation</a></li><li><a href="#k-scope">atomic scope</a></li><li><a href="#k-cas"><code>atomicCAS</code> / libcu++</a></li><li><a href="#k-atomicvsred">atomics vs reductions</a></li><li><a href="#k-coop">cooperative groups</a></li><li><a href="#k-graph">CUDA graph</a></li>
+<li><a href="#k-hd">__host__ __device__</a></li><li><a href="#k-flags">--extended-lambda · --expt-relaxed-constexpr</a></li><li><a href="#k-fp">float addition is not associative</a></li><li><a href="#k-accuracy">is it more accurate?</a></li><li><a href="#k-join">kernel launch as a join</a></li><li><a href="#k-gridstride">grid-stride loop</a></li><li><a href="#k-neutral">neutral element</a></li><li><a href="#k-monoid">monoid vs semigroup</a></li><li><a href="#k-fusion">kernel fusion</a></li><li><a href="#k-cost">O(n/p + log p)</a></li><li><a href="#k-cub">CUB</a></li><li><a href="#k-thrust">Thrust · nvc++</a></li><li><a href="#k-stream">stream</a></li><li><a href="#k-overlap">copy overlap</a></li><li><a href="#k-concurrent">concurrent kernels</a></li><li><a href="#k-event">event</a></li><li><a href="#k-defaultstream">default stream</a></li><li><a href="#k-adapt">adapting algorithms</a></li><li><a href="#k-atomic">atomic operation</a></li><li><a href="#k-scope">atomic scope</a></li><li><a href="#k-cas">atomicCAS · libcu++</a></li><li><a href="#k-atomicvsred">atomics vs reductions</a></li><li><a href="#k-coop">cooperative groups</a></li><li><a href="#k-graph">CUDA graph</a></li>
 </ul>
 
 <h2>1 · Floating point and host/device code</h2>
 <dl class="kw">
-<div id="k-hd"><dt><code>__host__ __device__</code></dt>
-<dd>Marks a function callable from host code and from device code (<code>__global__</code> or <code>__device__</code> functions). <span class="cite">L04 p.6</span>
-<span class="so">Write one helper, use it on both sides — e.g. the reduction operator.</span></dd></div>
-<div id="k-flags"><dt><code>--extended-lambda</code> · <code>--expt-relaxed-constexpr</code> <span class="alt">nvcc flags</span></dt>
-<dd>The first allows <code>__host__</code>/<code>__device__</code> on lambdas; the second lets <code>constexpr</code> functions (e.g. <code>std::min</code>) be called in device code. <span class="cite">L04 p.6</span>
-<span class="so">Exactly the compile error you met in exercise 1.3 with <code>std::min/max</code> in a kernel.</span></dd></div>
-<div id="k-fp"><dt>floating-point non-associativity</dt>
-<dd>Float addition is commutative but not associative, because every intermediate result is rounded to the nearest (even) representable value. <span class="cite">L04 p.7</span>
-<span class="so">A parallel reduction gives a slightly different result from a serial loop — and atomics make it vary between runs.</span></dd></div>
-<div id="k-pairwise"><dt>pairwise summation error <span class="alt">O(ε log n) vs O(ε n)</span></dt>
-<dd>Tree (pairwise) summation has an error bound of <code>O(ε log n)</code>; serial summation <code>O(ε n)</code> (Higham). <span class="cite">L04 pp.7, 18</span>
-<span class="so">The parallel reduction is <em>more</em> accurate: in the lecture's experiment the CUDA float result was exact, the serial C++ float loop off by ~6.6·10⁷.</span></dd></div>
+<div id="k-hd"><dt>__host__ __device__</dt>
+<dd>A function with both specifiers can be called from normal C++ code and from device code (<code>__global__</code> or other <code>__device__</code> functions). <span class="cite">L04 p.6</span>
+<span class="so">Write one helper, such as the reduction operator, and use it on both sides.</span></dd></div>
+<div id="k-flags"><dt>--extended-lambda · --expt-relaxed-constexpr <span class="alt">nvcc flags</span></dt>
+<dd>The first lets you put <code>__host__</code>/<code>__device__</code> on lambdas. The second lets device code call <code>constexpr</code> functions such as <code>std::min</code>. <span class="cite">L04 p.6</span>
+<span class="so">This is the flag behind the <code>std::min</code>/<code>std::max</code> compile error from exercise 1.3.</span></dd></div>
+<div id="k-fp"><dt>float addition is not associative</dt>
+<dd>It is commutative, but every intermediate result is rounded to the nearest (even) float, so <code>(a + b) + c</code> and <code>a + (b + c)</code> can differ. <span class="cite">L04 p.7</span>
+<span class="so">Is that a problem for parallel reduction? No: results are approximately equal, and pairwise summation has an error bound of <code>O(ε log n)</code> instead of <code>O(ε n)</code>.</span></dd></div>
+<div id="k-accuracy"><dt>is it more accurate?</dt>
+<dd>The lecture sums <code>0, 1, …, 2²⁰−1</code> (dot product with ones). Exact: 549,755,289,600. CUDA float: 549,755,289,600. C++ serial float: 549,821,087,744. Thrust float: 549,755,322,368. <span class="cite">L04 p.18</span>
+<span class="so">The parallel tree beats the serial float loop — the <code>O(ε log n)</code> bound in practice.</span></dd></div>
 </dl>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q">Quiz 1. Is float addition's lack of associativity a problem for parallel reduction?</p>
-	<div class="options">
-		<label><input type="radio" name="k0015q1" value="a"> Yes, a parallel reduction is then impossible</label>
-		<label><input type="radio" name="k0015q1" value="b"> No, results are close and pairwise is more accurate</label>
-		<label><input type="radio" name="k0015q1" value="c"> Yes, unless every value is converted to double</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>The lecturer's answer: results are approximately equal and pairwise summation has a better error bound <span class="cite">L04 p.7</span>.</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>Which property does float addition lack?</p>
+<button class="opt">Commutativity</button>
+<button class="opt">Associativity</button>
+<button class="opt">A neutral element</button>
+<p class="why">Rounding makes regrouping change the result <span class="cite">L04 p.7</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>In the lecture's test, which result matched the exact sum?</p>
+<button class="opt">The C++ serial float loop</button>
+<button class="opt">The Thrust float result</button>
+<button class="opt">The CUDA float reduction</button>
+<p class="why">CUDA float printed 549,755,289,600, the exact value <span class="cite">L04 p.18</span>.</p>
 </div>
 <h2>2 · From one block to large arrays</h2>
 <dl class="kw">
 <div id="k-join"><dt>kernel launch as a join</dt>
-<dd>Kernels in one stream execute in order: the next starts only after all blocks of the previous one have terminated. <span class="cite">L04 p.9</span>
-<span class="so">The standard way to synchronise across blocks — <code>__syncthreads()</code> only covers one block.</span></dd></div>
+<dd>Kernels launched in a stream run one after another: all blocks of the previous kernel have finished before the next starts. “A kernel launch behaves like a join.” <span class="cite">L04 p.9</span>
+<span class="so"><code>__syncthreads()</code> and <code>__syncwarp()</code> only cover one block. Ending the kernel is the standard way to synchronise all blocks.</span></dd></div>
 <div id="k-gridstride"><dt>grid-stride loop</dt>
-<dd>Each thread processes elements <code>i, i + blockDim.x·gridDim.x, …</code> until <code>n</code> — the grid size is decoupled from the input size. <span class="cite">L04 pp.10, 12, 16</span>
-<span class="so">Lets you pick block/grid sizes that fit the GPU (e.g. <code>1024 × 2048</code>) for any <code>n</code>; also fixes the size of <code>block_sums</code>.</span></dd></div>
-<div id="k-neutral"><dt>neutral element <span class="alt"><code>-0.f</code> for float +</span></dt>
-<dd>A value that does not change the result; threads without data start from it to avoid divergence. For float addition it is <code>-0.f</code>, since <code>0.f + -0.f = 0.f</code> but <code>-0.f + -0.f = -0.f</code>. <span class="cite">L04 p.11</span>
-<span class="so">Classic trick question — and the reason the slides initialise <code>thread_sum = -0.f</code>.</span></dd></div>
+<dd>Each thread handles elements <code>i, i + blockDim.x·gridDim.x, …</code> until <code>n</code>. Block and grid size no longer depend on the input size. <span class="cite">L04 pp.10, 12</span>
+<span class="so">You can pick sizes that fit the GPU (the slide uses 1024 × 2048) for any <code>n</code> — and <code>block_sums</code> has a fixed size.</span></dd></div>
+<div id="k-neutral"><dt>neutral element <span class="alt">-0.f</span></dt>
+<dd>A value that does not change the result. Threads with no data start from it, so no conditionals are needed. For float addition it is <code>-0.f</code>: <code>0.f + -0.f = 0.f</code>, but <code>-0.f + -0.f = -0.f</code>. <span class="cite">L04 p.11</span>
+<span class="so">A favourite trick question.</span></dd></div>
 <div id="k-monoid"><dt>monoid vs semigroup</dt>
-<dd>Monoid: set + associative operator + neutral element. Semigroup: no neutral element → missing elements need conditionals (divergence). <span class="cite">L04 p.11</span>
+<dd>Monoid: a set, an associative operator and a neutral element. Semigroup: no neutral element, so missing elements need conditionals — and that causes divergence. <span class="cite">L04 p.11</span>
 <span class="so">Tells you whether surplus threads can just use a padding value.</span></dd></div>
 <div id="k-fusion"><dt>kernel fusion</dt>
-<dd>Combining what would be several kernels into one to avoid round trips through global memory and repeated launch overhead. <span class="cite">L04 pp.12–13</span>
-<span class="so"><code>scalar_product_kernel</code> fuses the transform (multiply) with the block reduction.</span></dd></div>
-<div id="k-cost"><dt><code>O(n/p + log p)</code></dt>
-<dd>Cost of serial per-thread sums followed by one block tree, versus <code>O(n log p / p)</code> for a tree over everything. <span class="cite">L04 p.14</span>
-<span class="so">Exam computation: do the cheap serial work first, then the synchronised tree only over <code>p</code> values.</span></dd></div>
+<dd>Combining several kernels into one, “to avoid going through global memory and to avoid repeated kernel launch overhead”. <span class="cite">L04 p.13</span>
+<span class="so">The scalar-product kernel fuses the multiply (map) with the block reduction.</span></dd></div>
+<div id="k-cost"><dt>O(n/p + log p)</dt>
+<dd>Each of <code>p</code> threads sums <code>n/p</code> values serially, then one block tree takes <code>log p</code> steps. <span class="cite">L04 p.14</span>
+<span class="so">Better than <code>O(n log p / p)</code> for a tree over everything: do the cheap serial work first.</span></dd></div>
 </dl>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q">Quiz 2. In <code>scalar_product_kernel</code>, why is the second launch <code>&lt;&lt;&lt;1, n_grid / 2&gt;&gt;&gt;</code>?</p>
-	<div class="options">
-		<label><input type="radio" name="k0015q2" value="a"> Because block_sum_kernel reduces 2·blockDim.x values in one block</label>
-		<label><input type="radio" name="k0015q2" value="b"> Because half of the block sums are always zero</label>
-		<label><input type="radio" name="k0015q2" value="c"> Because a grid may only contain one block</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>block_sum_kernel</code> loads two values per thread, so <code>n_grid</code> partial sums need <code>n_grid/2</code> threads in a single block <span class="cite">L04 p.16</span>.</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>How does the scalar product synchronise across blocks?</p>
+<button class="opt">With a second kernel launch</button>
+<button class="opt">With <code>__syncthreads()</code></button>
+<button class="opt">With one global atomic</button>
+<p class="why">Launches in a stream behave like a join <span class="cite">L04 p.9</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>What is the neutral element of float addition on the slides?</p>
+<button class="opt"><code>0.f</code></button>
+<button class="opt"><code>-0.f</code></button>
+<button class="opt"><code>1.f</code></button>
+<p class="why"><code>-0.f + -0.f = -0.f</code> <span class="cite">L04 p.11</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>Why is the second launch <code>&lt;&lt;&lt;1, n_grid / 2&gt;&gt;&gt;</code>?</p>
+<button class="opt">Half the block sums are zero</button>
+<button class="opt">Grids may only have one block</button>
+<button class="opt">Each thread loads two values</button>
+<p class="why"><code>block_sum_kernel</code> reduces <code>2 · blockDim.x</code> values in one block <span class="cite">L04 p.16</span>.</p>
 </div>
 <h2>3 · Libraries</h2>
 <dl class="kw">
 <div id="k-cub"><dt>CUB <span class="alt">CUDA Unbound</span></dt>
-<dd>Library of generic collective primitives at warp, block and device level (reduce, scan, sort, …); templates, usually with a compile-time block size. <span class="cite">L04 p.15</span>
-<span class="so">Use it instead of hand-writing standard patterns — and to check your own kernels.</span></dd></div>
-<div id="k-thrust"><dt>Thrust / nvc++</dt>
-<dd>STL-like parallel algorithms (<code>thrust::sort</code>, <code>transform_reduce</code>, <code>inner_product</code>); often slower than tuned kernels or cuBLAS but allows custom operators; partly superseded by C++17 parallel algorithms with <code>nvc++</code>. <span class="cite">L04 p.17</span>
-<span class="so">High-level option for prototypes; know the trade-off for the exam.</span></dd></div>
+<dd>A library of generic collective primitives (reduce, scan, transposed load/store …) at warp, block and device level. Templates, usually with a fixed block size at compile time. <span class="cite">L04 p.15</span>
+<span class="so">Do not rewrite common patterns from scratch — and use CUB to check your own kernels.</span></dd></div>
+<div id="k-thrust"><dt>Thrust · nvc++</dt>
+<dd>STL-like algorithms on the GPU (<code>thrust::sort</code>, <code>transform_reduce</code>, <code>inner_product</code>). Often slower than tuned kernels or cuBLAS, but allows custom operators. Partly replaced by C++17 parallel algorithms with <code>nvc++</code>. <span class="cite">L04 p.17</span>
+<span class="so">Convenient for prototypes; know the trade-off.</span></dd></div>
 </dl>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv easy">easy</span>Which library gives you <code>BlockReduce</code>?</p>
+<button class="opt">Thrust</button>
+<button class="opt">cuBLAS</button>
+<button class="opt">CUB</button>
+<p class="why">CUB: warp, block and device primitives <span class="cite">L04 p.15</span>.</p>
+</div>
 <h2>4 · Streams and events</h2>
 <dl class="kw">
 <div id="k-stream"><dt>stream <span class="alt">OpenCL: command queue</span></dt>
-<dd>A queue of GPU operations executed in order; operations in different streams are unordered and may run concurrently. <span class="cite">L04 p.19</span>
-<span class="so">The programming model is data-parallel; streams add task parallelism.</span></dd></div>
-<div id="k-overlap"><dt>copy overlap / copy engines</dt>
-<dd>With <code>cudaMemcpyAsync</code> in several streams, copies of one chunk overlap kernels of another; how many copies run at once depends on the number of copy engines. <span class="cite">L04 pp.19–21</span>
-<span class="so">The pipeline H2D → kernel → D2H per chunk hides most transfer time.</span></dd></div>
+<dd>A queue of GPU operations executed in order. Operations in <em>different</em> streams have no order and may run at the same time. <span class="cite">L04 p.19</span>
+<span class="so">The basic model is data-parallel; streams add task parallelism.</span></dd></div>
+<div id="k-overlap"><dt>copy overlap</dt>
+<dd>Split the data into chunks and give each chunk its own stream: while one chunk is copied in, another is computed and a third is copied out. It requires <code>cudaMemcpyAsync</code>; how many copies run at once depends on the number of copy engines. <span class="cite">L04 pp.19–20</span>
+<span class="so">Hides most of the slow PCIe transfer time.</span></dd></div>
 <div id="k-concurrent"><dt>concurrent kernels</dt>
-<dd>Kernels in different streams can run at the same time if resources allow — limited by threads/block size, registers and shared memory. <span class="cite">L04 p.21</span>
-<span class="so">A kernel that fills the whole GPU leaves no room for a second one.</span></dd></div>
-<div id="k-event"><dt>event <span class="alt"><code>cudaEventRecord</code> · <code>cudaStreamWaitEvent</code> · <code>cudaEventSynchronize</code></span></dt>
-<dd>A marker recorded in a stream; another stream can wait for it, or the CPU can block on it. Call order matters, and events are reusable — a wait refers to the last record. <span class="cite">L04 pp.22–24</span>
-<span class="so">The only explicit way to order work across streams; one event recorded twice is enough in the slide example.</span></dd></div>
-<div id="k-defaultstream"><dt>default stream: legacy vs per-thread</dt>
-<dd>Stream 0 is the default stream (<code>--default-stream</code>). Legacy (default): synchronises with all other streams unless they were created <code>cudaStreamNonBlocking</code>. Per-thread: one per CPU thread, no implicit sync. <span class="cite">L04 p.25</span>
+<dd>Kernels in different streams can run at the same time “given sufficient resources” — limited by threads per block, registers and shared memory. <span class="cite">L04 p.21</span>
+<span class="so">A kernel that already fills the GPU leaves no room for another.</span></dd></div>
+<div id="k-event"><dt>event</dt>
+<dd>A marker in a stream. <code>cudaEventRecord</code> sets it, <code>cudaStreamWaitEvent</code> makes another stream wait for it, <code>cudaEventSynchronize</code> makes the CPU wait. Call order matters, and events can be reused. <span class="cite">L04 pp.22–24</span>
+<span class="so">Launch order says nothing about order <em>between</em> streams — events are how you add it.</span></dd></div>
+<div id="k-defaultstream"><dt>default stream <span class="alt">legacy · per-thread</span></dt>
+<dd>Stream 0 is the default stream. Legacy (the default): it synchronises with all other streams, unless they were created with <code>cudaStreamNonBlocking</code>. Per-thread (<code>--default-stream per-thread</code>): one per CPU thread, no implicit sync. <span class="cite">L04 p.25</span>
 <span class="so">One launch without a stream argument can silently serialise a whole pipeline.</span></dd></div>
 <div id="k-adapt"><dt>adapting algorithms <span class="alt">e.g. conjugate gradient</span></dt>
-<dd>High-level algorithms built from basic ones (SpMV, axpy, norm, inner product) must be adapted too: reuse results, fuse kernels, and avoid synchronisation (check convergence a few iterations late via a copy in a separate stream). <span class="cite">L04 p.26</span>
-<span class="so">Composition gives correctness; adaptation gives performance — applied-question material.</span></dd></div>
+<dd>High-level algorithms built from basic ones (SpMV, axpy, norm, inner product) also need adapting: reuse results, fuse kernels, and avoid synchronisation — e.g. copy the residual in a separate stream and check convergence a few iterations later. <span class="cite">L04 p.26</span>
+<span class="so">Composing kernels gives correct results; adapting them gives speed.</span></dd></div>
 </dl>
-<div class="quiz" data-quiz data-answer="c">
-	<p class="q">Quiz 3. Lecture question: in the event example, are two separate events necessary?</p>
-	<div class="options">
-		<label><input type="radio" name="k0015q3" value="a"> Yes, each stream needs its own event object</label>
-		<label><input type="radio" name="k0015q3" value="b"> Yes, an event can be recorded only once</label>
-		<label><input type="radio" name="k0015q3" value="c"> No, events are reusable; a wait sees the last record</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Events can be re-used; wait/synchronise refer to the most recent record <span class="cite">L04 p.24</span>.</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>What is a stream called in OpenCL?</p>
+<button class="opt">A command queue</button>
+<button class="opt">A work group</button>
+<button class="opt">An NDRange</button>
+<p class="why">A queue of GPU operations executed in order <span class="cite">L04 p.19</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>Are two separate events necessary in the slide's example?</p>
+<button class="opt">Yes, one per stream</button>
+<button class="opt">No, events are reusable</button>
+<button class="opt">Yes, events are single-use</button>
+<p class="why">A wait refers to the most recent record <span class="cite">L04 p.24</span>.</p>
 </div>
 <h2>5 · Other ways to synchronise</h2>
 <dl class="kw">
 <div id="k-atomic"><dt>atomic operation</dt>
-<dd>A read-modify-write on a 32-, 64- or 128-bit (CC ≥ 9.x) word in global or shared memory that cannot be interrupted: <code>atomicAdd/Sub/Min/Max/Inc/Dec/Exch/CAS/And/Or/Xor</code>; <code>atomicAdd</code> also for float/double. <span class="cite">L04 pp.27–28</span>
-<span class="so">Prevents lost updates without a barrier — the histogram fix.</span></dd></div>
-<div id="k-scope"><dt>atomic scope <span class="alt"><code>_block</code> · default · <code>_system</code></span></dt>
-<dd>Default atomics are device-wide (automatically block-wide on shared memory); <code>_block</code> and <code>_system</code> variants narrow or widen the scope. <span class="cite">L04 p.28</span>
-<span class="so">Narrower scope is cheaper; system scope is needed when the CPU or other GPUs see the value.</span></dd></div>
-<div id="k-cas"><dt><code>atomicCAS</code> / libcu++</dt>
-<dd>Compare-and-swap can emulate any atomic up to 128 bits or build locks — but use <code>cuda::latch</code>, <code>barrier</code>, semaphores from libcu++ instead of writing your own. <span class="cite">L04 pp.28–29</span>
-<span class="so">Hand-written spin locks on GPUs deadlock easily under SIMT.</span></dd></div>
+<dd>A read-modify-write on a 32-, 64- or 128-bit word in global or shared memory that nothing can interrupt: <code>atomicAdd/Sub/Min/Max/Inc/Dec/Exch/CAS/And/Or/Xor</code>. <code>atomicAdd</code> also works for float and double. 128-bit only on compute capability ≥ 9.x. <span class="cite">L04 p.28</span>
+<span class="so">Prevents lost updates without a barrier.</span></dd></div>
+<div id="k-scope"><dt>atomic scope <span class="alt">_block · default · _system</span></dt>
+<dd>By default, atomics are device-wide (and block-wide on shared memory). <code>_block</code> variants are narrower, <code>_system</code> variants wider (visible to the CPU and other devices). <span class="cite">L04 p.28</span>
+<span class="so">A narrower scope is cheaper.</span></dd></div>
+<div id="k-cas"><dt>atomicCAS · libcu++</dt>
+<dd>Compare-and-swap can build higher-level synchronisation in software — “but don't do that yourself”: use <code>cuda::latch</code>, <code>barrier</code> and semaphores from libcu++. <span class="cite">L04 p.28</span>
+<span class="so">Home-made locks are easy to get wrong on GPUs.</span></dd></div>
 <div id="k-atomicvsred"><dt>atomics vs reductions</dt>
-<dd>For a sum, atomics are less generic (types/operators), non-deterministic for approximately associative operators like float +, and less scalable (cost grows with contention). <span class="cite">L04 p.29</span>
-<span class="so">Exam answer to "why not just <code>atomicAdd</code> the dot product?".</span></dd></div>
+<dd>Why not compute the dot product with <code>atomicAdd</code>? Less generic (types/operators), non-deterministic (float order changes with timing), less scalable (“the more threads access the same global memory address, the slower”). <span class="cite">L04 p.29</span>
+<span class="so">Atomics are for scattered updates like a histogram, not for one big sum.</span></dd></div>
 <div id="k-coop"><dt>cooperative groups</dt>
-<dd>Types for groups of threads (<code>thread_block</code>, <code>grid_group</code>, …) with partitioning, collectives and <code>sync()</code>. Grid-wide sync needs a <em>cooperative launch</em>, which requires all blocks to be co-resident. <span class="cite">L04 p.30</span>
-<span class="so">Makes block synchronisation explicit in <code>__device__</code> functions (pass <code>thread_block const&amp;</code>).</span></dd></div>
+<dd>Types for groups of threads (<code>thread_block</code>, <code>grid_group</code> …) with partitioning, collectives (reduce, scan) and <code>sync()</code>. A grid-wide sync needs a cooperative launch, which requires all blocks to be on the GPU at the same time. <span class="cite">L04 p.30</span>
+<span class="so">Also makes block sync explicit in <code>__device__</code> functions (pass <code>thread_block const&amp;</code>).</span></dd></div>
 <div id="k-graph"><dt>CUDA graph</dt>
-<dd>A set of operations with dependencies defined once and launched many times: define (explicit nodes or stream capture) → instantiate → launch. One executable graph cannot run concurrently with itself. <span class="cite">L04 pp.31–32</span>
-<span class="so">Lower launch overhead and whole-graph optimisation by the driver.</span></dd></div>
+<dd>Define a set of operations with dependencies once, then launch it many times. Three phases: define (nodes, or capture a stream) → instantiate → launch. One executable graph cannot run concurrently with itself. <span class="cite">L04 pp.31–32</span>
+<span class="so">Saves launch overhead and lets the driver optimise the whole graph.</span></dd></div>
 </dl>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q">Quiz 4. Which reason against using <code>atomicAdd</code> for a float dot product does the lecture give?</p>
-	<div class="options">
-		<label><input type="radio" name="k0015q4" value="a"> The result can differ between runs of the program</label>
-		<label><input type="radio" name="k0015q4" value="b"> atomicAdd does not exist for floating-point types</label>
-		<label><input type="radio" name="k0015q4" value="c"> Atomics only work inside shared memory regions</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Order changes with timing; float + is not associative → non-deterministic results <span class="cite">L04 p.29</span>.</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv easy">easy</span>What does an atomic operation guarantee?</p>
+<button class="opt">A barrier for the whole grid</button>
+<button class="opt">Faster global memory reads</button>
+<button class="opt">An uninterrupted read-modify-write</button>
+<p class="why"> <span class="cite">L04 p.28</span></p>
 </div>
-
-<h2>6 · Keyword recall drill</h2>
-<p>Cover the page. For each keyword, say a one-sentence definition <em>and</em> why it matters, then open it to check. If you miss one, click it in the strip at the top and re-read only that card. Then do the shuffled <a href="0009-interleaved-review.html">review deck</a>, which mixes keywords from all lectures.</p>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>Why not compute a float dot product with <code>atomicAdd</code>?</p>
+<button class="opt">The result can change between runs</button>
+<button class="opt">atomicAdd has no float version</button>
+<button class="opt">Atomics only work in shared memory</button>
+<p class="why">Plus: less generic and less scalable <span class="cite">L04 p.29</span>.</p>
+</div>
+<h2 id="recall">6 · Keyword recall drill</h2>
+<p>Cover the page. For each keyword, say the definition and why it matters, then open it to check.</p>
 <div class="kw-recall">
-<details><summary><code>__host__ __device__</code></summary><div class="body">Function compiled for and callable from both host and device.</div></details>
-<details><summary><code>--extended-lambda</code> · <code>--expt-relaxed-constexpr</code></summary><div class="body">Lambdas on device; constexpr functions on device.</div></details>
-<details><summary>floating-point non-associativity</summary><div class="body">Commutative, not associative due to rounding.</div></details>
-<details><summary>pairwise summation error</summary><div class="body">Tree error grows with log n, serial with n → tree is more accurate.</div></details>
-<details><summary>kernel launch as a join</summary><div class="body">Next kernel in a stream waits for all blocks of the previous one.</div></details>
-<details><summary>grid-stride loop</summary><div class="body">Thread loops with stride = total threads; grid size independent of n.</div></details>
-<details><summary>neutral element</summary><div class="body">Identity value; -0.f for float addition; avoids conditionals.</div></details>
-<details><summary>monoid vs semigroup</summary><div class="body">Monoid has identity → padding; semigroup → conditionals.</div></details>
-<details><summary>kernel fusion</summary><div class="body">Merge kernels → less global traffic and launch overhead.</div></details>
-<details><summary><code>O(n/p + log p)</code></summary><div class="body">Serial then tree: n/p + log p.</div></details>
-<details><summary>CUB</summary><div class="body">Warp/block/device primitives; templates; fixed block size.</div></details>
-<details><summary>Thrust / nvc++</summary><div class="body">STL-style device algorithms; convenient but not optimal.</div></details>
-<details><summary>stream</summary><div class="body">In-order queue; different streams may overlap.</div></details>
-<details><summary>copy overlap / copy engines</summary><div class="body">Async copies in streams overlap compute; limited by copy engines.</div></details>
+<details><summary>__host__ __device__</summary><div class="body">Callable from host and device.</div></details>
+<details><summary>--extended-lambda · --expt-relaxed-constexpr</summary><div class="body">Lambdas on device; constexpr functions on device.</div></details>
+<details><summary>float addition is not associative</summary><div class="body">Commutative, not associative; pairwise is still fine and more accurate.</div></details>
+<details><summary>is it more accurate?</summary><div class="body">CUDA tree = exact; serial float off by ~6.6·10⁷.</div></details>
+<details><summary>kernel launch as a join</summary><div class="body">Next kernel in the stream waits for all blocks of the previous one.</div></details>
+<details><summary>grid-stride loop</summary><div class="body">Stride = all threads; sizes independent of n.</div></details>
+<details><summary>neutral element</summary><div class="body">Identity value; -0.f for float addition.</div></details>
+<details><summary>monoid vs semigroup</summary><div class="body">Monoid has a neutral element; semigroup does not.</div></details>
+<details><summary>kernel fusion</summary><div class="body">Merge kernels: less global traffic, fewer launches.</div></details>
+<details><summary>O(n/p + log p)</summary><div class="body">Serial sums, then one tree.</div></details>
+<details><summary>CUB</summary><div class="body">Warp/block/device primitives; templates.</div></details>
+<details><summary>Thrust · nvc++</summary><div class="body">STL-style GPU algorithms; easy, not always fastest.</div></details>
+<details><summary>stream</summary><div class="body">In-order queue; different streams can overlap.</div></details>
+<details><summary>copy overlap</summary><div class="body">Async copies in several streams overlap with kernels.</div></details>
 <details><summary>concurrent kernels</summary><div class="body">Kernels overlap only if resources remain.</div></details>
-<details><summary>event</summary><div class="body">Record in one stream, wait in another or on CPU; order matters; reusable.</div></details>
-<details><summary>default stream: legacy vs per-thread</summary><div class="body">Legacy syncs with all blocking streams; per-thread doesn't; NonBlocking flag opts out.</div></details>
-<details><summary>adapting algorithms</summary><div class="body">Reuse, fuse, avoid sync (async convergence check).</div></details>
-<details><summary>atomic operation</summary><div class="body">Uninterruptible read-modify-write in global/shared memory.</div></details>
-<details><summary>atomic scope</summary><div class="body">Block, device (default), or system-wide atomicity.</div></details>
-<details><summary><code>atomicCAS</code> / libcu++</summary><div class="body">CAS builds anything; prefer libcu++ synchronisation types.</div></details>
-<details><summary>atomics vs reductions</summary><div class="body">Less generic, non-deterministic, poor scaling under contention.</div></details>
-<details><summary>cooperative groups</summary><div class="body">Explicit thread groups + sync; grid sync needs co-resident cooperative launch.</div></details>
-<details><summary>CUDA graph</summary><div class="body">Define/capture → instantiate → launch many times; less overhead.</div></details>
+<details><summary>event</summary><div class="body">Record in one stream, wait in another (or on the CPU).</div></details>
+<details><summary>default stream</summary><div class="body">Legacy syncs with all blocking streams; per-thread does not.</div></details>
+<details><summary>adapting algorithms</summary><div class="body">Reuse, fuse, avoid sync.</div></details>
+<details><summary>atomic operation</summary><div class="body">Uninterruptible read-modify-write.</div></details>
+<details><summary>atomic scope</summary><div class="body">Block, device (default) or system-wide.</div></details>
+<details><summary>atomicCAS · libcu++</summary><div class="body">CAS can build anything; use libcu++ instead.</div></details>
+<details><summary>atomics vs reductions</summary><div class="body">Less generic, non-deterministic, poor scaling.</div></details>
+<details><summary>cooperative groups</summary><div class="body">Explicit thread groups + sync; grid sync needs co-resident blocks.</div></details>
+<details><summary>CUDA graph</summary><div class="body">Define/capture → instantiate → launch many times.</div></details>
 </div>
-
-<h2 id="practice">7 · Practice questions</h2>
-<p>Four formats, ten questions each — five <span class="badge ok">easy</span> then five <span class="badge warn">hard</span> — covering every keyword above. Formats A–C check themselves; D has no answers on purpose: write them out and bring them to the chat for grading. The exam is written: half knowledge questions, half applied questions <span class="cite">L02 p.8</span>.</p>
-<div class="toc"><span class="label">Formats</span><ol><li><a href="#pq-mc">Multiple choice</a></li><li><a href="#pq-tf">True / false</a></li><li><a href="#pq-ex">Exercises — compute, trace, find the bug</a></li><li><a href="#pq-open">Open-ended (no answers given)</a></li></ol></div>
-<h3 id="pq-mc">A · Multiple choice</h3>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> A1. Which nvcc flag lets <code>constexpr</code> functions such as <code>std::min</code> run in device code?</p>
-	<div class="options">
-		<label><input type="radio" name="p0015mc1" value="a"> <code>--extended-lambda</code></label>
-		<label><input type="radio" name="p0015mc1" value="b"> <code>--expt-relaxed-constexpr</code></label>
-		<label><input type="radio" name="p0015mc1" value="c"> <code>--default-stream per-thread</code></label>
-		<label><input type="radio" name="p0015mc1" value="d"> <code>-Werror=all-warnings</code></label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>--extended-lambda</code> is for annotating lambdas. <span class="cite">L04 p.6</span></div>
+<h2 id="tf">7 · True / False</h2>
+<p>Click True or False. The explanation appears after you answer. Five easy, then five hard.</p>
+<div class="qbank">
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Float addition is commutative.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. But not associative <span class="cite">L04 p.7</span>.</p>
 </div>
-<div class="quiz" data-quiz data-answer="c">
-	<p class="q"><span class="badge ok">easy</span> A2. According to the slides, what is the neutral element of float addition?</p>
-	<div class="options">
-		<label><input type="radio" name="p0015mc2" value="a"> <code>1.f</code></label>
-		<label><input type="radio" name="p0015mc2" value="b"> <code>NaN</code></label>
-		<label><input type="radio" name="p0015mc2" value="c"> <code>-0.f</code></label>
-		<label><input type="radio" name="p0015mc2" value="d"> <code>0.f</code></label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>-0.f + -0.f = -0.f</code>, but <code>0.f + -0.f = 0.f</code>. <span class="cite">L04 p.11</span></div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span><code>__syncthreads()</code> can synchronise different blocks.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Block only; use kernel launches <span class="cite">L04 p.9</span>.</p>
 </div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> A3. What is the OpenCL name for a CUDA stream?</p>
-	<div class="options">
-		<label><input type="radio" name="p0015mc3" value="a"> Work group</label>
-		<label><input type="radio" name="p0015mc3" value="b"> Command queue</label>
-		<label><input type="radio" name="p0015mc3" value="c"> NDRange</label>
-		<label><input type="radio" name="p0015mc3" value="d"> Sub-group</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>A queue of operations executed in order. <span class="cite">L04 p.19</span></div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Kernels launched in the same stream run in order.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True.  <span class="cite">L04 p.9</span></p>
 </div>
-<div class="quiz" data-quiz data-answer="d">
-	<p class="q"><span class="badge ok">easy</span> A4. Which library provides warp/block/device primitives such as <code>BlockReduce</code>?</p>
-	<div class="options">
-		<label><input type="radio" name="p0015mc4" value="a"> Thrust</label>
-		<label><input type="radio" name="p0015mc4" value="b"> cuBLAS</label>
-		<label><input type="radio" name="p0015mc4" value="c"> libcu++</label>
-		<label><input type="radio" name="p0015mc4" value="d"> CUB</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>CUB (CUDA Unbound), part of CCCL. <span class="cite">L04 p.15</span></div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span><code>atomicAdd</code> supports float and double.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True.  <span class="cite">L04 p.28</span></p>
 </div>
-<div class="quiz" data-quiz data-answer="c">
-	<p class="q"><span class="badge ok">easy</span> A5. How does the scalar product synchronise across blocks?</p>
-	<div class="options">
-		<label><input type="radio" name="p0015mc5" value="a"> With global atomics</label>
-		<label><input type="radio" name="p0015mc5" value="b"> With <code>__syncthreads()</code></label>
-		<label><input type="radio" name="p0015mc5" value="c"> With a second kernel launch</label>
-		<label><input type="radio" name="p0015mc5" value="d"> With <code>cudaEventRecord</code></label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Kernels in a stream run in order: the launch acts as a join. <span class="cite">L04 pp.9–10</span></div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Thrust is always faster than a hand-tuned kernel.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Often less optimal <span class="cite">L04 p.17</span>.</p>
 </div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> A6. Error bound of pairwise (tree) summation?</p>
-	<div class="options">
-		<label><input type="radio" name="p0015mc6" value="a"> <code>O(ε)</code></label>
-		<label><input type="radio" name="p0015mc6" value="b"> <code>O(ε log n)</code></label>
-		<label><input type="radio" name="p0015mc6" value="c"> <code>O(ε n)</code></label>
-		<label><input type="radio" name="p0015mc6" value="d"> <code>O(ε n²)</code></label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Serial summation is <code>O(ε n)</code> (Higham). <span class="cite">L04 p.7</span></div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>In the lecture's test, the serial C++ float loop was more accurate than the CUDA reduction.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. CUDA float was exact; serial float was off by ~6.6·10⁷ <span class="cite">L04 p.18</span>.</p>
 </div>
-<div class="quiz" data-quiz data-answer="d">
-	<p class="q"><span class="badge warn">hard</span> A7. How does the legacy default stream interact with other streams?</p>
-	<div class="options">
-		<label><input type="radio" name="p0015mc7" value="a"> It never synchronises with any stream</label>
-		<label><input type="radio" name="p0015mc7" value="b"> It runs only after the program exits</label>
-		<label><input type="radio" name="p0015mc7" value="c"> It belongs to one CPU thread only</label>
-		<label><input type="radio" name="p0015mc7" value="d"> It synchronises with all blocking streams</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Unless they were created with <code>cudaStreamNonBlocking</code>. <span class="cite">L04 p.25</span></div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span><code>cudaStreamWaitEvent</code> can wait for a record that is issued later.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. It refers to the last record before the call <span class="cite">L04 p.23</span>.</p>
 </div>
-<div class="quiz" data-quiz data-answer="c">
-	<p class="q"><span class="badge warn">hard</span> A8. What do 128-bit atomics require?</p>
-	<div class="options">
-		<label><input type="radio" name="p0015mc8" value="a"> Any CUDA-capable GPU</label>
-		<label><input type="radio" name="p0015mc8" value="b"> Compute capability 7.0 or higher</label>
-		<label><input type="radio" name="p0015mc8" value="c"> Compute capability 9.x or higher</label>
-		<label><input type="radio" name="p0015mc8" value="d"> Shared memory as the target</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Limited to CC ≥ 9.x (H100, H200, newer). <span class="cite">L04 p.28</span></div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>The per-thread default stream is created with <code>cudaStreamNonBlocking</code>.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. The slide says explicitly that it is not <span class="cite">L04 p.25</span>.</p>
 </div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge warn">hard</span> A9. What does a grid-wide <code>sync()</code> with cooperative groups require?</p>
-	<div class="options">
-		<label><input type="radio" name="p0015mc9" value="a"> A cooperative launch with all blocks co-resident</label>
-		<label><input type="radio" name="p0015mc9" value="b"> A block size of exactly one warp</label>
-		<label><input type="radio" name="p0015mc9" value="c"> The legacy default stream</label>
-		<label><input type="radio" name="p0015mc9" value="d"> A graph instantiated twice</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Otherwise blocks waiting at the barrier could wait for blocks that are not scheduled. <span class="cite">L04 p.30</span></div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>During stream capture, the captured kernels already run.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. They run only when the instantiated graph is launched <span class="cite">L04 p.32</span>.</p>
 </div>
-<div class="quiz" data-quiz data-answer="c">
-	<p class="q"><span class="badge warn">hard</span> A10. You want to run one CUDA graph simultaneously in two streams. What must you do?</p>
-	<div class="options">
-		<label><input type="radio" name="p0015mc10" value="a"> Nothing, graphs run concurrently</label>
-		<label><input type="radio" name="p0015mc10" value="b"> Capture the stream a second time</label>
-		<label><input type="radio" name="p0015mc10" value="c"> Instantiate the graph twice</label>
-		<label><input type="radio" name="p0015mc10" value="d"> Use cudaStreamNonBlocking</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>A single executable graph cannot run concurrently with itself. <span class="cite">L04 p.32</span></div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>A semigroup has a neutral element.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. That is a monoid <span class="cite">L04 p.11</span>.</p>
 </div>
-<h3 id="pq-tf">B · True or false — decide, then justify in one sentence</h3>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge ok">easy</span> B1. Floating-point addition is commutative.</p>
-	<div class="options">
-		<label><input type="radio" name="p0015tf1" value="a"> True</label>
-		<label><input type="radio" name="p0015tf1" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>But not associative. <span class="cite">L04 p.7</span></div>
 </div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> B2. <code>__syncthreads()</code> can synchronise different blocks.</p>
-	<div class="options">
-		<label><input type="radio" name="p0015tf2" value="a"> True</label>
-		<label><input type="radio" name="p0015tf2" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Block-local only; across blocks use kernel launches. <span class="cite">L04 p.9</span></div>
+<h2 id="whatis">8 · What is …? <span class="cite">no options: answer aloud, then reveal</span></h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>a stream?</p>
+<details><summary>Show answer</summary><div class="body"><p>A queue of GPU operations executed in order; operations in different streams may run concurrently <span class="cite">L04 p.19</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>an event?</p>
+<details><summary>Show answer</summary><div class="body"><p>A marker recorded in a stream that other streams (<code>cudaStreamWaitEvent</code>) or the CPU (<code>cudaEventSynchronize</code>) can wait for <span class="cite">L04 p.23</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>kernel fusion?</p>
+<details><summary>Show answer</summary><div class="body"><p>Merging several kernels into one to avoid global-memory round trips and repeated launch overhead <span class="cite">L04 p.13</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>a neutral element?</p>
+<details><summary>Show answer</summary><div class="body"><p>A value that leaves the result unchanged when combined (0 for integer +, 1 for ×, <code>-0.f</code> for float +); padding threads start from it <span class="cite">L04 p.11</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>an atomic operation?</p>
+<details><summary>Show answer</summary><div class="body"><p>A read-modify-write on one word that cannot be interrupted by other threads <span class="cite">L04 p.28</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>a grid-stride loop, and what does it decouple?</p>
+<details><summary>Show answer</summary><div class="body"><p>A loop where each thread steps by <code>blockDim.x·gridDim.x</code>; it decouples the launch size (and the size of <code>block_sums</code>) from <code>n</code> <span class="cite">L04 pp.12, 16</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the difference between a monoid and a semigroup?</p>
+<details><summary>Show answer</summary><div class="body"><p>A monoid has a neutral element; a semigroup does not, so missing elements need conditionals (divergence) <span class="cite">L04 p.11</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the legacy default stream?</p>
+<details><summary>Show answer</summary><div class="body"><p>The implicit default stream that synchronises with all other streams unless they were created with <code>cudaStreamNonBlocking</code> <span class="cite">L04 p.25</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>a cooperative launch?</p>
+<details><summary>Show answer</summary><div class="body"><p>A special launch that guarantees all blocks are resident at once, needed for <code>grid_group::sync()</code> <span class="cite">L04 p.30</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the three phases of graph submission?</p>
+<details><summary>Show answer</summary><div class="body"><p>Definition (explicit nodes or stream capture), instantiation (validate and set up an executable graph), execution (launch it in a stream, any number of times) <span class="cite">L04 p.31</span>.</p></div></details></div>
 </div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge ok">easy</span> B3. Kernels launched in the same stream execute in order.</p>
-	<div class="options">
-		<label><input type="radio" name="p0015tf3" value="a"> True</label>
-		<label><input type="radio" name="p0015tf3" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Hence "a launch behaves like a join". <span class="cite">L04 p.9</span></div>
+<h2 id="calc">9 · Calculations</h2>
+<p>Work on paper first, then open the solution.</p>
+<div class="qbank">
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Exact value of <code>0 + 1 + … + (2²⁰ − 1)</code>?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>n(n − 1)/2 = 1,048,576 · 1,048,575 / 2 = 549,755,289,600</code> <span class="cite">L04 p.18</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span><code>n_grid = 2048</code>. How many threads does <code>block_sum_kernel</code> use?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>2048 / 2 = 1024</code> <span class="cite">L04 p.16</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span><code>n_block = 1024</code>, <code>n_grid = 2048</code>. Stride of the grid-stride loop?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>1024 · 2048 = 2,097,152</code> <span class="cite">L04 p.12</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span><code>n = 2²⁶</code> with that launch. Values per thread?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>2²⁶ / 2²¹ = 32</code> <span class="cite">L04 p.10</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Per chunk: copy in 2 ms, kernel 3 ms, copy out 2 ms. 3 chunks in one stream: total?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>3 · 7 = 21 ms</code> <span class="cite">L04 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Same chunks in 3 streams, two copy engines, kernels do not overlap each other. Total?</p>
+<details><summary>Show solution</summary><div class="body"><p>Kernel-bound: <code>2 + 3·3 + 2 = 13 ms</code> <span class="cite">L04 pp.20–21</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Same, but 8 chunks. Pipelined and serial times?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>2 + 8·3 + 2 = 28 ms</code> vs <code>8·7 = 56 ms</code>: 2× faster <span class="cite">L04 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span><code>n = 2²⁰</code>, <code>p = 2¹⁰</code>. Compare <code>n/p + log₂p</code> with <code>n·log₂p / p</code>.</p>
+<details><summary>Show solution</summary><div class="body"><p><code>1024 + 10 = 1034</code> vs <code>10,240</code> — about 10× fewer steps <span class="cite">L04 p.14</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>How far is the C++ serial float result from the exact sum, relatively?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>549,821,087,744 − 549,755,289,600 = 65,798,144</code>, about <code>1.2·10⁻⁴</code> relative <span class="cite">L04 p.18</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>1,000,000 threads each do one <code>atomicAdd</code> on the same address vs on 1,000 different addresses. How many updates per address in each case?</p>
+<details><summary>Show solution</summary><div class="body"><p>1,000,000 on one address vs 1,000 per address — contention, and with it the cost, drops roughly 1000-fold <span class="cite">L04 p.29</span>.</p></div></details></div>
 </div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge ok">easy</span> B4. <code>atomicAdd</code> supports <code>float</code> and <code>double</code>.</p>
-	<div class="options">
-		<label><input type="radio" name="p0015tf4" value="a"> True</label>
-		<label><input type="radio" name="p0015tf4" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Which raises the question why not use it for the dot product. <span class="cite">L04 pp.28–29</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> B5. Thrust is always faster than hand-tuned kernels.</p>
-	<div class="options">
-		<label><input type="radio" name="p0015tf5" value="a"> True</label>
-		<label><input type="radio" name="p0015tf5" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Often less optimal than tuned kernels or cuBLAS. <span class="cite">L04 p.17</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> B6. In the lecture experiment, the serial C++ float loop was more accurate than the CUDA tree reduction.</p>
-	<div class="options">
-		<label><input type="radio" name="p0015tf6" value="a"> True</label>
-		<label><input type="radio" name="p0015tf6" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>CUDA float gave the exact 549,755,289,600; serial float was off by ~6.6·10⁷. <span class="cite">L04 p.18</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> B7. <code>cudaStreamWaitEvent</code> waits for an event that will be recorded after the wait call.</p>
-	<div class="options">
-		<label><input type="radio" name="p0015tf7" value="a"> True</label>
-		<label><input type="radio" name="p0015tf7" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>It refers to the last record before the call — order matters. <span class="cite">L04 pp.23–24</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> B8. The per-thread default stream is created with the <code>cudaStreamNonBlocking</code> flag.</p>
-	<div class="options">
-		<label><input type="radio" name="p0015tf8" value="a"> True</label>
-		<label><input type="radio" name="p0015tf8" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>The slide states explicitly that it is not. <span class="cite">L04 p.25</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> B9. During stream capture, captured kernels are executed immediately.</p>
-	<div class="options">
-		<label><input type="radio" name="p0015tf9" value="a"> True</label>
-		<label><input type="radio" name="p0015tf9" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>They run only when the instantiated graph is launched. <span class="cite">L04 p.32</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> B10. A semigroup has a neutral element.</p>
-	<div class="options">
-		<label><input type="radio" name="p0015tf10" value="a"> True</label>
-		<label><input type="radio" name="p0015tf10" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>That is a monoid; without it missing elements need conditionals. <span class="cite">L04 p.11</span></div>
-</div>
-<h3 id="pq-ex">C · Exercises — work on paper first</h3>
-<div class="drill" data-numeric data-answer="549755289600" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C1. Dot product of <code>0, 1, …, 2²⁰−1</code> with a vector of ones. Exact result?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C1"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>n(n−1)/2 = 1,048,576 · 1,048,575 / 2 = 549,755,289,600</code>. <span class="cite">L04 p.18</span></div>
-</div>
-<div class="drill" data-numeric data-answer="1024" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C2. <code>n_grid = 2048</code>. How many threads does the second kernel <code>block_sum_kernel</code> use?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C2"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>n_grid / 2 = 1024</code> — each thread loads two partial sums. <span class="cite">L04 p.16</span></div>
-</div>
-<div class="drill" data-numeric data-answer="2097152" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C3. <code>n_block = 1024</code>, <code>n_grid = 2048</code>. Stride of the grid-stride loop?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C3"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>blockDim.x · gridDim.x = 2,097,152</code>. <span class="cite">L04 p.12</span></div>
-</div>
-<div class="drill" data-numeric data-answer="32" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C4. <code>n = 2²⁶</code> with that launch. Elements summed serially per thread?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C4"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>2²⁶ / 2²¹ = 32</code>. <span class="cite">L04 pp.10, 12</span></div>
-</div>
-<div class="drill" data-numeric data-answer="21" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C5. Per chunk H2D 2 ms, kernel 3 ms, D2H 2 ms, 3 chunks in one stream. Total ms?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C5"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>3 · 7 = 21 ms</code>. <span class="cite">L04 p.20</span></div>
-</div>
-<div class="drill" data-numeric data-answer="13" data-tol="0">
-	<p class="q"><span class="badge warn">hard</span> C6. Same chunks in 3 streams, two copy engines, kernels do not overlap. Total ms?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C6"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Kernel-bound: <code>2 + 3·3 + 2 = 13 ms</code>. <span class="cite">L04 pp.20–21</span></div>
-</div>
-<div class="drill" data-numeric data-answer="1034" data-tol="0">
-	<p class="q"><span class="badge warn">hard</span> C7. <code>n = 2²⁰</code>, <code>p = 2¹⁰</code>. Evaluate <code>n/p + log₂ p</code>.</p>
-	<input type="text" inputmode="decimal" aria-label="answer C7"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>1024 + 10 = 1034</code>, vs <code>n·log₂p/p = 10,240</code> for a tree over everything. <span class="cite">L04 p.14</span></div>
-</div>
-<div class="drill">
-	<p class="q"><span class="badge warn">hard</span> C8. Why is this a poor dot product? Give the slides' three reasons.<pre><code>__global__ void dot(float const* a, float const* b, float* r, std::size_t n)
-{
-	auto i = static_cast&lt;std::size_t&gt;(blockIdx.x) * blockDim.x + threadIdx.x;
-	if(i &lt; n)
-		atomicAdd(r, a[i] * b[i]);
-}</code></pre></p>
-	<details><summary>Show worked solution — only after trying</summary><div class="body"><p>(1) <strong>Non-deterministic</strong>: float + is not associative and the order changes with timing → different results per run. (2) <strong>Less scalable</strong>: every thread contends on one address. (3) <strong>Less generic</strong>: only some types/operators; others need expensive <code>atomicCAS</code> loops.</p> <span class="cite">L04 p.29</span></div></details>
-</div>
-<div class="drill">
-	<p class="q"><span class="badge warn">hard</span> C9. Find the bug:<pre><code>kernel1&lt;&lt;&lt;g, b, 0, s0&gt;&gt;&gt;(buf);
+<h2 id="code">10 · Read the code</h2>
+<p>Short snippets only — a few lines each. Say what they do or what is wrong, then open the answer.</p>
+<div class="qbank">
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>Why <code>-0.f</code>?<pre><code>float thread_sum = -0.f;</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>It is the neutral element of float addition, so threads without data do not change the sum (and no conditionals are needed) <span class="cite">L04 p.11</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>Which stream does this run in?<pre><code>kernel&lt;&lt;&lt;g, b&gt;&gt;&gt;(…);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>The default stream (no 4th parameter) <span class="cite">L04 p.24</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What does this loop do?<pre><code>for(auto i0 = static_cast&lt;std::size_t&gt;(blockIdx.x) * blockDim.x; i0 &lt; n;
+	i0 += blockDim.x * gridDim.x)</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>Grid-stride loop: each thread visits one element per tile of <code>blockDim.x · gridDim.x</code> elements <span class="cite">L04 p.12</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>Can these two kernels overlap?<pre><code>k1&lt;&lt;&lt;g, b, 0, s1&gt;&gt;&gt;();
+k2&lt;&lt;&lt;g, b, 0, s2&gt;&gt;&gt;();</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>Yes, if resources allow and <code>s1</code>, <code>s2</code> are different streams: there is no order between streams <span class="cite">L04 pp.21–22</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What does this enable?<pre><code>auto add = [] __host__ __device__ (float a, float b) { return a + b; };</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>One lambda usable on host and device; needs <code>--extended-lambda</code> <span class="cite">L04 p.6</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>What is wrong?<pre><code>kernel1&lt;&lt;&lt;g, b, 0, s0&gt;&gt;&gt;(buf);
 cudaStreamWaitEvent(s1, ev);
 cudaEventRecord(ev, s0);
-kernel2b&lt;&lt;&lt;g, b, 0, s1&gt;&gt;&gt;(buf);</code></pre></p>
-	<details><summary>Show worked solution — only after trying</summary><div class="body"><p>The wait is issued before the record, so it refers to an earlier (or no) record and does not wait for <code>kernel1</code> → <code>kernel2b</code> may read <code>buf</code> too early (cross-stream race). Record first, then wait.</p> <span class="cite">L04 pp.23–24</span></div></details>
-</div>
-<div class="drill">
-	<p class="q"><span class="badge warn">hard</span> C10. Streams <code>s1</code>, <code>s2</code> are created with plain <code>cudaStreamCreate</code>, legacy default stream. Which kernels can overlap?<pre><code>k1&lt;&lt;&lt;g, b, 0, s1&gt;&gt;&gt;();
+kernel2&lt;&lt;&lt;g, b, 0, s1&gt;&gt;&gt;(buf);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>Wait before record: <code>kernel2</code> does not wait for <code>kernel1</code> and may read <code>buf</code> too early. Record first, then wait <span class="cite">L04 pp.23–24</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Streams made with plain <code>cudaStreamCreate</code>, legacy default stream. What can overlap?<pre><code>k1&lt;&lt;&lt;g, b, 0, s1&gt;&gt;&gt;();
 k0&lt;&lt;&lt;g, b&gt;&gt;&gt;();
 k2&lt;&lt;&lt;g, b, 0, s2&gt;&gt;&gt;();</code></pre></p>
-	<details><summary>Show worked solution — only after trying</summary><div class="body"><p>None: <code>k0</code> is in the legacy default stream, so it waits for <code>k1</code>, and <code>k2</code> waits for <code>k0</code> → strictly serial. Fixes: pass a stream to <code>k0</code>, create streams with <code>cudaStreamNonBlocking</code>, or compile with <code>--default-stream per-thread</code>.</p> <span class="cite">L04 p.25</span></div></details>
+<details><summary>Show answer</summary><div class="body"><p>Nothing: <code>k0</code> in the legacy default stream waits for <code>k1</code>, and <code>k2</code> waits for <code>k0</code> <span class="cite">L04 p.25</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Name two problems.<pre><code>if(i &lt; n)
+	atomicAdd(result, a[i] * b[i]);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>Non-deterministic float result (order changes), and heavy contention on one address — plus it is not generic for other operators <span class="cite">L04 p.29</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Why is this not enough for a global sum?<pre><code>partial[threadIdx.x] = thread_sum;
+__syncthreads();
+// … tree in shared memory …
+if(threadIdx.x == 0) block_sums[blockIdx.x] = partial[0];</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>It only sums within each block. The per-block results need a second pass — a second kernel launch, which acts as a join <span class="cite">L04 pp.9–10</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>When do these kernels actually run?<pre><code>cudaStreamBeginCapture(stream[0], cudaStreamCaptureModeGlobal);
+k1&lt;&lt;&lt;g, b, 0, stream[0]&gt;&gt;&gt;();
+k2&lt;&lt;&lt;g, b, 0, stream[0]&gt;&gt;&gt;();
+// end capture, instantiate …
+cudaGraphLaunch(graph_exec, stream[1]);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>Only at <code>cudaGraphLaunch</code>. During capture they are recorded, not executed <span class="cite">L04 p.32</span>.</p></div></details></div>
 </div>
-<h3 id="pq-open">D · Open-ended — no answers given</h3>
-<p>Answer in full sentences using the keywords. Then paste your answers into the chat: the agent grades them like an examiner and asks follow-up questions.</p>
+<h2 id="exam">11 · Exam-style questions (written)</h2>
 <ol class="examq">
-<li><span class="badge ok">easy</span> What is kernel fusion? Explain it with the scalar product <span class="cite">L04 pp.12–13</span>.</li>
-<li><span class="badge ok">easy</span> What is a stream, and how do streams add task parallelism to a data-parallel model <span class="cite">L04 p.19</span>?</li>
-<li><span class="badge ok">easy</span> Why is <code>-0.f</code>, not <code>0.f</code>, the neutral element of float addition? What is the difference between a monoid and a semigroup for a reduction <span class="cite">L04 p.11</span>?</li>
-<li><span class="badge ok">easy</span> Float addition is not associative. Why is a parallel reduction still acceptable, and why can it be more accurate than a serial loop <span class="cite">L04 pp.7, 18</span>?</li>
-<li><span class="badge ok">easy</span> Give three reasons not to compute an inner product with <code>atomicAdd</code> <span class="cite">L04 p.29</span>.</li>
-<li><span class="badge warn">hard</span> <code>__syncthreads()</code> cannot synchronise blocks. Describe how the scalar product still computes one global sum, naming the role of each kernel <span class="cite">L04 pp.9–16</span>.</li>
-<li><span class="badge warn">hard</span> <code>n = 2²⁶</code>, <code>n_block = 1024</code>, <code>n_grid = 2048</code>: elements per thread, and the asymptotic cost of the whole computation <span class="cite">L04 pp.10, 14</span>.</li>
-<li><span class="badge warn">hard</span> Draw the timeline of the event example on slide 24. Which kernels can overlap? What changes if the wait is called before the record <span class="cite">L04 pp.22–24</span>?</li>
-<li><span class="badge warn">hard</span> Why can a single launch without a stream argument destroy all overlap? Name two fixes <span class="cite">L04 p.25</span>.</li>
-<li><span class="badge warn">hard</span> Compare kernel launches, cooperative groups and graphs as tools for synchronisation or launch efficiency, including the limitation of a grid-wide cooperative sync <span class="cite">L04 pp.27, 30–31</span>.</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> What is kernel fusion? Explain it with the scalar product <span class="cite">L04 pp.12–13</span>.</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> What is a stream, and how do streams add task parallelism <span class="cite">L04 p.19</span>?</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> Why <code>-0.f</code> and not <code>0.f</code> as the neutral element? What is a monoid vs a semigroup <span class="cite">L04 p.11</span>?</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> Float addition is not associative. Why is a parallel reduction still fine — and even more accurate <span class="cite">L04 pp.7, 18</span>?</li>
+<li><span class="lv easy">easy</span><strong>Argue.</strong> Give three reasons not to compute an inner product with <code>atomicAdd</code> <span class="cite">L04 p.29</span>.</li>
+<li><span class="lv hard">hard</span><strong>Explain.</strong> <code>__syncthreads()</code> cannot synchronise blocks. How does the scalar product still produce one global sum? Name the role of each kernel <span class="cite">L04 pp.9–16</span>.</li>
+<li><span class="lv hard">hard</span><strong>Compute.</strong> <code>n = 2²⁶</code>, 1024 × 2048 threads: values per thread and the asymptotic cost of the whole computation <span class="cite">L04 pp.10, 14</span>.</li>
+<li><span class="lv hard">hard</span><strong>Draw.</strong> The timeline of the event example on slide 24. Which kernels can overlap? What changes if the wait comes before the record <span class="cite">L04 pp.22–24</span>?</li>
+<li><span class="lv hard">hard</span><strong>Explain.</strong> Why can one launch without a stream argument destroy all overlap? Name two fixes <span class="cite">L04 p.25</span>.</li>
+<li><span class="lv hard">hard</span><strong>Compare.</strong> Kernel launches, cooperative groups and graphs: what each gives you, and the limit of a grid-wide cooperative sync <span class="cite">L04 pp.27, 30–31</span>.</li>
 </ol>
+<p>The answers are not given here on purpose. Bring yours to the chat and I'll grade them the way an examiner would.</p>
 
 <h2>Read next</h2>
-<p>Primary source: <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#asynchronous-concurrent-execution">CUDA Programming Guide — Asynchronous Concurrent Execution</a> and <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#atomic-functions">Atomic Functions</a>. Practice: lessons <a href="0006-atomics-and-histograms.html">0006</a> and <a href="0010-streams-events-overlap.html">0010</a>. Checklist: <a href="../reference/slide-checklist.html#l04">lecture 04</a>.</p>
+<p>Primary source: <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#asynchronous-concurrent-execution">CUDA Programming Guide — Asynchronous Concurrent Execution</a> and <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#atomic-functions">Atomic Functions</a>. Applied practice: lessons <a href="0006-atomics-and-histograms.html">0006</a> and <a href="0010-streams-events-overlap.html">0010</a>. Then review with the <a href="../reference/l04-sync-across-blocks.html">L04 cheat sheet</a>.</p>
 
 <div class="progress-item">
 	<label><input type="checkbox" data-progress="lesson-0015"> Lesson 0015 complete</label>
 </div>
 
 <footer>
-	<p>Something unclear? Ask in chat — say <em>"I don't get X"</em> and the agent explains it again step by step, starting from what X builds on (in Vietnamese first if you ask, then in English). Say <em>"quiz me on lecture NN"</em> for a Socratic drill. Next: <a href="0016-l05-scans-sorting-keywords.html">0016 · Lecture 05 in keywords</a>.</p>
+	<p>Something unclear? Ask me in chat. Say “I don't get X” and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0016-l05-scans-sorting-keywords.html">0016 · Scans, sorting, synopsis</a>.</p>
 </footer>
 
 </main>
+<script src="../assets/bq.js"></script>
 </body>
 </html>

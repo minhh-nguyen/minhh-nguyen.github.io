@@ -46,3 +46,12 @@
 - Only decks 01–06 exist in `slides/` (2026-11-23). When lecture 07 appears: extract text, write `kw_l07.py` + `kw_l07_q.py`, add a slide-checklist section.
 - Corrected lecture 06 hub: the surface f = 0 is not an "implicit complex" (that is the vector-function, multi-surface case); marching cubes described correctly; removed a claim the slides do not make.
 - Grade open-ended (D) answers in chat like an examiner; record genuine understanding in learning-records.
+
+## 2026-11-23 — lessons 0012–0015 rebuilt in the FOMO style
+
+- The learner wants the lessons to read like their FOMO course (`~/Documents/tuda/lectures/4.ws2627/fomo/FOMO-AI-study/lessons/0003-numa-and-chiplets.html` is the model): short one-line subtitle, plain short sentences, slide quotes in “…”, cites inline, ~2–3 click-to-answer MCQs after each section (3 options), recall drill, then question bank.
+- **No coding exercises** (no project-style or long code). Short "Read the code" snippets (2–6 lines) are fine. True/False is mandatory.
+- Question bank per lesson, 10 each (5 easy + 5 hard, enforced by the generator): mid-lesson MCQs, True/False, What is …? (hidden answer), Calculations (hidden solution), Read the code (L02+ only), Exam-style written (no answers, graded in chat).
+- Generator: `tools/lessongen/lessongen.py` + data `l01.py`…`l04.py`; also writes one cheat sheet per lesson to `reference/lNN-*.html`. Run from `tools/lessongen/`: `PYTHONDONTWRITEBYTECODE=1 python3 -I lessongen.py l01 l02 l03 l04`.
+- Lectures 05–06 (lessons 0016–0017) are still in the older `tools/kwgen` format; convert them to `lessongen` when the learner asks.
+- Click-to-answer component: `assets/bq.js` (`.bq` + `button.opt` + `.why`, `data-answer` = 0-based index).
