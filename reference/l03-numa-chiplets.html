@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L03 NUMA and Chiplets · cheat sheet</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<nav class="crumbs">FOMO · Reference · <a href="../lessons/0003-numa-and-chiplets.html">Lesson 0003</a> · <a href="l02-memory-cache.html">L02 sheet</a></nav>
+<h1>Lecture 03 · NUMA &amp; Chiplets</h1>
+<p class="subtitle">Keywords → one line each. Page numbers refer to <code>../lectures/Lecture_03_Chiplets.pdf</code>. Slides 17–18 are die photos.</p>
+
+<h2>Numbers to memorise</h2>
+<div class="table-wrap"><table>
+<tr><th>What</th><th>Value</th><th>p.</th></tr>
+<tr><td>latency: same core / same socket / other socket</td><td>&lt;5 ns / ~80 ns / ~160 ns (1:2)</td><td>14</td></tr>
+<tr><td>bandwidth: local / remote</td><td>60–90 / 20–30 GB/s (2:1–3:1)</td><td>15</td></tr>
+<tr><td>numactl distances</td><td>10 local, 21 remote</td><td>16</td></tr>
+<tr><td>max die area</td><td>~800–850 mm²</td><td>19</td></tr>
+<tr><td>Infinity Fabric link</td><td>~100+ GB/s</td><td>20</td></tr>
+<tr><td>cross-chiplet L3 / line transfer</td><td>~2× / &gt;2× on-die</td><td>21–22</td></tr>
+<tr><td>V-Cache L3 per chiplet</td><td>32 → 96 MB (64 → 128 MB in newer parts)</td><td>25</td></tr>
+</table></div>
+
+<h2>Keywords</h2>
+<div class="table-wrap"><table>
+<tr><th>Keyword</th><th>One line</th><th>p.</th></tr>
+<tr><td>Moore’s law</td><td>Transistor count doubles about every 2 years; still going</td><td>4–5</td></tr>
+<tr><td>Dennard scaling</td><td>Constant power density as transistors shrink; ended ~2005 → multicore</td><td>3–4</td></tr>
+<tr><td>vertical / implicit</td><td>ILP, data parallelism, SMT inside a core; the hardware does it</td><td>6–7</td></tr>
+<tr><td>horizontal / explicit</td><td>Multicore, multi-socket, distributed; the software must use it</td><td>7–9</td></tr>
+<tr><td>NUMA</td><td>Per-socket DRAM; remote is slower</td><td>10</td></tr>
+<tr><td>directory coherence</td><td>Centralised or distributed; costs resources and latency; used across NUMA regions and for CXL; PCIe is not coherent</td><td>12</td></tr>
+<tr><td>communication path</td><td>Same core → L1/L2, same CPU → L3, other CPU → DRAM; coordination cost grows superlinearly</td><td>13</td></tr>
+<tr><td>first touch</td><td>Page placed on the toucher's node; processes scheduled anywhere by default</td><td>16</td></tr>
+<tr><td>numactl</td><td><code>-H</code> shows topology; <code>--cpunodebind --membind</code> pins</td><td>16</td></tr>
+<tr><td>chiplet / die / tile</td><td>Modular block with a defined interface; AMD Zen 2017, Intel, Apple Ultra, Arm</td><td>19</td></tr>
+<tr><td>yield</td><td>Falls exponentially with die size; with chiplets you discard one small die</td><td>19</td></tr>
+<tr><td>MCM</td><td>Several dies in one socket, seen by the OS as one CPU</td><td>20</td></tr>
+<tr><td>2D / 2.5D / 3D</td><td>Substrate + SerDes (Infinity Fabric) / bridge (EMIB) / stacking (Foveros, V-Cache)</td><td>20</td></tr>
+<tr><td>UCIe</td><td>Open D2D standard, “PCIe for chiplets”, enables multi-vendor packages</td><td>20, 24</td></tr>
+<tr><td>“shared” LLC</td><td>Sum of per-CCD L3s; near + far</td><td>21</td></tr>
+<tr><td>home node</td><td>Where a line's directory entry lives; latency = hop count</td><td>22</td></tr>
+<tr><td>sub-NUMA</td><td>NUMA within a socket; AMD L3-as-NUMA-node, Intel SNC; scales: cluster → chiplet → socket</td><td>23</td></tr>
+<tr><td>heterogeneity</td><td>Mixed nodes and vendors; big + small cores; CXL accelerator chiplets</td><td>24</td></tr>
+<tr><td>3D V-Cache</td><td>Stacked SRAM; capacity, not speed; asymmetric parts</td><td>25</td></tr>
+<tr><td>software response</td><td>lscpu/hwloc; thread + data on one CCD; shard per chiplet; hierarchical locks; perf c2c</td><td>26</td></tr>
+</table></div>
+
+<h2>Exam-style questions from the deck <span class="cite">p.28</span></h2>
+<ol>
+<li>T/F: chiplets have changed how the internals of a CPU core work.</li>
+<li>Two reasons why 3D stacking is not typically used for stacking compute dies.</li>
+<li>Two possible sources of NUMA effects on modern servers.</li>
+<li>Hash table of about ½ the LLC: chiplet-partitionable? Why or why not?</li>
+</ol>
+</main>
+</body>
+</html>
