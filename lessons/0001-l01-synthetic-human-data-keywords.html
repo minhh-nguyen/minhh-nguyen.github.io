@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0001 · Why synthetic human data in keywords</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb"><a href="../index.html">HCSD</a> · Lecture 01 · Lesson 0001 · <a href="../reference/l01-introduction.html">L01 cheat sheet</a> · <a href="../../slides/HCSD_Lecture01_Introduction_v1.pdf">slides</a></nav>
+
+<h1>Why synthetic human data, in 31 keywords</h1>
+<p class="lede">Real human data is limited by privacy, imbalance, annotation cost and scarcity. Synthetic data attacks all four, but brings risks of its own.</p>
+
+<div class="win"><span class="label">Your win today</span>
+You can explain the 31 keywords, place any dataset on the real → fully synthetic spectrum, name the limits of real human data and the six challenges of synthetic data, and judge “is it private?” and “is it good?” with the five-dimension check. About 40 minutes.</div>
+
+<ul class="kw-strip">
+<li><a href="#k-synth">synthetic human data</a></li><li><a href="#k-spectrum">spectrum</a></li><li><a href="#k-semi">semi-synthetic / hybrid</a></li><li><a href="#k-r_graphics">route 1: graphics and simulation</a></li><li><a href="#k-r_learned">route 2: learned generative models</a></li><li><a href="#k-r_hybrid">route 3: hybrid 3D + neural</a></li><li><a href="#k-condgen">unconditional vs conditional generation</a></li><li><a href="#k-objective">learning a generative model</a></li><li><a href="#k-queries">density estimation vs sampling</a></li><li><a href="#k-families">VAE · GAN · diffusion</a></li><li><a href="#k-milestones">milestone papers</a></li><li><a href="#k-lifecycle">life cycle of a real dataset</a></li><li><a href="#k-human">what makes human data different</a></li><li><a href="#k-law">GDPR Art. 9 · EU AI Act</a></li><li><a href="#k-withdrawn">withdrawn datasets</a></li><li><a href="#k-imbalance">imbalance</a></li><li><a href="#k-annotation">annotation cost</a></li><li><a href="#k-scarcity">scarcity</a></li><li><a href="#k-apps">applications</a></li><li><a href="#k-case_fr">case study 1: synthetic face recognition</a></li><li><a href="#k-case_dense">case study 2: dense labels</a></li><li><a href="#k-opps">opportunities</a></li><li><a href="#k-gap">domain gap</a></li><li><a href="#k-memo">memorisation</a></li><li><a href="#k-member">membership inference</a></li><li><a href="#k-refid">reference identities</a></li><li><a href="#k-bias">bias in, bias out</a></li><li><a href="#k-collapse">model collapse</a></li><li><a href="#k-quality">five quality dimensions</a></li><li><a href="#k-dual">misuse and dual use</a></li><li><a href="#k-regul">regulatory grey areas</a></li>
+</ul>
+
+<h2>1 · What synthetic human data is</h2>
+<dl class="kw">
+<div id="k-synth"><dt>synthetic human data</dt>
+<dd>“Data depicting or describing people that is produced by a computational process (rendering, simulation or a learned generative model) instead of being captured directly from real individuals.” It covers images and video, 3D shape and motion, behavioural signals, labels and metadata. <span class="cite">L01 p.8</span>
+<span class="so">This is the definition to quote. It talks about how the data is produced, not about privacy. “None of these people exist” is an aim, not a guarantee <span class="cite">p.33</span>.</span></dd></div>
+<div id="k-spectrum"><dt>spectrum <span class="alt">real → synthetic</span></dt>
+<dd>Five stages: <strong>Real</strong> (captured or scraped images of subjects), <strong>Augmented</strong> (flips, crops, colour jitter, synthetic occlusions), <strong>Edited</strong> (real people with changed age, pose, expression or lighting), <strong>Conditioned</strong> (new images generated from a real reference identity), <strong>Fully synthetic</strong> (identities that, ideally, match no real person). <span class="cite">L01 p.11</span>
+<span class="so">“Moving right induces control and potentially privacy.” Exam question: place an example on the spectrum.</span></dd></div>
+<div id="k-semi"><dt>semi-synthetic / hybrid <span class="alt">between real and fully synthetic</span></dt>
+<dd>Everything between “Real” and “Fully synthetic” still starts from something real: augmented real images, real people edited (age, pose, expression, lighting), or new images generated from a real reference identity. The slide groups the five stages under the headers REAL, SEMI-SYNTHETIC / HYBRID and SYNTHETIC (check in the PDF exactly which stages sit under which header). <span class="cite">L01 p.11</span>
+<span class="so">Not fully synthetic, so privacy questions remain. Conditioned generation “starts from real faces or their embeddings” <span class="cite">p.33</span>.</span></dd></div>
+<div id="k-r_graphics"><dt>route 1: graphics and simulation</dt>
+<dd>Parametric 3D face and body models, rendered with controlled pose, light and camera. Pro: perfect labels, full control. Con: visible domain gap, costly assets. Example: Varol et al., <em>Learning from Synthetic Humans</em>, CVPR 2017. <span class="cite">L01 p.12</span>
+<span class="so">Perfect labels is the strength; the domain gap is the price <span class="cite">p.32</span>.</span></dd></div>
+<div id="k-r_learned"><dt>route 2: learned generative models</dt>
+<dd>VAEs, GANs and diffusion models learn the data distribution from real images. Pro: photorealism. Con: weaker label control; may inherit or leak training data. Example: DCFace, Kim et al., CVPR 2023. <span class="cite">L01 p.12</span>
+<span class="so">The realism comes from real data, so privacy and bias come with it <span class="cite">pp.33–34</span>.</span></dd></div>
+<div id="k-r_hybrid"><dt>route 3: hybrid 3D + neural</dt>
+<dd>Combine 3D model control with learned realism, e.g. 3D-guided GANs or diffusion. Pro: control and realism together. Con: complex pipelines, harder to analyse. Example: DiscoFaceGAN, Deng et al., CVPR 2020. <span class="cite">L01 p.12</span>
+<span class="so">It takes the best of routes 1 and 2, at the cost of complexity.</span></dd></div>
+<div id="k-condgen"><dt>unconditional vs conditional generation</dt>
+<dd>Unconditional: learn <code>p<sub>θ</sub>(x) ≈ p<sub>data</sub>(x)</code>, then sample <code>x ~ p<sub>θ</sub>(x)</code>. Conditional: sample <code>x ~ p<sub>θ</sub>(x | c)</code> where <code>c</code> is identity, age, pose, text … <span class="cite">L01 p.14</span>
+<span class="so">Conditioning is how you get control: identity-conditioned GANs (SFace) and diffusion (IDiff-Face) are the slide's examples.</span></dd></div>
+<div id="k-objective"><dt>learning a generative model <span class="alt">min<sub>θ</sub> d(p<sub>data</sub>, p<sub>θ</sub>)</span></dt>
+<dd>Data <code>D</code> is a finite set of samples from <code>p<sub>data</sub></code>. Pick parameters <code>θ</code> in a model family <code>M</code> so that <code>p<sub>θ</sub></code> is close to <code>p<sub>data</sub></code>, where <code>d(·,·)</code> is a distance between distributions. Three questions: <strong>representation</strong> (how is <code>M</code> parameterised?), <strong>objective</strong> (which <code>d</code>?), <strong>optimisation</strong> (how to minimise it?). <span class="cite">L01 p.15</span>
+<span class="so">VAEs, GANs and diffusion models answer these three questions differently (lectures 4–6). This is the frame for the whole course.</span></dd></div>
+<div id="k-queries"><dt>density estimation vs sampling <span class="alt">two queries</span></dt>
+<dd>Density estimation: how likely is <code>x</code> under the model (high for real-looking samples). Sampling: generate <code>x<sub>new</sub> ~ p<sub>θ</sub>(x)</code>. VAE: lower bound / fast. GAN: none (implicit) / fast. Diffusion: bound or exact via ODE / slow, iterative. <span class="cite">L01 p.16</span>
+<span class="so">“No model family is best at two queries”, hence the variety of approaches. Sampling is “the core of this course”.</span></dd></div>
+<div id="k-families"><dt>VAE · GAN · diffusion <span class="alt">three families</span></dt>
+<dd><strong>VAE</strong>: encode to a latent space, decode back, trained with a likelihood bound (lecture 4). <strong>GAN</strong>: a generator fools a discriminator; sharp but harder to train (lecture 5). <strong>Diffusion</strong>: learn to remove noise step by step; strong quality and control (lecture 6). <span class="cite">L01 p.14</span>
+<span class="so">One sentence each is enough for a first exam answer. Details follow in lectures 4–6.</span></dd></div>
+<div id="k-milestones"><dt>milestone papers <span class="alt">2014 → 2023</span></dt>
+<dd>2014 VAE and GAN · 2015 diffusion idea · 2016 DCGAN · 2018 Progressive GAN (first megapixel faces) · 2019 StyleGAN (FFHQ) · 2020 DDPM · 2021 CLIP · 2022 latent diffusion · 2023 ControlNet. <span class="cite">L01 pp.9–10</span>
+<span class="so">Know the order and the family: VAE, GAN, diffusion, multimodal. Faces became sharp with Progressive GAN and StyleGAN.</span></dd></div>
+</dl>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>Which sentence matches the lecture's working definition of synthetic human data?</p>
+<button class="opt">Data about people captured from consenting subjects and then anonymised</button>
+<button class="opt">Data about people produced by a computational process, not captured from real individuals</button>
+<button class="opt">Any human dataset without names or other direct identifiers</button>
+<p class="why">Rendering, simulation or a learned generative model, instead of capture from real individuals <span class="cite">L01 p.8</span>.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>Which stage of the spectrum generates new images from a real reference identity?</p>
+<button class="opt">Conditioned</button>
+<button class="opt">Augmented</button>
+<button class="opt">Edited</button>
+<p class="why">Augmented = flips, crops, jitter. Edited = real people with changed age, pose, expression or lighting. Conditioned = new images from a reference identity <span class="cite">L01 p.11</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>A team renders 3D face models with controlled pose, light and camera. Which trade-off do they accept?</p>
+<button class="opt">Weak label control, but photorealistic output</button>
+<button class="opt">Realistic images, but identity leakage from training</button>
+<button class="opt">Perfect labels, but a visible domain gap</button>
+<p class="why">Route 1: perfect labels and full control, but a visible domain gap and costly assets <span class="cite">L01 p.12</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv easy">easy</span>Which model family does the lecture describe as “a generator fools a discriminator; sharp but harder to train”?</p>
+<button class="opt">Diffusion model</button>
+<button class="opt">VAE</button>
+<button class="opt">GAN</button>
+<p class="why">GAN: a generator fools a discriminator (lecture 5). VAE: encode to a latent space, decode back, likelihood bound. Diffusion: learn to remove noise step by step <span class="cite">L01 p.14</span>.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>Among the milestone papers, what did CLIP (2021) contribute?</p>
+<button class="opt">Joint image–text embeddings</button>
+<button class="opt">Diffusion in latent space</button>
+<button class="opt">Spatial control of diffusion</button>
+<p class="why">CLIP: joint image–text embeddings. Latent diffusion (2022) is diffusion in latent space; ControlNet (2023) is spatial control of diffusion <span class="cite">L01 p.9</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>A project needs fast sampling and at least a lower bound on the density. Which family fits best?</p>
+<button class="opt">GAN</button>
+<button class="opt">VAE</button>
+<button class="opt">Diffusion model</button>
+<p class="why">VAE: lower bound, fast sampling. GAN: no explicit density (implicit). Diffusion: bound or exact via ODE, but slow, iterative sampling <span class="cite">L01 p.16</span>.</p>
+</div>
+<h2>2 · Why real human data is not enough</h2>
+<dl class="kw">
+<div id="k-lifecycle"><dt>life cycle of a real dataset <span class="alt">6 stages</span></dt>
+<dd>Collect (web scraping or costly capture) → Consent (often missing, unclear or withdrawn later) → Annotate (slow, expensive, noisy, subjective) → Curate (skews are hard to fix after collection) → Train (models can memorize training subjects) → Deploy. <span class="cite">L01 p.18</span>
+<span class="so">“Every stage carries a cost or a risk.” Synthetic data attacks several at once, “but … it might introduce new ones”.</span></dd></div>
+<div id="k-human"><dt>what makes human data different <span class="alt">4 properties</span></dt>
+<dd>1 It <strong>identifies</strong> people (a face, voice or walking style is a biometric trait, often for life). 2 It <strong>reveals sensitive attributes</strong> (age, gender, ethnicity, health can be inferred). 3 Its subjects have <strong>rights</strong> (consent, purpose limitation, right to erasure). 4 It is <strong>enormously varied</strong> (pose, expression, age, lighting, accessories form a long tail). <span class="cite">L01 p.19</span>
+<span class="so">These four are the reason the course exists. Data and privacy framing is graded content, not small talk.</span></dd></div>
+<div id="k-law"><dt>GDPR Art. 9 · EU AI Act</dt>
+<dd>GDPR Art. 9: biometric data processed to uniquely identify a person is a special category; it needs explicit consent or another narrow legal basis. EU AI Act (2024): prohibits building facial recognition databases through untargeted scraping of facial images from the internet or CCTV. <span class="cite">L01 p.20</span>
+<span class="so">Name both with their one-line content. The AI Act also requires deepfakes and AI-generated content to be labelled <span class="cite">p.37</span>.</span></dd></div>
+<div id="k-withdrawn"><dt>withdrawn datasets <span class="alt">MS-Celeb-1M · DukeMTMC · MegaFace</span></dt>
+<dd>MS-Celeb-1M (face recognition) 2019, DukeMTMC (person re-ID) 2019, MegaFace (face recognition) 2020. “Web-crawled datasets were assembled without the informed consent of the people depicted.” Papers using the originals and their derivatives kept growing after withdrawal (Peng et al., NeurIPS D&amp;B 2021). <span class="cite">L01 p.20</span>
+<span class="so">A withdrawn dataset still lives on in derivatives. Consent problems do not go away with a takedown.</span></dd></div>
+<div id="k-imbalance"><dt>imbalance <span class="alt">skewed data, unequal models</span></dt>
+<dd>Buolamwini &amp; Gebru (FAT* 2018), Pilot Parliaments Benchmark, balanced by skin type and gender: commercial gender classifiers had error up to <strong>34.7 %</strong> for darker-skinned women and <strong>0.8 %</strong> for lighter-skinned men. Why: web data mirrors who is photographed and posted online. Why hard to fix: targeted collection is slow, costly and raises its own consent issues. <span class="cite">L01 p.21</span>
+<span class="so">The synthetic idea: “generate balanced data by construction, <em>if the generator itself is unbiased</em>.” That condition is the exam trap <span class="cite">p.34</span>.</span></dd></div>
+<div id="k-annotation"><dt>annotation cost <span class="alt">richer labels cost more</span></dt>
+<dd>Identity: cheap per image but very costly or noisy at large scale. Attribute: manual or semi-automated, very costly. 3D body pose and shape: needs motion capture or multi-view rigs. From a synthetic pipeline all three are “by design, free”. <span class="cite">L01 p.22</span>
+<span class="so">“When you generate the data, you know the ground truth.” Labels are a by-product of generation.</span></dd></div>
+<div id="k-scarcity"><dt>scarcity <span class="alt">the long tail is missing</span></dt>
+<dd>“The data you need most is often the data you have least.” Four kinds: <strong>rare conditions</strong> (extreme pose, heavy occlusion, low light, motion blur, large age gaps), <strong>under-sampled groups</strong> (children, older adults), <strong>new sensors</strong> (near-infrared, thermal, depth, event cameras), <strong>adversarial cases</strong> (attacks, morphs, deepfakes evolve faster than datasets). <span class="cite">L01 p.23</span>
+<span class="so">Do not mix it up with imbalance: imbalance is skew in what exists, scarcity is what barely exists at all.</span></dd></div>
+</dl>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>What do the withdrawals of MS-Celeb-1M, DukeMTMC and MegaFace illustrate?</p>
+<button class="opt">They were assembled without informed consent</button>
+<button class="opt">Synthetic data had already replaced them</button>
+<button class="opt">Their annotations were too noisy to use</button>
+<p class="why">Web-crawled datasets lacked informed consent of the people depicted <span class="cite">L01 p.20</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>Why is the 34.7 % vs 0.8 % error gap hard to fix by collecting more real data?</p>
+<button class="opt">Classifiers cannot be retrained on balanced data</button>
+<button class="opt">Targeted collection is slow, costly and raises its own consent issues</button>
+<button class="opt">Vendors never publish their error rates</button>
+<p class="why">That is the slide's reason; web data also mirrors who is photographed and posted <span class="cite">L01 p.21</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>Children and older adults are under-sampled in a face dataset. Which problem is this, and what is the synthetic idea?</p>
+<button class="opt">Imbalance; nothing synthetic can help here</button>
+<button class="opt">Consent; remove the subjects from the dataset</button>
+<button class="opt">Scarcity; generate data for the under-sampled groups</button>
+<p class="why">“Under-sampled groups” is one of the four scarcity items <span class="cite">L01 p.23</span>. Generating balanced data is the synthetic idea <span class="cite">p.30</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv easy">easy</span>At which stage of the life cycle of a real human dataset is the problem “often missing, unclear or withdrawn later”?</p>
+<button class="opt">Annotate</button>
+<button class="opt">Curate</button>
+<button class="opt">Consent</button>
+<p class="why">Consent. Annotate = slow, expensive, noisy, subjective. Curate = skews are hard to fix after collection <span class="cite">L01 p.18</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>A model infers a person's health status from face images, possibly without the person knowing. Which property of human data is this?</p>
+<button class="opt">It identifies people</button>
+<button class="opt">It reveals sensitive attributes</button>
+<button class="opt">Its subjects have rights</button>
+<p class="why">Property 2: age, gender, ethnicity or health status can be inferred, sometimes without the subject's awareness <span class="cite">L01 p.19</span>. Property 1 is about a biometric trait singling out an individual.</p>
+</div>
+<h2>3 · Where it is used and what it makes possible</h2>
+<dl class="kw">
+<div id="k-apps"><dt>applications <span class="alt">6 areas</span></dt>
+<dd>Face recognition and verification (training without scraped identities); body and pose estimation (2D/3D pose, human mesh recovery); action, gesture and gait; driving and AR/VR (pedestrian models, avatars); healthcare (research data without exposing patients); deepfake and attack detection (training detectors on generated forgeries). <span class="cite">L01 p.25</span>
+<span class="so">Be ready to name three with one reason each. Example dataset: FRCSyn challenge, WACV 2024.</span></dd></div>
+<div id="k-case_fr"><dt>case study 1: synthetic face recognition <span class="alt">2021 → 2026</span></dt>
+<dd>SynFace 2021 (GAN) · SFace 2022 (conditional StyleGAN) · DigiFace-1M 2023 (rendered) · DCFace and IDiff-Face 2023 (diffusion) · UIFace 2025 (diffusion) · IDPerturb 2026 (diffusion). Trend: the accuracy gap to training on large real datasets has narrowed considerably with each generation. Still open: a gap remains on hard benchmarks. <span class="cite">L01 p.26</span>
+<span class="so">The route changes with time: GAN → rendering → diffusion. The honest conclusion is “narrowed, not closed”.</span></dd></div>
+<div id="k-case_dense"><dt>case study 2: dense labels <span class="alt">faces and bodies</span></dt>
+<dd><em>Fake It Till You Make It</em> (Wood et al., ICCV 2021): 100,000 rendered faces with perfect landmark and segmentation labels; trained on synthetic data alone, models matched real-data training. <em>BEDLAM</em> (Black et al., CVPR 2023): rendered videos of diverse bodies; 3D pose and shape regressors trained only on it reached state-of-the-art accuracy on real benchmarks. <span class="cite">L01 p.28</span>
+<span class="so">Lesson: “the more expensive the label, the stronger the case for synthetic data.” Dense labels are where rendering shines.</span></dd></div>
+<div id="k-opps"><dt>opportunities <span class="alt">3 things it makes possible</span></dt>
+<dd>1 <strong>Controllable, densely labelled data at scale</strong>: every label known by construction; vary pose, age or lighting while identity stays fixed. 2 <strong>Generating data from under-representative samples</strong>: generate balanced data. 3 <strong>Rare scenarios “without” safety or privacy risk</strong>: generate data without collecting them from real people. <span class="cite">L01 p.30</span>
+<span class="so">The slide puts “without” in quotation marks on purpose: the risk is reduced, not removed <span class="cite">p.33</span>.</span></dd></div>
+</dl>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>Which tasks did models reach real-data quality on when trained on 100,000 rendered faces (Fake It Till You Make It)?</p>
+<button class="opt">Landmark localisation and face parsing</button>
+<button class="opt">Gait recognition from video</button>
+<button class="opt">Deepfake detection</button>
+<p class="why">Models trained on synthetic data alone matched real-data training on in-the-wild landmarks and face parsing <span class="cite">L01 p.28</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>What does the lecture conclude from the synthetic face-recognition timeline (2021–2026)?</p>
+<button class="opt">Synthetic data closed the gap on every benchmark</button>
+<button class="opt">The gap narrowed each generation, but hard benchmarks remain</button>
+<button class="opt">Synthetic data cannot approach real-data accuracy</button>
+<p class="why">“Narrowed considerably” and “still open: a gap remains on hard benchmarks” <span class="cite">L01 p.26</span>.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>What did 3D pose and shape regressors trained only on BEDLAM (rendered videos of diverse bodies) achieve?</p>
+<button class="opt">State-of-the-art accuracy on real benchmarks</button>
+<button class="opt">Accuracy only on synthetic test sets</button>
+<button class="opt">Lower accuracy than any real-data model</button>
+<p class="why">They reached state-of-the-art accuracy on real benchmarks <span class="cite">L01 p.28</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>A team renders one identity under many poses, ages and lighting set-ups, with every label known. Which opportunity are they using?</p>
+<button class="opt">Rare scenarios without safety or privacy risk</button>
+<button class="opt">Generating data from under-representative samples</button>
+<button class="opt">Controllable, densely labelled data at scale</button>
+<p class="why">Opportunity 1: every label is known by construction; pose, age or lighting vary while identity stays fixed <span class="cite">L01 p.30</span>.</p>
+</div>
+<h2>4 · Challenges: six ways it can go wrong</h2>
+<dl class="kw">
+<div id="k-gap"><dt>domain gap <span class="alt">challenge 1</span></dt>
+<dd>Synthetic data differs from real data in two ways. <strong>Appearance gap</strong>: textures, skin, hair, body shape, movement and lighting look slightly “off”; generator artefacts. <strong>Content gap</strong>: poses, ages, backgrounds and identities differ from testing data. “Only part of the real distribution is covered by the synthetic one.” <span class="cite">L01 p.32</span>
+<span class="so">It is the price of route 1 (rendering) and the reason utility on real test data matters <span class="cite">p.35</span>.</span></dd></div>
+<div id="k-memo"><dt>memorisation <span class="alt">challenge 2a</span></dt>
+<dd>Generators can reproduce images that closely resemble people in their training set. Figure: real FFHQ training faces (top) and the closest StyleGAN2 samples (bottom), Tinsley et al., WACV 2021. <span class="cite">L01 p.33</span>
+<span class="so">Synthetic does not mean “nobody's face”. A generator can copy.</span></dd></div>
+<div id="k-member"><dt>membership inference <span class="alt">challenge 2b</span></dt>
+<dd>An attacker may infer whether a person's images were used to train the generator. <span class="cite">L01 p.33</span>
+<span class="so">Even without a copy, the model can reveal who was in the training set.</span></dd></div>
+<div id="k-refid"><dt>reference identities <span class="alt">challenge 2c</span></dt>
+<dd>Some identity-conditioned generation starts from real faces or their embeddings. <span class="cite">L01 p.33</span>
+<span class="so">That is the “Conditioned” stage of the spectrum: real people are still the input <span class="cite">p.11</span>.</span></dd></div>
+<div id="k-bias"><dt>bias in, bias out <span class="alt">challenge 3a, 3b</span></dt>
+<dd><strong>Inherited bias</strong>: a generator trained on skewed data reproduces, and can amplify, that skew. “Balanced labels do not guarantee balanced quality.” <strong>Too little variation</strong>: samples are often “too clean” (frontal, well lit, few occlusions); mode collapse narrows diversity further. <span class="cite">L01 p.34</span>
+<span class="so">This is why “balanced by construction” needs the condition “if the generator itself is unbiased” <span class="cite">p.21</span>.</span></dd></div>
+<div id="k-collapse"><dt>model collapse <span class="alt">challenge 3c</span></dt>
+<dd>Training generators recursively on generated data makes them lose the tails of the distribution (Shumailov et al., Nature 2024). Figure: a VAE retrained on its own samples for 5, 10, 20 generations loses diversity. <span class="cite">L01 p.34</span>
+<span class="so">Rare cases vanish first, and those are exactly the cases we wanted synthetic data for.</span></dd></div>
+<div id="k-quality"><dt>five quality dimensions <span class="alt">challenge 4</span></dt>
+<dd><strong>Realism</strong> (looks like real data? FID, human studies). <strong>Diversity</strong> (covers the variation needed? precision / recall of distributions). <strong>Consistency</strong> (sample matches its label or identity? identity similarity, attribute classifiers). <strong>Utility</strong> (a model trained on it works on real data? downstream accuracy on real test sets). <strong>Privacy</strong> (reveals training subjects? identity matching against training data). <span class="cite">L01 p.35</span>
+<span class="so">“No single number captures all five. Utility on real test data is the final arbiter, but not the only one.” Precision = realism, recall = coverage. Lecture 12 goes deeper.</span></dd></div>
+<div id="k-dual"><dt>misuse and dual use <span class="alt">challenge 5</span></dt>
+<dd>Beneficial: privacy-preserving training and benchmark data, fairer models through targeted coverage, safe testing of rare scenarios, training data for deepfake and attack detectors. Harmful: deepfakes for fraud and disinformation, non-consensual intimate imagery, impersonation attacks on biometric systems, erosion of trust in genuine images. Responsibility: document datasets (<em>Datasheets for Datasets</em>, Gebru et al. 2021), disclose synthetic content, consider misuse before release. <span class="cite">L01 p.36</span>
+<span class="so">The same technology sits on both lists. Deepfake detectors need generated forgeries to train on.</span></dd></div>
+<div id="k-regul"><dt>regulatory grey areas <span class="alt">challenge 6</span></dt>
+<dd>Four open questions. Is a synthetic image personal data? Not if it matches no one, but generators trained on real faces might reproduce real identities. Who consented to the generator? Training on real human data is itself processing and needs a legal basis. Whose likeness? Identity-conditioned generation and face swapping use real appearance as input. What must be disclosed? The EU AI Act requires deepfakes and AI-generated content to be labelled. <span class="cite">L01 p.37</span>
+<span class="so">Synthetic is not a legal free pass. The legal basis question moves from the images to the generator's training data.</span></dd></div>
+</dl>
+<div class="key"><strong>Five takeaways</strong>  <span class="cite">L01 p.38</span><br>1 Synthetic human data is produced by rendering, generative models or both, from semi-synthetic to fully synthetic.<br>2 Real human data is limited by privacy, imbalance, annotation cost and scarcity.<br>3 It is used for faces, bodies, motion, driving, AR/VR, health and security.<br>4 It offers controllable dense labels, bias mitigation and rare scenarios at scale.<br>5 Domain gap, leakage, misuse and regulation are open: “privacy and fairness are claims to be measured”.</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv easy">easy</span>What does the domain gap mean?</p>
+<button class="opt">Real data comes without labels</button>
+<button class="opt">Generators are slower than classifiers</button>
+<button class="opt">Synthetic data differs from real test data in look or content</button>
+<p class="why">Appearance gap (textures, lighting, artefacts) and content gap (poses, ages, backgrounds) <span class="cite">L01 p.32</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>A generator is retrained on its own samples for 20 generations. What happens?</p>
+<button class="opt">It sharpens, because tails get more training</button>
+<button class="opt">It loses the tails of the distribution</button>
+<button class="opt">It stays unchanged, since all the data is synthetic</button>
+<p class="why">Model collapse: recursive training loses the tails and diversity <span class="cite">L01 p.34</span>.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>Which example measure goes with the privacy dimension of synthetic data quality?</p>
+<button class="opt">Identity matching against training data</button>
+<button class="opt">FID and human studies</button>
+<button class="opt">Downstream accuracy on real test sets</button>
+<p class="why">Privacy: does it reveal training subjects? Identity matching against training data. FID and human studies measure realism; downstream accuracy on real test sets measures utility <span class="cite">L01 p.35</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>A generator makes realistic faces, but they cover only a small part of the real variation. Which precision / recall pair describes it?</p>
+<button class="opt">Low precision, high recall</button>
+<button class="opt">Low precision, low recall</button>
+<button class="opt">High precision, low recall</button>
+<p class="why">Precision = realism, recall = coverage. Realistic but narrow means high precision, low recall <span class="cite">L01 p.35</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>In a synthetic dataset, images labelled as one identity look like different people. Which quality dimension fails?</p>
+<button class="opt">Realism</button>
+<button class="opt">Consistency</button>
+<button class="opt">Privacy</button>
+<p class="why">Consistency asks: does each sample match its label or identity? Measured by identity similarity and attribute classifiers <span class="cite">L01 p.35</span>.</p>
+</div>
+<h2 id="recall">5 · Keyword recall drill</h2>
+<p>Cover the page. For each keyword, say the definition and why it matters, then open it to check.</p>
+<div class="kw-recall">
+<details><summary>synthetic human data</summary><div class="body">Produced by rendering, simulation or a generative model, not captured from real people.</div></details>
+<details><summary>spectrum</summary><div class="body">Real · Augmented · Edited · Conditioned · Fully synthetic.</div></details>
+<details><summary>semi-synthetic / hybrid</summary><div class="body">Augmented, edited, conditioned: still tied to real people.</div></details>
+<details><summary>route 1: graphics and simulation</summary><div class="body">Rendered 3D humans: perfect labels, but a domain gap.</div></details>
+<details><summary>route 2: learned generative models</summary><div class="body">VAE/GAN/diffusion: realistic, but weaker control, may leak.</div></details>
+<details><summary>route 3: hybrid 3D + neural</summary><div class="body">3D control + learned realism; complex pipelines.</div></details>
+<details><summary>unconditional vs conditional generation</summary><div class="body">Unconditional: x ~ p(x). Conditional: x ~ p(x | c).</div></details>
+<details><summary>learning a generative model</summary><div class="body">Choose θ in M to minimise a distance between p_data and p_θ.</div></details>
+<details><summary>density estimation vs sampling</summary><div class="body">VAE: bound, fast. GAN: no density, fast. Diffusion: slow sampling.</div></details>
+<details><summary>VAE · GAN · diffusion</summary><div class="body">VAE: latent + bound. GAN: adversarial. Diffusion: denoising.</div></details>
+<details><summary>milestone papers</summary><div class="body">VAE/GAN 2014 → ProGAN/StyleGAN → DDPM 2020 → latent diffusion 2022.</div></details>
+<details><summary>life cycle of a real dataset</summary><div class="body">Collect · Consent · Annotate · Curate · Train · Deploy: each has a cost or risk.</div></details>
+<details><summary>what makes human data different</summary><div class="body">Identifies · sensitive · subjects' rights · long-tail variety.</div></details>
+<details><summary>GDPR Art. 9 · EU AI Act</summary><div class="body">GDPR Art. 9: biometrics need explicit consent. AI Act: no untargeted face scraping.</div></details>
+<details><summary>withdrawn datasets</summary><div class="body">Three famous datasets withdrawn 2019–2020 for missing consent.</div></details>
+<details><summary>imbalance</summary><div class="body">34.7 % vs 0.8 %; web data is skewed; balance by construction if unbiased.</div></details>
+<details><summary>annotation cost</summary><div class="body">Real labels cost a lot; synthetic labels are known by construction.</div></details>
+<details><summary>scarcity</summary><div class="body">Rare conditions, under-sampled groups, new sensors, adversarial cases.</div></details>
+<details><summary>applications</summary><div class="body">Faces, bodies, gait, driving/AR-VR, health, deepfake detection.</div></details>
+<details><summary>case study 1: synthetic face recognition</summary><div class="body">GAN → rendered → diffusion; gap narrowed, not closed.</div></details>
+<details><summary>case study 2: dense labels</summary><div class="body">Faces (100k) and bodies (BEDLAM): synthetic alone matches real.</div></details>
+<details><summary>opportunities</summary><div class="body">Dense labels, balanced data, rare scenarios.</div></details>
+<details><summary>domain gap</summary><div class="body">Appearance gap + content gap between synthetic and real.</div></details>
+<details><summary>memorisation</summary><div class="body">Generator outputs near-copies of training faces.</div></details>
+<details><summary>membership inference</summary><div class="body">Attacker infers if a person was in the training set.</div></details>
+<details><summary>reference identities</summary><div class="body">Identity-conditioned generation starts from real faces.</div></details>
+<details><summary>bias in, bias out</summary><div class="body">Generators inherit and amplify skew; samples are too clean.</div></details>
+<details><summary>model collapse</summary><div class="body">Recursive training on own samples loses the tails.</div></details>
+<details><summary>five quality dimensions</summary><div class="body">Realism, diversity, consistency, utility, privacy.</div></details>
+<details><summary>misuse and dual use</summary><div class="body">Same tech helps and harms; document, disclose, consider misuse.</div></details>
+<details><summary>regulatory grey areas</summary><div class="body">Personal data? Consent for the generator? Likeness? Disclosure?</div></details>
+</div>
+<h2 id="tf">6 · True / False</h2>
+<p>Click True or False. The explanation appears after you answer. Ten easy, then ten hard.</p>
+<div class="qbank">
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Synthetic human data can include labels and metadata, not only images.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. The four kinds are images and video, 3D shape and motion, behavioural signals, labels and metadata <span class="cite">L01 p.8</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>In the ideal case, fully synthetic identities match no real person.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. That is the right end of the spectrum <span class="cite">L01 p.11</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Flipping and cropping real images makes a dataset fully synthetic.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. That is augmentation of real images, the second stage of the spectrum; only identities that, ideally, match no real person are fully synthetic <span class="cite">L01 p.11</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>A GAN gives an explicit density estimate of x.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. The slide lists GAN density as “None (implicit)”, so there is no explicit density estimate <span class="cite">L01 p.16</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Synthetic data is automatically private.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Memorisation, membership inference and reference identities can leak <span class="cite">L01 p.33</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Moving right on the real → fully synthetic spectrum induces control and potentially privacy.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. That is the slide's own annotation of the spectrum <span class="cite">L01 p.11</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>A face, a voice or a walking style can be a biometric trait that singles out an individual.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Property 1 of human data: it identifies people, “often for life” <span class="cite">L01 p.19</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>CLIP (2021) is listed among the milestone papers for joint image–text embeddings.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Radford et al., ICML 2021 <span class="cite">L01 p.9</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>GDPR Art. 9 prohibits building facial recognition databases by untargeted scraping, while the EU AI Act makes biometric data a special category.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Swapped. GDPR Art. 9: biometric data processed to identify a person is a special category. EU AI Act (2024): prohibits untargeted scraping of facial images from the internet or CCTV <span class="cite">L01 p.20</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>On real data, identity labels need motion capture or multi-view rigs.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. That is the 3D body pose and shape label. Identity is cheap per image, but very costly or noisy at large scale <span class="cite">L01 p.22</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Diffusion models sample fast, while GANs sample slowly and iteratively.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Reversed: GANs sample fast, diffusion is slow and iterative <span class="cite">L01 p.16</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Graphics-based rendering gives perfect labels but suffers a visible domain gap.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Route 1 pros and cons <span class="cite">L01 p.12</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>If a synthetic dataset has balanced labels, balanced quality is guaranteed.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. “Balanced labels do not guarantee balanced quality” <span class="cite">L01 p.34</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Training a generator on real human data needs a legal basis, even if its outputs are synthetic.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Training is itself processing of real human data <span class="cite">L01 p.37</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Utility on real test data is the only measure needed to judge synthetic data.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. It is the final arbiter, “but not the only one”; there are five dimensions <span class="cite">L01 p.35</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>A VAE gives a lower bound on the density and samples fast; diffusion gives a bound or exact density via ODE, but samples slowly.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Table of the two queries <span class="cite">L01 p.16</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Model collapse appears when a generator is trained once on real data; recursion on generated data is not needed.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Collapse comes from training generators recursively on generated data, which loses the tails of the distribution <span class="cite">L01 p.34</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Synthetic data attacks several stages of the real-data life cycle at once, but it may introduce new risks.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. “Every stage carries a cost or a risk. Synthetic data attacks several of them at once, but … it might introduce new ones” <span class="cite">L01 p.18</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Hybrid 3D + neural pipelines combine control with realism and are simpler to analyse than learned models.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Their con is the opposite: complex pipelines, harder to analyse <span class="cite">L01 p.12</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>A synthetic image that matches no one is not personal data, but a generator trained on real faces might still reproduce real identities.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Both halves are on the regulatory slide: “Not if it matches no one, but …” <span class="cite">L01 p.37</span>.</p>
+</div>
+</div>
+<h2 id="whatis">7 · What is …? <span class="cite">no options: answer aloud, then reveal</span></h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>synthetic human data?</p>
+<details><summary>Show answer</summary><div class="body"><p>Data depicting or describing people that is produced by a computational process (rendering, simulation or a learned generative model) instead of being captured directly from real individuals. It covers images and video, 3D shape and motion, behavioural signals, labels and metadata <span class="cite">L01 p.8</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the spectrum from real to fully synthetic?</p>
+<details><summary>Show answer</summary><div class="body"><p>Real → Augmented → Edited → Conditioned → Fully synthetic. Augmented: flips, crops, jitter. Edited: real people with changed age, pose, expression, lighting. Conditioned: new images from a real reference identity. Moving right induces control and potentially privacy <span class="cite">L01 p.11</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the domain gap?</p>
+<details><summary>Show answer</summary><div class="body"><p>The difference between synthetic and real data: an appearance gap (textures, skin, hair, lighting look “off”, artefacts) and a content gap (poses, ages, backgrounds, identities differ from test data) <span class="cite">L01 p.32</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>model collapse?</p>
+<details><summary>Show answer</summary><div class="body"><p>Training generators recursively on generated data makes them lose the tails of the distribution and diversity (Shumailov et al., Nature 2024) <span class="cite">L01 p.34</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the difference between unconditional and conditional generation?</p>
+<details><summary>Show answer</summary><div class="body"><p>Unconditional: sample <code>x ~ p<sub>θ</sub>(x)</code>. Conditional: sample <code>x ~ p<sub>θ</sub>(x | c)</code>, where c is identity, age, pose, text … <span class="cite">L01 p.14</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>scarcity of real human data, and its four kinds?</p>
+<details><summary>Show answer</summary><div class="body"><p>“The data you need most is often the data you have least.” 1 Rare conditions (extreme pose, heavy occlusion, low light, motion blur, large age gaps). 2 Under-sampled groups (children, older adults, rare facial or body characteristics). 3 New sensors (near-infrared, thermal, depth, event cameras with little public data). 4 Adversarial cases (attacks, morphs and deepfakes evolve faster than datasets) <span class="cite">L01 p.23</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the three things synthetic data makes possible?</p>
+<details><summary>Show answer</summary><div class="body"><p>1 Controllable, densely labelled data at scale: every label is known by construction; vary pose, age or lighting while identity stays fixed. 2 Generating data from under-representative samples: generate balanced data. 3 Rare scenarios “without” safety or privacy risk: generate data without collecting them from real people <span class="cite">L01 p.30</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the difference between density estimation and sampling?</p>
+<details><summary>Show answer</summary><div class="body"><p>Density estimation: how likely is x under the model, <code>p<sub>θ</sub>(x)</code>; high for real-looking samples, low for anything else. Sampling: generate new data <code>x<sub>new</sub> ~ p<sub>θ</sub>(x)</code>, “the core of this course”. VAE: lower bound / fast. GAN: none (implicit) / fast. Diffusion: bound or exact via ODE / slow, iterative <span class="cite">L01 p.16</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the structure of the course in three blocks?</p>
+<details><summary>Show answer</summary><div class="body"><p>Lectures 1–3 foundations (why synthetic human data, deep learning refresher, visual representation learning for humans). Lectures 4–6 generative models (VAEs, GANs, diffusion and controllable, identity-conditioned generation). Lectures 7–12 applications and evaluation (model development, foundation models, deepfakes, synthetic behavioural data, evaluation) <span class="cite">L01 pp.2, 4</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the life cycle of a real human dataset?</p>
+<details><summary>Show answer</summary><div class="body"><p>Collect (web scraping or costly capture campaigns) → Consent (often missing, unclear or withdrawn later) → Annotate (slow, expensive, noisy, subjective) → Curate (skews are hard to fix after collection) → Train (models can memorize training subjects) → Deploy. “Every stage carries a cost or a risk” <span class="cite">L01 p.18</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the difference between memorisation, membership inference and reference identities?</p>
+<details><summary>Show answer</summary><div class="body"><p>Memorisation: the generator reproduces images close to training people. Membership inference: an attacker infers whether a person's images were in the training set. Reference identities: identity-conditioned generation starts from real faces or their embeddings. All three show that synthetic is not automatically private <span class="cite">L01 p.33</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the training objective of a generative model, and its three design questions?</p>
+<details><summary>Show answer</summary><div class="body"><p><code>min<sub>θ∈M</sub> d(p<sub>data</sub>, p<sub>θ</sub>)</code>: choose parameters in a model family so that the model distribution is close to the data distribution. Questions: how is M parameterised (representation), which distance d (objective), how to minimise it (optimisation) <span class="cite">L01 p.15</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the five dimensions of synthetic data quality, with one measure each?</p>
+<details><summary>Show answer</summary><div class="body"><p>Realism (FID, human studies), diversity (precision / recall), consistency (identity similarity, attribute classifiers), utility (downstream accuracy on real test sets), privacy (identity matching against training data). No single number captures all five <span class="cite">L01 p.35</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the claim “labels come for free” in a synthetic pipeline, and where is the case strongest?</p>
+<details><summary>Show answer</summary><div class="body"><p>When you generate data you know the ground truth, so identity, attributes and 3D pose and shape are known by design. The more expensive the label on real data (e.g. dense landmarks, 3D pose), the stronger the case <span class="cite">L01 pp.22, 28</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>dual use in synthetic human data, and what is our responsibility?</p>
+<details><summary>Show answer</summary><div class="body"><p>The same technology enables beneficial uses (privacy-preserving data, fairer models, detector training) and harmful ones (deepfakes, non-consensual imagery, impersonation). Responsibility: document datasets (Datasheets for Datasets), disclose synthetic content, consider misuse before release <span class="cite">L01 p.36</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the difference between “too clean” samples and model collapse (challenge 3)?</p>
+<details><summary>Show answer</summary><div class="body"><p>Too little variation: synthetic samples are often “too clean” (frontal, well lit, few occlusions); mode collapse narrows diversity further. Model collapse: training generators recursively on generated data makes them lose the tails of the distribution. Both reduce diversity, but collapse is caused by recursion on generated data <span class="cite">L01 p.34</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the four regulatory grey-area questions, with the lecture's answer to each?</p>
+<details><summary>Show answer</summary><div class="body"><p>Is a synthetic human image personal data? Not if it matches no one, but generators trained on real faces might reproduce real identities. Who consented to the generator? Training on real human data is itself processing and needs a legal basis. Whose likeness is it? Identity-conditioned generation and face swapping use real people's appearance as input. What must be disclosed? The EU AI Act requires deepfakes and AI-generated content to be labelled <span class="cite">L01 p.37</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the four limits of real human data, the synthetic response to each, and the caveat?</p>
+<details><summary>Show answer</summary><div class="body"><p>Privacy: generate rare scenarios without collecting people (caveat: memorisation, membership inference and reference identities, so not automatically private). Imbalance: generate balanced data by construction (caveat: only if the generator itself is unbiased; balanced labels do not guarantee balanced quality). Annotation cost: identity, attribute, 3D pose labels are known by design. Scarcity: rare conditions on demand, e.g. one synthetic identity with different accessories <span class="cite">L01 pp.17, 21–23, 30, 33–34</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the roles of precision, recall and utility in judging synthetic data?</p>
+<details><summary>Show answer</summary><div class="body"><p>Precision = realism, recall = coverage (diversity), both measured on distributions. Utility = does a model trained on it work on real data, measured by downstream accuracy on real test sets. “No single number captures all five” dimensions. Utility on real test data is the final arbiter, but not the only one <span class="cite">L01 p.35</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the lecture's reading of the synthetic face-recognition timeline?</p>
+<details><summary>Show answer</summary><div class="body"><p>SynFace 2021 (GAN) → SFace 2022 (conditional StyleGAN) → DigiFace-1M 2023 (rendered) → DCFace and IDiff-Face 2023 (diffusion) → UIFace 2025 and IDPerturb 2026 (diffusion). Trend: the accuracy gap to training on large real datasets has narrowed considerably with each generation of generators. Still open: a gap remains on hard benchmarks <span class="cite">L01 p.26</span>.</p></div></details></div>
+</div>
+<h2 id="calc">8 · Calculations</h2>
+<p>Work on paper first, then open the solution.</p>
+<div class="qbank">
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Error rates 34.7 % (darker-skinned women) and 0.8 % (lighter-skinned men). Gap in percentage points, and the ratio?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>34.7 − 0.8 = 33.9</code> points; <code>34.7 / 0.8 ≈ 43</code>, so about 43 times higher <span class="cite">L01 p.21</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>The course has 12 weekly lectures of 90 minutes. Total lecture time in hours?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>12 × 90 = 1,080</code> min <code>= 18</code> hours <span class="cite">L01 p.6</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Hypothetical: a scraped set has 9,000 images of group A and 1,000 of group B. How many synthetic images of B balance it?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>9,000 − 1,000 = 8,000</code>. This only helps if the generator is itself unbiased <span class="cite">L01 pp.21, 30</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Hypothetical: three candidate models have distances <code>d(p<sub>data</sub>, p<sub>θ</sub>) = 0.90, 0.35, 0.60</code>. Which does the objective choose?</p>
+<details><summary>Show solution</summary><div class="body"><p>The one with <code>0.35</code>, because the objective is <code>min d(p<sub>data</sub>, p<sub>θ</sub>)</code> <span class="cite">L01 p.15</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Hypothetical: hand-labelling landmarks takes 2 minutes per face. How long for 100,000 faces?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>100,000 × 2 = 200,000</code> min <code>≈ 3,333</code> h, about 83 working weeks of 40 h. Rendered faces carry the labels for free <span class="cite">L01 pp.22, 28</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Milestone years: GAN 2014, DDPM 2020, ControlNet 2023. How many years from GAN to DDPM, and from DDPM to ControlNet?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>2020 − 2014 = 6</code> years; <code>2023 − 2020 = 3</code> years <span class="cite">L01 p.9</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Lectures 4–6 cover generative models, 90 minutes each. How many minutes and hours is that?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>3 × 90 = 270</code> min <code>= 4.5</code> hours <span class="cite">L01 pp.2, 6</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Hypothetical: a face dataset has 50,000 images and 2 % show older adults. How many images show older adults, and how many do not?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>50,000 × 0.02 = 1,000</code> older-adult images; <code>50,000 − 1,000 = 49,000</code> others. Older adults are an under-sampled group <span class="cite">L01 p.23</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Hypothetical: a GAN needs 1 network pass per sample; a diffusion model needs 50 denoising steps, one pass each. How many passes for 10,000 samples, and what is the ratio?</p>
+<details><summary>Show solution</summary><div class="body"><p>GAN: <code>10,000 × 1 = 10,000</code> passes. Diffusion: <code>10,000 × 50 = 500,000</code> passes. Ratio <code>50 : 1</code>. Fast sampling for GANs, slow and iterative for diffusion <span class="cite">L01 p.16</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>The face-recognition timeline lists 7 systems (SynFace, SFace, DigiFace-1M, DCFace, IDiff-Face, UIFace, IDPerturb). How many use diffusion, and what share?</p>
+<details><summary>Show solution</summary><div class="body"><p>DCFace, IDiff-Face, UIFace and IDPerturb: <code>4</code> of 7. Share <code>4/7 ≈ 57 %</code>. SynFace is a GAN, SFace a conditional StyleGAN, DigiFace-1M rendered <span class="cite">L01 p.26</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical model-collapse toy: each generation keeps only the central 90 % of the probability mass. What mass is left after 5 and after 20 generations?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>0.9<sup>5</sup> ≈ 0.59</code> and <code>0.9<sup>20</sup> ≈ 0.12</code>. Tails vanish quickly under recursive training <span class="cite">L01 p.34</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: 100 generated samples: 80 lie inside the real data manifold. Of 200 real samples, 50 are covered by the generated ones. Precision and recall?</p>
+<details><summary>Show solution</summary><div class="body"><p>Precision <code>80/100 = 0.8</code> (realism). Recall <code>50/200 = 0.25</code> (coverage). Realistic but narrow: a typical “too clean” generator <span class="cite">L01 pp.34–35</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: variation factors: 5 poses × 4 expressions × 3 ages × 3 lighting set-ups. How many combinations? How many images per combination with 1,000 uniformly spread images?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>5·4·3·3 = 180</code> combinations; <code>1,000/180 ≈ 5.6</code> images each. Real data is not uniform, so many cells stay nearly empty: the long tail <span class="cite">L01 p.19</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: groups A, B, C have 7,000, 2,000, 1,000 images. You add synthetic images until all groups reach 7,000. How many are added, and what share of the final set is synthetic?</p>
+<details><summary>Show solution</summary><div class="body"><p>Added: <code>5,000 + 6,000 = 11,000</code>. Final size <code>21,000</code>; synthetic share <code>11,000/21,000 ≈ 52 %</code>. Over half the data now depends on the generator being unbiased <span class="cite">L01 pp.21, 34</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: a test set has 50 % lighter-skinned men (0.8 % error) and 50 % darker-skinned women (34.7 % error). What is the average error, and what does it hide?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>(0.8 + 34.7)/2 = 17.75 %</code>. The average hides a gap of 33.9 points between groups, which is why balanced benchmarks matter <span class="cite">L01 p.21</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: a dataset has 50,000 faces, 1,000 of them older adults (2 %). How many synthetic older-adult faces must you add so that older adults make up 10 % of the final set?</p>
+<details><summary>Show solution</summary><div class="body"><p>Solve <code>(1,000 + x)/(50,000 + x) = 0.10</code>. <code>1,000 + x = 5,000 + 0.1x</code>, so <code>0.9x = 4,000</code>, <code>x ≈ 4,444.4</code>, round up to <code>4,445</code>. Check: <code>5,445 / 54,445 ≈ 10.0 %</code>. About 8 % of the final set is synthetic, so its fairness depends on an unbiased generator <span class="cite">L01 pp.21, 23</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: of 10,000 generated faces, 30 are near-copies of training faces (as in Tinsley et al.). What is the copy rate, and how many near-copies in a release of 2,000,000 faces at the same rate?</p>
+<details><summary>Show solution</summary><div class="body"><p>Rate <code>30/10,000 = 0.3 %</code>. Release: <code>2,000,000 × 0.003 = 6,000</code> near-copies of real people. Memorisation makes “synthetic” not automatically private <span class="cite">L01 p.33</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: an extreme pose occurs in 0.1 % of scraped images. How many images must you scrape to get 5,000 examples, and how many examples are in a 200,000-image set? How many synthetic ones fill the gap?</p>
+<details><summary>Show solution</summary><div class="body"><p>Scrape: <code>5,000 / 0.001 = 5,000,000</code> images. In 200,000: <code>200,000 × 0.001 = 200</code> examples, so <code>5,000 − 200 = 4,800</code> must be synthetic. This is scarcity of rare conditions; synthetic data can make them on demand <span class="cite">L01 pp.23, 30</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: for the privacy check, 5,000 synthetic faces are each matched against 100,000 training faces, and 2 synthetic faces match a training identity. How many comparisons, and what share of synthetic faces is flagged?</p>
+<details><summary>Show solution</summary><div class="body"><p>Comparisons <code>5,000 × 100,000 = 500,000,000</code>. Flagged share <code>2/5,000 = 0.04 %</code>. Privacy is one of five dimensions (identity matching against training data); a low share does not replace the other four checks <span class="cite">L01 p.35</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: each of the 6 life-cycle stages is free of problems with probability 0.9, independently. What is the chance that a real dataset has no problem at any stage?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>0.9<sup>6</sup> ≈ 0.53</code>, so about 47 % of datasets have at least one cost or risk. Illustrates “every stage carries a cost or a risk” <span class="cite">L01 p.18</span>.</p></div></details></div>
+</div>
+<h2 id="exam">9 · Exam-style questions (written)</h2>
+<ol class="examq">
+<li><span class="lv easy">easy</span><strong>Define.</strong> What is synthetic human data? Name four kinds of it and say how it differs from data captured from real individuals <span class="cite">L01 pp.8, 11</span>.</li>
+<li><span class="lv easy">easy</span><strong>List.</strong> Give the five stages of the real → fully synthetic spectrum with one example each <span class="cite">L01 p.11</span>.</li>
+<li><span class="lv easy">easy</span><strong>List.</strong> Name four limitations of real human datasets and give an example for each <span class="cite">L01 pp.17–23</span>.</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> What makes human data different from other data? Give the four properties <span class="cite">L01 p.19</span>.</li>
+<li><span class="lv easy">easy</span><strong>List.</strong> Name the five quality dimensions of synthetic data and one example measure for each <span class="cite">L01 p.35</span>.</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> What do GDPR Art. 9 and the EU AI Act (2024) say about biometric and face data? Name two datasets withdrawn for missing consent <span class="cite">L01 p.20</span>.</li>
+<li><span class="lv easy">easy</span><strong>List.</strong> Name the six areas where synthetic human data is used, with one reason each <span class="cite">L01 p.25</span>.</li>
+<li><span class="lv easy">easy</span><strong>Describe.</strong> Give one sentence each on VAEs, GANs and diffusion models, and say what unconditional and conditional generation mean <span class="cite">L01 p.14</span>.</li>
+<li><span class="lv easy">easy</span><strong>List.</strong> Name the six challenges of synthetic human data and say in one sentence what each is about <span class="cite">L01 pp.31–37</span>.</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> For identity, attribute and 3D body pose and shape labels, compare the effort on real data with a synthetic pipeline <span class="cite">L01 p.22</span>.</li>
+<li><span class="lv hard">hard</span><strong>Compare.</strong> Contrast the three routes to synthetic humans: pros, cons and one example paper each <span class="cite">L01 p.12</span>.</li>
+<li><span class="lv hard">hard</span><strong>Argue.</strong> “Synthetic data solves the privacy problem.” Evaluate this with memorisation, membership inference and reference identities <span class="cite">L01 p.33</span>.</li>
+<li><span class="lv hard">hard</span><strong>Explain.</strong> Using the numbers of Buolamwini &amp; Gebru, explain the imbalance problem, the synthetic idea and the condition it depends on <span class="cite">L01 pp.21, 34</span>.</li>
+<li><span class="lv hard">hard</span><strong>Explain.</strong> What do “bias in, bias out” and model collapse mean, and why is a generator not an automatic fix for bias <span class="cite">L01 p.34</span>?</li>
+<li><span class="lv hard">hard</span><strong>Design.</strong> You must train a face-recognition model without scraped identities. Choose a route, name the five checks you would run on the data, and name two legal or ethical risks <span class="cite">L01 pp.12, 35–37</span>.</li>
+<li><span class="lv hard">hard</span><strong>Derive and compare.</strong> State the generative-model objective and its three design questions. Then compare VAEs, GANs and diffusion models on density estimation and sampling, and explain why no family is best at both <span class="cite">L01 pp.15–16</span>.</li>
+<li><span class="lv hard">hard</span><strong>Plan.</strong> A lab wants to release a synthetic face dataset publicly. What must it document and disclose, which privacy leaks must it check, and which legal questions remain open <span class="cite">L01 pp.33, 36–37</span>.</li>
+<li><span class="lv hard">hard</span><strong>Design.</strong> You must train a 3D pose and shape regressor without motion-capture data. Choose a route, say which labels you get for free, and name the domain-gap and evaluation issues you expect <span class="cite">L01 pp.12, 22, 28, 32, 35</span>.</li>
+<li><span class="lv hard">hard</span><strong>Explain.</strong> Why does the lecture say “the more expensive the label, the stronger the case for synthetic data”? Use Fake It Till You Make It and BEDLAM, and say what limits remain <span class="cite">L01 pp.28, 32</span>.</li>
+<li><span class="lv hard">hard</span><strong>Discuss.</strong> Pick three stages of the real-data life cycle. For each, say how synthetic data helps and which new risk it can introduce <span class="cite">L01 pp.18, 33–34</span>.</li>
+</ol>
+<p>The answers are not given here on purpose. Bring yours to the chat and I'll grade them the way an examiner would.</p>
+
+<h2>Read next</h2>
+<p>Reading list from the lecture <span class="cite">L01 p.39</span>: Boutros et al., <em>Synthetic data for face recognition</em> (2023); Wood et al., <em>Fake It Till You Make It</em> (ICCV 2021); Tinsley et al., <em>This face does not exist… but it might be yours!</em> (WACV 2021); Shumailov et al., <em>AI models collapse when trained on recursively generated data</em> (Nature 2024). Next lecture: neural network preliminaries <span class="cite">L01 p.40</span>. Then review with the <a href="../reference/l01-introduction.html">L01 cheat sheet</a>.</p>
+
+<div class="progress-item">
+	<label><input type="checkbox" data-progress="lesson-0001"> Lesson 0001 complete</label>
+</div>
+
+<footer>
+	<p>Something unclear? Ask me in chat. Say “I don't get X” and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0002-l02-neural-network-preliminaries-keywords.html">0002 · Neural network preliminaries</a>.</p>
+</footer>
+
+</main>
+<script src="../assets/bq.js"></script>
+</body>
+</html>

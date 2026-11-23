@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0003 · Visual representation learning in keywords</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb"><a href="../index.html">HCSD</a> · Lecture 03 · Lesson 0003 · <a href="../reference/l03-representation-learning.html">L03 cheat sheet</a> · <a href="../../slides/HCSD_Lecture03_Visual_Representation_Learning_part_01.pdf">slides</a> · prev: <a href="0002-l02-neural-network-preliminaries-keywords.html">0002 · Neural network preliminaries</a></nav>
+
+<h1>Visual representation learning, in 43 keywords</h1>
+<p class="lede">How do we turn a human image into a vector that captures identity? Architectures first (CNN, ResNet, ViT, U-Net), then how to train the vector: margin losses, SimCLR, CLIP.</p>
+
+<div class="win"><span class="label">Your win today</span>
+You can explain the 43 keywords, compute a convolution, a self-attention row, a triplet loss and an ArcFace logit by hand, and say why margin-based softmax makes a face embedding work for people the network has never seen. About 70 minutes.</div>
+
+<ul class="kw-strip">
+<li><a href="#k-cnn">why CNNs for images</a></li><li><a href="#k-conv">convolution</a></li><li><a href="#k-pad">padding, stride, channels</a></li><li><a href="#k-edge">edge-detecting filter</a></li><li><a href="#k-pool">pooling</a></li><li><a href="#k-alexnet">from AlexNet to ResNet</a></li><li><a href="#k-resnet">residual network</a></li><li><a href="#k-skipgrad">why skip connections help the gradient</a></li><li><a href="#k-depth">ResNet depth and bottleneck</a></li><li><a href="#k-transformer">Transformer, from NLP</a></li><li><a href="#k-vit">Vision Transformer (ViT)</a></li><li><a href="#k-tokenise">image tokenisation</a></li><li><a href="#k-embed">patch embeddings, positions, [CLS]</a></li><li><a href="#k-encoder">Transformer encoder block</a></li><li><a href="#k-qkv">query, key, value</a></li><li><a href="#k-attn">self-attention</a></li><li><a href="#k-scale">scaling by √d_k</a></li><li><a href="#k-weights">attention weights and aggregation</a></li><li><a href="#k-multihead">multi-head and output projection</a></li><li><a href="#k-patches">self-attention on image patches</a></li><li><a href="#k-cost">quadratic cost of attention</a></li><li><a href="#k-unet">U-Net</a></li><li><a href="#k-transp">transposed convolution</a></li><li><a href="#k-archrep">architecture versus representation</a></li><li><a href="#k-openset">closed-set, verification, identification</a></li><li><a href="#k-embedding">embedding space and cosine decision</a></li><li><a href="#k-backbones">backbones for faces and bodies</a></li><li><a href="#k-contrastive">contrastive loss</a></li><li><a href="#k-triplet">triplet loss and mining</a></li><li><a href="#k-margins">margin-based softmax overview</a></li><li><a href="#k-arcface">ArcFace loss</a></li><li><a href="#k-ce">step 1: cross-entropy over identities</a></li><li><a href="#k-logit">step 2: logit as an angle</a></li><li><a href="#k-normalise">step 3: normalise</a></li><li><a href="#k-scales">step 4: scale by s</a></li><li><a href="#k-addmargin">step 5: add a margin</a></li><li><a href="#k-effect">what the margin does to the embedding</a></li><li><a href="#k-simclr">SimCLR and InfoNCE</a></li><li><a href="#k-augsup">augmentations decide what “the same” means</a></li><li><a href="#k-momentum">MoCo and DINO</a></li><li><a href="#k-clip">CLIP</a></li><li><a href="#k-zeroshot">zero-shot classification with CLIP</a></li><li><a href="#k-human">pretraining on human data</a></li>
+</ul>
+
+<h2>1 · Convolutions, pooling and residual networks</h2>
+<dl class="kw">
+<div id="k-cnn"><dt>why CNNs for images <span class="alt">locality · shared weights · hierarchy</span></dt>
+<dd>Fully connected: every pixel connects to every neuron. <code>224 × 224 × 3 = 150,528</code> inputs × 1,000 neurons ≈ 150 M weights in one layer; no notion of neighbourhood; “not shift-aware: a face moved by a few pixels is a completely new input”. Convolutional: <strong>local</strong> (each neuron sees a small patch), <strong>shared weights</strong> (“an eye is found wherever it is”), <strong>few parameters</strong> (64 filters of 3 × 3 × 3 = 1,728 weights), <strong>hierarchy</strong> (edges → parts → whole faces). <span class="cite">L03a p.6</span>
+<span class="so">“CNNs build in what we know about images: locality, translation and hierarchy.” Every recogniser of this lecture starts from this idea.</span></dd></div>
+<div id="k-conv"><dt>convolution <span class="alt">kernel · feature map</span></dt>
+<dd>A kernel slides over the input. “Local connectivity and weight sharing give few parameters and translation equivariance.” Output size <code>(W − K + 2P) / S + 1</code> with <code>W</code> input size, <code>K</code> kernel, <code>P</code> padding, <code>S</code> stride. Example: 5 × 5 input ∗ 3 × 3 kernel = 3 × 3 output. AlexNet’s first layer learns 96 filters: edges, colours, frequencies. <span class="cite">L03a p.7</span>
+<span class="so">Same output-size formula as lecture 2. It is a standard calculation question.</span></dd></div>
+<div id="k-pad"><dt>padding, stride, channels</dt>
+<dd>Padding <code>p</code>: zeros around the input. Stride <code>s</code>: step of the kernel (7 × 7 input, 3 × 3 kernel, <code>s = 2</code> → 3 × 3 output). Channels: a kernel spans all <code>C<sub>in</sub></code> input channels (<code>m × m × C<sub>in</sub></code>); <code>M</code> filters → <code>M</code> output channels. An RGB 6 × 6 × 3 input with a 3 × 3 × 3 kernel gives one 4 × 4 feature map. <span class="cite">L03a p.8</span>
+<span class="so">One filter always gives one feature map, however many input channels it spans.</span></dd></div>
+<div id="k-edge"><dt>edge-detecting filter <span class="alt">worked example</span></dt>
+<dd>Input 5 × 5 with rows <code>0 0 10 10 10</code>, kernel 3 × 3 with rows <code>−1 0 1</code>. Top-left output: 3 rows × (−1·0 + 0·0 + 1·10) = 30. The output is <code>30 30 0</code> in every row: large where the brightness changes. “Learned, not designed: CNNs find such filters by backpropagation.” <span class="cite">L03a p.9</span>
+<span class="so">Shows what a filter does numerically; first-layer filters of a trained CNN are often edge detectors.</span></dd></div>
+<div id="k-pool"><dt>pooling <span class="alt">max · average</span></dt>
+<dd>Max pooling 2 × 2 takes the largest value in each window (4 × 4 → 2 × 2: <code>6 5 / 3 8</code>). “Pooling halves resolution and adds robustness to small shifts.” Average pooling takes the mean (it blurs). Pooling layers have no learnable parameters. <span class="cite">L03a p.10</span>
+<span class="so">Pooling is the downsampling step you will meet again in the U-Net encoder <span class="cite">p.35</span>.</span></dd></div>
+<div id="k-alexnet"><dt>from AlexNet to ResNet <span class="alt">ILSVRC trends</span></dt>
+<dd>ImageNet (ILSVRC) top-5 error falls from 15.3 % (AlexNet, 2012) to 3.6 % (ResNet, 2015). AlexNet: five convolutional and three fully connected layers, split over two GPUs. Three trends: <strong>1 deeper</strong> (8 → 16–19 → 152 layers), <strong>2 smaller filters</strong> (11 × 11 → stacks of 3 × 3), <strong>3 easier to optimise</strong> (ReLU, batch norm, skip connections). <span class="cite">L03a p.11</span>
+<span class="so">Know the three trends. They set up the question of how to optimise very deep networks.</span></dd></div>
+<div id="k-resnet"><dt>residual network <span class="alt">y = F(x) + x</span></dt>
+<dd>Residual block <code>y = F(x) + x</code>. Plain networks on CIFAR-10: the deeper one has higher training <em>and</em> test error. “Degradation, not overfitting: deeper plain networks are harder to optimise.” Fix: learn a residual <code>F(x)</code>; identity shortcuts make the identity easy and let gradients flow. Used in Transformers, diffusion U-Nets and FR (face recognition) backbones. <span class="cite">L03a p.12</span>
+<span class="so">Higher <em>training</em> error is the clue that it is not overfitting. A frequent exam trap.</span></dd></div>
+<div id="k-skipgrad"><dt>why skip connections help the gradient <span class="alt">I + ∂a/∂y</span></dt>
+<dd>Plain: <code>∂L/∂W<sub>ℓ</sub> = ∂L/∂y<sub>L</sub> · Π<sub>j</sub> ∂y<sub>j</sub>/∂y<sub>j−1</sub> · ∂y<sub>ℓ+1</sub>/∂W<sub>ℓ</sub></code>. ResNet <code>y<sub>ℓ</sub> = y<sub>ℓ−1</sub> + a<sub>ℓ</sub></code>: each factor becomes <code>I + ∂a<sub>j</sub>/∂y<sub>j−1</sub></code>. “The identity I keeps each factor near 1: no vanishing gradient, even when ∂a/∂y is small. Exploding is still possible.” <span class="cite">L03a p.13</span>
+<span class="so">Same “+1” as ∂y/∂x = ∂F/∂x + 1 in lecture 2.</span></dd></div>
+<div id="k-depth"><dt>ResNet depth and bottleneck <span class="alt">ResNet-50/100</span></dt>
+<dd>Bottleneck: 1 × 1 reduce → 3 × 3 → 1 × 1 expand “keeps deep networks affordable”. Parameters: ResNet-18 11.7 M, 34: 21.8 M, 50: 25.6 M, 101: 44.5 M, 152: 60.2 M. “ResNet-50/100 variants are common face-recognition backbones.” <span class="cite">L03a p.14</span>
+<span class="so">These are the backbones that turn an aligned face into a 512-D vector in section 3.</span></dd></div>
+</dl>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>Which statement about max pooling is correct?</p>
+<button class="opt">It has learnable weights, like a convolution</button>
+<button class="opt">It halves resolution and has no learnable weights</button>
+<button class="opt">It doubles the resolution of the feature map</button>
+<p class="why">Max pooling takes the largest value per window; “pooling layers have no learnable parameters” <span class="cite">L03a p.10</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>Deeper plain networks have higher training error. What does the ResNet fix change?</p>
+<button class="opt">It adds more data, so the model overfits less</button>
+<button class="opt">It reduces every filter size to 1 × 1</button>
+<button class="opt">It learns a residual F(x) and adds x as a shortcut</button>
+<p class="why">This is degradation, not overfitting. <code>y = F(x) + x</code> makes the identity easy and lets gradients flow <span class="cite">L03a p.12</span>.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>An RGB input (6 × 6 × 3) is convolved with one 3 × 3 × 3 kernel. What comes out?</p>
+<button class="opt">One 4 × 4 feature map</button>
+<button class="opt">Three 4 × 4 feature maps, one per colour channel</button>
+<button class="opt">One 6 × 6 × 3 feature volume</button>
+<p class="why">A kernel spans all C<sub>in</sub> input channels, and M filters give M output channels; one filter therefore gives one 4 × 4 feature map <span class="cite">L03a p.8</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>In a ResNet each gradient factor is <code>I + ∂a/∂y</code>. What follows when ∂a/∂y is small?</p>
+<button class="opt">The gradient vanishes anyway, because every factor shrinks</button>
+<button class="opt">The gradient cannot explode either, whatever the depth</button>
+<button class="opt">Each factor stays near 1, so the gradient does not vanish</button>
+<p class="why">“The identity I keeps each factor near 1: no vanishing gradient, even when ∂a/∂y is small. Exploding is still possible” <span class="cite">L03a p.13</span>.</p>
+</div>
+<h2>2 · Vision Transformers and self-attention</h2>
+<dl class="kw">
+<div id="k-transformer"><dt>Transformer, from NLP <span class="alt">attention only</span></dt>
+<dd>2014: attention for translation (Bahdanau et al.). 2017: Vaswani et al., “Attention Is All You Need”: attention only, no recurrence. BERT uses the encoder, GPT the decoder. Why it replaced RNNs: RNNs read word by word (slow to train; early words fade over long sentences). “Self-attention looks at all words at once”: every word can use every other word, and all positions are computed in parallel on a GPU. <span class="cite">L03a p.15</span>
+<span class="so">Parallel computation and long-range context are the two selling points.</span></dd></div>
+<div id="k-vit"><dt>Vision Transformer (ViT) <span class="alt">CNN vs ViT</span></dt>
+<dd>2020: “An image is worth 16 × 16 words”: the same encoder, with image patches as words. CNN: built-in bias locality and translation; local view that grows with depth; moderate data need; used for FR backbones. ViT: few assumptions; <strong>global from layer 1</strong>; large data need; used in DINO and CLIP. Four steps: ① cut into patches → ② embed as tokens → ③ Transformer encoder blocks → ④ [CLS] token → prediction or embedding. <span class="cite">L03a pp.15, 17</span>
+<span class="so">The trade-off is bias versus data: fewer assumptions need more data.</span></dd></div>
+<div id="k-tokenise"><dt>image tokenisation <span class="alt">N = HW / P²</span></dt>
+<dd>Cut the image into non-overlapping <code>P × P</code> patches and flatten each. Tokens <code>N = HW / P²</code>, numbers per patch <code>P·P·C</code>. 224 × 224, P = 16: 196 tokens, 768 numbers. 112 × 112 face, P = 16: 49 tokens, 768. 112 × 112, P = 8: 196 tokens, 192. “Smaller patches give more detail but more tokens (cost ∝ N²).” <span class="cite">L03a p.18</span>
+<span class="so">The token count drives the cost of attention (see below).</span></dd></div>
+<div id="k-embed"><dt>patch embeddings, positions, [CLS] <span class="alt">z₀</span></dt>
+<dd><code>z₀ = [x<sub>cls</sub>; x₁E; …; x<sub>N</sub>E] + E<sub>pos</sub></code>. One shared projection <code>E ∈ ℝ<sup>768×D</sup></code> (D = 768 in ViT-Base). 196 patches + 1 [CLS] = 197 tokens × 768; a batch is B × 197 × 768. “Why positions? Attention ignores order; without E<sub>pos</sub> the model would not know where a patch came from.” In code, steps 1 + 2 are one convolution: <code>Conv2d(3, 768, kernel_size=16, stride=16)</code>. The [CLS] token is a learned token that collects the whole image. <span class="cite">L03a p.19</span>
+<span class="so">The [CLS] output is what DINO, CLIP and face models use as the image embedding.</span></dd></div>
+<div id="k-encoder"><dt>Transformer encoder block <span class="alt">MSA + MLP</span></dt>
+<dd>Two sub-layers, each with a residual: <code>z′ = z + MSA(LN(z))</code>, <code>z<sub>out</sub> = z′ + MLP(LN(z′))</code>. MSA = multi-head self-attention, LN = layer norm, MLP uses GELU. ViT-Base/16: 12 blocks × 12 heads, D = 768, ≈ 86 M parameters. “Repeat 12×; the shape stays 197 × 768.” <span class="cite">L03a p.20</span>
+<span class="so">Residual connections again, as in the ResNet block of part 1 <span class="cite">p.12</span>.</span></dd></div>
+<div id="k-qkv"><dt>query, key, value <span class="alt">q · k · v</span></dt>
+<dd>Query: what am I looking for? Key: what do I offer, what am I about? Value: what information do I pass on? <code>q = xW<sub>Q</sub>, k = xW<sub>K</sub>, v = xW<sub>V</sub></code>: the same three matrices for every token. Keys are compared with the query to measure relevance; values are mixed into the output, weighted by relevance. Example for “cat”: new cat = 0.07·v<sub>The</sub> + 0.62·v<sub>cat</sub> + 0.31·v<sub>escaped</sub>. <span class="cite">L03a p.22</span>
+<span class="so">“Query asks, keys answer, values are delivered.” Keys and queries need the same dimension because they are compared by a dot product <span class="cite">p.27</span>.</span></dd></div>
+<div id="k-attn"><dt>self-attention <span class="alt">softmax(QKᵀ/√d_k) V</span></dt>
+<dd><code>Attention(Q, K, V) = softmax(QKᵀ / √d<sub>k</sub>) V</code>. Global: every token attends to every other token in one layer. Multi-head: several attention patterns in parallel. Seven steps: input X (n × d<sub>model</sub>) · Q, K, V = XW (n × d<sub>k</sub>) · S = QKᵀ (n × n) · scale by √d<sub>k</sub> · A = softmax row by row (rows sum to 1) · Z = AV (n × d<sub>v</sub>) · Y = ZW<sub>O</sub> (n × d<sub>model</sub>). <span class="cite">L03a pp.21, 23</span>
+<span class="so">Two stages: first decide which tokens are relevant (query–key), then retrieve and combine their values.</span></dd></div>
+<div id="k-scale"><dt>scaling by √d_k</dt>
+<dd>Raw dot products grow when the query and key dimensions grow. Divide by <code>√d<sub>k</sub></code> to keep the scores in range. “Without scaling, large scores make the softmax put almost all weight on one token, and the gradients become very small.” Example row “cat”: scores <code>(0, 3, 2)</code>; unscaled softmax <code>(0.04, 0.71, 0.26)</code>; scaled <code>(0, 2.12, 1.41)</code> → <code>(0.07, 0.62, 0.31)</code>. <span class="cite">L03a p.30</span>
+<span class="so">Same idea as the saturating softmax in lecture 2: peaky softmax gives tiny gradients.</span></dd></div>
+<div id="k-weights"><dt>attention weights and aggregation <span class="alt">A, Z = AV</span></dt>
+<dd>Softmax per row: <code>a<sub>ij</sub> = e<sup>s<sub>ij</sub></sup> / Σ<sub>j</sub> e<sup>s<sub>ij</sub></sup></code>. Row “cat” <code>(0.07, 0.62, 0.31)</code>: 7 % on “The”, 62 % on itself, 31 % on “escaped”. Aggregate: <code>z<sub>cat</sub> = 0.07·(1, 0) + 0.62·(0, 1) + 0.31·(1, 0) = (0.38, 0.62)</code>. A weighted average of the values: a new, context-aware representation of each token. <span class="cite">L03a pp.31–32</span>
+<span class="so">Check the hand calculation: row sum 1.00 and output between the values.</span></dd></div>
+<div id="k-multihead"><dt>multi-head and output projection <span class="alt">W_O</span></dt>
+<dd><code>Z</code> has <code>d<sub>v</sub></code> numbers per token. A learned <code>W<sub>O</sub></code> (d<sub>v</sub> × d<sub>model</sub>) maps back to the input dimension. With h heads: <code>O = Concat(Z₁, …, Z<sub>h</sub>) W<sub>O</sub></code>. Same size as X, so the residual <code>X + O</code> works. Real ViT-Base / BERT: 768 instead of 6, <code>d<sub>k</sub> = 64</code> instead of 2, 12 heads. <span class="cite">L03a pp.32–33</span>
+<span class="so">Output shape = input shape is what allows stacking 12 blocks.</span></dd></div>
+<div id="k-patches"><dt>self-attention on image patches <span class="alt">t1, t2, t3</span></dt>
+<dd>3 tokens, D = 2: t1 = left eye (1, 0), t2 = mouth (0, 1), t3 = right eye (1, 1). Simplification W<sub>Q</sub> = W<sub>K</sub> = W<sub>V</sub> = I, √D = 1.41. Row t3: scores 1, 1, 2 → ÷ 1.41 → 0.71, 0.71, 1.41 → softmax (0.25, 0.25, 0.50) → output (0.75, 0.75). “Similar tokens attend to each other”; every output mixes all tokens: global context in one layer. <span class="cite">L03a p.34</span>
+<span class="so">The same recipe on real patches. Know it for a calculation question.</span></dd></div>
+<div id="k-cost"><dt>quadratic cost of attention <span class="alt">N²</span></dt>
+<dd>Attention weights grow with the square of the token count: 197 × 197 ≈ 39 k per head and layer in ViT-Base. “Doubling the resolution quadruples the tokens.” Smaller patches give more detail but more tokens (cost ∝ N²). <span class="cite">L03a pp.18, 20</span> Cost “grows with the square of the number of tokens” <span class="cite">p.21</span>.
+<span class="so">A key trade-off against CNNs: more detail means more tokens, and the cost grows with the square.</span></dd></div>
+</dl>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>What do the query and key of two tokens decide in self-attention?</p>
+<button class="opt">How relevant one token is to the other</button>
+<button class="opt">The position of the patch in the image</button>
+<button class="opt">The size of the output projection</button>
+<p class="why">Keys are compared with the query to measure relevance; the values carry the information <span class="cite">L03a p.22</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>Why are the scores divided by √d_k before the softmax?</p>
+<button class="opt">To make every row of the attention matrix sum to 1</button>
+<button class="opt">To keep the softmax out of its peaky, tiny-gradient range</button>
+<button class="opt">To give the keys the same dimension as the queries</button>
+<p class="why">Large scores put almost all weight on one token and make gradients very small <span class="cite">L03a p.30</span>. Rows sum to 1 because of the softmax <span class="cite">p.31</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>Compared with a CNN, which description fits a Vision Transformer?</p>
+<button class="opt">A local view that grows with depth and a moderate data need</button>
+<button class="opt">A global view from layer 1 and a large data need</button>
+<button class="opt">Locality and translation built in, and a large data need</button>
+<p class="why">ViT: few assumptions, global from layer 1, large data need; CNN: locality and translation built in, local view that grows with depth, moderate data need <span class="cite">L03a p.17</span>.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>In the 3-token patch example (W<sub>Q</sub> = W<sub>K</sub> = W<sub>V</sub> = I) the left eye t1 gives 40 % to itself, 40 % to the right eye t3 and 20 % to the mouth t2. Why?</p>
+<button class="opt">Its dot product with the mouth is 0, with itself and t3 it is 1</button>
+<button class="opt">Position embeddings place the mouth farthest from the left eye</button>
+<button class="opt">The softmax always gives the smallest weight to the middle token</button>
+<p class="why">Row t1 has scores (1, 0, 1) → ÷ 1.41 → (0.71, 0, 0.71) → softmax (0.40, 0.20, 0.40). “Similar tokens attend to each other” <span class="cite">L03a p.34</span>.</p>
+</div>
+<h2>3 · U-Net, open-set recognition and embedding spaces</h2>
+<dl class="kw">
+<div id="k-unet"><dt>U-Net <span class="alt">encoder–decoder + skips</span></dt>
+<dd>Encoder (contracting path, a CNN): conv, conv, pool; channels double (64 → 1024), resolution halves; captures context. Decoder (expanding path): up-convolutions halve the channels and double the resolution back. <strong>Skip connections</strong> concatenate encoder features at each scale with the decoder, “restoring the detail lost by pooling”. Output: a 1 × 1 convolution gives one prediction per pixel: segmentation, or the noise in a diffusion model (Ronneberger et al., 2015). <span class="cite">L03a p.35</span>
+<span class="so">The U-Net is the diffusion backbone of lecture 6: “Stable Diffusion → latent-space U-Net + cross-attention to text” <span class="cite">L03a p.37</span>.</span></dd></div>
+<div id="k-transp"><dt>transposed convolution <span class="alt">upsampling</span></dt>
+<dd>Each input pixel paints a learned kernel into a larger output, which increases the spatial resolution: <code>out = (n − 1)s − 2p + m</code> (n input size, s stride, p padding, m kernel size). Example <code>s = 2, m = 2</code>: <code>(2 − 1)·2 + 2 = 4</code>, 2 × 2 → 4 × 4. Alternative: nearest-neighbour upsampling + convolution avoids checkerboard artefacts (Odena et al.). <span class="cite">L03a p.36</span>
+<span class="so">How decoders grow the image back.</span></dd></div>
+<div id="k-archrep"><dt>architecture versus representation</dt>
+<dd>“An architecture answers: How do we process the data (e.g., an image)? A representation answers: What information should the network preserve?” <span class="cite">L03a p.40</span>
+<span class="so">Part 1 was the first question; the rest of the lecture is the second.</span></dd></div>
+<div id="k-openset"><dt>closed-set, verification, identification <span class="alt">open-set</span></dt>
+<dd><strong>Closed-set classification</strong>: “Which of my K people?”; output class probabilities; no new people. <strong>Verification (1:1)</strong>: “Same person?”; similarity + threshold; new people yes (phone unlock, border gate). <strong>Identification (1:N)</strong>: “Who is this, if anyone?”; ranked gallery matches; new people yes (watch-list search). Key idea: train a network on known people, “then throw away the classifier and keep the features”; new people are compared by the distance between feature vectors. <span class="cite">L03b p.2</span>
+<span class="so">“Recognition is open-set”: the test people are not the training people.</span></dd></div>
+<div id="k-embedding"><dt>embedding space and cosine decision <span class="alt">cos θ > τ</span></dt>
+<dd>Embedding <code>f(x) ∈ ℝ<sup>d</sup></code>, <code>d = 512</code>, <code>‖f(x)‖ = 1</code> (on a hypersphere). Decision: same person ⇔ <code>cos θ &gt; τ</code>. Example <code>a = (0.6, 0.8), b = (0.8, 0.6)</code>: <code>cos θ = 0.6·0.8 + 0.8·0.6 = 0.96 &gt; τ</code> → same person. Good embedding: “small angle for the same person, large angle for different people, whatever the pose or light.” <span class="cite">L03b p.3</span>
+<span class="so">For unit vectors the dot product is the cosine, so comparing faces is one dot product.</span></dd></div>
+<div id="k-backbones"><dt>backbones for faces and bodies <span class="alt">alignment · embedding head</span></dt>
+<dd>ResNet-50/100 (iResNet): face recognition (ArcFace), popular choice. VGG-16 (VGGFace): early deep face recognition, large, simple. MobileFaceNet: phones and edge devices, ≈ 1 M parameters. Vision Transformer: large-scale recognition, foundation models, needs much data. Part-based re-ID nets: bodies, person re-identification. Face-specific design: alignment (5 landmarks → 112 × 112 crop); embedding head BN → dropout → FC (512) → BN; L2 normalisation to compare by cosine; training on millions of images of ≈ 10⁵ identities. <span class="cite">L03b p.4</span>
+<span class="so">“Same building blocks as part one”: a ResNet or ViT plus alignment and a head gives a 512-D vector.</span></dd></div>
+</dl>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv easy">easy</span>Which task answers “Who is this, if anyone?”</p>
+<button class="opt">Closed-set classification over K known people</button>
+<button class="opt">Verification (1:1) with a similarity threshold</button>
+<button class="opt">Identification (1:N) with ranked gallery matches</button>
+<p class="why">Identification compares a probe with a gallery, e.g. a watch-list search <span class="cite">L03b p.2</span>. Verification answers “same person?”.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>What does a U-Net skip connection do?</p>
+<button class="opt">Concatenates encoder features into the decoder to restore detail</button>
+<button class="opt">Replaces the pooling layers by fully connected layers</button>
+<button class="opt">Doubles the number of channels in the final layer</button>
+<p class="why">Skip connections concatenate encoder features at each scale with the decoder <span class="cite">L03a p.35</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv easy">easy</span>Which backbone is listed for phones and edge devices?</p>
+<button class="opt">VGG-16 (VGGFace), large but simple</button>
+<button class="opt">ResNet-50/100 (iResNet), the popular choice</button>
+<button class="opt">MobileFaceNet, with about 1 M parameters</button>
+<p class="why">MobileFaceNet: phones and edge devices, ≈ 1 M parameters <span class="cite">L03b p.4</span>. ResNet-50/100 is the popular face-recognition choice; VGG-16 is early, large and simple.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>A decoder built with transposed convolutions shows checkerboard artefacts. Which alternative does the slide offer?</p>
+<button class="opt">Max pooling inside the decoder</button>
+<button class="opt">Nearest-neighbour upsampling followed by a convolution</button>
+<button class="opt">Removing the skip connections of the U-Net</button>
+<p class="why">“Alternative: nearest-neighbour upsampling + convolution avoids checkerboard artefacts (Odena et al.)” <span class="cite">L03a p.36</span>. Pooling is a downsampling step, not an upsampling one <span class="cite">p.10</span>.</p>
+</div>
+<h2>4 · Metric learning and margin-based losses</h2>
+<dl class="kw">
+<div id="k-contrastive"><dt>contrastive loss <span class="alt">pairs</span></dt>
+<dd>“Pulls genuine pairs together and pushes impostor pairs apart until they are at least a margin m apart.” <code>L = y·d² + (1 − y)·max(0, m − d)²</code>, with <code>y = 1</code> same person, <code>y = 0</code> different, <code>d</code> the distance of the pair. <span class="cite">L03b p.6</span>
+<span class="so">Genuine pairs are always pulled; impostor pairs only if closer than m.</span></dd></div>
+<div id="k-triplet"><dt>triplet loss and mining <span class="alt">FaceNet</span></dt>
+<dd><code>L = max(0, ‖f(a) − f(p)‖² − ‖f(a) − f(n)‖² + α)</code>: anchor a, positive p (same person), negative n (other person), margin α e.g. 0.2. “Pull the positive in, push the negative out, until the gap is at least α.” Example <code>0.5 − 0.6 + 0.2 → L = 0.1</code>. Mining: most triplets are easy (L = 0); choose hard or semi-hard negatives. <span class="cite">L03b p.6</span>
+<span class="so">Pair and triplet losses “need careful sampling”; margin-based softmax avoids that <span class="cite">p.6</span>.</span></dd></div>
+<div id="k-margins"><dt>margin-based softmax overview <span class="alt">SphereFace · CosFace · ArcFace</span></dt>
+<dd>Logit of the true class. Softmax: <code>W·x + b</code>, no margin. SphereFace (2017): <code>‖x‖·cos(mθ)</code>, multiplies the angle. CosFace (2018): <code>s·(cos θ − m)</code>, margin on the cosine, <code>m ≈ 0.35</code>. ArcFace (2019): <code>s·cos(θ + m)</code>, margin on the angle, <code>m = 0.5</code>. Training: one class per identity. Testing: drop the classifier, compare the normalised features by cosine. <span class="cite">L03b p.7</span>
+<span class="so">Memorise the three formulas and where the margin sits: angle (Sphere, Arc) or cosine (Cos).</span></dd></div>
+<div id="k-arcface"><dt>ArcFace loss</dt>
+<dd><code>L = −log e<sup>s·cos(θ<sub>y</sub> + m)</sup> / (e<sup>s·cos(θ<sub>y</sub> + m)</sup> + Σ<sub>j≠y</sub> e<sup>s·cos θ<sub>j</sub></sup>)</code>, where <code>θ<sub>j</sub></code> is the angle between the feature and class centre j, and <code>s = 64</code>. “Margin-based softmax: logits are cosines; a margin on the true class makes every identity a compact cluster.” <span class="cite">L03b p.7</span>
+<span class="so">Only the numerator’s true-class angle gets the margin; the other classes keep s·cos θ<sub>j</sub>.</span></dd></div>
+<div id="k-ce"><dt>step 1: cross-entropy over identities</dt>
+<dd><code>L = −log p<sub>y</sub>, p<sub>y</sub> = e<sup>z<sub>y</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup>, z<sub>j</sub> = W<sub>j</sub>ᵀx + b<sub>j</sub></code>. Train a face recogniser as a classifier with one class per training identity. “It separates the training identities, but nothing forces features of one person to be compact.” <span class="cite">L03b p.8</span>
+<span class="so">Start of the five-step derivation; remember the problem at each step.</span></dd></div>
+<div id="k-logit"><dt>step 2: logit as an angle</dt>
+<dd><code>z<sub>j</sub> = W<sub>j</sub>ᵀx + b<sub>j</sub> = ‖W<sub>j</sub>‖ ‖x‖ cos θ<sub>j</sub> + b<sub>j</sub></code>. The logit depends on three things: the length of W, the length of x, and the angle. Problem: “the loss can drop just by making ‖x‖ larger, without moving the feature closer to its class.” <span class="cite">L03b p.9</span>
+<span class="so">Lengths can lower the loss without improving the angle; so remove them.</span></dd></div>
+<div id="k-normalise"><dt>step 3: normalise</dt>
+<dd><code>b<sub>j</sub> = 0, ‖W<sub>j</sub>‖ = 1, ‖x‖ = 1 ⇒ z<sub>j</sub> = cos θ<sub>j</sub></code>. The prediction depends only on the angle. Decision boundary for two classes: <code>cos θ₁ = cos θ₂</code>. Problem: “logits lie in [−1, 1], so the softmax cannot become confident.” <span class="cite">L03b p.10</span>
+<span class="so">Normalised softmax: only angles matter, but the logits are too small.</span></dd></div>
+<div id="k-scales"><dt>step 4: scale by s <span class="alt">cosine softmax</span></dt>
+<dd><code>z<sub>j</sub> = s·cos θ<sub>j</sub>, s = 64</code>: features live on a hypersphere of radius s. The softmax can now become confident. This is the normalised (cosine) softmax loss. Problem: “a sample counts as solved as soon as its class wins, even if it is still far from its class centre.” <span class="cite">L03b p.11</span>
+<span class="so">Loose samples get no pressure; this is what the margin fixes.</span></dd></div>
+<div id="k-addmargin"><dt>step 5: add a margin <span class="alt">m₁, m₂, m₃</span></dt>
+<dd><code>z<sub>y</sub> = s(cos(m₁θ<sub>y</sub> + m₂) − m₃)</code>, <code>z<sub>j</sub> = s·cos θ<sub>j</sub></code> for <code>j ≠ y</code>. Penalise only the true class: its logit is made smaller, so it must win by a gap. SphereFace: m₁ multiplies the angle. ArcFace: <code>cos(θ<sub>y</sub> + m)</code>, <code>m = 0.5</code>. CosFace: <code>cos θ<sub>y</sub> − m</code>, <code>m = 0.35</code>. Result: compact identities, gaps between them. <span class="cite">L03b p.12</span>
+<span class="so">“The true class must win by a gap, which pulls each identity together.” <span class="cite">p.12</span> This single formula covers all three losses.</span></dd></div>
+<div id="k-effect"><dt>what the margin does to the embedding <span class="alt">compact classes with gaps</span></dt>
+<dd>Without margin, classes touch at the boundary; with margin, each identity is compact and separated by gaps (8 identities, 2-D features; softmax versus CosFace m = 0, 0.1, 0.2). “Compact classes with gaps generalise to new people: an unseen identity lands in a gap, not on top of another person.” Exercise 3 compares softmax, CosFace and ArcFace on CelebA. <span class="cite">L03b p.13</span>
+<span class="so">This is the open-set argument: the gaps are what let the embedding handle people not seen in training.</span></dd></div>
+</dl>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>In CosFace and ArcFace, to which logit is the margin applied?</p>
+<button class="opt">To all class logits, so the softmax is shifted</button>
+<button class="opt">Only to the logit of the correct identity</button>
+<button class="opt">Only to the logits of the wrong classes</button>
+<p class="why">“Penalise only the true class: its logit is made smaller, so it must win by a gap” <span class="cite">L03b p.12</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>After normalisation the logits are cosines in [−1, 1]. Why is the scale s = 64 introduced?</p>
+<button class="opt">To add a margin between the identities</button>
+<button class="opt">To remove the dependence on the angle</button>
+<button class="opt">To let the softmax become confident</button>
+<p class="why">Without s the softmax cannot become confident <span class="cite">L03b p.10</span>; scaling gives a hypersphere of radius s <span class="cite">p.11</span>. The margin is added in the next step <span class="cite">p.12</span>.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>Which logit of the true class does SphereFace use?</p>
+<button class="opt">‖x‖ · cos(mθ): the margin multiplies the angle</button>
+<button class="opt">s · (cos θ − m): the margin sits on the cosine</button>
+<button class="opt">s · cos(θ + m): the margin sits on the angle</button>
+<p class="why">SphereFace (2017): ‖x‖·cos(mθ), “multiplies the angle”; CosFace s·(cos θ − m); ArcFace s·cos(θ + m) <span class="cite">L03b p.7</span>.</p>
+</div>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>Step 2 writes the logit as <code>z<sub>j</sub> = ‖W<sub>j</sub>‖ ‖x‖ cos θ<sub>j</sub> + b<sub>j</sub></code>. Which problem does step 3 (normalise) remove?</p>
+<button class="opt">The logits lie in [−1, 1], so the softmax cannot become confident</button>
+<button class="opt">A sample counts as solved as soon as its class wins</button>
+<button class="opt">The loss can drop just by making ‖x‖ larger, without moving closer to the class</button>
+<p class="why">That is the problem of step 2 <span class="cite">L03b p.9</span>; step 3 sets b<sub>j</sub> = 0, ‖W<sub>j</sub>‖ = 1, ‖x‖ = 1 <span class="cite">p.10</span>. The [−1, 1] problem appears after step 3 (fixed by s <span class="cite">p.11</span>), the “solved” problem after step 4 (fixed by the margin <span class="cite">p.12</span>).</p>
+</div>
+<h2>5 · Self-supervised and language–image pretraining</h2>
+<dl class="kw">
+<div id="k-simclr"><dt>SimCLR and InfoNCE <span class="alt">contrastive learning</span></dt>
+<dd>1 Two random augmentations of one image → a positive pair. 2 Encoder f (ResNet) → h, projection head g → z. 3 Pull the two views together, push the other <code>2N − 2</code> images in the batch apart. 4 Keep the encoder f, drop g, fine-tune or use as features. <code>ℓ<sub>i,j</sub> = −log exp(sim(z<sub>i</sub>, z<sub>j</sub>)/τ) / Σ<sub>k≠i</sub> exp(sim(z<sub>i</sub>, z<sub>k</sub>)/τ)</code>. “Two views of one image attract, all other images repel. No labels needed.” <span class="cite">L03b p.15</span>
+<span class="so">InfoNCE is softmax cross-entropy over similarities; the positive plays the role of the true class.</span></dd></div>
+<div id="k-augsup"><dt>augmentations decide what “the same” means</dt>
+<dd>Objects: random crop + colour distortion work best. Faces and bodies: augmentations must keep the identity; “strong colour changes can remove skin tone and hurt fairness”. Synthetic data: render the same identity under controlled pose and light for clean positive pairs. “The augmentations are the supervision.” <span class="cite">L03b p.16</span>
+<span class="so">Connects to lecture 2: only label-preserving transformations. Synthetic data is revisited in lecture 7.</span></dd></div>
+<div id="k-momentum"><dt>MoCo and DINO <span class="alt">momentum encoder</span></dt>
+<dd><strong>MoCo</strong>: negatives from a queue of past batches, encoded by a slowly updated momentum encoder: many negatives without huge batches. <strong>DINO</strong>: self-distillation; a student matches the teacher’s output on other crops; centering and sharpening prevent collapse. “Momentum (EMA) encoders are the shared trick: they give stable targets, with (MoCo) or without (DINO) negatives.” <span class="cite">L03b p.17</span>
+<span class="so">The only difference to remember: MoCo uses negatives, DINO does not.</span></dd></div>
+<div id="k-clip"><dt>CLIP <span class="alt">language–image pretraining</span></dt>
+<dd>400 M image–text pairs from the web. Image encoder: ResNet or ViT (best ViT-L/14); text encoder: Transformer. Both projected and L2-normalised to one shared space. Batch of <code>N = 32,768</code> pairs: <code>N × N</code> cosine similarities; the diagonal holds the true pairs. Loss: symmetric InfoNCE (image → text and text → image), learned temperature. “Versus SimCLR: the positive is the caption, not an augmented copy.” <span class="cite">L03b p.18</span>
+<span class="so">“CLIP = contrastive learning between images and their captions.” <span class="cite">p.18</span></span></dd></div>
+<div id="k-zeroshot"><dt>zero-shot classification with CLIP</dt>
+<dd>1 Write one prompt per class: “a photo of a {class}”. 2 Encode the prompts (text encoder) and the image (image encoder). 3 Predict the class whose prompt is most similar to the image. Result: 76.2 % zero-shot on ImageNet (ViT-L/14@336), on par with a supervised ResNet-50, without any ImageNet labels. Course use: the CLIP text encoder gives the 77 × 768 tokens for Stable Diffusion cross-attention (lecture 6). <span class="cite">L03b p.19</span>
+<span class="so">Caution on the slide: CLIP is trained on uncurated web data and the paper reports demographic biases; “measure before use on people”.</span></dd></div>
+<div id="k-human"><dt>pretraining on human data <span class="alt">fewer labels, not fewer people</span></dt>
+<dd>“Pretrain without labels” on many unlabelled faces or bodies, then fine-tune with a small labelled set. “Fewer labels, not fewer people: unlabelled web images of people are still personal data, often without consent.” Synthetic alternative: pretrain on synthetic humans: no real identities, full control (lectures 7–8). <span class="cite">L03b p.20</span>
+<span class="so">The privacy framing is graded course content, not small talk.</span></dd></div>
+</dl>
+<div class="key"><strong>Five takeaways</strong>  <span class="cite">L03b p.22</span><br>1 CNNs, ResNets, Transformers and U-Nets are the backbones; for faces, a ResNet or ViT maps an aligned crop to a 512-D embedding.<br>2 Recognition is open-set: learn an embedding space where distance means identity, not a fixed classifier.<br>3 Margin-based softmax (ArcFace, CosFace) is the standard way to train face embeddings; triplet loss needs careful mining.<br>4 Self-supervised learning learns strong features without labels by comparing augmented views.<br>5 CLIP extends contrastive learning to images and text: one embedding space for vision and language.</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>In SimCLR, what is a positive pair?</p>
+<button class="opt">Two random augmentations of the same image</button>
+<button class="opt">An image paired with its text caption</button>
+<button class="opt">Two different images of the same class label</button>
+<p class="why">Two views of one image attract; the other 2N − 2 images repel <span class="cite">L03b p.15</span>. The caption as positive is CLIP <span class="cite">p.18</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>How does CLIP’s positive pair differ from SimCLR’s?</p>
+<button class="opt">CLIP uses no negatives, only positive pairs</button>
+<button class="opt">The positive is the caption, not an augmented copy</button>
+<button class="opt">CLIP trains only the image encoder, no text encoder</button>
+<p class="why">“Versus SimCLR: the positive is the caption, not an augmented copy” <span class="cite">L03b p.18</span>. The N × N matrix has the true pairs on the diagonal.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>What gives MoCo many negatives without huge batches?</p>
+<button class="opt">Centering and sharpening of the teacher output</button>
+<button class="opt">A queue of past batches, encoded by a momentum encoder</button>
+<button class="opt">A projection head g that is dropped after training</button>
+<p class="why">MoCo: “negatives from a queue of past batches, encoded by a slowly updated momentum encoder” <span class="cite">L03b p.17</span>. Centering and sharpening prevent collapse in DINO.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>A team pretrains on millions of unlabelled web face images and calls it privacy-friendly because no labels are used. Which statement matches the slide?</p>
+<button class="opt">Fewer labels, not fewer people: the images are still personal data, often without consent</button>
+<button class="opt">Without labels the images carry no identity, so they stop being personal data</button>
+<button class="opt">Self-supervised pretraining removes real identities, as synthetic humans do</button>
+<p class="why">“Fewer labels, not fewer people: unlabelled web images of people are still personal data, often without consent.” Only the synthetic alternative has no real identities <span class="cite">L03b p.20</span>.</p>
+</div>
+<h2 id="recall">6 · Keyword recall drill</h2>
+<p>Cover the page. For each keyword, say the definition and why it matters, then open it to check.</p>
+<div class="kw-recall">
+<details><summary>why CNNs for images</summary><div class="body">Local + shared weights + hierarchy: few parameters, shift-aware.</div></details>
+<details><summary>convolution</summary><div class="body">Slide a kernel; out = (W − K + 2P)/S + 1.</div></details>
+<details><summary>padding, stride, channels</summary><div class="body">Padding = zeros around; stride = step; M filters → M channels.</div></details>
+<details><summary>edge-detecting filter</summary><div class="body">Kernel (−1, 0, 1) on a step edge: 30, 30, 0.</div></details>
+<details><summary>pooling</summary><div class="body">Halves resolution, shift-robust, no parameters.</div></details>
+<details><summary>from AlexNet to ResNet</summary><div class="body">Deeper, smaller filters, easier to optimise.</div></details>
+<details><summary>residual network</summary><div class="body">Learn F(x), add x; degradation is an optimisation problem.</div></details>
+<details><summary>why skip connections help the gradient</summary><div class="body">Each factor is I + small: near 1, so no vanishing gradient.</div></details>
+<details><summary>ResNet depth and bottleneck</summary><div class="body">1×1 → 3×3 → 1×1; ResNet-50/100 are face backbones.</div></details>
+<details><summary>Transformer, from NLP</summary><div class="body">No recurrence: all tokens at once, parallel on GPU.</div></details>
+<details><summary>Vision Transformer (ViT)</summary><div class="body">ViT: patches as words, global view, needs more data.</div></details>
+<details><summary>image tokenisation</summary><div class="body">Tokens = HW/P²; smaller patch, more tokens.</div></details>
+<details><summary>patch embeddings, positions, [CLS]</summary><div class="body">Project patches, add positions, prepend [CLS]: 197 × 768.</div></details>
+<details><summary>Transformer encoder block</summary><div class="body">z + MSA(LN z), then + MLP(LN z′); 12 times; shape fixed.</div></details>
+<details><summary>query, key, value</summary><div class="body">Query asks, key answers, value is delivered.</div></details>
+<details><summary>self-attention</summary><div class="body">Project, compare, scale, softmax, aggregate, project back.</div></details>
+<details><summary>scaling by √d_k</summary><div class="body">Divide by √d_k: keeps softmax in a good range.</div></details>
+<details><summary>attention weights and aggregation</summary><div class="body">Row softmax = weights; Z = weighted sum of values.</div></details>
+<details><summary>multi-head and output projection</summary><div class="body">Concat heads, project with W_O, add the residual.</div></details>
+<details><summary>self-attention on image patches</summary><div class="body">Similarity → softmax → weighted average; rows sum to 1.</div></details>
+<details><summary>quadratic cost of attention</summary><div class="body">Cost ∝ N²; doubling resolution = 4× tokens.</div></details>
+<details><summary>U-Net</summary><div class="body">Down path, up path, concatenating skips; per-pixel output.</div></details>
+<details><summary>transposed convolution</summary><div class="body">Learned upsampling: out = (n − 1)s − 2p + m.</div></details>
+<details><summary>architecture versus representation</summary><div class="body">Architecture = how to process; representation = what to keep.</div></details>
+<details><summary>closed-set, verification, identification</summary><div class="body">Closed-set K classes; verification 1:1; identification 1:N.</div></details>
+<details><summary>embedding space and cosine decision</summary><div class="body">Unit vector in ℝ⁵¹²; small angle = same person.</div></details>
+<details><summary>backbones for faces and bodies</summary><div class="body">ResNet/ViT + alignment + 512-D head + L2 norm.</div></details>
+<details><summary>contrastive loss</summary><div class="body">y·d² + (1 − y)·max(0, m − d)².</div></details>
+<details><summary>triplet loss and mining</summary><div class="body">max(0, d(a,p)² − d(a,n)² + α); needs mining.</div></details>
+<details><summary>margin-based softmax overview</summary><div class="body">Softmax none · Sphere cos(mθ) · Cos s(cosθ − m) · Arc s·cos(θ + m).</div></details>
+<details><summary>ArcFace loss</summary><div class="body">Cross-entropy on s·cosines; margin on the true angle.</div></details>
+<details><summary>step 1: cross-entropy over identities</summary><div class="body">Softmax + CE: separates classes, no compactness.</div></details>
+<details><summary>step 2: logit as an angle</summary><div class="body">Logit = lengths × cos(angle); length is a shortcut.</div></details>
+<details><summary>step 3: normalise</summary><div class="body">Drop bias, unit lengths: logit = cos θ, range [−1, 1].</div></details>
+<details><summary>step 4: scale by s</summary><div class="body">s·cos θ with s = 64: confident, but no pressure on loose samples.</div></details>
+<details><summary>step 5: add a margin</summary><div class="body">Shrink the true logit: win by a gap, compact classes.</div></details>
+<details><summary>what the margin does to the embedding</summary><div class="body">Compact classes + gaps → unseen person lands in a gap.</div></details>
+<details><summary>SimCLR and InfoNCE</summary><div class="body">Two views attract, others repel; keep f, drop g.</div></details>
+<details><summary>augmentations decide what “the same” means</summary><div class="body">Augmentations are the supervision; must keep identity.</div></details>
+<details><summary>MoCo and DINO</summary><div class="body">EMA encoder gives stable targets; MoCo with, DINO without negatives.</div></details>
+<details><summary>CLIP</summary><div class="body">Image + caption contrastive, N × N similarity matrix.</div></details>
+<details><summary>zero-shot classification with CLIP</summary><div class="body">One prompt per class; pick the most similar one.</div></details>
+<details><summary>pretraining on human data</summary><div class="body">Fewer labels, not fewer people; synthetic alternative.</div></details>
+</div>
+<h2 id="tf">7 · True / False</h2>
+<p>Click True or False. The explanation appears after you answer. Ten easy, then ten hard.</p>
+<div class="qbank">
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>A fully connected layer with 1,000 neurons on a 224 × 224 × 3 image has about 150 M weights.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. 224 · 224 · 3 = 150,528 inputs × 1,000 neurons <span class="cite">L03a p.6</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>In a CNN a different filter is learned for every position in the image.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. The same filter slides over the whole image (shared weights) <span class="cite">L03a p.6</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Max pooling has learnable parameters.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Pooling layers have no learnable parameters <span class="cite">L03a p.10</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Face recognition is closed-set: it can only recognise people seen in training.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. “Recognition is open-set”: the embedding must also work for people never seen in training <span class="cite">L03b p.2</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>ArcFace puts the margin on the angle of the true class: cos(θ + m).</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. CosFace puts it on the cosine instead: cos θ − m <span class="cite">L03b p.7</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Average pooling takes the mean of each window, so it blurs.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Max pooling takes the largest value; “average pooling takes the mean (it blurs)” <span class="cite">L03a p.10</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>From AlexNet to ResNet the trend is towards larger filters, such as 11 × 11.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. The trend is smaller filters: 11 × 11 → stacks of 3 × 3. The other two trends: deeper, easier to optimise <span class="cite">L03a p.11</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>ResNet-50/100 variants are common face-recognition backbones.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. “ResNet-50/100 variants are common face-recognition backbones” <span class="cite">L03a p.14</span>; the table lists ResNet-50/100 (iResNet) for ArcFace <span class="cite">L03b p.4</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>The [CLS] token of a ViT is a learned extra token that collects the whole image.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. z₀ starts with the learned x<sub>cls</sub>; the slide calls it the “extra [CLS] token that collects the whole image” <span class="cite">L03a p.19</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>CLIP uses a Transformer as text encoder and a ResNet or a ViT as image encoder.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Image encoder: ResNet or ViT (best: ViT-L/14); text encoder: Transformer <span class="cite">L03b p.18</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Without the position embedding a ViT would still know where each patch came from.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Attention ignores order; without E<sub>pos</sub> the model would not know <span class="cite">L03a p.19</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Doubling the image resolution doubles the number of ViT tokens.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. It quadruples the tokens, and the attention cost grows with their square <span class="cite">L03a p.20</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>In normalised softmax (step 3) the logits lie in [−1, 1], so the softmax cannot become confident.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. That is why the scale s is added in step 4 <span class="cite">L03b pp.10–11</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>In SimCLR the projection head g is kept after pretraining and the encoder f is dropped.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Keep the encoder f, drop g <span class="cite">L03b p.15</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>DINO needs negatives from a queue, like MoCo.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. MoCo uses negatives; DINO works without them (self-distillation, centering and sharpening) <span class="cite">L03b p.17</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Skip connections remove the risk of both vanishing and exploding gradients.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. The identity keeps each factor near 1 (no vanishing gradient), but “exploding is still possible” <span class="cite">L03a p.13</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Halving the patch size P at a fixed image size quadruples the number of ViT tokens.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. N = HW/P²: a 112 × 112 face gives 49 tokens at P = 16 and 196 at P = 8, and the cost grows ∝ N² <span class="cite">L03a p.18</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>The contrastive loss keeps pushing an impostor pair apart, however far apart the two already are.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. The impostor term is <code>max(0, m − d)²</code>: it is 0 once d ≥ m. Genuine pairs are always pulled, through <code>y·d²</code> <span class="cite">L03b p.6</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>In normalised softmax the decision boundary between two classes is where cos θ₁ = cos θ₂.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. With b<sub>j</sub> = 0, ‖W<sub>j</sub>‖ = 1, ‖x‖ = 1 the logit is z<sub>j</sub> = cos θ<sub>j</sub>, so only the angles decide <span class="cite">L03b p.10</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>In SimCLR the augmentations are the supervision, so for faces they must keep the identity.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. “The augmentations are the supervision”; faces and bodies: augmentations must keep the identity <span class="cite">L03b p.16</span>.</p>
+</div>
+</div>
+<h2 id="whatis">8 · What is …? <span class="cite">no options: answer aloud, then reveal</span></h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>a convolution, and why use it for images?</p>
+<details><summary>Show answer</summary><div class="body"><p>A small kernel slides over the input; output size <code>(W − K + 2P)/S + 1</code>. Local connectivity and weight sharing give few parameters and translation equivariance: 64 filters of 3 × 3 × 3 = 1,728 weights versus ≈ 150 M for a dense layer <span class="cite">L03a pp.6–7</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>a residual block, and why does it help?</p>
+<details><summary>Show answer</summary><div class="body"><p><code>y = F(x) + x</code>: learn a residual and add the input through an identity shortcut. Each gradient factor becomes <code>I + ∂a/∂y</code>, near 1: no vanishing gradient. Plain deep networks show degradation, not overfitting <span class="cite">L03a pp.12–13</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>image tokenisation in a ViT?</p>
+<details><summary>Show answer</summary><div class="body"><p>Cut the image into non-overlapping <code>P × P</code> patches and flatten each: <code>N = HW/P²</code> tokens with <code>P·P·C</code> numbers each (224², P = 16: 196 tokens of 768 numbers). A learned projection and position embedding turn them into D-dimensional tokens, plus a [CLS] token <span class="cite">L03a pp.18–19</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>an embedding space for faces?</p>
+<details><summary>Show answer</summary><div class="body"><p>Each face becomes a unit vector <code>f(x) ∈ ℝ⁵¹²</code>; same person ⇔ <code>cos θ &gt; τ</code>. A good embedding has a small angle for the same person and a large angle for different people, whatever the pose or light <span class="cite">L03b p.3</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the triplet loss?</p>
+<details><summary>Show answer</summary><div class="body"><p><code>L = max(0, ‖f(a) − f(p)‖² − ‖f(a) − f(n)‖² + α)</code>: the anchor must be closer to the positive (same person) than to the negative (other person) by a margin α, e.g. 0.2. Most triplets are easy (L = 0), so mine hard or semi-hard negatives <span class="cite">L03b pp.6, 21</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>a transposed convolution, and why does a decoder need it?</p>
+<details><summary>Show answer</summary><div class="body"><p>Learned upsampling: each input pixel paints a learned kernel into a larger output, so the spatial resolution increases. <code>out = (n − 1)s − 2p + m</code> (n input size, s stride, p padding, m kernel size). Example <code>s = 2, m = 2</code>: <code>(2 − 1)·2 + 2 = 4</code>, 2 × 2 → 4 × 4. The U-Net decoder uses up-convolutions to double the resolution back; alternative: nearest-neighbour upsampling + convolution avoids checkerboard artefacts <span class="cite">L03a pp.35–36</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>max pooling versus average pooling?</p>
+<details><summary>Show answer</summary><div class="body"><p>Both slide a window over the feature map (2 × 2 in the example). Max pooling takes the largest value of each window (4 × 4 → 2 × 2: <code>6 5 / 3 8</code>); average pooling takes the mean and blurs. Pooling halves the resolution, adds robustness to small shifts and has no learnable parameters <span class="cite">L03a p.10</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the [CLS] token and the position embedding in a ViT?</p>
+<details><summary>Show answer</summary><div class="body"><p><code>z₀ = [x<sub>cls</sub>; x₁E; …; x<sub>N</sub>E] + E<sub>pos</sub></code>. [CLS] is an extra learned token that collects the whole image; its output is the prediction or embedding. E<sub>pos</sub> is a learned position embedding: attention ignores order, so without it the model would not know where a patch came from. Result: 196 + 1 = 197 tokens × 768 <span class="cite">L03a pp.17, 19</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>a U-Net?</p>
+<details><summary>Show answer</summary><div class="body"><p>Encoder–decoder CNN. Encoder (contracting path): conv, conv, pool; channels double (64 → 1024), resolution halves; captures context. Decoder (expanding path): up-convolutions halve the channels and double the resolution. Skip connections concatenate encoder features at each scale with the decoder, restoring the detail lost by pooling. A 1 × 1 convolution gives one prediction per pixel: segmentation, or the noise in a diffusion model <span class="cite">L03a p.35</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the contrastive loss?</p>
+<details><summary>Show answer</summary><div class="body"><p><code>L = y·d² + (1 − y)·max(0, m − d)²</code> with <code>y = 1</code> same person, <code>y = 0</code> different, d the distance of the pair. It pulls genuine pairs together and pushes impostor pairs apart until they are at least a margin m apart; an impostor pair already farther than m gives 0 <span class="cite">L03b p.6</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>self-attention, in words and with the formula?</p>
+<details><summary>Show answer</summary><div class="body"><p>Each token makes a query, key and value (<code>XW<sub>Q</sub>, XW<sub>K</sub>, XW<sub>V</sub></code>). Query–key dot products measure relevance, are divided by √d<sub>k</sub>, softmaxed row by row into weights, and used to average the values: <code>softmax(QKᵀ/√d<sub>k</sub>)V</code>. Global (every token sees every token) but cost grows with N² <span class="cite">L03a pp.21–23</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>how do we get from softmax to ArcFace?</p>
+<details><summary>Show answer</summary><div class="body"><p>Five steps: 1 cross-entropy over identities → 2 logit = ‖W‖‖x‖cos θ (length is a shortcut) → 3 normalise so logit = cos θ (range [−1, 1], not confident) → 4 scale by s = 64 (confident, but loose samples get no pressure) → 5 add a margin to the true class: <code>cos(θ + m)</code>, m = 0.5. Result: compact identities with gaps <span class="cite">L03b pp.8–12</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>SimCLR and the InfoNCE loss?</p>
+<details><summary>Show answer</summary><div class="body"><p>Two random augmentations of one image form a positive pair; encoder f then projection head g give z. InfoNCE pulls the pair together and pushes the other <code>2N − 2</code> images in the batch apart: <code>−log exp(sim(z<sub>i</sub>, z<sub>j</sub>)/τ) / Σ<sub>k≠i</sub> exp(sim(z<sub>i</sub>, z<sub>k</sub>)/τ)</code>. No labels; keep f, drop g <span class="cite">L03b p.15</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>CLIP, and how is zero-shot classification done?</p>
+<details><summary>Show answer</summary><div class="body"><p>Contrastive pretraining on 400 M image–text pairs: image encoder (ResNet or ViT), text encoder (Transformer), one shared normalised space, symmetric InfoNCE over an N × N similarity matrix. Zero-shot: one prompt “a photo of a {class}” per class; predict the class whose prompt is most similar to the image (76.2 % on ImageNet) <span class="cite">L03b pp.18–19</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>why does a margin help recognition of people never seen in training?</p>
+<details><summary>Show answer</summary><div class="body"><p>Without margin, classes touch at the boundary. With a margin each identity is compact, separated by gaps, so an unseen identity lands in a gap, not on top of another person. The margin makes the true class win by a gap, which pulls each identity together <span class="cite">L03b pp.12–13</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the difference between a CNN and a Vision Transformer, and when does it matter?</p>
+<details><summary>Show answer</summary><div class="body"><p>CNN: built-in bias of locality and translation; local view that grows with depth; moderate data need; used for FR backbones. ViT: few assumptions; global from layer 1; large data need; used in DINO and CLIP. Trade-off: fewer assumptions means more data, and the ViT attention cost grows with the square of the tokens <span class="cite">L03a pp.17, 20–21</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>multi-head attention, and why does the output projection W<sub>O</sub> exist?</p>
+<details><summary>Show answer</summary><div class="body"><p>Several attention patterns run in parallel (heads). Each head gives Z with d<sub>v</sub> numbers per token. <code>O = Concat(Z₁, …, Z<sub>h</sub>) W<sub>O</sub></code>, with W<sub>O</sub> learned, maps back to the input dimension d<sub>model</sub>. O has the size of X, so the residual <code>X + O</code> works and 12 blocks can be stacked. Real ViT-Base / BERT: 768, d<sub>k</sub> = 64, 12 heads <span class="cite">L03a pp.21, 32–33</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the general margin form, and how do SphereFace, CosFace and ArcFace follow from it?</p>
+<details><summary>Show answer</summary><div class="body"><p><code>z<sub>y</sub> = s(cos(m₁θ<sub>y</sub> + m₂) − m₃)</code> for the true class, <code>z<sub>j</sub> = s·cos θ<sub>j</sub></code> for j ≠ y. Only the true class is penalised: its logit becomes smaller, so it must win by a gap. SphereFace: m₁ multiplies the angle. ArcFace: <code>cos(θ<sub>y</sub> + m)</code>, m = 0.5, a margin on the angle. CosFace: <code>cos θ<sub>y</sub> − m</code>, m = 0.35, a margin on the cosine. Result: compact identities with gaps between them <span class="cite">L03b pp.7, 12</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>how do MoCo and DINO differ, and what do they share?</p>
+<details><summary>Show answer</summary><div class="body"><p>Shared: a slowly updated momentum (EMA) encoder that gives stable targets. MoCo: negatives from a queue of past batches, encoded by the momentum encoder: many negatives without huge batches. DINO: self-distillation without negatives; a student matches the teacher’s output on other crops; centering and sharpening prevent collapse <span class="cite">L03b p.17</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>“fewer labels, not fewer people”, and what is the alternative?</p>
+<details><summary>Show answer</summary><div class="body"><p>Pretraining without labels on many unlabelled faces or bodies, then fine-tuning with a small labelled set, saves labels. But unlabelled web images of people are still personal data, often without consent. Synthetic alternative: pretrain on synthetic humans: no real identities, full control (lectures 7–8). Synthetic data also gives clean positive pairs: the same identity under controlled pose and light <span class="cite">L03b pp.16, 20</span>.</p></div></details></div>
+</div>
+<h2 id="calc">9 · Calculations</h2>
+<p>Work on paper first, then open the solution.</p>
+<div class="qbank">
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Hypothetical: input width 9, kernel 3, padding 1, stride 2. Output width? Check with the slide case (7, 3, 0, 2).</p>
+<details><summary>Show solution</summary><div class="body"><p><code>(9 − 3 + 2·1)/2 + 1 = 8/2 + 1 = 5</code>. Slide case: <code>(7 − 3 + 0)/2 + 1 = 3</code>, the 3 × 3 output <span class="cite">L03a pp.7–8</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Edge filter: apply the kernel with rows <code>(−1, 0, 1)</code> to the window of columns 3–5 (values <code>10, 10, 10</code> in every row). What do you get?</p>
+<details><summary>Show solution</summary><div class="body"><p>Per row: <code>−1·10 + 0·10 + 1·10 = 0</code>; three rows → 0. The windows at columns 1–3 and 2–4 give 30 (each row <code>−0 + 10</code>), so the output row is <code>30 30 0</code>: the response vanishes where the image is flat <span class="cite">L03a p.9</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>How many times fewer weights does 64 filters of 3 × 3 × 3 have than a dense layer with 1,000 neurons on a 224 × 224 × 3 image?</p>
+<details><summary>Show solution</summary><div class="body"><p>Dense: <code>224·224·3·1000 = 150,528,000</code>. Conv: <code>64·3·3·3 = 1,728</code>. Ratio <code>150,528,000/1,728 ≈ 87,111</code>, i.e. about 87,000 times fewer <span class="cite">L03a p.6</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>A 112 × 112 aligned face is cut into patches of 8 × 8 with 3 channels. How many tokens and how many numbers per patch? And with 16 × 16 patches?</p>
+<details><summary>Show solution</summary><div class="body"><p>P = 8: <code>(112/8)² = 14² = 196</code> tokens, <code>8·8·3 = 192</code> numbers. P = 16: <code>7² = 49</code> tokens, <code>16·16·3 = 768</code> numbers. Smaller patches mean more detail but more tokens <span class="cite">L03a p.18</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Unit embeddings <code>a = (0.6, 0.8)</code> and <code>c = (0.28, 0.96)</code>. Hypothetical threshold <code>τ = 0.9</code>: same person? What about the slide pair b = (0.8, 0.6)?</p>
+<details><summary>Show solution</summary><div class="body"><p>Unit check: <code>0.28² + 0.96² = 1</code>. <code>cos θ(a, c) = 0.6·0.28 + 0.8·0.96 = 0.168 + 0.768 = 0.936 &gt; 0.9</code> → same person. Slide pair a, b: <code>0.96 &gt; τ</code> → same person <span class="cite">L03b p.3</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Max pooling 2 × 2 (non-overlapping) on the slide input with rows <code>1 3 2 1</code>, <code>4 6 5 0</code>, <code>3 1 2 8</code>, <code>0 2 7 4</code>. Give the output. Then compute average pooling.</p>
+<details><summary>Show solution</summary><div class="body"><p>Windows: top-left (1, 3, 4, 6), top-right (2, 1, 5, 0), bottom-left (3, 1, 0, 2), bottom-right (2, 8, 7, 4). Max: <code>6 5 / 3 8</code> (as on the slide). Average: <code>(1+3+4+6)/4 = 3.5</code>, <code>(2+1+5+0)/4 = 2.0</code>, <code>(3+1+0+2)/4 = 1.5</code>, <code>(2+8+7+4)/4 = 5.25</code>, so <code>3.5 2.0 / 1.5 5.25</code>. Both halve 4 × 4 → 2 × 2; neither has parameters <span class="cite">L03a p.10</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Hypothetical: a transposed convolution with input size n = 4, stride s = 2, padding p = 1, kernel m = 4. Output size? Check the formula with the slide case n = 2, s = 2, p = 0, m = 2.</p>
+<details><summary>Show solution</summary><div class="body"><p><code>out = (n − 1)s − 2p + m = (4 − 1)·2 − 2·1 + 4 = 6 − 2 + 4 = 8</code>, so 4 × 4 → 8 × 8 (resolution doubled). Slide case: <code>(2 − 1)·2 − 0 + 2 = 4</code>, 2 × 2 → 4 × 4 <span class="cite">L03a p.36</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Hypothetical: a convolution layer receives 64 input channels and has 128 filters of 3 × 3 (no bias). How many weights and how many output channels? Compare with the slide’s first layer (3 input channels, 64 filters).</p>
+<details><summary>Show solution</summary><div class="body"><p>A kernel spans all input channels: <code>3·3·64 = 576</code> weights per filter. 128 filters: <code>576·128 = 73,728</code> weights; M = 128 filters give 128 output channels. Slide layer: <code>64·3·3·3 = 1,728</code> weights, 64 output channels <span class="cite">L03a pp.6, 8</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>From the ResNet table: how many times more parameters has ResNet-152 than ResNet-18, and how many million more has ResNet-101 than ResNet-50? Compare with the depth ratio 152 / 18.</p>
+<details><summary>Show solution</summary><div class="body"><p><code>60.2 / 11.7 ≈ 5.1</code> times. <code>44.5 − 25.6 = 18.9</code> M more. Depth ratio <code>152 / 18 ≈ 8.4</code>: the parameters grow more slowly than the number of layers, in line with the bottleneck that “keeps deep networks affordable” <span class="cite">L03a pp.11, 14</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>The ViT-Base patch embedding is <code>Conv2d(3, 768, kernel_size=16, stride=16)</code> on a 224 × 224 image. Output size per side, number of tokens, and number of weights (no bias)? Compare with the matrix E.</p>
+<details><summary>Show solution</summary><div class="body"><p>Side: <code>(224 − 16 + 0)/16 + 1 = 14</code>, so 14 × 14 = 196 tokens of 768 channels. Weights: <code>768·(16·16·3) = 768·768 = 589,824</code>, the same as the entries of E ∈ ℝ<sup>768×D</sup> with D = 768: steps 1 + 2 are one convolution <span class="cite">L03a pp.18–19</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Self-attention row “escaped”: <code>q = (2, 3)</code>, keys The = (3, 0), cat = (0, 3), escaped = (2, 2), values (1, 0), (0, 1), (1, 0), d<sub>k</sub> = 2. Compute scores, scaled scores, weights and output.</p>
+<details><summary>Show solution</summary><div class="body"><p>Scores: <code>2·3 + 3·0 = 6</code>, <code>0 + 3·3 = 9</code>, <code>2·2 + 3·2 = 10</code>. Scaled ÷ 1.41: <code>4.24, 6.36, 7.07</code>. Softmax: <code>(0.04, 0.32, 0.64)</code> (exact 0.038, 0.318, 0.644). Output: <code>0.04·(1,0) + 0.32·(0,1) + 0.64·(1,0) = (0.68, 0.32)</code>, as on the slide <span class="cite">L03a pp.29–32</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical, angles in radians: a sample has θ<sub>y</sub> = 0.6 to its own class and θ<sub>j</sub> = 1.0 to the one other class, s = 64. Compute z<sub>y</sub> for cosine softmax (no margin), ArcFace (m = 0.5) and CosFace (m = 0.35), and the loss for no margin and ArcFace.</p>
+<details><summary>Show solution</summary><div class="body"><p>z<sub>j</sub> = 64·cos 1.0 = 34.58. No margin: <code>z<sub>y</sub> = 64·cos 0.6 = 52.82</code>, loss ≈ 1·10⁻⁸ (class already wins by a lot: no pressure). ArcFace: <code>64·cos(0.6 + 0.5) = 64·cos 1.1 = 29.03</code>, loss <code>−log(e<sup>29.03</sup>/(e<sup>29.03</sup> + e<sup>34.58</sup>)) ≈ 5.55</code>. CosFace: <code>64·(0.8253 − 0.35) = 30.42</code> (loss ≈ 4.17). The margin turns a “solved” sample into one with a large loss <span class="cite">L03b pp.7, 11–12</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Triplet: <code>d(a,p)² = 0.5, d(a,n)² = 0.6, α = 0.2</code> (slide). Then hypothetical <code>d(a,p)² = 0.3, d(a,n)² = 0.9</code>. Contrastive, hypothetical <code>m = 1</code>: genuine pair d = 0.3 and impostor pair d = 0.4, then impostor d = 1.5.</p>
+<details><summary>Show solution</summary><div class="body"><p>Slide: <code>max(0, 0.5 − 0.6 + 0.2) = 0.1</code>. Second: <code>0.3 − 0.9 + 0.2 = −0.4</code> → 0 (easy triplet, no gradient: why mining is needed). Contrastive: genuine <code>y·d² = 0.09</code>; impostor <code>max(0, 1 − 0.4)² = 0.36</code>; impostor at 1.5: <code>max(0, 1 − 1.5)² = 0</code> (already far enough) <span class="cite">L03b p.6</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>ViT-Base/16 on 224 × 224 has 197 tokens. How many attention weights per head and layer? What if the resolution is doubled to 448 × 448?</p>
+<details><summary>Show solution</summary><div class="body"><p>197² = 38,809 ≈ 39 k (slide). 448/16 = 28, <code>28² = 784</code> patches + 1 [CLS] = 785 tokens (4× the patches). <code>785² = 616,225</code> weights, about <code>15.9 ≈ 16×</code> more. Doubling the resolution quadruples the tokens and the attention cost grows with their square <span class="cite">L03a pp.20–21</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: SimCLR batch of N = 256 images; CLIP batch N = 32,768. How many views and negatives per anchor in SimCLR? How many similarities does CLIP compute and how many are true pairs?</p>
+<details><summary>Show solution</summary><div class="body"><p>SimCLR: 2N = 512 views; each anchor is pulled to its partner and pushed from <code>2N − 2 = 510</code> others. CLIP: <code>N × N = 32,768² = 1,073,741,824</code> cosine similarities (≈ 1.07 billion), of which N = 32,768 on the diagonal are true pairs <span class="cite">L03b pp.15, 18</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Patch example (p.34): tokens t1 = (1, 0), t2 = (0, 1), t3 = (1, 1), W<sub>Q</sub> = W<sub>K</sub> = W<sub>V</sub> = I, √D = 1.41. Compute scores, weights and output for row t1. Which token does the left eye mostly attend to?</p>
+<details><summary>Show solution</summary><div class="body"><p>Scores: <code>t1·t1 = 1</code>, <code>t1·t2 = 0</code>, <code>t1·t3 = 1·1 + 0·1 = 1</code>. ÷ 1.41: <code>(0.71, 0, 0.71)</code>. exp: <code>(2.03, 1, 2.03)</code>, sum 5.06. Weights: <code>(0.40, 0.20, 0.40)</code>, sum 1. Output: <code>0.40·(1,0) + 0.20·(0,1) + 0.40·(1,1) = (0.80, 0.60)</code>, as on the slide. It attends equally to itself and the right eye (similar tokens), least to the mouth <span class="cite">L03a p.34</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: ViT-Base with D = 768, 12 heads, d<sub>k</sub> = d<sub>v</sub> = 64, no biases. How many weights in W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub> of one head? Of all heads? What shape must W<sub>O</sub> have, and how many weights does the whole attention layer have? Over 12 blocks, what share of ≈ 86 M?</p>
+<details><summary>Show solution</summary><div class="body"><p>One head: <code>3·768·64 = 147,456</code>. 12 heads: <code>12·147,456 = 1,769,472</code>. Concat of 12 heads: <code>12·64 = 768</code> columns, so W<sub>O</sub> is 768 × 768 = <code>589,824</code> (output has the shape of X). Layer: <code>1,769,472 + 589,824 = 2,359,296 = 4·768²</code>. 12 blocks: <code>28,311,552 ≈ 28.3 M</code>, about <code>28.3 / 86 ≈ 33 %</code> of the ≈ 86 M total <span class="cite">L03a pp.20, 32–34</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: K = 1,000 identities, a perfect feature with cos θ<sub>y</sub> = 1 and cos θ<sub>j</sub> = 0 for the other 999 classes. Compute p<sub>y</sub> and the loss for normalised softmax without scale, then with s = 64.</p>
+<details><summary>Show solution</summary><div class="body"><p>Without s: <code>p<sub>y</sub> = e/(e + 999) = 2.718/1001.7 = 0.0027</code>, loss <code>−ln 0.0027 ≈ 5.91</code>. Even a perfect feature cannot make the softmax confident: logits lie in [−1, 1]. With s = 64: <code>z<sub>y</sub> = 64, z<sub>j</sub> = 0</code>, <code>p<sub>y</sub> = e<sup>64</sup>/(e<sup>64</sup> + 999)</code>, <code>e<sup>64</sup> ≈ 6.2·10²⁷</code>, loss <code>≈ 999/6.2·10²⁷ ≈ 1.6·10⁻²⁵</code> ≈ 0 <span class="cite">L03b pp.10–11</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: SimCLR with N = 2 images (4 views). For anchor i: sim(z<sub>i</sub>, z<sub>j</sub>) = 0.8 for the positive, and 0.2 and 0.0 for the two other views. Compute ℓ<sub>i,j</sub> for τ = 0.5 and for τ = 0.1.</p>
+<details><summary>Show solution</summary><div class="body"><p>The sum runs over k ≠ i: 2N − 1 = 3 views (the positive and 2N − 2 = 2 negatives). τ = 0.5: <code>e<sup>1.6</sup> = 4.95</code>, <code>e<sup>0.4</sup> = 1.49</code>, <code>e⁰ = 1</code>; sum 7.44; p = 4.95/7.44 = 0.665; <code>ℓ = −ln 0.665 ≈ 0.41</code>. τ = 0.1: <code>e⁸ = 2981</code>, <code>e² = 7.39</code>, 1; sum 2989.3; p = 0.997; <code>ℓ ≈ 0.003</code>. Same similarities, smaller τ: the positive dominates the sum <span class="cite">L03b p.15</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: U-Net on a 256 × 256 input; assume each 3 × 3 convolution keeps the size. Give resolution and channels at each encoder level. Then compute the up-convolution output size (kernel 2 × 2, s = 2, p = 0) from the 16 × 16 level.</p>
+<details><summary>Show solution</summary><div class="body"><p>Four 2 × 2 poolings: 256² (64 ch) → 128² (128) → 64² (256) → 32² (512) → 16² (1024): resolution halves, channels double. Up-convolution: <code>out = (16 − 1)·2 − 0 + 2 = 32</code>, then 32 → 64 → 128 → 256: the decoder doubles the resolution and halves the channels (1024 → 512 → … → 64) back to the input size. A 1 × 1 convolution gives one prediction per pixel <span class="cite">L03a pp.35–36</span>.</p></div></details></div>
+</div>
+<h2 id="exam">10 · Exam-style questions (written)</h2>
+<ol class="examq">
+<li><span class="lv easy">easy</span><strong>Explain.</strong> Why are convolutional layers better than fully connected layers for images? Give the weight counts from the slide and the output-size formula <span class="cite">L03a pp.6–7</span>.</li>
+<li><span class="lv easy">easy</span><strong>Describe.</strong> The four steps of a Vision Transformer (patches, embeddings, encoder, [CLS]) and why positions are added <span class="cite">L03a pp.17–20</span>.</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> What are query, key and value in self-attention? Which two steps does the formula <code>softmax(QKᵀ/√d<sub>k</sub>)V</code> combine <span class="cite">L03a pp.22–23</span>?</li>
+<li><span class="lv easy">easy</span><strong>Define.</strong> Closed-set classification, verification (1:1) and identification (1:N). Which of them are open-set, and why is the embedding used instead of the classifier <span class="cite">L03b pp.2–3</span>?</li>
+<li><span class="lv easy">easy</span><strong>Write and compute.</strong> The triplet loss. Evaluate it for <code>d(a,p)² = 0.5, d(a,n)² = 0.6, α = 0.2</code> and say which triplets are useless for training <span class="cite">L03b p.6</span>.</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> Pooling: max versus average pooling, what a 2 × 2 max pool does to a 4 × 4 input, what it adds, and whether it has parameters <span class="cite">L03a p.10</span>.</li>
+<li><span class="lv easy">easy</span><strong>Describe.</strong> The ResNet bottleneck block, the parameter counts from ResNet-18 to ResNet-152, and which variants are used for face recognition <span class="cite">L03a p.14</span>.</li>
+<li><span class="lv easy">easy</span><strong>Describe.</strong> The U-Net: encoder, decoder, skip connections and output layer, and where it is used later in this course <span class="cite">L03a pp.35–37</span>.</li>
+<li><span class="lv easy">easy</span><strong>Write and explain.</strong> The contrastive loss: both terms, the roles of y, d and the margin m, and what happens to a genuine and to an impostor pair <span class="cite">L03b p.6</span>.</li>
+<li><span class="lv easy">easy</span><strong>List.</strong> The backbones for faces and bodies with their use, and the face-specific design elements (alignment, embedding head, normalisation, training data) <span class="cite">L03b p.4</span>.</li>
+<li><span class="lv hard">hard</span><strong>Derive.</strong> ArcFace from softmax cross-entropy in five steps. For each step state what changes and which problem remains <span class="cite">L03b pp.8–12</span>.</li>
+<li><span class="lv hard">hard</span><strong>Compare.</strong> CNN versus Vision Transformer: built-in bias, field of view, data need, cost and where each is used in this course. Add what the skip connection contributes in each <span class="cite">L03a pp.12–20</span>.</li>
+<li><span class="lv hard">hard</span><strong>Calculate.</strong> A 3-token self-attention with given <code>X, W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub></code> and d<sub>k</sub> = 2: compute Q, K, V, S, S/√2, A and Z for one row, and explain what happens without the √d<sub>k</sub> scaling <span class="cite">L03a pp.24–32</span>.</li>
+<li><span class="lv hard">hard</span><strong>Compare.</strong> Contrastive and triplet loss versus margin-based softmax: formulas, sampling needs, what happens at test time, and why compact classes with gaps help unseen identities <span class="cite">L03b pp.6–13</span>.</li>
+<li><span class="lv hard">hard</span><strong>Discuss.</strong> SimCLR, MoCo, DINO and CLIP: what is the positive, where do negatives come from, and what are the privacy and fairness caveats of pretraining on web images of people <span class="cite">L03b pp.15–20</span>.</li>
+<li><span class="lv hard">hard</span><strong>Calculate.</strong> A 112 × 112 aligned face with 8 × 8 patches in a ViT: tokens, numbers per patch, shape with [CLS] and size of the attention matrix per head. Repeat for 16 × 16 patches and explain the trade-off <span class="cite">L03a pp.18–21</span>.</li>
+<li><span class="lv hard">hard</span><strong>Derive.</strong> Why do skip connections help the gradient? Write the plain and the ResNet gradient product, say what the identity I does and what can still go wrong, and why a deeper plain network shows degradation rather than overfitting <span class="cite">L03a pp.12–13</span>.</li>
+<li><span class="lv hard">hard</span><strong>Compare.</strong> The general margin form <code>z<sub>y</sub> = s(cos(m₁θ<sub>y</sub> + m₂) − m₃)</code>: read off SphereFace, CosFace and ArcFace, say which logits get the margin and why only the true class <span class="cite">L03b pp.7, 12</span>.</li>
+<li><span class="lv hard">hard</span><strong>Evaluate.</strong> Augmentations in contrastive learning of human data: what must they preserve, why can strong colour changes hurt fairness, and how can synthetic data give cleaner positive pairs <span class="cite">L03b p.16</span>.</li>
+<li><span class="lv hard">hard</span><strong>Discuss.</strong> CLIP in this course: its use for Stable Diffusion, filtering, captioning and evaluating synthetic data; the cautions for zero-shot use on people; and the point “fewer labels, not fewer people” <span class="cite">L03b pp.19–20</span>.</li>
+</ol>
+<p>The answers are not given here on purpose. Bring yours to the chat and I'll grade them the way an examiner would.</p>
+
+<h2>Read next</h2>
+<p>Reading list <span class="cite">L03b p.23</span>. Recommended: Schroff et al., <em>FaceNet</em> (CVPR 2015); Deng et al., <em>ArcFace</em> (CVPR 2019); Chen et al., <em>SimCLR</em> (ICML 2020); Caron et al., <em>DINO</em> (ICCV 2021). Optional: Vaswani et al., <em>Attention Is All You Need</em> (NeurIPS 2017); Dosovitskiy et al., <em>ViT</em> (ICLR 2021); Liu et al., <em>SphereFace</em>; Wang et al., <em>CosFace</em>; He et al., <em>MoCo</em>; Grill et al., <em>BYOL</em>. Slides: part 1 is L03a (architectures), part 2 is L03b (embeddings, margin losses, pretraining, file <code>HCSD_Lecture03_Visual_Representation_Learning_part_02.pdf</code>). Next lecture: probabilistic models and VAEs <span class="cite">L03b p.24</span>. Then review with the <a href="../reference/l03-representation-learning.html">L03 cheat sheet</a>.</p>
+
+<div class="progress-item">
+	<label><input type="checkbox" data-progress="lesson-0003"> Lesson 0003 complete</label>
+</div>
+
+<footer>
+	<p>Something unclear? Ask me in chat. Say “I don't get X” and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0004-l04-vaes-keywords.html">0004 · VAEs and ELBO</a>.</p>
+</footer>
+
+</main>
+<script src="../assets/bq.js"></script>
+</body>
+</html>
