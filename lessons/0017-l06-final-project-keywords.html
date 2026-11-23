@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0017 — Lecture 06 in keywords</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+<script src="../assets/drills.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lessons / 0017 · <a href="../../slides/06-Programming_Massively_Parallel_Processors-Final_Project_Topics.pdf">slides</a> · <a href="../lectures/06-final-project.html">lecture hub</a> · prev: <a href="0016-l05-scans-sorting-keywords.html">0016</a>
+</nav>
+
+<h1>Lecture 06 — final project topics, in 17 keywords</h1>
+<p class="lede">The project topic itself is not examined — but the parallel-programming toolbox you use for it is. Learn the vocabulary, then map every step of the project onto patterns from lectures 02–05.</p>
+
+<div class="win">
+	<span class="label">Your win today · about 25 minutes</span>
+	You can define all 17 keywords, explain what implicit geometry and implicit complexes are, describe marching cubes, and design a GPU pipeline for surface extraction and adaptive refinement using map, scan, compaction and kernel launches — the kind of applied reasoning the exam does test.
+</div>
+
+<p>Every keyword below follows the same pattern: <strong>term → one-line definition → why it matters → slide</strong>. Read a card, then try to say it back before moving on. Citations like <span class="cite">L03 p.18</span> are the page of the PDF in <code>slides/</code>.</p>
+
+<ul class="kw-strip">
+<li><a href="#k-project">final project</a></li><li><a href="#k-supervisors">supervisors</a></li><li><a href="#k-groups">groups of 3–4</a></li><li><a href="#k-cluster">runs on Lichtenberg</a></li><li><a href="#k-presentations">status and final presentations</a></li><li><a href="#k-metrics">performance metrics</a></li><li><a href="#k-implicit">implicit geometry</a></li><li><a href="#k-isosurface">surface f = 0</a></li><li><a href="#k-ops">operations on implicit form</a></li><li><a href="#k-discretize">discretisation</a></li><li><a href="#k-mc">marching cubes</a></li><li><a href="#k-adaptive">adaptive refinement</a></li><li><a href="#k-complex">implicit complex</a></li><li><a href="#k-task">project task</a></li><li><a href="#k-classify">classify cells (map)</a></li><li><a href="#k-allocate">count → scan → write</a></li><li><a href="#k-levels">refinement levels as launches</a></li>
+</ul>
+
+<h2>1 · The project frame</h2>
+<dl class="kw">
+<div id="k-project"><dt>final project <span class="alt">up to ⅔ grade bonus</span></dt>
+<dd>A group project on a real-world problem, graded by the supervisors; worth up to ⅔ of a grade (e.g. 1.7 → 1.0), applied <strong>only if you pass the exam</strong>. <span class="cite">L06 p.3; L01 p.10</span>
+<span class="so">Exercises (⅓) + project (⅔) can add a full grade — but the exam must be passed on its own.</span></dd></div>
+<div id="k-supervisors"><dt>supervisors <span class="alt">MPP expert + domain expert</span></dt>
+<dd>Each project has a massively parallel programming expert and an application domain expert as supervisors (this year both roles: Sebastian Besler). <span class="cite">L06 p.3; L01 p.9</span>
+<span class="so">Ask the MPP expert about parallel design, the domain expert about the geometry.</span></dd></div>
+<div id="k-groups"><dt>groups of 3–4</dt>
+<dd>Groups of 3–4 students, chosen on Moodle; report drop-outs; the team may merge groups. (Lecture 01 had said 2–3.) <span class="cite">L06 p.11; L01 p.6</span>
+<span class="so">Plan the work split early: data structures, kernels, measurements.</span></dd></div>
+<div id="k-cluster"><dt>runs on Lichtenberg</dt>
+<dd>Like the exercises, everything must run on the GPUs of the Lichtenberg cluster; automatic grading may be used. <span class="cite">L06 p.3; L01 p.13</span>
+<span class="so">Measure and debug on the cluster nodes — your Mac cannot run CUDA.</span></dd></div>
+<div id="k-presentations"><dt>status and final presentations</dt>
+<dd>Half-time status talks (Jan 11/13) and final talks (Feb 8/10). Do not present the topic (several groups share it); present challenges and results. <span class="cite">L01 p.12; L05 p.24</span>
+<span class="so">Plan measurements from the start, not the week before the talk.</span></dd></div>
+<div id="k-metrics"><dt>performance metrics <span class="alt">memory peak/final · runtime</span></dt>
+<dd>Report memory use (peak and final) and runtime for various inputs. <span class="cite">L05 p.24</span>
+<span class="so">Forces you to measure — the profiling exercise reading (PMPP ch. 6, Programming Guide ch. 5, Best Practices ch. 8–12) helps.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Quiz 1. Under which condition does the project bonus count?</p>
+	<div class="options">
+		<label><input type="radio" name="k0017q1" value="a"> Only if the exam itself is passed</label>
+		<label><input type="radio" name="k0017q1" value="b"> Only if every exercise was submitted</label>
+		<label><input type="radio" name="k0017q1" value="c"> Only for groups of exactly three people</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Up to ⅔ grade, but you must pass the exam for the bonus to apply <span class="cite">L06 p.3</span>.</div>
+</div>
+<h2>2 · Implicit geometry</h2>
+<dl class="kw">
+<div id="k-implicit"><dt>implicit geometry <span class="alt">f(x, y, z)</span></dt>
+<dd>A shape defined by a function (or a sampled field) <code>f(x, y, z)</code> instead of an explicit list of triangles. <span class="cite">L06 p.5</span>
+<span class="so">Each point can be evaluated independently — a perfect map over a grid.</span></dd></div>
+<div id="k-isosurface"><dt>surface f = 0</dt>
+<dd>The surface is the set of points where <code>f(x, y, z) = 0</code>; the sign of f tells inside from outside. <span class="cite">L06 p.5</span>
+<span class="so">A cell whose corners have different signs must contain part of the surface.</span></dd></div>
+<div id="k-ops"><dt>operations on implicit form <span class="alt">Booleans · raycasting</span></dt>
+<dd>Some operations work directly on the implicit representation: Boolean combinations of shapes and ray casting. <span class="cite">L06 p.5</span>
+<span class="so">No mesh needed for these — e.g. for signed distance fields a union is commonly the pointwise min, an intersection the max.</span></dd></div>
+<div id="k-discretize"><dt>discretisation</dt>
+<dd>To get an explicit surface, space is divided into cells (a grid), f is evaluated at the cell corners, and the surface is extracted per cell. <span class="cite">L06 pp.5–6</span>
+<span class="so">One thread per cell or per grid point: the same mapping as one thread per pixel in exercise 1.</span></dd></div>
+<div id="k-mc"><dt>marching cubes <span class="alt">uniform grid</span></dt>
+<dd>Classic extraction on a uniform grid (Lorensen &amp; Cline 1987): the signs at a cell's 8 corners form an 8-bit case (256 cases); a lookup table gives which edges are crossed and which triangles to emit, with vertices interpolated along the edges. <span class="cite">L06 p.5</span>
+<span class="so">Cells are independent → massively parallel; but the output size per cell varies (0 to several triangles), which needs a scan to allocate output.</span></dd></div>
+<div id="k-adaptive"><dt>adaptive refinement</dt>
+<dd>Instead of one fine uniform grid, refine (subdivide) only the cells that need it, e.g. near the surface. <span class="cite">L06 pp.5–6</span>
+<span class="so">Less memory and work than a uniform fine grid, but the amount of work per level is data-dependent.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Quiz 2. A cell's 8 corner values of f are all positive. What does marching cubes emit for it?</p>
+	<div class="options">
+		<label><input type="radio" name="k0017q2" value="a"> No triangles, the surface does not cross it</label>
+		<label><input type="radio" name="k0017q2" value="b"> One triangle per corner of the cell</label>
+		<label><input type="radio" name="k0017q2" value="c"> Twelve triangles, one per cell edge</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>No sign change → no crossing → case 0, nothing emitted.</div>
+</div>
+<h2>3 · Implicit complexes and the task</h2>
+<dl class="kw">
+<div id="k-complex"><dt>implicit complex <span class="alt">vector function f</span></dt>
+<dd>Several implicit surfaces at once, defined by a vector function <code>f(x, y, z)</code> with components <code>f₁, f₂, …</code>; each surface is <code>fᵢ = 0</code>, and together they partition space. <span class="cite">L06 p.6</span>
+<span class="so">The project's paper (Ju et al., ACM TOG 2024) discretises such complexes with an adaptive grid.</span></dd></div>
+<div id="k-task"><dt>project task</dt>
+<dd>Read the paper; implement GPU data structures, proxy construction, and GPU-parallel refinement. <span class="cite">L06 p.7</span>
+<span class="so">The slide names the steps only — details (e.g. what a proxy is) come from the paper, so read it before designing kernels.</span></dd></div>
+</dl>
+<h2>4 · Mapping the project to the course toolbox</h2>
+<dl class="kw">
+<div id="k-classify"><dt>classify cells (map)</dt>
+<dd>One thread per cell evaluates f at the corners and computes the cell's case / whether it needs refinement. <span class="cite">L03 p.31; L06 p.5</span>
+<span class="so">A pure map like grayscale: coalesced if consecutive threads handle consecutive cells.</span></dd></div>
+<div id="k-allocate"><dt>count → scan → write <span class="alt">output allocation</span></dt>
+<dd>Each cell counts its outputs (triangles or children), an exclusive scan turns counts into output offsets, then each cell writes into its own slot. <span class="cite">L05 pp.12–14</span>
+<span class="so">The deterministic, atomic-free way to produce variable-size output — stream compaction generalised.</span></dd></div>
+<div id="k-levels"><dt>refinement levels as launches</dt>
+<dd>Each refinement level depends on all cells of the previous one, so each level is a new kernel launch (or a graph of them). <span class="cite">L04 pp.9, 31</span>
+<span class="so">Kernel launch = join across blocks; graphs can cut the overhead when there are many levels.</span></dd></div>
+</dl>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Quiz 3. How should a kernel decide where each cell writes its variable number of triangles?</p>
+	<div class="options">
+		<label><input type="radio" name="k0017q3" value="a"> Exclusive scan of per-cell counts gives offsets</label>
+		<label><input type="radio" name="k0017q3" value="b"> Every thread writes at index blockIdx.x × 15</label>
+		<label><input type="radio" name="k0017q3" value="c"> Threads take turns with __syncthreads()</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Count, scan, write: unique contiguous slots, deterministic, no contention <span class="cite">L05 pp.12–14</span>.</div>
+</div>
+
+<h2>5 · Keyword recall drill</h2>
+<p>Cover the page. For each keyword, say a one-sentence definition <em>and</em> why it matters, then open it to check. If you miss one, click it in the strip at the top and re-read only that card. Then do the shuffled <a href="0009-interleaved-review.html">review deck</a>, which mixes keywords from all lectures.</p>
+<div class="kw-recall">
+<details><summary>final project</summary><div class="body">Group project, up to ⅔ grade bonus, only if the exam is passed.</div></details>
+<details><summary>supervisors</summary><div class="body">MPP expert + domain expert supervise and grade.</div></details>
+<details><summary>groups of 3–4</summary><div class="body">3–4 students, Moodle group selection.</div></details>
+<details><summary>runs on Lichtenberg</summary><div class="body">All code must run on Lichtenberg GPUs.</div></details>
+<details><summary>status and final presentations</summary><div class="body">Present challenges and results, not the topic.</div></details>
+<details><summary>performance metrics</summary><div class="body">Peak and final memory, runtime over several input sizes.</div></details>
+<details><summary>implicit geometry</summary><div class="body">Shape given by a function/field f(x,y,z), evaluable per point.</div></details>
+<details><summary>surface f = 0</summary><div class="body">Zero level set; sign change ⇒ surface crosses the cell.</div></details>
+<details><summary>operations on implicit form</summary><div class="body">Booleans and raycasting work directly on f.</div></details>
+<details><summary>discretisation</summary><div class="body">Split space into cells, sample f, extract per cell.</div></details>
+<details><summary>marching cubes</summary><div class="body">8 corner signs → 256-case table → triangles per cell; variable output per cell.</div></details>
+<details><summary>adaptive refinement</summary><div class="body">Subdivide only cells that need it; data-dependent work.</div></details>
+<details><summary>implicit complex</summary><div class="body">Multiple surfaces fᵢ = 0 from one vector function.</div></details>
+<details><summary>project task</summary><div class="body">Read paper; GPU data structures; proxy construction; parallel refinement.</div></details>
+<details><summary>classify cells (map)</summary><div class="body">One thread per cell computes its case or refinement flag.</div></details>
+<details><summary>count → scan → write</summary><div class="body">Counts → exclusive scan → offsets → conflict-free writes.</div></details>
+<details><summary>refinement levels as launches</summary><div class="body">One launch per level; launch acts as global barrier.</div></details>
+</div>
+
+<h2 id="practice">6 · Practice questions</h2>
+<p>Four formats, ten questions each — five <span class="badge ok">easy</span> then five <span class="badge warn">hard</span> — covering every keyword above. Formats A–C check themselves; D has no answers on purpose: write them out and bring them to the chat for grading. The exam is written: half knowledge questions, half applied questions <span class="cite">L02 p.8</span>.</p>
+<div class="toc"><span class="label">Formats</span><ol><li><a href="#pq-mc">Multiple choice</a></li><li><a href="#pq-tf">True / false</a></li><li><a href="#pq-ex">Exercises — compute, trace, find the bug</a></li><li><a href="#pq-open">Open-ended (no answers given)</a></li></ol></div>
+<h3 id="pq-mc">A · Multiple choice</h3>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge ok">easy</span> A1. How large is the maximum final-project bonus?</p>
+	<div class="options">
+		<label><input type="radio" name="p0017mc1" value="a"> One third of a grade</label>
+		<label><input type="radio" name="p0017mc1" value="b"> Two thirds of a grade</label>
+		<label><input type="radio" name="p0017mc1" value="c"> One full grade</label>
+		<label><input type="radio" name="p0017mc1" value="d"> Half a grade</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Exercises add up to ⅓, the project up to ⅔. <span class="cite">L06 p.3; L01 p.10</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge ok">easy</span> A2. Where must the project code run?</p>
+	<div class="options">
+		<label><input type="radio" name="p0017mc2" value="a"> On any CUDA GPU you own</label>
+		<label><input type="radio" name="p0017mc2" value="b"> On the Lichtenberg cluster GPUs</label>
+		<label><input type="radio" name="p0017mc2" value="c"> On the lecturer's laptop</label>
+		<label><input type="radio" name="p0017mc2" value="d"> On a CPU-only machine</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Like the exercises; automatic grading may be used. <span class="cite">L06 p.3</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge ok">easy</span> A3. In implicit geometry, where is the surface?</p>
+	<div class="options">
+		<label><input type="radio" name="p0017mc3" value="a"> Where f(x, y, z) = 0</label>
+		<label><input type="radio" name="p0017mc3" value="b"> Where f(x, y, z) is maximal</label>
+		<label><input type="radio" name="p0017mc3" value="c"> Where f(x, y, z) = 1</label>
+		<label><input type="radio" name="p0017mc3" value="d"> Where the gradient is zero</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>The zero level set. <span class="cite">L06 p.5</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q"><span class="badge ok">easy</span> A4. What should the project presentations focus on?</p>
+	<div class="options">
+		<label><input type="radio" name="p0017mc4" value="a"> A summary of the paper's topic</label>
+		<label><input type="radio" name="p0017mc4" value="b"> The group's code listing</label>
+		<label><input type="radio" name="p0017mc4" value="c"> Challenges and results such as metrics</label>
+		<label><input type="radio" name="p0017mc4" value="d"> The history of marching cubes</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Several groups share the topic, so present challenges and results. <span class="cite">L05 p.24</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="d">
+	<p class="q"><span class="badge ok">easy</span> A5. Which algorithm extracts a surface from a uniform grid?</p>
+	<div class="options">
+		<label><input type="radio" name="p0017mc5" value="a"> Merge path</label>
+		<label><input type="radio" name="p0017mc5" value="b"> Hillis–Steele scan</label>
+		<label><input type="radio" name="p0017mc5" value="c"> Bitonic sort</label>
+		<label><input type="radio" name="p0017mc5" value="d"> Marching cubes</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Named on the implicit-geometry slide. <span class="cite">L06 p.5</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q"><span class="badge warn">hard</span> A6. How many sign configurations can a marching-cubes cell have?</p>
+	<div class="options">
+		<label><input type="radio" name="p0017mc6" value="a"> Eight configurations</label>
+		<label><input type="radio" name="p0017mc6" value="b"> Fifteen configurations</label>
+		<label><input type="radio" name="p0017mc6" value="c"> Two hundred fifty-six</label>
+		<label><input type="radio" name="p0017mc6" value="d"> Twelve configurations</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>8 corners, each inside/outside → <code>2⁸ = 256</code> cases (handled by a lookup table).</div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge warn">hard</span> A7. What distinguishes an implicit complex from implicit geometry?</p>
+	<div class="options">
+		<label><input type="radio" name="p0017mc7" value="a"> It uses a vector function with several surfaces</label>
+		<label><input type="radio" name="p0017mc7" value="b"> It needs no discretisation of space</label>
+		<label><input type="radio" name="p0017mc7" value="c"> It is defined by an explicit triangle mesh</label>
+		<label><input type="radio" name="p0017mc7" value="d"> It only works on two-dimensional data</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>f(x,y,z)₁ = 0</code>, <code>f(x,y,z)₂ = 0</code>, … from one vector function. <span class="cite">L06 p.6</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge warn">hard</span> A8. Why is a kernel launch per refinement level a natural design?</p>
+	<div class="options">
+		<label><input type="radio" name="p0017mc8" value="a"> Each level needs all cells of the previous one</label>
+		<label><input type="radio" name="p0017mc8" value="b"> Kernels cannot contain loops of any kind</label>
+		<label><input type="radio" name="p0017mc8" value="c"> Shared memory is cleared between levels</label>
+		<label><input type="radio" name="p0017mc8" value="d"> Atomics are forbidden inside one launch</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>A launch is a join across all blocks. <span class="cite">L04 p.9</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge warn">hard</span> A9. Cells emit different numbers of triangles. Best way to place them in one output array?</p>
+	<div class="options">
+		<label><input type="radio" name="p0017mc9" value="a"> Each cell writes at a fixed stride of 15</label>
+		<label><input type="radio" name="p0017mc9" value="b"> Exclusive scan of per-cell counts</label>
+		<label><input type="radio" name="p0017mc9" value="c"> One global atomic counter per triangle</label>
+		<label><input type="radio" name="p0017mc9" value="d"> A barrier between every two cells</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Deterministic contiguous offsets, no contention — compaction generalised. <span class="cite">L05 pp.12–14</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge warn">hard</span> A10. Which pair of metrics must project reports include?</p>
+	<div class="options">
+		<label><input type="radio" name="p0017mc10" value="a"> Peak and final memory, plus runtime</label>
+		<label><input type="radio" name="p0017mc10" value="b"> Lines of code and number of kernels</label>
+		<label><input type="radio" name="p0017mc10" value="c"> Register count and warp occupancy</label>
+		<label><input type="radio" name="p0017mc10" value="d"> Number of commits per group member</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Memory use (peak and final) and runtime for various inputs. <span class="cite">L05 p.24</span></div>
+</div>
+<h3 id="pq-tf">B · True or false — decide, then justify in one sentence</h3>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge ok">easy</span> B1. The project bonus counts even if you fail the exam.</p>
+	<div class="options">
+		<label><input type="radio" name="p0017tf1" value="a"> True</label>
+		<label><input type="radio" name="p0017tf1" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>You must pass the exam for the bonus to apply. <span class="cite">L06 p.3</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge ok">easy</span> B2. The final project topic itself is examined in the exam.</p>
+	<div class="options">
+		<label><input type="radio" name="p0017tf2" value="a"> True</label>
+		<label><input type="radio" name="p0017tf2" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Only the practical programming and optimisation knowledge is relevant. <span class="cite">L02 p.8</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge ok">easy</span> B3. Ray casting can operate directly on an implicit representation.</p>
+	<div class="options">
+		<label><input type="radio" name="p0017tf3" value="a"> True</label>
+		<label><input type="radio" name="p0017tf3" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Listed as an operation defined for the implicit form. <span class="cite">L06 p.5</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge ok">easy</span> B4. Groups for this year's final project have 3–4 students.</p>
+	<div class="options">
+		<label><input type="radio" name="p0017tf4" value="a"> True</label>
+		<label><input type="radio" name="p0017tf4" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Lecture 01 had said 2–3; lecture 06 updates it. <span class="cite">L06 p.11</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge ok">easy</span> B5. Every project has a parallel-programming expert and a domain expert as supervisors.</p>
+	<div class="options">
+		<label><input type="radio" name="p0017tf5" value="a"> True</label>
+		<label><input type="radio" name="p0017tf5" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Up to two supervisors with these roles. <span class="cite">L06 p.3; L01 p.9</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge warn">hard</span> B6. Adaptive refinement subdivides every cell of the grid uniformly.</p>
+	<div class="options">
+		<label><input type="radio" name="p0017tf6" value="a"> True</label>
+		<label><input type="radio" name="p0017tf6" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>It refines only where needed; uniform subdivision is the non-adaptive case. <span class="cite">L06 pp.5–6</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge warn">hard</span> B7. Evaluating f at all grid points is a map with no data dependencies between threads.</p>
+	<div class="options">
+		<label><input type="radio" name="p0017tf7" value="a"> True</label>
+		<label><input type="radio" name="p0017tf7" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Each point is independent — one thread per point.</div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge warn">hard</span> B8. Writing triangles with one global atomicAdd counter gives a deterministic output order.</p>
+	<div class="options">
+		<label><input type="radio" name="p0017tf8" value="a"> True</label>
+		<label><input type="radio" name="p0017tf8" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Slot order depends on timing; a scan gives a deterministic order. <span class="cite">L04 p.29; L05 p.14</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge warn">hard</span> B9. The task slide prescribes exactly which GPU data structures to use.</p>
+	<div class="options">
+		<label><input type="radio" name="p0017tf9" value="a"> True</label>
+		<label><input type="radio" name="p0017tf9" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>It lists the steps; details come from the paper and your design. <span class="cite">L06 p.7</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge warn">hard</span> B10. A uniform marching-cubes grid needs more cells than an adaptive grid of the same finest resolution.</p>
+	<div class="options">
+		<label><input type="radio" name="p0017tf10" value="a"> True</label>
+		<label><input type="radio" name="p0017tf10" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Adaptive grids keep coarse cells far from the surface. <span class="cite">L06 p.5</span></div>
+</div>
+<h3 id="pq-ex">C · Exercises — work on paper first</h3>
+<div class="drill" data-numeric data-answer="16777216" data-tol="0">
+	<p class="q"><span class="badge ok">easy</span> C1. A uniform grid of 256 × 256 × 256 cells. How many cells?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C1"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>256³ = 16,777,216</code>.</div>
+</div>
+<div class="drill" data-numeric data-answer="16974593" data-tol="0">
+	<p class="q"><span class="badge ok">easy</span> C2. Corner samples needed for that grid (shared corners counted once)?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C2"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>257³ = 16,974,593</code> — one more than the cells per axis.</div>
+</div>
+<div class="drill" data-numeric data-answer="64.8" data-tol="0.1">
+	<p class="q"><span class="badge ok">easy</span> C3. One <code>float</code> per corner sample of that grid: memory in MiB (one decimal)?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C3"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>16,974,593 · 4 B ≈ 67,898,372 B ≈ 64.8 MiB</code>.</div>
+</div>
+<div class="drill" data-numeric data-answer="8" data-tol="0">
+	<p class="q"><span class="badge ok">easy</span> C4. Marching cubes: corners per cell, and therefore how many bits encode the case?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C4"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>8 corners → <strong>8</strong> bits (one inside/outside bit each), 256 cases.</div>
+</div>
+<div class="drill" data-numeric data-answer="4" data-tol="0">
+	<p class="q"><span class="badge ok">easy</span> C5. Group size range this year: what is the maximum number of students per group?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C5"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>3–4 students → <strong>4</strong>. <span class="cite">L06 p.11</span></div>
+</div>
+<div class="drill" data-numeric data-answer="3" data-tol="0">
+	<p class="q"><span class="badge warn">hard</span> C6. Cells emit <code>[2, 0, 1, 3, 0, 2]</code> triangles. At which output index does cell 3 start writing?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C6"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Exclusive scan <code>[0, 2, 2, 3, 6, 6]</code> → <strong>3</strong>; total = 6 + 2 = 8 triangles. <span class="cite">L05 p.14</span></div>
+</div>
+<div class="drill" data-numeric data-answer="1840" data-tol="0">
+	<p class="q"><span class="badge warn">hard</span> C7. Refinement: 1,000 cells, 120 are flagged and split into 8 children each; unflagged cells stay. Cells after one level?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C7"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>880 + 120 · 8 = 1,840</code>.</div>
+</div>
+<div class="drill" data-numeric data-answer="50" data-tol="1">
+	<p class="q"><span class="badge warn">hard</span> C8. Uniform grid with 1024 cells per axis vs an adaptive grid that refines only 2 % of the volume to that resolution (rest negligible). Approximate cell ratio uniform / adaptive?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C8"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Uniform <code>1024³</code>; adaptive ≈ <code>0.02 · 1024³</code> → ratio ≈ <strong>50</strong>.</div>
+</div>
+<div class="drill">
+	<p class="q"><span class="badge warn">hard</span> C9. Design: list the kernels (in order) for GPU marching cubes with compacted output, and say where synchronisation happens.</p>
+	<details><summary>Show worked solution — only after trying</summary><div class="body"><p>(1) Classify kernel: one thread per cell, compute case and triangle count (map). (2) Exclusive scan of the counts (CUB/Thrust or your block scan + block sums). (3) Generate kernel: each cell writes its triangles at its offset. Synchronisation = the kernel boundaries (launch acts as join); no atomics needed. Optionally compact the list of non-empty cells first to avoid idle threads.</p> <span class="cite">L04 p.9; L05 pp.11–14</span></div></details>
+</div>
+<div class="drill">
+	<p class="q"><span class="badge warn">hard</span> C10. Design: how would you measure the two required metrics on the cluster?</p>
+	<details><summary>Show worked solution — only after trying</summary><div class="body"><p>Runtime: CUDA events around the GPU phases (<code>cudaEventRecord</code> + <code>cudaEventElapsedTime</code>) or Nsight Systems, for several input sizes. Memory: <code>cudaMemGetInfo</code> before/after allocations to track peak and final use (or <code>nvidia-smi</code>). Report both as tables/plots over input size.</p> <span class="cite">L05 p.24; L04 p.23</span></div></details>
+</div>
+<h3 id="pq-open">D · Open-ended — no answers given</h3>
+<p>Answer in full sentences using the keywords. Then paste your answers into the chat: the agent grades them like an examiner and asks follow-up questions.</p>
+<ol class="examq">
+<li><span class="badge ok">easy</span> Explain implicit geometry and what the surface is <span class="cite">L06 p.5</span>.</li>
+<li><span class="badge ok">easy</span> Name two operations defined on the implicit representation and explain why they need no mesh <span class="cite">L06 p.5</span>.</li>
+<li><span class="badge ok">easy</span> Explain the steps of marching cubes in your own words.</li>
+<li><span class="badge ok">easy</span> What are the bonus rules for exercises and the final project <span class="cite">L01 p.10; L06 p.3</span>?</li>
+<li><span class="badge ok">easy</span> What should a project presentation contain, and what should it avoid <span class="cite">L05 p.24</span>?</li>
+<li><span class="badge warn">hard</span> Explain the difference between implicit geometry and an implicit complex <span class="cite">L06 pp.5–6</span>.</li>
+<li><span class="badge warn">hard</span> Why is adaptive refinement harder to parallelise than uniform marching cubes? Name the data-dependent parts and the patterns you would use.</li>
+<li><span class="badge warn">hard</span> Design a GPU pipeline for one refinement level: which kernels, which data structures, where does synchronisation happen <span class="cite">L04 p.9; L05 pp.11–14</span>?</li>
+<li><span class="badge warn">hard</span> Compare writing variable-size output with an atomic counter vs a scan: correctness, determinism, performance <span class="cite">L04 p.29; L05 p.14</span>.</li>
+<li><span class="badge warn">hard</span> Map each pattern of lectures 02–05 (map, stencil, reduction, scan/compaction, streams) to a concrete step of the project.</li>
+</ol>
+
+<h2>Read next</h2>
+<p>Primary source for the topic: Ju et al., <a href="https://doi.org/10.1145/3658215"><em>Adaptive grid generation for discretizing implicit complexes</em></a>, ACM TOG 43(4), 2024 — the paper the task asks you to read. Background: Lorensen &amp; Cline, <a href="https://doi.org/10.1145/37402.37422"><em>Marching cubes</em></a>, SIGGRAPH 1987. Lecture hub: <a href="../lectures/06-final-project.html">lecture 06</a>.</p>
+
+<div class="progress-item">
+	<label><input type="checkbox" data-progress="lesson-0017"> Lesson 0017 complete</label>
+</div>
+
+<footer>
+	<p>Something unclear? Ask in chat — say <em>"I don't get X"</em> and the agent explains it again step by step, starting from what X builds on (in Vietnamese first if you ask, then in English). Say <em>"quiz me on lecture NN"</em> for a Socratic drill. Next: <a href="0009-interleaved-review.html">0009 · Interleaved review</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>
