@@ -58,7 +58,7 @@
 	<li>Implement GPU-parallel refinement.</li>
 </ol>
 
-<p>The slides stress that you need a genuinely parallel pipeline; a literal transcription of the paper is not required.</p>
+<p>The slide only names these four steps; how to structure them as a parallel pipeline is your design (see section 6).</p>
 
 <div class="note">
 	<span class="label">Bonus conditions</span>
@@ -79,13 +79,13 @@
 </table>
 </div>
 
-<p>Given <code>f: ℝ³ → ℝ</code>, the surface <code>S = { p : f(p) = 0 }</code> is an <strong>implicit complex</strong>. To extract it you <em>search</em>: partition space into cells and test whether the sign of <code>f</code> changes within a cell. A sign change means the surface passes through it.</p>
+<p>Given <code>f: ℝ³ → ℝ</code>, the surface is <code>S = { p : f(p) = 0 }</code>. An <strong>implicit complex</strong> is something more: a vector function <code>f = (f₁, f₂, …)</code> defines several surfaces <code>fᵢ = 0</code> at once (lecture 06, slide 6). To extract it you <em>search</em>: partition space into cells and test whether the sign of <code>f</code> changes within a cell. A sign change means the surface passes through it.</p>
 
 <h2 id="marching">4. Marching cubes</h2>
 
 <p>Marching cubes is the classic surface extraction algorithm for implicit functions. Partition space into small cells, evaluate the function at the cell's vertices; if one vertex is positive and another negative, the surface crosses that cell. From the crossing pattern, emit triangles.</p>
 
-<p>The important framing in the slides: marching cubes produces a <strong>complex</strong> — vertices, edges, faces — not a fixed triangle mesh. "Adaptive methods" therefore means <em>refining</em> the grid, not changing the algorithm.</p>
+<p>Marching cubes (Lorensen &amp; Cline 1987) works on a <strong>uniform</strong> grid: the inside/outside signs at a cell's 8 corners form one of 256 cases, and a lookup table gives the triangles, with vertices interpolated along the crossed edges. The slide contrasts it with <em>adaptive methods</em>, which refine the discretisation only where it is needed.</p>
 
 <div class="note">
 	<span class="label">Why this needs a GPU</span>

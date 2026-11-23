@@ -121,5 +121,5 @@ LESSON = dict(
     ],
     readnext="Primary source: <a href=\"https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda\">GPU Gems 3, ch. 39</a> (scan) and <em>PMPP</em> chapters 11–13, as listed on <span class=\"cite\">L05 pp.15, 22</span>. Practice: lessons <a href=\"0007-scan-and-compaction.html\">0007</a> and <a href=\"0011-work-efficient-scan-partition-sort.html\">0011</a>. Checklist: <a href=\"../reference/slide-checklist.html#l05\">lecture 05</a>.",
     prev=("0015-l04-sync-across-blocks-keywords.html", "0015"),
-    next=("0009-interleaved-review.html", "0009 · Interleaved review"),
+    next=("0017-l06-final-project-keywords.html", "0017 · Lecture 06 in keywords"),
 )

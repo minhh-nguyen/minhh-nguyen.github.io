@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/components.css">
 <script src="../assets/course.js" defer></script>
+<script src="../assets/drills.js" defer></script>
 </head>
 <body>
 <main class="wrap">
@@ -194,16 +195,313 @@
 <details><summary>unified 64-bit address space</summary><div class="body">Host and device memory in one virtual address space.</div></details>
 </div>
 
-<h2>7 · Exam-style questions (written)</h2>
-<p>The exam is written: half simple knowledge questions on these keywords, half applied questions <span class="cite">L02 p.8</span>. Write full sentences, using the keywords, then bring your answers to the chat — the agent grades them like an examiner.</p>
+<h2 id="practice">7 · Practice questions</h2>
+<p>Four formats, ten questions each — five <span class="badge ok">easy</span> then five <span class="badge warn">hard</span> — covering every keyword above. Formats A–C check themselves; D has no answers on purpose: write them out and bring them to the chat for grading. The exam is written: half knowledge questions, half applied questions <span class="cite">L02 p.8</span>.</p>
+<div class="toc"><span class="label">Formats</span><ol><li><a href="#pq-mc">Multiple choice</a></li><li><a href="#pq-tf">True / false</a></li><li><a href="#pq-ex">Exercises — compute, trace, find the bug</a></li><li><a href="#pq-open">Open-ended (no answers given)</a></li></ol></div>
+<h3 id="pq-mc">A · Multiple choice</h3>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge ok">easy</span> A1. Which memory is shared by the threads of one block, and only by them?</p>
+	<div class="options">
+		<label><input type="radio" name="p0014mc1" value="a"> Global memory</label>
+		<label><input type="radio" name="p0014mc1" value="b"> Shared memory</label>
+		<label><input type="radio" name="p0014mc1" value="c"> Local memory</label>
+		<label><input type="radio" name="p0014mc1" value="d"> Host memory</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>On-chip, per block, ≈ programmable L1. <span class="cite">L03 pp.18, 32</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q"><span class="badge ok">easy</span> A2. How does <code>cudaMemcpy</code> behave with respect to the host?</p>
+	<div class="options">
+		<label><input type="radio" name="p0014mc2" value="a"> It returns at once, like a launch</label>
+		<label><input type="radio" name="p0014mc2" value="b"> It only works for managed memory</label>
+		<label><input type="radio" name="p0014mc2" value="c"> It returns after the copy is done</label>
+		<label><input type="radio" name="p0014mc2" value="d"> It only copies device to device</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Synchronous — so no <code>cudaDeviceSynchronize()</code> is needed after it. <span class="cite">L03 p.14</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q"><span class="badge ok">easy</span> A3. How many threads form a warp on NVIDIA GPUs?</p>
+	<div class="options">
+		<label><input type="radio" name="p0014mc3" value="a"> Sixteen threads</label>
+		<label><input type="radio" name="p0014mc3" value="b"> Sixty-four threads</label>
+		<label><input type="radio" name="p0014mc3" value="c"> Thirty-two threads</label>
+		<label><input type="radio" name="p0014mc3" value="d"> One hundred twenty-eight</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>32; AMD GCN wavefronts have 64. <span class="cite">L03 pp.28–29</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="d">
+	<p class="q"><span class="badge ok">easy</span> A4. Which line declares a dynamically sized shared array?</p>
+	<div class="options">
+		<label><input type="radio" name="p0014mc4" value="a"> <code>__shared__ float s[512];</code></label>
+		<label><input type="radio" name="p0014mc4" value="b"> <code>__device__ float s[];</code></label>
+		<label><input type="radio" name="p0014mc4" value="c"> <code>__constant__ float s[];</code></label>
+		<label><input type="radio" name="p0014mc4" value="d"> <code>extern __shared__ float s[];</code></label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Size comes from the 3rd launch parameter. <span class="cite">L03 p.18</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge ok">easy</span> A5. What is the index of a thread within its warp called?</p>
+	<div class="options">
+		<label><input type="radio" name="p0014mc5" value="a"> Its lane</label>
+		<label><input type="radio" name="p0014mc5" value="b"> Its slot</label>
+		<label><input type="radio" name="p0014mc5" value="c"> Its rank</label>
+		<label><input type="radio" name="p0014mc5" value="d"> Its bank</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Lane — for warps and for SIMD vectors. <span class="cite">L03 p.29</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="d">
+	<p class="q"><span class="badge warn">hard</span> A6. Block 8 × 8. Which warp contains thread <code>(x = 3, y = 5)</code>?</p>
+	<div class="options">
+		<label><input type="radio" name="p0014mc6" value="a"> Warp five</label>
+		<label><input type="radio" name="p0014mc6" value="b"> Warp three</label>
+		<label><input type="radio" name="p0014mc6" value="c"> Warp zero</label>
+		<label><input type="radio" name="p0014mc6" value="d"> Warp one</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Linear ID <code>3 + 5·8 = 43</code> → warp <code>43 / 32 = 1</code>. <span class="cite">L03 p.28</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge warn">hard</span> A7. <code>second_kernel</code> with <code>blockDim.x = 256</code>: how many iterations does the reduction loop run?</p>
+	<div class="options">
+		<label><input type="radio" name="p0014mc7" value="a"> Seven iterations</label>
+		<label><input type="radio" name="p0014mc7" value="b"> Eight iterations</label>
+		<label><input type="radio" name="p0014mc7" value="c"> Nine iterations</label>
+		<label><input type="radio" name="p0014mc7" value="d"> Two hundred fifty-six</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>m = 128, 64, …, 1</code> → <code>log₂ 256 = 8</code>. <span class="cite">L03 pp.17, 20</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q"><span class="badge warn">hard</span> A8. Which operation is associative but not commutative?</p>
+	<div class="options">
+		<label><input type="radio" name="p0014mc8" value="a"> Floating-point addition</label>
+		<label><input type="radio" name="p0014mc8" value="b"> Integer subtraction</label>
+		<label><input type="radio" name="p0014mc8" value="c"> String concatenation</label>
+		<label><input type="radio" name="p0014mc8" value="d"> Integer maximum</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Float + is commutative but not associative; subtraction is neither; max is both. <span class="cite">L03 p.21; L04 p.7</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q"><span class="badge warn">hard</span> A9. Where does CUDA local memory physically reside?</p>
+	<div class="options">
+		<label><input type="radio" name="p0014mc9" value="a"> In the registers</label>
+		<label><input type="radio" name="p0014mc9" value="b"> In on-chip shared memory</label>
+		<label><input type="radio" name="p0014mc9" value="c"> In device memory</label>
+		<label><input type="radio" name="p0014mc9" value="d"> In host memory</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Device memory, private per thread, interleaved; used for spills and the stack. <span class="cite">L03 p.32</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge warn">hard</span> A10. A warp reads 4-byte floats at <code>base + 8·lane</code> bytes (stride 2 floats), <code>base</code> 128-byte aligned. How many 128-byte transactions?</p>
+	<div class="options">
+		<label><input type="radio" name="p0014mc10" value="a"> One transaction</label>
+		<label><input type="radio" name="p0014mc10" value="b"> Two transactions</label>
+		<label><input type="radio" name="p0014mc10" value="c"> Sixteen transactions</label>
+		<label><input type="radio" name="p0014mc10" value="d"> Thirty-two transactions</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>The warp spans 256 bytes → two 128-byte segments; half the fetched bytes are wasted. <span class="cite">L03 p.31</span></div>
+</div>
+<h3 id="pq-tf">B · True or false — decide, then justify in one sentence</h3>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge ok">easy</span> B1. Dereferencing a <code>cudaMalloc</code> pointer in host code is undefined behaviour.</p>
+	<div class="options">
+		<label><input type="radio" name="p0014tf1" value="a"> True</label>
+		<label><input type="radio" name="p0014tf1" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>*p</code>, <code>p[i]</code>, <code>p-&gt;</code> are UB. <span class="cite">L03 p.13</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge ok">easy</span> B2. Shared memory is slower than global memory.</p>
+	<div class="options">
+		<label><input type="radio" name="p0014tf2" value="a"> True</label>
+		<label><input type="radio" name="p0014tf2" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>It is on-chip and much faster. <span class="cite">L03 p.18</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge ok">easy</span> B3. <code>__syncthreads()</code> synchronises all threads of the whole grid.</p>
+	<div class="options">
+		<label><input type="radio" name="p0014tf3" value="a"> True</label>
+		<label><input type="radio" name="p0014tf3" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Only the threads of the current block. <span class="cite">L03 pp.18, 26</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge ok">easy</span> B4. Warps are formed from consecutive linearised thread IDs.</p>
+	<div class="options">
+		<label><input type="radio" name="p0014tf4" value="a"> True</label>
+		<label><input type="radio" name="p0014tf4" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Not by <code>threadIdx.x</code> alone. <span class="cite">L03 p.28</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge ok">easy</span> B5. AMD GCN/RDNA GPUs use 64-thread wavefronts instead of warps.</p>
+	<div class="options">
+		<label><input type="radio" name="p0014tf5" value="a"> True</label>
+		<label><input type="radio" name="p0014tf5" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Sub-group size matters for OpenCL performance. <span class="cite">L03 p.29</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q"><span class="badge warn">hard</span> B6. Shared-memory writes made before <code>__syncthreads()</code> are visible to all threads of the block after it.</p>
+	<div class="options">
+		<label><input type="radio" name="p0014tf6" value="a"> True</label>
+		<label><input type="radio" name="p0014tf6" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>The barrier acts as a memory fence. <span class="cite">L03 p.25</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge warn">hard</span> B7. A parallel reduction requires the operator to be commutative.</p>
+	<div class="options">
+		<label><input type="radio" name="p0014tf7" value="a"> True</label>
+		<label><input type="radio" name="p0014tf7" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Associativity is required; commutativity only helps performance. <span class="cite">L03 p.21</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge warn">hard</span> B8. Since Volta, the threads of a warp are guaranteed to execute in lockstep.</p>
+	<div class="options">
+		<label><input type="radio" name="p0014tf8" value="a"> True</label>
+		<label><input type="radio" name="p0014tf8" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Independent thread scheduling: per-thread program counters, no guaranteed re-convergence. <span class="cite">L03 pp.28, 30</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge warn">hard</span> B9. Branching on <code>blockIdx.x</code> causes warp divergence.</p>
+	<div class="options">
+		<label><input type="radio" name="p0014tf9" value="a"> True</label>
+		<label><input type="radio" name="p0014tf9" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>All threads of a block (hence of every warp) take the same path. <span class="cite">L03 p.30</span></div>
+</div>
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q"><span class="badge warn">hard</span> B10. Local memory is fast because it is private to one thread.</p>
+	<div class="options">
+		<label><input type="radio" name="p0014tf10" value="a"> True</label>
+		<label><input type="radio" name="p0014tf10" value="b"> False</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>It lives in device memory; register spills into it are slow. <span class="cite">L03 p.32</span></div>
+</div>
+<h3 id="pq-ex">C · Exercises — work on paper first</h3>
+<div class="drill" data-numeric data-answer="0.77" data-tol="0.01">
+	<p class="q"><span class="badge ok">easy</span> C1. Copy 48.77 MB over PCIe 5.0 ×16 (63 GB/s). Time in ms (two decimals)?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C1"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>48.77 / 63,000 s ≈ 0.77 ms</code> — about 130× longer than reading it once from 8.2 TB/s GPU memory. <span class="cite">L03 p.16</span></div>
+</div>
+<div class="drill" data-numeric data-answer="32" data-tol="0">
+	<p class="q"><span class="badge ok">easy</span> C2. Block 32 × 32. How many warps?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C2"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>1024 / 32 = 32</code> — one warp per row. <span class="cite">L03 p.28</span></div>
+</div>
+<div class="drill" data-numeric data-answer="8" data-tol="0">
+	<p class="q"><span class="badge ok">easy</span> C3. Reduce <code>[3, 1, 4, 1, 5, 9, 2, 6]</code> by adding the top half onto the bottom half. Value of <code>s[0]</code> after the first step?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C3"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>s[0] = 3 + 5 = 8</code> (after the step: <code>8, 10, 6, 7</code>). <span class="cite">L03 pp.20, 23</span></div>
+</div>
+<div class="drill" data-numeric data-answer="512" data-tol="0">
+	<p class="q"><span class="badge ok">easy</span> C4. <code>second_kernel</code> with <code>blockDim.x = 256</code>: how many values of <code>a</code> does one block reduce?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C4"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Each thread loads two values: <code>2 · 256 = 512</code>. <span class="cite">L03 pp.17–18, 20</span></div>
+</div>
+<div class="drill" data-numeric data-answer="10" data-tol="0">
+	<p class="q"><span class="badge ok">easy</span> C5. Block 32 × 32. Lane of thread <code>(x = 10, y = 2)</code>?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C5"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>ID <code>10 + 2·32 = 74</code> → lane <code>74 % 32 = 10</code> (warp 2). <span class="cite">L03 pp.28–29</span></div>
+</div>
+<div class="drill" data-numeric data-answer="9" data-tol="0">
+	<p class="q"><span class="badge warn">hard</span> C6. <code>second_kernel</code> with <code>blockDim.x = 256</code>: how many <code>__syncthreads()</code> does each thread execute?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C6"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>1 after loading + 8 in the loop = <strong>9</strong>. <span class="cite">L03 p.17</span></div>
+</div>
+<div class="drill" data-numeric data-answer="32" data-tol="0">
+	<p class="q"><span class="badge warn">hard</span> C7. A warp reads 4-byte words at a stride of 32 words. How many 128-byte transactions?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C7"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Every lane lands in its own 128-byte segment → <strong>32</strong> (~3 % efficiency). <span class="cite">L03 p.31</span></div>
+</div>
+<div class="drill" data-numeric data-answer="5" data-tol="0">
+	<p class="q"><span class="badge warn">hard</span> C8. A warp reads 32 consecutive floats starting at byte address <code>0x804</code> (not aligned). How many aligned 32-byte segments are touched?</p>
+	<input type="text" inputmode="decimal" aria-label="answer C8"> <button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Bytes 2052–2179 → segments 64 to 68 → <strong>5</strong> instead of the 4 an aligned access needs. <span class="cite">L03 p.31</span></div>
+</div>
+<div class="drill">
+	<p class="q"><span class="badge warn">hard</span> C9. Find the bug:<pre><code>s[threadIdx.x] = a[threadIdx.x] + a[threadIdx.x + blockDim.x];
+for(auto m = blockDim.x / 2; m &gt;= 1; m /= 2)
+{
+	if(threadIdx.x &lt; m)
+		s[threadIdx.x] += s[threadIdx.x + m];
+	__syncthreads();
+}</code></pre></p>
+	<details><summary>Show worked solution — only after trying</summary><div class="body"><p>No barrier between the load and the first step: thread <code>t</code> reads <code>s[t + m]</code>, which another thread (possibly in another warp) may not have written yet → <strong>data race</strong>, silently wrong sums. The slide has <code>__syncthreads()</code> right after the load.</p> <span class="cite">L03 pp.17–18</span></div></details>
+</div>
+<div class="drill">
+	<p class="q"><span class="badge warn">hard</span> C10. Find the bug and name the failure:<pre><code>for(auto m = blockDim.x / 2; m &gt;= 1; m /= 2)
+{
+	if(threadIdx.x &gt;= m)
+		break;
+	s[threadIdx.x] += s[threadIdx.x + m];
+	__syncthreads();
+}</code></pre></p>
+	<details><summary>Show worked solution — only after trying</summary><div class="body"><p>Threads with <code>threadIdx.x ≥ m</code> leave the loop and never reach <code>__syncthreads()</code>; the remaining threads wait for the whole block → <strong>deadlock</strong> (undefined behaviour). Keep the barrier outside the condition; the condition guards only the addition.</p> <span class="cite">L03 pp.19–20, 25</span></div></details>
+</div>
+<h3 id="pq-open">D · Open-ended — no answers given</h3>
+<p>Answer in full sentences using the keywords. Then paste your answers into the chat: the agent grades them like an examiner and asks follow-up questions.</p>
 <ol class="examq">
-<li><strong>Explain.</strong> In <code>second_kernel</code>, why is there a <code>__syncthreads()</code> after loading into <code>s</code>, and another one inside the loop? What could go wrong without each <span class="cite">L03 pp.17–20</span>?</li>
-<li><strong>Explain.</strong> Why must the reduction loop not <code>break</code> for <code>threadIdx.x &gt;= m</code>? Use the keywords <em>barrier</em> and <em>deadlock</em> <span class="cite">L03 pp.19–20</span>.</li>
-<li><strong>Compare.</strong> What do associativity and commutativity each contribute to a parallel reduction? Give one operation that is associative but not commutative <span class="cite">L03 pp.21–23</span>.</li>
-<li><strong>Compute.</strong> <code>blockDim = (16, 16)</code>. Which warp and lane is thread <code>(5, 3)</code>? Do the 32 lanes of its warp read consecutive addresses of a row-major image? <span class="cite">L03 pp.28, 31</span></li>
-<li><strong>Explain.</strong> What is the difference between SIMD and SIMT, and what does independent thread scheduling change <span class="cite">L03 p.28</span>?</li>
-<li><strong>Compare.</strong> Global, shared and local memory: where does each physically live, who can access it, and when is local memory used <span class="cite">L03 p.32</span>?</li>
-<li><strong>Argue.</strong> Managed memory is easier. Give two reasons from lecture 03 for using <code>cudaMalloc</code> + <code>cudaMemcpy</code> anyway <span class="cite">L03 p.16</span>.</li>
+<li><span class="badge ok">easy</span> What is a data race? Give an example from a shared-memory reduction <span class="cite">L03 p.18</span>.</li>
+<li><span class="badge ok">easy</span> Explain static and dynamic shared memory and how the size of the dynamic array is set <span class="cite">L03 p.18</span>.</li>
+<li><span class="badge ok">easy</span> Explain the PCIe bottleneck with numbers and the design rule that follows <span class="cite">L03 p.16</span>.</li>
+<li><span class="badge ok">easy</span> Compare global, shared and local memory: where each lives, who can access it, when local memory is used <span class="cite">L03 p.32</span>.</li>
+<li><span class="badge ok">easy</span> Managed memory is easier. Give two reasons from lecture 03 to use <code>cudaMalloc</code> + <code>cudaMemcpy</code> anyway <span class="cite">L03 p.16</span>.</li>
+<li><span class="badge warn">hard</span> In <code>second_kernel</code>, why is there a barrier after loading and another inside the loop? What goes wrong without each <span class="cite">L03 pp.17–20</span>?</li>
+<li><span class="badge warn">hard</span> Why must the reduction loop not <code>break</code> for <code>threadIdx.x &gt;= m</code>? Use <em>barrier</em> and <em>deadlock</em> <span class="cite">L03 pp.19–20</span>.</li>
+<li><span class="badge warn">hard</span> What do associativity and commutativity each contribute to a parallel reduction? Give an associative, non-commutative operation and say how to reduce it in parallel <span class="cite">L03 pp.21–23</span>.</li>
+<li><span class="badge warn">hard</span> <code>blockDim = (16, 16)</code>: warp and lane of thread <code>(5, 3)</code>? Do the lanes of its warp read consecutive addresses in a row-major image 4032 pixels wide? What does that mean for coalescing <span class="cite">L03 pp.28, 31</span>?</li>
+<li><span class="badge warn">hard</span> Explain SIMD vs SIMT, and what independent thread scheduling changes for code that assumes lockstep <span class="cite">L03 pp.28, 30</span>.</li>
 </ol>
 
 <h2>Read next</h2>

@@ -17,6 +17,64 @@ def cite(c):
     return f' <span class="cite">{c}</span>' if c else ""
 
 
+LEVEL = {"easy": '<span class="badge ok">easy</span>', "hard": '<span class="badge warn">hard</span>'}
+
+
+def check_bank(name, items):
+    levels = [it[0] for it in items]
+    assert len(items) == 10, f"{name}: {len(items)} questions, need 10"
+    assert levels.count("easy") == 5 and levels.count("hard") == 5, f"{name}: need 5 easy + 5 hard"
+
+
+def radio(name, q, opts, ans, expl, letters="abcd"):
+    labels = "\n".join(
+        f'\t\t<label><input type="radio" name="{name}" value="{letters[i]}"> {o}</label>'
+        for i, o in enumerate(opts)
+    )
+    return (f'<div class="quiz" data-quiz data-answer="{letters[ans]}">\n'
+            f'\t<p class="q">{q}</p>\n\t<div class="options">\n{labels}\n\t</div>\n'
+            f'\t<button type="button" data-check>Check</button>\n\t<p class="feedback"></p>\n'
+            f'\t<div class="explain" hidden>{expl}</div>\n</div>')
+
+
+def render_practice(L, sec):
+    P = L["practice"]
+    for k in ("mc", "tf", "ex", "open"):
+        check_bank(f'{L["num"]} {k}', P[k])
+    order = lambda items: [i for i in items if i[0] == "easy"] + [i for i in items if i[0] == "hard"]
+    n = L["num"]
+    out = [f'<h2 id="practice">{sec} · Practice questions</h2>',
+           '<p>Four formats, ten questions each — five <span class="badge ok">easy</span> then five <span class="badge warn">hard</span> — covering every keyword above. Formats A–C check themselves; D has no answers on purpose: write them out and bring them to the chat for grading. The exam is written: half knowledge questions, half applied questions <span class="cite">L02 p.8</span>.</p>',
+           '<div class="toc"><span class="label">Formats</span><ol><li><a href="#pq-mc">Multiple choice</a></li><li><a href="#pq-tf">True / false</a></li><li><a href="#pq-ex">Exercises — compute, trace, find the bug</a></li><li><a href="#pq-open">Open-ended (no answers given)</a></li></ol></div>']
+    out.append(f'<h3 id="pq-mc">A · Multiple choice</h3>')
+    for i, (lv, q, opts, ans, expl) in enumerate(order(P["mc"]), 1):
+        out.append(radio(f"p{n}mc{i}", f"{LEVEL[lv]} A{i}. {q}", opts, ans, expl))
+    out.append(f'<h3 id="pq-tf">B · True or false — decide, then justify in one sentence</h3>')
+    for i, (lv, stmt, truth, expl) in enumerate(order(P["tf"]), 1):
+        out.append(radio(f"p{n}tf{i}", f"{LEVEL[lv]} B{i}. {stmt}", ["True", "False"], 0 if truth else 1, expl))
+    out.append(f'<h3 id="pq-ex">C · Exercises — work on paper first</h3>')
+    for i, item in enumerate(order(P["ex"]), 1):
+        lv, q, sol = item[0], item[1], item[2]
+        num = item[3] if len(item) > 3 else None
+        if num is not None:
+            tol = item[4] if len(item) > 4 else 0
+            out.append(f'<div class="drill" data-numeric data-answer="{num}" data-tol="{tol}">\n'
+                       f'\t<p class="q">{LEVEL[lv]} C{i}. {q}</p>\n'
+                       f'\t<input type="text" inputmode="decimal" aria-label="answer C{i}"> '
+                       f'<button type="button" data-check>Check</button>\n\t<p class="feedback"></p>\n'
+                       f'\t<div class="explain" hidden>{sol}</div>\n</div>')
+        else:
+            out.append(f'<div class="drill">\n\t<p class="q">{LEVEL[lv]} C{i}. {q}</p>\n'
+                       f'\t<details><summary>Show worked solution — only after trying</summary>'
+                       f'<div class="body">{sol}</div></details>\n</div>')
+    out.append(f'<h3 id="pq-open">D · Open-ended — no answers given</h3>')
+    out.append('<p>Answer in full sentences using the keywords. Then paste your answers into the chat: the agent grades them like an examiner and asks follow-up questions.</p>\n<ol class="examq">')
+    for lv, q in order(P["open"]):
+        out.append(f"<li>{LEVEL[lv]} {q}</li>")
+    out.append("</ol>")
+    return "\n".join(out)
+
+
 def render(L):
     n = L["num"]
     allkw = [k for _, kws, _ in L["sections"] for k in kws]
@@ -52,7 +110,6 @@ def render(L):
     recall = "\n".join(
         f'<details><summary>{k[1]}</summary><div class="body">{k[6]}</div></details>' for k in allkw
     )
-    examq = "\n".join(f"<li>{q}</li>" for q in L["examq"])
     prev = f' · prev: <a href="{L["prev"][0]}">{L["prev"][1]}</a>' if L.get("prev") else ""
     nxt = f'Next: <a href="{L["next"][0]}">{L["next"][1]}</a>.' if L.get("next") else ""
     return f"""<!DOCTYPE html>
@@ -64,6 +121,7 @@ def render(L):
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/components.css">
 <script src="../assets/course.js" defer></script>
+<script src="../assets/drills.js" defer></script>
 </head>
 <body>
 <main class="wrap">
@@ -94,11 +152,7 @@ def render(L):
 {recall}
 </div>
 
-<h2>{ns + 2} · Exam-style questions (written)</h2>
-<p>The exam is written: half simple knowledge questions on these keywords, half applied questions <span class="cite">L02 p.8</span>. Write full sentences, using the keywords, then bring your answers to the chat — the agent grades them like an examiner.</p>
-<ol class="examq">
-{examq}
-</ol>
+{render_practice(L, ns + 2)}
 
 <h2>Read next</h2>
 <p>{L['readnext']}</p>
@@ -120,6 +174,7 @@ def render(L):
 sys.path.insert(0, os.path.dirname(__file__))
 for mod in sys.argv[2:]:
     L = importlib.import_module(mod).LESSON
+    L["practice"] = importlib.import_module(mod + "_q").PRACTICE
     path = os.path.join(OUT, f"{L['num']}-{L['slug']}.html")
     with open(path, "w") as f:
         f.write(render(L))
