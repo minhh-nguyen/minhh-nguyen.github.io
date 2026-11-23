@@ -59,7 +59,7 @@
 </table>
 </div>
 
-<p>Easily confused: <strong>local memory is not inside the SM</strong>. It lives in device memory and is merely private per thread. "Local" describes access scope, not speed. The slides add a nice detail: local memory is internally transposed so that 4-byte loads at the same relative address are still coalesced when all threads access it simultaneously.</p>
+<p>Easily confused: <strong>local memory is not inside the SM</strong>. It lives in <strong>device memory and is merely private per thread</strong>. "Local" describes access scope, not speed. The slides add a nice detail: local memory is internally transposed so that 4-byte loads at the same relative address are still coalesced when all threads access it simultaneously.</p>
 
 <p>On modern GPUs, global and host memory share one 64-bit address space (unified virtual addressing). That does <em>not</em> mean host code can efficiently dereference device pointers — it means addresses do not collide and validity can be checked.</p>
 
