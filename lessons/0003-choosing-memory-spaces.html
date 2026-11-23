@@ -120,7 +120,7 @@ using cuda_ptr = std::unique_ptr&lt;T, cuda_deleter&gt;; // make_managed_cuda_ar
 	<div class="options">
 		<label><input type="radio" name="v3q1" value="a"> When the kernel uses fewer than a thousand threads</label>
 		<label><input type="radio" name="v3q1" value="b"> When all the data lives in managed memory instead</label>
-		<label><input type="radio" name="v3q1" value="c"> When a synchronous memcpy call comes right after</label>
+		<label><input type="radio" name="v3q1" value="c"> When a synchronous cudaMemcpy(memcpy) call comes right after</label>
 	</div>
 	<button type="button" data-check>Check</button>
 	<p class="feedback"></p>
