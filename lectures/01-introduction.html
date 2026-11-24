@@ -31,7 +31,7 @@
 		<li><a href="#amdahl">Amdahl's law</a></li>
 		<li><a href="#cpu-gpu">CPU vs massively parallel processor</a></li>
 		<li><a href="#bandwidth">Bandwidth: the number that decides</a></li>
-		<li><a href="#cores">A "CUDA core" is not a CPU core</a></li>
+		<li><a href="#cores">A CUDA core is not a CPU core</a></li>
 		<li><a href="#mpp">MPP does not mean GPU</a></li>
 		<li><a href="#raii">C++ and RAII inside the exercise</a></li>
 		<li><a href="#exercises">Exercises</a></li>
@@ -48,8 +48,8 @@
 	<thead><tr><th>Topic</th><th>Key point</th><th>Where it matters</th></tr></thead>
 	<tbody>
 		<tr><td>Assessment</td><td>Written or oral exam; bonus up to one full grade (⅓ exercises, ⅔ project); exam must be passed for the bonus to apply</td><td>Revision strategy</td></tr>
-		<tr><td>GPGPU history</td><td>Fixed-function → programmable (2001) → shading languages (2003) → CUDA (2007) → OpenCL 1.0 (2008)</td><td>"What is CUDA" questions</td></tr>
-		<tr><td>Motivation</td><td>Moore still holds, but clocks stalled around 2003 because of power limits → parallelism</td><td>"Why GPUs" questions</td></tr>
+		<tr><td>GPGPU history</td><td>Fixed-function → programmable (2001) → shading languages (2003) → CUDA (2007) → OpenCL 1.0 (2008)</td><td>What is CUDA questions</td></tr>
+		<tr><td>Motivation</td><td>Moore still holds, but clocks stalled around 2003 because of power limits → parallelism</td><td>Why GPUs questions</td></tr>
 		<tr><td>Amdahl</td><td>Speedup is capped by the serial fraction</td><td>Calculation, argumentation</td></tr>
 		<tr><td>Architecture</td><td>Latency-oriented vs throughput-oriented</td><td>CPU/GPU comparison</td></tr>
 		<tr><td>Bandwidth</td><td>GPU 8.2 TB/s, CPU 768 GB/s, PCIe 5.0 ×16 63 GB/s</td><td>Task 1.1b and every copy decision</td></tr>
@@ -83,7 +83,7 @@
    │  ╱
    └────────────── f</div>
 
-<ul><li>This is the physical reason "just buy a CPU with a higher clock" stopped working.</li><li>The only remaining answer is <strong>parallelism</strong>: more cores, more threads, more arithmetic units at the same power budget.</li></ul>
+<ul><li>This is the physical reason just buy a CPU with a higher clock stopped working.</li><li>The only remaining answer is <strong>parallelism</strong>: more cores, more threads, more arithmetic units at the same power budget.</li></ul>
 
 <h3>2.3 Consequence for HPC</h3>
 
@@ -119,12 +119,12 @@
 
 <div class="warn">
 	<span class="label">Classic trap</span>
-	Amdahl is about <strong>time</strong>, not operation counts. If adding cores slows each core down through memory contention, this formula is an optimistic bound, not a prediction. In an exam, state the assumption "each core keeps its performance".
+	Amdahl is about <strong>time</strong>, not operation counts. If adding cores slows each core down through memory contention, this formula is an optimistic bound, not a prediction. In an exam, state the assumption each core keeps its performance.
 </div>
 
 <h2 id="cpu-gpu">4. CPU vs massively parallel processor</h2>
 
-<ul><li>The slides use two words: <strong>latency-oriented</strong> and <strong>throughput-oriented</strong>.</li><li>That is a far more precise framing than "CPU fast, GPU many cores".</li></ul>
+<ul><li>The slides use two words: <strong>latency-oriented</strong> and <strong>throughput-oriented</strong>.</li><li>That is a far more precise framing than CPU fast, GPU many cores.</li></ul>
 
 <div class="cols">
 <div>
@@ -189,9 +189,9 @@
 	Grayscale needs about five operations per 4 bytes read and 4 bytes written. The compute-to-memory ratio is tiny, so the problem is <strong>memory-bound</strong>. For that class, the dominant optimisation is <em>efficient memory access</em> (coalescing), not fewer multiplications.
 </div>
 
-<h2 id="cores">6. A "CUDA core" is not a CPU core</h2>
+<h2 id="cores">6. A CUDA core is not a CPU core</h2>
 
-<ul><li>The slides ask a sharp question: high-end CPUs have ~100–300 cores, while GPUs are advertised with 10,000–30,000 "CUDA cores".</li><li>The two numbers are <strong>not comparable</strong>.</li></ul>
+<ul><li>The slides ask a sharp question: high-end CPUs have ~100–300 cores, while GPUs are advertised with 10,000–30,000 CUDA cores.</li><li>The two numbers are <strong>not comparable</strong>.</li></ul>
 
 <ul>
 	<li>An <strong>SM (streaming multiprocessor)</strong> is a self-contained compute engine — roughly the analogue of a CPU core.</li>
@@ -205,7 +205,7 @@
 
 <ul><li>GPUs are the most important category of massively parallel processor, not the only one.</li><li>The slides list Intel Xeon Phi (discontinued), PEZY-SCx (Japan), Sunway SW26010P (China), and Cerebras WSE-3 (wafer-scale).</li><li>What they share is a throughput-oriented design, not a form factor.</li></ul>
 
-<ul><li>So when asked "what is a massively parallel processor", do not define it as "a graphics card".</li><li>Define it by <strong>architecture</strong>: many arithmetic units, wide buses, simple control, exploiting parallelism at scale.</li></ul>
+<ul><li>So when asked what is a massively parallel processor, do not define it as a graphics card.</li><li>Define it by <strong>architecture</strong>: many arithmetic units, wide buses, simple control, exploiting parallelism at scale.</li></ul>
 
 <h2 id="raii">8. C++ and RAII inside the exercise</h2>
 
@@ -292,7 +292,7 @@
 <div class="exercise">
 	<span class="label">Task 1.1a — Allocation</span>
 	<p class="where">src/image.cpp:13 (host) and :32 (device)</p>
-	<p>This is where "host memory vs device memory" becomes code. Before writing, ask:</p>
+	<p>This is where host memory vs device memory becomes code. Before writing, ask:</p>
 	<ul>
 		<li><code>cpu_matrix</code> and <code>gpu_matrix</code> differ in the type of <code>data</code>. What does that imply about where memory is allocated?</li>
 		<li>Why use the wrappers (<code>make_host_array</code>, <code>make_managed_cuda_array</code>) instead of <code>new[]</code> and <code>cudaMalloc</code>?</li>
@@ -303,7 +303,7 @@
 <div class="exercise">
 	<span class="label">Task 1.1b — Copy</span>
 	<p class="where">src/image.cpp:52 and :70</p>
-	<p>You are implementing the "PCIe 63 GB/s" line from above. Comprehension checks:</p>
+	<p>You are implementing the PCIe 63 GB/s line from above. Comprehension checks:</p>
 	<ul>
 		<li>How do <code>cudaMemcpyHostToDevice</code> and <code>cudaMemcpyDeviceToHost</code> differ, and what happens if you pass the wrong enum?</li>
 		<li>The byte count must be <code>width * height * sizeof(T)</code>. If you forget <code>sizeof(T)</code>, how many bytes get copied?</li>
@@ -365,10 +365,6 @@
 	<li><a href="https://doi.org/10.1016/C2024-0-03956-2">Hwu, Kirk, El Hajj — PMPP</a>, chapter 1.</li>
 	<li>Quick lookup: <a href="../reference/glossary.html">Glossary</a>.</li>
 </ul>
-
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="l1"> Lecture 01 complete</label>
-</div>
 
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher. Next: <a href="02-programming-model.html">02 — The CUDA Programming Model</a>.</p>

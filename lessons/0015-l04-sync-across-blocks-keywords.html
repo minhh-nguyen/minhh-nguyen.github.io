@@ -19,6 +19,8 @@
 <div class="win"><span class="label">Your win today</span>
 You can explain the 24 keywords, walk through the two-kernel scalar product, draw the timeline of the stream/event example, and answer the lecture's three Particify questions: is float addition associative, are both events needed, and why not just use <code>atomicAdd</code>? About 50 minutes.</div>
 
+<div class="mm"><strong>Mind map</strong><ul><li>Synchronisation across blocks, in 24 keywords<ul><li>1 · Floating point and host/device code</li><li>2 · From one block to large arrays</li><li>3 · Libraries</li><li>4 · Streams and events</li><li>5 · Other ways to synchronise</li><li>6 · More multiple choice</li><li>7 · Keyword recall drill</li><li>8 · True / False</li><li>9 · What is …? no options: answer aloud, then reveal</li><li>10 · Calculations</li><li>11 · Read the code</li><li>12 · Exam-style questions (written)<ul><li>Interpret</li></ul></li><li>Read next</li></ul></li></ul></div>
+
 <ul class="kw-strip">
 <li><a href="#k-hd">__host__ __device__</a></li><li><a href="#k-flags">--extended-lambda · --expt-relaxed-constexpr</a></li><li><a href="#k-fp">float addition is not associative</a></li><li><a href="#k-accuracy">is it more accurate?</a></li><li><a href="#k-join">kernel launch as a join</a></li><li><a href="#k-gridstride">grid-stride loop</a></li><li><a href="#k-neutral">neutral element</a></li><li><a href="#k-monoid">monoid vs semigroup</a></li><li><a href="#k-fusion">kernel fusion</a></li><li><a href="#k-cost">O(n/p + log p)</a></li><li><a href="#k-cub">CUB</a></li><li><a href="#k-thrust">Thrust · nvc++</a></li><li><a href="#k-stream">stream</a></li><li><a href="#k-overlap">copy overlap</a></li><li><a href="#k-concurrent">concurrent kernels</a></li><li><a href="#k-event">event</a></li><li><a href="#k-defaultstream">default stream</a></li><li><a href="#k-adapt">adapting algorithms</a></li><li><a href="#k-atomic">atomic operation</a></li><li><a href="#k-scope">atomic scope</a></li><li><a href="#k-cas">atomicCAS · libcu++</a></li><li><a href="#k-atomicvsred">atomics vs reductions</a></li><li><a href="#k-coop">cooperative groups</a></li><li><a href="#k-graph">CUDA graph</a></li>
 </ul>
@@ -55,7 +57,7 @@ You can explain the 24 keywords, walk through the two-kernel scalar product, dra
 <h2>2 · From one block to large arrays</h2>
 <dl class="kw">
 <div id="k-join"><dt>kernel launch as a join</dt>
-<dd><ul class="kwb"><li>Kernels launched in a stream run one after another: all blocks of the previous kernel have finished before the next starts.</li><li>“A kernel launch behaves like a join.” <span class="cite">L04 p.9</span></li></ul>
+<dd><ul class="kwb"><li>Kernels launched in a stream run one after another: all blocks of the previous kernel have finished before the next starts.</li><li>A kernel launch behaves like a join. <span class="cite">L04 p.9</span></li></ul>
 <span class="so"><code>__syncthreads()</code> and <code>__syncwarp()</code> only cover one block. Ending the kernel is the standard way to synchronise all blocks.</span></dd></div>
 <div id="k-gridstride"><dt>grid-stride loop</dt>
 <dd><ul class="kwb"><li>Each thread handles elements <code>i, i + blockDim.x·gridDim.x, …</code> until <code>n</code>.</li><li>Block and grid size no longer depend on the input size. <span class="cite">L04 pp.10, 12</span></li></ul>
@@ -67,7 +69,7 @@ You can explain the 24 keywords, walk through the two-kernel scalar product, dra
 <dd><ul class="kwb"><li>Monoid: a set, an associative operator and a neutral element.</li><li>Semigroup: no neutral element, so missing elements need conditionals — and that causes divergence. <span class="cite">L04 p.11</span></li></ul>
 <span class="so">Tells you whether surplus threads can just use a padding value.</span></dd></div>
 <div id="k-fusion"><dt>kernel fusion</dt>
-<dd>Combining several kernels into one, “to avoid going through global memory and to avoid repeated kernel launch overhead”. <span class="cite">L04 p.13</span>
+<dd>Combining several kernels into one, to avoid going through global memory and to avoid repeated kernel launch overhead. <span class="cite">L04 p.13</span>
 <span class="so">The scalar-product kernel fuses the multiply (map) with the block reduction.</span></dd></div>
 <div id="k-cost"><dt>O(n/p + log p)</dt>
 <dd>Each of <code>p</code> threads sums <code>n/p</code> values serially, then one block tree takes <code>log p</code> steps. <span class="cite">L04 p.14</span>
@@ -119,7 +121,7 @@ You can explain the 24 keywords, walk through the two-kernel scalar product, dra
 <dd><ul class="kwb"><li>Split the data into chunks and give each chunk its own stream: while one chunk is copied in, another is computed and a third is copied out.</li><li>It requires <code>cudaMemcpyAsync</code>;</li><li>how many copies run at once depends on the number of copy engines. <span class="cite">L04 pp.19–20</span></li></ul>
 <span class="so">Hides most of the slow PCIe transfer time.</span></dd></div>
 <div id="k-concurrent"><dt>concurrent kernels</dt>
-<dd>Kernels in different streams can run at the same time “given sufficient resources” — limited by threads per block, registers and shared memory. <span class="cite">L04 p.21</span>
+<dd>Kernels in different streams can run at the same time given sufficient resources — limited by threads per block, registers and shared memory. <span class="cite">L04 p.21</span>
 <span class="so">A kernel that already fills the GPU leaves no room for another.</span></dd></div>
 <div id="k-event"><dt>event</dt>
 <dd><ul class="kwb"><li>A marker in a stream.</li><li><code>cudaEventRecord</code> sets it, <code>cudaStreamWaitEvent</code> makes another stream wait for it, <code>cudaEventSynchronize</code> makes the CPU wait.</li><li>Call order matters, and events can be reused. <span class="cite">L04 pp.22–24</span></li></ul>
@@ -154,10 +156,10 @@ You can explain the 24 keywords, walk through the two-kernel scalar product, dra
 <dd><ul class="kwb"><li>By default, atomics are device-wide (and block-wide on shared memory).</li><li><code>_block</code> variants are narrower, <code>_system</code> variants wider (visible to the CPU and other devices). <span class="cite">L04 p.28</span></li></ul>
 <span class="so">A narrower scope is cheaper.</span></dd></div>
 <div id="k-cas"><dt>atomicCAS · libcu++</dt>
-<dd>Compare-and-swap can build higher-level synchronisation in software — “but don't do that yourself”: use <code>cuda::latch</code>, <code>barrier</code> and semaphores from libcu++. <span class="cite">L04 p.28</span>
+<dd>Compare-and-swap can build higher-level synchronisation in software — but don't do that yourself: use <code>cuda::latch</code>, <code>barrier</code> and semaphores from libcu++. <span class="cite">L04 p.28</span>
 <span class="so">Home-made locks are easy to get wrong on GPUs.</span></dd></div>
 <div id="k-atomicvsred"><dt>atomics vs reductions</dt>
-<dd>Why not compute the dot product with <code>atomicAdd</code>? Less generic (types/operators), non-deterministic (float order changes with timing), less scalable (“the more threads access the same global memory address, the slower”). <span class="cite">L04 p.29</span>
+<dd>Why not compute the dot product with <code>atomicAdd</code>? Less generic (types/operators), non-deterministic (float order changes with timing), less scalable (the more threads access the same global memory address, the slower). <span class="cite">L04 p.29</span>
 <span class="so">Atomics are for scattered updates like a histogram, not for one big sum.</span></dd></div>
 <div id="k-coop"><dt>cooperative groups</dt>
 <dd><ul class="kwb"><li>Types for groups of threads (<code>thread_block</code>, <code>grid_group</code> …) with partitioning, collectives (reduce, scan) and <code>sync()</code>.</li><li>A grid-wide sync needs a cooperative launch, which requires all blocks to be on the GPU at the same time. <span class="cite">L04 p.30</span></li></ul>
@@ -403,7 +405,7 @@ You can explain the 24 keywords, walk through the two-kernel scalar product, dra
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>The slide recommends building your own locks from <code>atomicCAS</code>.</p>
 <button class="opt">True</button>
 <button class="opt">False</button>
-<p class="why">False. “Don't do that yourself”: use libcu++ (latch, barrier, semaphores) <span class="cite">L04 p.28</span>.</p>
+<p class="why">False. Don't do that yourself: use libcu++ (latch, barrier, semaphores) <span class="cite">L04 p.28</span>.</p>
 </div>
 </div>
 <h2 id="whatis">9 · What is …? <span class="cite">no options: answer aloud, then reveal</span></h2>
@@ -418,7 +420,7 @@ You can explain the 24 keywords, walk through the two-kernel scalar product, dra
 <details><summary>Show answer</summary><div class="body"><p>A value that leaves the result unchanged when combined (0 for integer +, 1 for ×, <code>-0.f</code> for float +); padding threads start from it <span class="cite">L04 p.11</span>.</p></div></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>an atomic operation?</p>
 <details><summary>Show answer</summary><div class="body"><p>A read-modify-write on one word that cannot be interrupted by other threads <span class="cite">L04 p.28</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>“a kernel launch behaves like a join”?</p>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>a kernel launch behaves like a join?</p>
 <details><summary>Show answer</summary><div class="body"><p>All blocks of the previous kernel in the stream have finished before the next kernel starts; the launch boundary is the synchronisation point across blocks <span class="cite">L04 p.9</span>.</p></div></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span><code>__host__ __device__</code>?</p>
 <details><summary>Show answer</summary><div class="body"><p>Specifiers that make one function callable from normal C++ code and from device code <span class="cite">L04 p.6</span>.</p></div></details></div>
@@ -565,7 +567,7 @@ k2&lt;&lt;&lt;g, b&gt;&gt;&gt;(tmp, out);</code></pre></p>
 <li><span class="lv easy">easy</span><strong>Explain.</strong> Why <code>-0.f</code> and not <code>0.f</code> as the neutral element? What is a monoid vs a semigroup <span class="cite">L04 p.11</span>?</li>
 <li><span class="lv easy">easy</span><strong>Explain.</strong> Float addition is not associative. Why is a parallel reduction still fine — and even more accurate <span class="cite">L04 pp.7, 18</span>?</li>
 <li><span class="lv easy">easy</span><strong>Argue.</strong> Give three reasons not to compute an inner product with <code>atomicAdd</code> <span class="cite">L04 p.29</span>.</li>
-<li><span class="lv easy">easy</span><strong>Explain.</strong> “A kernel launch behaves like a join.” What ordering does this give within one stream, and how does the scalar product use it <span class="cite">L04 p.9</span>?</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> A kernel launch behaves like a join. What ordering does this give within one stream, and how does the scalar product use it <span class="cite">L04 p.9</span>?</li>
 <li><span class="lv easy">easy</span><strong>Compare.</strong> What do CUB and Thrust offer, and what is one drawback of Thrust <span class="cite">L04 pp.15–17</span>?</li>
 <li><span class="lv easy">easy</span><strong>Explain.</strong> List the atomic operations, the supported word sizes and the three scopes <span class="cite">L04 p.28</span>.</li>
 <li><span class="lv easy">easy</span><strong>Explain.</strong> What do <code>cudaEventRecord</code>, <code>cudaStreamWaitEvent</code> and <code>cudaEventSynchronize</code> each do, and who waits <span class="cite">L04 pp.22–24</span>?</li>
@@ -586,12 +588,9 @@ k2&lt;&lt;&lt;g, b&gt;&gt;&gt;(tmp, out);</code></pre></p>
 <h2>Read next</h2>
 <p>Primary source: <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#asynchronous-concurrent-execution">CUDA Programming Guide — Asynchronous Concurrent Execution</a> and <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#atomic-functions">Atomic Functions</a>. Applied practice: lessons <a href="0006-atomics-and-histograms.html">0006</a> and <a href="0010-streams-events-overlap.html">0010</a>. Then review with the <a href="../reference/l04-sync-across-blocks.html">L04 cheat sheet</a>.</p>
 
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0015"> Lesson 0015 complete</label>
-</div>
 
 <footer>
-	<p>Something unclear? Ask me in chat. Say “I don't get X” and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0016-l05-scans-sorting-keywords.html">0016 · Scans, sorting, synopsis</a>.</p>
+	<p>Something unclear? Ask me in chat. Say I don't get X and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0016-l05-scans-sorting-keywords.html">0016 · Scans, sorting, synopsis</a>.</p>
 </footer>
 
 </main>

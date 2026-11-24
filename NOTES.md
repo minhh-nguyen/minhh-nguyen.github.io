@@ -22,7 +22,6 @@
 - Quiz rule: options should be similar in length and the correct position should vary, so formatting does not leak the answer.
 - Retrieval components live in `assets/drills.js` (numeric drills, recall cards with self-grading, review deck, review stats). Every new lesson should use at least one numeric drill and one recall card, not only multiple choice.
 - `assets/review-deck.js` is the spaced-review deck (Leitner boxes, 1 → 3 → 7 → 16 → 35 days, stored in localStorage `pmpp-review-v1`). After each new lesson, add 3–4 cards tagged with the lesson; never rename a card `id`.
-- `reference/skill-map.html` holds levels 0–5 (socratic-tutor scale). Update it only from evidence (learning records, Socratic sessions, exercise code) — never from the learner's self-grades. Current focus (2026-11-21): shared memory & barriers via lesson 0008.
 - In chat, when the learner says "quiz me on X", run the socratic-tutor loop: one question at a time, no hints after the question, narrower question on a wrong answer.
 - Correction made 2026-11-21: lesson 0006 used to claim exactly one of 32 racing increments survives; with independent thread scheduling the count is unspecified. The stride-34 bank note only applies to column access; row-wise warps in a 32×32 block have no conflicts (lesson 0008 §6).
 
@@ -30,7 +29,6 @@
 
 - AGENTS.md now sets the goal: deep understanding of all slides + exam grade 1.0–1.7. Workspace renamed `learn/` → `PMPP-AI-study/`.
 - Exam format (lecture 02, slide 8): written; 50 % simple knowledge questions on highlighted terms, 50 % applied CUDA questions. Teach both halves.
-- Full slide text was extracted and compared against the hubs. Missing details are now in `reference/slide-checklist.html` (one row per examinable slide, with `data-progress` ticks). Keep it as the single source for "does the workspace cover every slide?" — update it when new lectures arrive.
 - New lessons: 0010 (streams/events/overlap/coop groups/graphs), 0011 (Blelloch scan, large-array scan, partition, SAT, sorting networks, merge path). Deck now has 50 cards incl. tag `KNOW` for slide-knowledge cards.
 - Language rule: when the learner asks "explain in Vietnamese", explain step by step in Vietnamese; when they then ask for English, repeat step by step in English. Files in `PMPP-AI-study/` stay English.
 
@@ -63,3 +61,9 @@
 
 - Lessons 0012–0016: every question format now has 20 questions (10 easy + 10 hard). Extra questions live in `tools/lessongen/lNN_x.py` (lessons 0012–0015, `MORE` dict) and `tools/kwgen/kw_l05_x.py` (lesson 0016); the generators append them and assert the 20 / 10+10 rule. Original banks are untouched.
 - Keyword definitions render as bullet lists (`ul.kwb`): the generators split a definition at sentence ends and `;`, and keep the slide cite on the last bullet. Lessons 0001–0011 and lecture hubs 01–05: multi-sentence `<p>` paragraphs were turned into plain `<ul><li>` bullets (sentence split; quizzes, details, tables, warn/key boxes untouched). Keep new HTML simple: plain `<ul><li>`, no extra classes.
+
+## 2026-11-24 — simplified site
+
+- Removed: progress bar and "complete" ticks, checklist tick column, skill map page, quotation marks in text (generators strip them via `unquote`). The site is for studying: keep it plain.
+
+- Each lesson (except 0009) has a plain nested-list "Mind map" after the intro box (`div.mm`). Keyword lessons 0012–0016: generated from sections → keywords. Lessons 0001–0011: generated from h2 headings plus bold terms.

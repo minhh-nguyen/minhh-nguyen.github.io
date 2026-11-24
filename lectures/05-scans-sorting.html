@@ -20,7 +20,7 @@
 
 <div class="win">
 	<span class="label">After this lecture</span>
-	You can run an inclusive scan of eight values by hand, separate Hillis–Steele from Blelloch, and explain why partition and compaction are "scan then scatter". This is the exam's algorithms half.
+	You can run an inclusive scan of eight values by hand, separate Hillis–Steele from Blelloch, and explain why partition and compaction are scan then scatter. This is the exam's algorithms half.
 </div>
 
 <div class="toc">
@@ -147,7 +147,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <div class="note">
 	<span class="label">Exam question</span>
-	"Blelloch is work-efficient — why is it not always faster?" Because less work but a longer critical path (more barrier levels) and a larger constant factor. On a GPU, barrier cost and memory latency can outweigh the work saving.
+	Blelloch is work-efficient — why is it not always faster? Because less work but a longer critical path (more barrier levels) and a larger constant factor. On a GPU, barrier cost and memory latency can outweigh the work saving.
 </div>
 
 <h2 id="large">5. Scanning large arrays</h2>
@@ -220,7 +220,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <div class="note">
 	<span class="label">Graphics link</span>
-	Stream compaction is the "garbage collection" step: visit every element, keep only those that satisfy a predicate, compact the list, and write the survivors contiguously.
+	Stream compaction is the garbage collection step: visit every element, keep only those that satisfy a predicate, compact the list, and write the survivors contiguously.
 </div>
 
 <h2 id="sorting">7. Sorting</h2>
@@ -465,10 +465,6 @@ d = 4:  b[i] = a[i] + a[i-4]
 	<li><a href="../lessons/0007-scan-and-compaction.html">Lesson 0007 — Scan &amp; stream compaction</a></li>
 	<li><a href="../reference/patterns.html">Reference — Patterns</a></li>
 </ul>
-
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="l5"> Lecture 05 complete</label>
-</div>
 
 <footer>
 	<p>If anything is unclear, ask the agent.</p>

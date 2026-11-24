@@ -188,40 +188,6 @@
 	font-size: 0.9rem;
 }
 
-/* ---------- Progress bar ---------- */
-.progress-wrap {
-	display: flex;
-	align-items: center;
-	gap: 0.8rem;
-	margin: 0.6rem 0 2rem;
-	font-family: ui-monospace, "SF Mono", Menlo, monospace;
-	font-size: 0.75rem;
-	color: var(--muted);
-}
-.progress-track {
-	flex: 1;
-	height: 0.45rem;
-	background: var(--code-bg);
-	border-radius: 999px;
-	overflow: hidden;
-}
-.progress-fill {
-	height: 100%;
-	width: 0;
-	background: var(--ok);
-	transition: width 200ms ease;
-}
-.progress-item {
-	display: flex;
-	align-items: center;
-	gap: 0.45rem;
-	font-family: ui-monospace, "SF Mono", Menlo, monospace;
-	font-size: 0.72rem;
-	color: var(--muted);
-	margin-top: 0.6rem;
-}
-.progress-item input { accent-color: var(--ok); }
-
 /* ---------- Wide tables ---------- */
 .table-scroll { overflow-x: auto; }
 .table-scroll table { min-width: 32rem; }
@@ -229,7 +195,7 @@
 /* ---------- Print ---------- */
 @media print {
 	.card, .exercise, .toc, .hero { break-inside: avoid; }
-	.quiz button, .progress-item, .progress-wrap { display: none; }
+	.quiz button { display: none; }
 	.quiz .explain { display: block !important; }
 }
 
@@ -334,24 +300,6 @@
 .deck-bar button { background: #fff; color: var(--accent); }
 .deck-empty { color: var(--muted); font-style: italic; }
 
-/* ---------- Skill map ---------- */
-.level {
-	display: inline-flex;
-	gap: 2px;
-	vertical-align: middle;
-	margin-right: 0.4rem;
-}
-.level i {
-	display: block;
-	width: 0.7rem;
-	height: 0.7rem;
-	border-radius: 2px;
-	background: var(--code-bg);
-	border: 1px solid var(--rule);
-}
-.level i.on { background: var(--ok); border-color: var(--ok); }
-.level.focus i.on { background: var(--accent); border-color: var(--accent); }
-
 @media print {
 	.recall textarea, .recall button, .recall .grades, .drill input, .drill button, .deck-bar { display: none; }
 	.recall .model, .drill .explain { display: block !important; }
@@ -411,3 +359,7 @@ dl.kw dd .so::before { content: "→ why it matters: "; font-family: ui-monospac
 @media print { .bq .why { display: block; } }
 dl.kw dd ul.kwb { margin: 0.2rem 0 0.1rem; padding-left: 1.15rem; }
 dl.kw dd ul.kwb li { margin: 0.12rem 0; }
+
+/* mind map */
+.mm ul { margin: 0.2rem 0; padding-left: 1.1rem; border-left: 2px solid var(--rule); }
+.mm li { margin: 0.15rem 0; }

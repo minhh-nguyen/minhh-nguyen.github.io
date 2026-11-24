@@ -23,9 +23,11 @@
 	You can derive the global index of any thread from <code>&lt;&lt;&lt;grid, block&gt;&gt;&gt;</code>, know when a bounds check is mandatory, and know why the fastest axis should follow <code>threadIdx.x</code>.
 </div>
 
+<div class="mm"><strong>Mind map</strong><ul><li>Which thread owns which pixel?<ul><li>Three levels, no more<ul><li>cannot see</li></ul></li><li>From local ID to global coordinate</li><li>Why threads must be blocked (bounds check)<ul><li>16 surplus thread rows</li></ul></li><li>From coordinate to memory address<ul><li>number of columns</li></ul></li></ul></li></ul></div>
+
 <h2>1. Three levels, no more</h2>
 
-<ul><li>A launch creates a <strong>grid</strong>.</li><li>The grid is divided into <strong>blocks</strong>.</li><li>Each block contains <strong>threads</strong>.</li><li>All three have coordinates, and each thread knows only <em>its own</em> coordinate — no thread knows what "the image" is, and there is no loop over the image.</li><li>The image gets processed because millions of threads run in parallel, one pixel each.</li></ul>
+<ul><li>A launch creates a <strong>grid</strong>.</li><li>The grid is divided into <strong>blocks</strong>.</li><li>Each block contains <strong>threads</strong>.</li><li>All three have coordinates, and each thread knows only <em>its own</em> coordinate — no thread knows what the image is, and there is no loop over the image.</li><li>The image gets processed because millions of threads run in parallel, one pixel each.</li></ul>
 
 <div class="figure">grid (gridDim.x × gridDim.y)
 ├── block (0,0)   blockDim.x × blockDim.y  thread
@@ -64,7 +66,7 @@
 	<li><code>y = 2 · 32 + 7 = 71</code></li>
 </ul>
 
-<p>That is the whole "magic" of CUDA: hardware does not know what a pixel is, it only hands each thread an ID, and you convert that ID into coordinates.</p>
+<p>That is the whole magic of CUDA: hardware does not know what a pixel is, it only hands each thread an ID, and you convert that ID into coordinates.</p>
 
 <details>
 	<summary>Self-check: blockIdx = (0,0), threadIdx = (31,31) → which coordinate?</summary>
@@ -136,7 +138,7 @@
 	</div>
 	<button type="button" data-check>Check</button>
 	<p class="feedback"></p>
-	<div class="explain" hidden><strong>C.</strong> A surplus thread represents no pixel. Writing "into the last pixel" creates a race on that pixel; "into the next row" writes a wrong address.</div>
+	<div class="explain" hidden><strong>C.</strong> A surplus thread represents no pixel. Writing into the last pixel creates a race on that pixel; into the next row writes a wrong address.</div>
 </div>
 
 <h2>6. Read more</h2>
@@ -146,10 +148,6 @@
 	<li>Quick lookup: <a href="../reference/cuda-indexing.html">Reference — Indexing &amp; bounds</a>.</li>
 	<li>Original documentation: <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#thread-hierarchy">CUDA C++ Programming Guide — Thread Hierarchy</a>.</li>
 </ul>
-
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0001"> Lesson 0001 complete</label>
-</div>
 
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher, not a code generator. Next: <a href="0002-from-loops-to-kernels.html">0002 — From loops to kernels</a>.</p>

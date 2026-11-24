@@ -13,6 +13,14 @@ OUT = sys.argv[1]
 LETTERS = "abc"
 
 
+def unquote(h):
+    """Drop quotation marks from text; leave tags, code and pre untouched."""
+    parts = re.split(r"(<(?:pre|code|script|style)\b.*?</(?:pre|code|script|style)>|<[^>]+>)", h, flags=re.S)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r'[“”"]|&quot;', "", parts[i])
+    return "".join(parts)
+
+
 def bullets(d, c=""):
     """Render a definition as bullets (split at sentence ends); the cite goes on the last bullet."""
     d = d.strip()
@@ -21,6 +29,15 @@ def bullets(d, c=""):
         return d + cite(c)
     parts[-1] += cite(c)
     return '<ul class="kwb">' + "".join(f"<li>{p}</li>" for p in parts) + "</ul>"
+
+
+def mindmap(title, branches):
+    """Plain nested-list mind map. branches = [(label, [(text, anchor or None)])]."""
+    rows = ""
+    for label, leaves in branches:
+        items = "".join(f'<li><a href="#{a}">{t}</a></li>' if a else f"<li>{t}</li>" for t, a in leaves)
+        rows += f"<li>{label}<ul>{items}</ul></li>"
+    return f'<div class="mm"><strong>Mind map</strong><ul><li>{title}<ul>{rows}</ul></li></ul></div>\n\n'
 
 
 def cite(c):
@@ -91,6 +108,7 @@ def render(L):
     L["title"] = L["title"].replace("{N}", str(len(allkw)))
     L["win"] = L["win"].replace("{N}", str(len(allkw)))
     strip = "".join(f'<li><a href="#k-{k[0]}">{k[1]}</a></li>' for k in allkw)
+    mm = mindmap(L["title_short"], [(h, [(k[1], "k-" + k[0]) for k in kws]) for h, kws, _ in L["sections"]])
     body = []
     qn = 0
     for si, (heading, kws, quiz) in enumerate(L["sections"], 1):
@@ -150,7 +168,7 @@ def render(L):
 
 <p>Every keyword below follows the same pattern: <strong>term → one-line definition → why it matters → slide</strong>. Read a card, then try to say it back before moving on. Citations like <span class="cite">L03 p.18</span> are the page of the PDF in <code>slides/</code>.</p>
 
-<ul class="kw-strip">
+{mm}<ul class="kw-strip">
 {strip}
 </ul>
 
@@ -167,9 +185,6 @@ def render(L):
 <h2>Read next</h2>
 <p>{L['readnext']}</p>
 
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-{n}"> Lesson {n} complete</label>
-</div>
 
 <footer>
 	<p>Something unclear? Ask in chat — say <em>"I don't get X"</em> and the agent explains it again step by step, starting from what X builds on (in Vietnamese first if you ask, then in English). Say <em>"quiz me on lecture NN"</em> for a Socratic drill. {nxt}</p>
@@ -193,6 +208,6 @@ for mod in sys.argv[2:]:
         pass
     path = os.path.join(OUT, f"{L['num']}-{L['slug']}.html")
     with open(path, "w") as f:
-        f.write(render(L))
+        f.write(unquote(render(L)))
     kws = sum(len(k) for _, k, _ in L["sections"])
     print(path, kws, "keywords")

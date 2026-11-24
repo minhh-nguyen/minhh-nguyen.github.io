@@ -23,6 +23,8 @@
 	You know a kernel is the <strong>innermost loop body</strong> of a hierarchical parallel loop, and can deduce how many blocks, how many threads, and where the guard goes.
 </div>
 
+<div class="mm"><strong>Mind map</strong><ul><li>From loops to kernels<ul><li>The core idea<ul><li>two levels</li><li>loop body</li><li>index reconstruction</li></ul></li><li>Three questions before writing a kernel</li><li>Thread mappings</li></ul></li></ul></div>
+
 <h2>1. The core idea</h2>
 
 <p>Start from the familiar loop:</p>
@@ -35,7 +37,7 @@
 <pre><code>parallel for(std::size_t i = 0; i &lt; n; ++i)   // pseudo-code
 	c[i] = a[i] + b[i];</code></pre>
 
-<p>Step 2: a GPU has no flat "parallel for"; it has <strong>two levels</strong>. Rewrite as nested loops:</p>
+<p>Step 2: a GPU has no flat parallel for; it has <strong>two levels</strong>. Rewrite as nested loops:</p>
 
 <pre><code>parallel for(blockIdx.x = 0; blockIdx.x &lt; gridDim.x; ++blockIdx.x)
 {
@@ -103,7 +105,7 @@
 </table>
 </div>
 
-<ul><li>The give-away: <code>compute_dim(img.width, ...)</code> only counts <strong>width</strong>.</li><li>If the intent were one thread per pixel, both dimensions would be used.</li><li>Because only width is used, the design is "one thread per column", and the kernel must loop over rows.</li></ul>
+<ul><li>The give-away: <code>compute_dim(img.width, ...)</code> only counts <strong>width</strong>.</li><li>If the intent were one thread per pixel, both dimensions would be used.</li><li>Because only width is used, the design is one thread per column, and the kernel must loop over rows.</li></ul>
 
 <div class="warn">
 	<span class="label">Do not change the launch</span>
@@ -164,16 +166,12 @@
 <h2>5. Read more</h2>
 
 <ul>
-	<li><strong>Primary source:</strong> <a href="../../slides/03-Programming_Massively_Parallel_Processors-Memory_Spaces_and_Synchronization.pdf">Lecture 03 slides, pages 11–12</a> — "From loops to kernels".</li>
+	<li><strong>Primary source:</strong> <a href="../../slides/03-Programming_Massively_Parallel_Processors-Memory_Spaces_and_Synchronization.pdf">Lecture 03 slides, pages 11–12</a> — From loops to kernels.</li>
 	<li><a href="../../slides/02-Programming_Massively_Parallel_Processors-Programming_Model.pdf">Lecture 02 slides, page 20</a> — reconstructing the linear index.</li>
 	<li><a href="../reference/cuda-indexing.html">Reference — Indexing &amp; bounds</a></li>
 	<li><a href="../lectures/02-programming-model.html">Lecture 02 — The CUDA Programming Model</a></li>
 	<li><a href="0001-thread-index-and-bounds.html">Lesson 0001 — Which thread owns which pixel?</a></li>
 </ul>
-
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0002"> Lesson 0002 complete</label>
-</div>
 
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher. Next: <a href="0003-choosing-memory-spaces.html">0003 — Choosing a memory space</a>.</p>

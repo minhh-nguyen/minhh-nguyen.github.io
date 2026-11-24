@@ -17,7 +17,9 @@
 <p class="lede">Where your data lives decides how fast you are. When threads share it, someone has to wait.</p>
 
 <div class="win"><span class="label">Your win today</span>
-You can explain the 23 keywords, trace the lecture's shared-memory reduction, answer its discussion question “why not <code>break</code> when <code>threadIdx.x &gt;= m</code>?”, and say for any access pattern whether it coalesces and whether a warp diverges. About 45 minutes.</div>
+You can explain the 23 keywords, trace the lecture's shared-memory reduction, answer its discussion question why not <code>break</code> when <code>threadIdx.x &gt;= m</code>?, and say for any access pattern whether it coalesces and whether a warp diverges. About 45 minutes.</div>
+
+<div class="mm"><strong>Mind map</strong><ul><li>Memory spaces and synchronisation, in 23 keywords<ul><li>1 · Host and device memory<ul><li>synchronous</li></ul></li><li>2 · Shared memory and barriers</li><li>3 · Parallel reduction</li><li>4 · Warps</li><li>5 · Coalescing and memory spaces</li><li>6 · More multiple choice</li><li>7 · Keyword recall drill</li><li>8 · True / False</li><li>9 · What is …? no options: answer aloud, then reveal</li><li>10 · Calculations</li><li>11 · Read the code</li><li>12 · Exam-style questions (written)<ul><li>Compute and explain</li></ul></li><li>Read next</li></ul></li></ul></div>
 
 <ul class="kw-strip">
 <li><a href="#k-cudamalloc">cudaMalloc</a></li><li><a href="#k-memcpy">cudaMemcpy</a></li><li><a href="#k-memcpyvar">cudaMemcpy2D/3D · cudaMemcpyAsync</a></li><li><a href="#k-pcie">PCIe bottleneck</a></li><li><a href="#k-shared">shared memory</a></li><li><a href="#k-syncthreads">__syncthreads()</a></li><li><a href="#k-barrier">barrier</a></li><li><a href="#k-race">data race</a></li><li><a href="#k-deadlock">deadlock at a barrier</a></li><li><a href="#k-syncvariants">__syncthreads_count/and/or · __syncwarp(mask)</a></li><li><a href="#k-reduction">parallel reduction</a></li><li><a href="#k-assoc">associativity</a></li><li><a href="#k-comm">commutativity</a></li><li><a href="#k-redcost">O(n log p / p)</a></li><li><a href="#k-warp">warp</a></li><li><a href="#k-lane">lane</a></li><li><a href="#k-simt">SIMT vs SIMD</a></li><li><a href="#k-its">independent thread scheduling</a></li><li><a href="#k-divergence">divergence</a></li><li><a href="#k-wavefront">wavefront / sub-group</a></li><li><a href="#k-coalescing">coalescing</a></li><li><a href="#k-spaces">global · shared · local memory</a></li><li><a href="#k-other">constant · texture · surface · one address space</a></li>
@@ -29,13 +31,13 @@ You can explain the 23 keywords, trace the lecture's shared-memory reduction, an
 <dd><ul class="kwb"><li>Allocates memory on the device only.</li><li>No oversubscription: it fails when the GPU is full.</li><li>The pointer must not be dereferenced on the host — <code>*p</code>, <code>p[i]</code>, <code>p-&gt;</code> are undefined behaviour. <span class="cite">L03 pp.12–13</span></li></ul>
 <span class="so">Host memory is just as unusable on the device, so data has to be copied explicitly. That is more work than managed memory, but you control every transfer.</span></dd></div>
 <div id="k-memcpy"><dt>cudaMemcpy <span class="alt">cudaMemcpyKind</span></dt>
-<dd><ul class="kwb"><li>Copies data in one direction: <code>HostToDevice</code>, <code>DeviceToHost</code>, <code>DeviceToDevice</code>, <code>HostToHost</code> (“a more expensive <code>std::memcpy</code>”) or <code>Default</code> (direction inferred).</li><li>It is <strong>synchronous</strong>. <span class="cite">L03 p.14</span></li></ul>
+<dd><ul class="kwb"><li>Copies data in one direction: <code>HostToDevice</code>, <code>DeviceToHost</code>, <code>DeviceToDevice</code>, <code>HostToHost</code> (a more expensive <code>std::memcpy</code>) or <code>Default</code> (direction inferred).</li><li>It is <strong>synchronous</strong>. <span class="cite">L03 p.14</span></li></ul>
 <span class="so">Because it waits, the explicit-memory example needs no <code>cudaDeviceSynchronize()</code>.</span></dd></div>
 <div id="k-memcpyvar"><dt>cudaMemcpy2D/3D · cudaMemcpyAsync</dt>
 <dd><ul class="kwb"><li>2-D and 3-D copies for strided data such as images and voxel grids;</li><li><code>Async</code> versions take a stream and return immediately. <span class="cite">L03 p.15</span></li></ul>
 <span class="so">Async copies are what lets copying overlap with computing (lecture 04).</span></dd></div>
 <div id="k-pcie"><dt>PCIe bottleneck</dt>
-<dd>GPU memory 8.2 TB/s, CPU memory 768 GB/s, but a PCIe 5.0 ×16 slot only 63 GB/s — “&gt;100× slower than GPU memory”, and the latency is high too. <span class="cite">L03 p.16</span>
+<dd>GPU memory 8.2 TB/s, CPU memory 768 GB/s, but a PCIe 5.0 ×16 slot only 63 GB/s — &gt;100× slower than GPU memory, and the latency is high too. <span class="cite">L03 p.16</span>
 <span class="so">Copy in once, run many kernels, copy out once.</span></dd></div>
 </dl>
 <div class="bq" data-answer="1">
@@ -55,19 +57,19 @@ You can explain the 23 keywords, trace the lecture's shared-memory reduction, an
 <h2>2 · Shared memory and barriers</h2>
 <dl class="kw">
 <div id="k-shared"><dt>shared memory <span class="alt"><code>__shared__</code></span></dt>
-<dd><ul class="kwb"><li>On-chip memory that all threads of one block can access;</li><li>much faster than global memory, “effectively a programmable L1 cache”.</li><li>Fixed size: <code>__shared__ float s[512];</code>.</li><li>Size set at launch: <code>extern __shared__ float s[];</code> plus the 3rd launch parameter. <span class="cite">L03 p.18</span></li></ul>
+<dd><ul class="kwb"><li>On-chip memory that all threads of one block can access;</li><li>much faster than global memory, effectively a programmable L1 cache.</li><li>Fixed size: <code>__shared__ float s[512];</code>.</li><li>Size set at launch: <code>extern __shared__ float s[];</code> plus the 3rd launch parameter. <span class="cite">L03 p.18</span></li></ul>
 <span class="so">The place where threads of a block swap intermediate results.</span></dd></div>
 <div id="k-syncthreads"><dt>__syncthreads() <span class="alt">block barrier</span></dt>
 <dd>Every thread of the block waits at it until all threads of the block have arrived. <span class="cite">L03 p.18</span>
-<span class="so">“Necessary to ensure that all writes to shared memory have been completed, and prevent data races.”</span></dd></div>
+<span class="so">Necessary to ensure that all writes to shared memory have been completed, and prevent data races.</span></dd></div>
 <div id="k-barrier"><dt>barrier <span class="alt">memory fence</span></dt>
 <dd><ul class="kwb"><li>A group of threads stops at the barrier until all of them get there.</li><li>Memory accesses are serialised across it: writes before the barrier are visible to the whole group after it. <span class="cite">L03 p.25</span></li></ul>
-<span class="so">A barrier means both “wait” and “now everyone sees the writes”.</span></dd></div>
+<span class="so">A barrier means both wait and now everyone sees the writes.</span></dd></div>
 <div id="k-race"><dt>data race</dt>
 <dd><ul class="kwb"><li>Two threads touch the same location, at least one writes, and nothing orders them.</li><li>The result depends on timing. <span class="cite">L03 p.18</span></li></ul>
 <span class="so">A race does not crash. It gives plausible wrong numbers that can change between runs.</span></dd></div>
 <div id="k-deadlock"><dt>deadlock at a barrier</dt>
-<dd>“All threads in the group must reach the barrier to avoid a deadlock.” If some threads leave a loop early, the others wait forever. <span class="cite">L03 pp.20, 25</span>
+<dd>All threads in the group must reach the barrier to avoid a deadlock. If some threads leave a loop early, the others wait forever. <span class="cite">L03 pp.20, 25</span>
 <span class="so">That is why the reduction uses <code>if(threadIdx.x &lt; m)</code> around the addition but keeps <code>__syncthreads()</code> outside it.</span></dd></div>
 <div id="k-syncvariants"><dt>__syncthreads_count/and/or · __syncwarp(mask)</dt>
 <dd><ul class="kwb"><li>Block barriers that also combine a true/false predicate over the block;</li><li>and a barrier for only the warp lanes whose bit is set in <code>mask</code> (the mask must be the same for all participating lanes). <span class="cite">L03 p.26</span></li></ul>
@@ -90,7 +92,7 @@ You can explain the 23 keywords, trace the lecture's shared-memory reduction, an
 <h2>3 · Parallel reduction</h2>
 <dl class="kw">
 <div id="k-reduction"><dt>parallel reduction</dt>
-<dd><ul class="kwb"><li>Adds the top half of the values onto the bottom half and halves the number of active threads each step, “until s contains the sum of all values”.</li><li><code>O(log p)</code> steps.</li><li>The lecture's kernel reduces <code>blockDim.x</code> values in shared memory, from <code>2·blockDim.x</code> inputs. <span class="cite">L03 pp.17, 20</span></li></ul>
+<dd><ul class="kwb"><li>Adds the top half of the values onto the bottom half and halves the number of active threads each step, until s contains the sum of all values.</li><li><code>O(log p)</code> steps.</li><li>The lecture's kernel reduces <code>blockDim.x</code> values in shared memory, from <code>2·blockDim.x</code> inputs. <span class="cite">L03 pp.17, 20</span></li></ul>
 <span class="so">The first algorithm where threads must cooperate — and the model for scan, histogram and scalar product.</span></dd></div>
 <div id="k-assoc"><dt>associativity <span class="alt">required</span></dt>
 <dd><ul class="kwb"><li><code>(a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)</code>.</li><li>It lets you turn a chain of operations into a tree. <span class="cite">L03 pp.21–22</span></li></ul>
@@ -99,7 +101,7 @@ You can explain the 23 keywords, trace the lecture's shared-memory reduction, an
 <dd><ul class="kwb"><li><code>a ⊕ b = b ⊕ a</code>.</li><li>It lets you reorder operations, e.g.</li><li><code>(a0 ⊕ a2) ⊕ (a1 ⊕ a3)</code>. <span class="cite">L03 pp.21, 23</span></li></ul>
 <span class="so">Reordering keeps the active threads next to each other: less divergence and coalesced loads.</span></dd></div>
 <div id="k-redcost"><dt>O(n log p / p)</dt>
-<dd>The runtime of the synchronised tree: because of the barriers, “all cores remain in use, even if they are idle”. <span class="cite">L03 p.22</span>
+<dd>The runtime of the synchronised tree: because of the barriers, all cores remain in use, even if they are idle. <span class="cite">L03 p.22</span>
 <span class="so">Lecture 04 improves this to <code>O(n/p + log p)</code>.</span></dd></div>
 </dl>
 <div class="bq" data-answer="1">
@@ -119,8 +121,8 @@ You can explain the 23 keywords, trace the lecture's shared-memory reduction, an
 <h2>4 · Warps</h2>
 <dl class="kw">
 <div id="k-warp"><dt>warp <span class="alt">32 threads</span></dt>
-<dd><ul class="kwb"><li>Each SM “creates, manages, schedules, and executes threads in groups of 32”.</li><li>A block is split into warps by linear thread ID. <span class="cite">L03 p.28</span></li></ul>
-<span class="so">Warps are “not part of the CUDA programming model, but a performance-relevant hardware property”.</span></dd></div>
+<dd><ul class="kwb"><li>Each SM creates, manages, schedules, and executes threads in groups of 32.</li><li>A block is split into warps by linear thread ID. <span class="cite">L03 p.28</span></li></ul>
+<span class="so">Warps are not part of the CUDA programming model, but a performance-relevant hardware property.</span></dd></div>
 <div id="k-lane"><dt>lane</dt>
 <dd>The index of a thread inside its warp (or of an element inside a SIMD vector). <span class="cite">L03 p.29</span>
 <span class="so"><code>lane = tid % 32</code>, <code>warp = tid / 32</code>.</span></dd></div>
@@ -158,7 +160,7 @@ You can explain the 23 keywords, trace the lecture's shared-memory reduction, an
 <span class="so">Example from the slide: 32 floats at <code>0x800…0x87f</code> → one transaction. Unaligned or scattered reads need more; fix with padding or transposed layouts.</span></dd></div>
 <div id="k-spaces"><dt>global · shared · local memory</dt>
 <dd><ul class="kwb"><li>Global: device RAM, all threads.</li><li>Shared: on-chip, one block.</li><li>Local: also device RAM but private to one thread, interleaved so it still coalesces;</li><li>used for arrays in non-unrollable loops, the stack and register spills. <span class="cite">L03 p.32</span></li></ul>
-<span class="so">“Local” does not mean fast.</span></dd></div>
+<span class="so">Local does not mean fast.</span></dd></div>
 <div id="k-other"><dt>constant · texture · surface · one address space</dt>
 <dd><ul class="kwb"><li>Further memory spaces the lecture skips.</li><li>On modern GPUs, all global and host memory is in the same 64-bit address space. <span class="cite">L03 p.32</span></li></ul>
 <span class="so">One address space is what lets <code>cudaMemcpyDefault</code> infer the direction.</span></dd></div>
@@ -248,7 +250,7 @@ You can explain the 23 keywords, trace the lecture's shared-memory reduction, an
 <button class="opt">A barrier needs every thread of the block, or it deadlocks</button>
 <button class="opt">They must write to global memory</button>
 <button class="opt">The compiler forbids early exit</button>
-<p class="why">“All threads in the group must reach the barrier” <span class="cite">L03 pp.20, 25</span>.</p>
+<p class="why">All threads in the group must reach the barrier <span class="cite">L03 pp.20, 25</span>.</p>
 </div>
 </div>
 <h2 id="recall">7 · Keyword recall drill</h2>
@@ -399,7 +401,7 @@ You can explain the 23 keywords, trace the lecture's shared-memory reduction, an
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>In a barrier-synchronised tree reduction, idle threads still take part in the barrier.</p>
 <button class="opt">True</button>
 <button class="opt">False</button>
-<p class="why">True. “All cores remain in use, even if they are idle” <span class="cite">L03 p.22</span>.</p>
+<p class="why">True. All cores remain in use, even if they are idle <span class="cite">L03 p.22</span>.</p>
 </div>
 </div>
 <h2 id="whatis">9 · What is …? <span class="cite">no options: answer aloud, then reveal</span></h2>
@@ -599,12 +601,9 @@ auto v = p[i].x;   // i = global thread index</code></pre></p>
 <h2>Read next</h2>
 <p>Primary source: <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#shared-memory">CUDA Programming Guide — Shared Memory</a> and the Best Practices Guide section on <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/#coalesced-access-to-global-memory">coalesced access</a>. Applied practice: lessons <a href="0004-shared-memory-and-reduction.html">0004</a> and <a href="0005-warps-divergence-coalescing.html">0005</a>. Then review with the <a href="../reference/l03-memory-sync.html">L03 cheat sheet</a>.</p>
 
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0014"> Lesson 0014 complete</label>
-</div>
 
 <footer>
-	<p>Something unclear? Ask me in chat. Say “I don't get X” and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0015-l04-sync-across-blocks-keywords.html">0015 · Synchronisation across blocks</a>.</p>
+	<p>Something unclear? Ask me in chat. Say I don't get X and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0015-l04-sync-across-blocks-keywords.html">0015 · Synchronisation across blocks</a>.</p>
 </footer>
 
 </main>

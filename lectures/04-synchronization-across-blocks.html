@@ -56,7 +56,7 @@
 
 <div class="note">
 	<span class="label">Exam answer</span>
-	"How do you synchronise blocks?" → (1) multiple kernel launches in the same stream, (2) atomics, (3) cooperative groups with a cooperative launch. <code>__syncthreads()</code> <strong>cannot</strong>.
+	How do you synchronise blocks? → (1) multiple kernel launches in the same stream, (2) atomics, (3) cooperative groups with a cooperative launch. <code>__syncthreads()</code> <strong>cannot</strong>.
 </div>
 
 <h2 id="twopass">3. Two-pass reduction and launch as join</h2>
@@ -81,7 +81,7 @@ block_sum_kernel&lt;&lt;&lt;1, n_grid / 2, sizeof(float) * (n_grid / 2)&gt;&gt;&
 
 <span class="math">0.f + (−0.f) = 0.f &nbsp;&nbsp;but&nbsp;&nbsp; (−0.f) + (−0.f) = −0.f</span>
 
-<ul><li>Initialising with <code>-0.f</code> preserves the sign when every element is <code>-0.f</code>.</li><li>A small detail, and a popular "why not <code>0.f</code>" question.</li></ul>
+<ul><li>Initialising with <code>-0.f</code> preserves the sign when every element is <code>-0.f</code>.</li><li>A small detail, and a popular why not <code>0.f</code> question.</li></ul>
 
 <ul><li>Generally: a set with an associative operation and a neutral element is a <strong>monoid</strong>.</li><li>If the operation is associative but has no neutral element (a semigroup), missing elements must be handled with conditionals → divergence.</li></ul>
 
@@ -144,7 +144,7 @@ block_sum_kernel&lt;&lt;&lt;1, n_grid / 2, sizeof(float) * (n_grid / 2)&gt;&gt;&
 	<thead><tr><th>Issue</th><th>Explanation</th></tr></thead>
 	<tbody>
 		<tr><td>Not generic</td><td>Only a few types and operations; arbitrary operators are not possible</td></tr>
-		<tr><td>Non-deterministic</td><td>Order varies with timing → for "approximately associative" operations like float, results differ run to run</td></tr>
+		<tr><td>Non-deterministic</td><td>Order varies with timing → for approximately associative operations like float, results differ run to run</td></tr>
 		<tr><td>Not scalable</td><td>Cost depends on contention: more threads on one address means slower</td></tr>
 	</tbody>
 </table>
@@ -423,10 +423,6 @@ cudaStreamWaitEvent(stream[1], event[0]);   // stream 1 waits for it</code></pre
 	<li><a href="../lessons/0006-atomics-and-histograms.html">Lesson 0006 — Atomics &amp; histograms</a></li>
 	<li><a href="../reference/memory-sync.html">Reference — Memory &amp; synchronization</a></li>
 </ul>
-
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="l4"> Lecture 04 complete</label>
-</div>
 
 <footer>
 	<p>If anything is unclear, ask the agent. Next: <a href="05-scans-sorting.html">05 — Scans, Sorting, and Synopsis</a>.</p>

@@ -19,6 +19,8 @@
 <div class="win"><span class="label">Your win today</span>
 You can explain the 19 keywords, compute an Amdahl bound, explain the power wall with <code>P ~ C·V²·f</code>, and answer the lecture's two show-of-hands questions: are CUDA cores comparable to CPU cores, and are CPUs and GPUs converging? About 35 minutes.</div>
 
+<div class="mm"><strong>Mind map</strong><ul><li>Why massively parallel, in 19 keywords<ul><li>1 · Why chips went parallel</li><li>2 · Two ways to build a processor</li><li>3 · Counting cores honestly</li><li>4 · C++ habits the course expects</li><li>5 · More multiple choice</li><li>6 · Keyword recall drill</li><li>7 · True / False</li><li>8 · What is …? no options: answer aloud, then reveal</li><li>9 · Calculations</li><li>10 · Exam-style questions (written)<ul><li>True/False + justify</li><li>Compute and conclude</li></ul></li><li>Read next</li></ul></li></ul></div>
+
 <ul class="kw-strip">
 <li><a href="#k-moore">Moore's law</a></li><li><a href="#k-clock">end of clock scaling</a></li><li><a href="#k-power">dynamic power</a></li><li><a href="#k-amdahl">Amdahl's law</a></li><li><a href="#k-pgrows">p grows with problem size</a></li><li><a href="#k-green">Green500</a></li><li><a href="#k-embedded">HPC to embedded</a></li><li><a href="#k-latency">latency-oriented design</a></li><li><a href="#k-ooo">branch prediction · superscalar · out-of-order</a></li><li><a href="#k-cpupar">SIMD · SMT · multicore</a></li><li><a href="#k-throughput">throughput-oriented design</a></li><li><a href="#k-bandwidth">memory bandwidth</a></li><li><a href="#k-coproc">coprocessor</a></li><li><a href="#k-manycore">manycore processor</a></li><li><a href="#k-notgpu">MPP ≠ GPU</a></li><li><a href="#k-sm">SM vs CUDA core</a></li><li><a href="#k-special">specialisation, not convergence</a></li><li><a href="#k-raii">RAII</a></li><li><a href="#k-rule5">rule of zero / rule of five</a></li>
 </ul>
@@ -26,17 +28,17 @@ You can explain the 19 keywords, compute an Amdahl bound, explain the power wall
 <h2>1 · Why chips went parallel</h2>
 <dl class="kw">
 <div id="k-moore"><dt>Moore's law</dt>
-<dd><ul class="kwb"><li>The number of transistors on a chip doubles roughly every two years.</li><li>The slide calls it “technically an observation (and goal), not a law”. <span class="cite">L01 p.22</span></li></ul>
+<dd><ul class="kwb"><li>The number of transistors on a chip doubles roughly every two years.</li><li>The slide calls it technically an observation (and goal), not a law. <span class="cite">L01 p.22</span></li></ul>
 <span class="so">It still holds. What stopped was the clock speed, not the growth in transistors. The extra transistors now go into more cores and wider units.</span></dd></div>
 <div id="k-clock"><dt>end of clock scaling <span class="alt">~2003</span></dt>
 <dd><ul class="kwb"><li>Until about 2003, clock rates grew exponentially.</li><li>Then power limits stopped the trend. <span class="cite">L01 p.22</span></li></ul>
 <span class="so">Waiting for a faster CPU no longer makes old code faster. The only way left to compensate is parallelism.</span></dd></div>
 <div id="k-power"><dt>dynamic power <span class="alt">P ~ C · V² · f</span></dt>
 <dd><ul class="kwb"><li><code>C</code> is gate capacitance, <code>V</code> voltage, <code>f</code> frequency.</li><li>To switch faster, the voltage must go up so the gate reaches its threshold sooner — and <code>V</code> is squared. <span class="cite">L01 p.23</span></li></ul>
-<span class="so">Power rises super-linearly with frequency. With more cores at the same clock, power rises only linearly — “as does performance, if the code is perfectly parallel”. <span class="cite">p.24</span></span></dd></div>
+<span class="so">Power rises super-linearly with frequency. With more cores at the same clock, power rises only linearly — as does performance, if the code is perfectly parallel. <span class="cite">p.24</span></span></dd></div>
 <div id="k-amdahl"><dt>Amdahl's law <span class="alt">S = 1 / ((1−p) + p/N)</span></dt>
 <dd><ul class="kwb"><li><code>S</code> is the speedup on <code>N</code> processors when a fraction <code>p</code> of the work is parallel.</li><li>The serial part <code>1 − p</code> never shrinks. <span class="cite">L01 p.24</span></li></ul>
-<span class="so">Even with infinitely many cores, <code>S ≤ 1/(1 − p)</code>. The slide's conclusion: “massively parallel processors require massively parallel algorithms”.</span></dd></div>
+<span class="so">Even with infinitely many cores, <code>S ≤ 1/(1 − p)</code>. The slide's conclusion: massively parallel processors require massively parallel algorithms.</span></dd></div>
 <div id="k-pgrows"><dt>p grows with problem size</dt>
 <dd>In many real-world problems the parallel fraction <code>p</code> gets larger as the problem gets larger. <span class="cite">L01 p.25</span>
 <span class="so">That is why big simulations and big images scale well, even though Amdahl looks pessimistic for small inputs.</span></dd></div>
@@ -75,7 +77,7 @@ You can explain the 19 keywords, compute an Amdahl bound, explain the power wall
 <span class="so">All of this makes <em>one</em> thread fast. It costs chip area and power that a GPU spends on arithmetic units instead.</span></dd></div>
 <div id="k-ooo"><dt>branch prediction · superscalar · out-of-order</dt>
 <dd><ul class="kwb"><li>Branch prediction guesses which way a branch goes.</li><li>Superscalar issues several instructions per cycle.</li><li>Out-of-order runs instructions in a different order than written. <span class="cite">L01 p.29</span></li></ul>
-<span class="so">GPUs have “limited or no branch prediction” and “no OoO execution” <span class="cite">p.32</span> — they hide waiting with many threads instead.</span></dd></div>
+<span class="so">GPUs have limited or no branch prediction and no OoO execution <span class="cite">p.32</span> — they hide waiting with many threads instead.</span></dd></div>
 <div id="k-cpupar"><dt>SIMD · SMT · multicore <span class="alt">parallel features of CPUs</span></dt>
 <dd>Modern CPUs are parallel too: several cores per die, SIMD vector extensions (one instruction on several values), and simultaneous multithreading (several hardware threads per core to hide latency). <span class="cite">L01 p.30</span>
 <span class="so">Parallelism is not unique to GPUs. GPUs push the same ideas much further.</span></dd></div>
@@ -117,13 +119,13 @@ You can explain the 19 keywords, compute an Amdahl bound, explain the power wall
 <dl class="kw">
 <div id="k-notgpu"><dt>MPP ≠ GPU</dt>
 <dd><ul class="kwb"><li>GPUs are the most important massively parallel processors because they are everywhere.</li><li>Others exist: Intel Xeon Phi (discontinued), PEZY-SCx, Sunway SW26010P, Cerebras WSE-3. <span class="cite">L01 p.33</span></li></ul>
-<span class="so">Exam question: “Are all massively parallel processors GPUs?” — no.</span></dd></div>
+<span class="so">Exam question: Are all massively parallel processors GPUs? — no.</span></dd></div>
 <div id="k-sm"><dt>SM vs CUDA core <span class="alt">SM ≈ CPU core</span></dt>
-<dd><ul class="kwb"><li>A “CUDA core” is roughly one FP32/INT32 arithmetic unit.</li><li>The streaming multiprocessor (SM) is the real compute engine: Blackwell Ultra has 160 SMs with 128 CUDA cores each. <span class="cite">L01 p.34</span></li></ul>
-<span class="so">18,944 “CUDA cores” and 288 CPU cores are not comparable. Compare SMs with CPU cores.</span></dd></div>
+<dd><ul class="kwb"><li>A CUDA core is roughly one FP32/INT32 arithmetic unit.</li><li>The streaming multiprocessor (SM) is the real compute engine: Blackwell Ultra has 160 SMs with 128 CUDA cores each. <span class="cite">L01 p.34</span></li></ul>
+<span class="so">18,944 CUDA cores and 288 CPU cores are not comparable. Compare SMs with CPU cores.</span></dd></div>
 <div id="k-special"><dt>specialisation, not convergence</dt>
-<dd>Are CPUs and GPUs converging? “Currently, no.” Power limits apply to GPUs as well, so latency and throughput designs stay specialised — and chips get more heterogeneous. <span class="cite">L01 p.35</span>
-<span class="so">Programming massively parallel processors “will remain relevant for the foreseeable future”.</span></dd></div>
+<dd>Are CPUs and GPUs converging? Currently, no. Power limits apply to GPUs as well, so latency and throughput designs stay specialised — and chips get more heterogeneous. <span class="cite">L01 p.35</span>
+<span class="so">Programming massively parallel processors will remain relevant for the foreseeable future.</span></dd></div>
 </dl>
 <div class="bq" data-answer="0">
 <p class="q"><span class="lv easy">easy</span>Which part of a GPU is the closest match to a CPU core?</p>
@@ -177,10 +179,10 @@ You can explain the 19 keywords, compute an Amdahl bound, explain the power wall
 <button class="opt">Out-of-order execution</button>
 <button class="opt">Many floating-point units</button>
 <button class="opt">Wide memory buses</button>
-<p class="why">“Limited or no branch prediction”, “no OoO execution” <span class="cite">L01 p.32</span>.</p>
+<p class="why">Limited or no branch prediction, no OoO execution <span class="cite">L01 p.32</span>.</p>
 </div>
 <div class="bq item" data-answer="0">
-<p class="q"><span class="lv easy">easy</span>What does one “CUDA core” roughly correspond to?</p>
+<p class="q"><span class="lv easy">easy</span>What does one CUDA core roughly correspond to?</p>
 <button class="opt">One FP32/INT32 arithmetic unit</button>
 <button class="opt">One full CPU core</button>
 <button class="opt">One whole SM</button>
@@ -222,7 +224,7 @@ You can explain the 19 keywords, compute an Amdahl bound, explain the power wall
 <p class="why">A CUDA core is only one arithmetic unit; an SM is the independent engine <span class="cite">L01 p.34</span>.</p>
 </div>
 <div class="bq item" data-answer="0">
-<p class="q"><span class="lv hard">hard</span>Which statement matches the “rule of zero”?</p>
+<p class="q"><span class="lv hard">hard</span>Which statement matches the rule of zero?</p>
 <button class="opt">Write none of the five special members; compose standard types</button>
 <button class="opt">Write all five special members in every class</button>
 <button class="opt">Write only the destructor, never copy or move</button>
@@ -362,7 +364,7 @@ You can explain the 19 keywords, compute an Amdahl bound, explain the power wall
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Out-of-order execution is a main feature of GPU cores.</p>
 <button class="opt">True</button>
 <button class="opt">False</button>
-<p class="why">False. GPUs have “no OoO execution” <span class="cite">L01 p.32</span>.</p>
+<p class="why">False. GPUs have no OoO execution <span class="cite">L01 p.32</span>.</p>
 </div>
 <div class="bq item" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>If you write a destructor for a resource class, you should also handle copy and move.</p>
@@ -473,7 +475,7 @@ You can explain the 19 keywords, compute an Amdahl bound, explain the power wall
 <h2 id="exam">10 · Exam-style questions (written)</h2>
 <ol class="examq">
 <li><span class="lv easy">easy</span><strong>Compare.</strong> Name three features of a latency-oriented CPU and three of a throughput-oriented GPU <span class="cite">L01 pp.29–32</span>.</li>
-<li><span class="lv easy">easy</span><strong>True/False + justify.</strong> “All massively parallel processors are GPUs.” Give two counterexamples <span class="cite">L01 p.33</span>.</li>
+<li><span class="lv easy">easy</span><strong>True/False + justify.</strong> All massively parallel processors are GPUs. Give two counterexamples <span class="cite">L01 p.33</span>.</li>
 <li><span class="lv easy">easy</span><strong>Explain.</strong> Why do all Green500 top-10 systems use GPUs <span class="cite">L01 p.25</span>?</li>
 <li><span class="lv easy">easy</span><strong>Explain.</strong> What is RAII? Name three CUDA resources you would manage with it <span class="cite">L01 p.20</span>.</li>
 <li><span class="lv easy">easy</span><strong>Explain.</strong> Why is memory bandwidth often more important for GPU performance than the number of arithmetic units <span class="cite">L01 p.31</span>?</li>
@@ -481,29 +483,26 @@ You can explain the 19 keywords, compute an Amdahl bound, explain the power wall
 <li><span class="lv easy">easy</span><strong>Compare.</strong> What does a latency-oriented core spend chip area on, and what does a GPU spend it on instead <span class="cite">L01 pp.29–32</span>?</li>
 <li><span class="lv easy">easy</span><strong>Explain.</strong> Name three domains where programmable GPUs are used, from HPC to embedded. Why does the course apply to all of them <span class="cite">L01 p.26</span>?</li>
 <li><span class="lv easy">easy</span><strong>Explain.</strong> What is a coprocessor? What does that imply for the structure of every CUDA program <span class="cite">L01 p.32</span>?</li>
-<li><span class="lv easy">easy</span><strong>Explain.</strong> The slide calls Moore's law “an observation (and goal)”. What exactly is observed, and what is not covered by it <span class="cite">L01 p.22</span>?</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> The slide calls Moore's law an observation (and goal). What exactly is observed, and what is not covered by it <span class="cite">L01 p.22</span>?</li>
 <li><span class="lv hard">hard</span><strong>Explain.</strong> Moore's law still holds, yet single-thread speed stalled around 2003. Explain with <code>P ~ C·V²·f</code> and say what designers did instead <span class="cite">L01 pp.22–24</span>.</li>
 <li><span class="lv hard">hard</span><strong>Compute and conclude.</strong> A program is 95 % parallel. Speedup on 1,000 cores, and the limit? What does that mean for algorithm design <span class="cite">L01 p.24</span>?</li>
-<li><span class="lv hard">hard</span><strong>Argue.</strong> A GPU is sold with “18,944 cores”, a CPU has 288. Are these numbers comparable? What is the right comparison <span class="cite">L01 p.34</span>?</li>
+<li><span class="lv hard">hard</span><strong>Argue.</strong> A GPU is sold with 18,944 cores, a CPU has 288. Are these numbers comparable? What is the right comparison <span class="cite">L01 p.34</span>?</li>
 <li><span class="lv hard">hard</span><strong>Argue.</strong> Why does the lecturer expect CPUs and GPUs to stay distinct <span class="cite">L01 p.35</span>?</li>
 <li><span class="lv hard">hard</span><strong>Design.</strong> With a fixed power budget, argue for many slow cores vs one fast core using both <code>P ~ C·V²·f</code> and Amdahl's law. When does the fast core win?</li>
 <li><span class="lv hard">hard</span><strong>Derive.</strong> State Amdahl's law, derive the limit <code>1/(1 − p)</code>, and apply it to <code>p = 0.9</code>, <code>N = 8</code> <span class="cite">L01 p.24</span>.</li>
 <li><span class="lv hard">hard</span><strong>Argue.</strong> Use <code>P ~ C·V²·f</code> to show that two cores at half the clock can beat one core at full clock in work per joule <span class="cite">L01 pp.23–24</span>.</li>
-<li><span class="lv hard">hard</span><strong>Argue.</strong> “Massively parallel processors require massively parallel algorithms.” What does this say about programs with a small <code>p</code>, and when does <code>p</code> grow <span class="cite">L01 pp.24–25</span>?</li>
+<li><span class="lv hard">hard</span><strong>Argue.</strong> Massively parallel processors require massively parallel algorithms. What does this say about programs with a small <code>p</code>, and when does <code>p</code> grow <span class="cite">L01 pp.24–25</span>?</li>
 <li><span class="lv hard">hard</span><strong>Design.</strong> A class wraps a <code>cudaMalloc</code> buffer. Which special member functions does it need, which would you delete, and why <span class="cite">L01 p.20</span>?</li>
-<li><span class="lv hard">hard</span><strong>Evaluate.</strong> “The GPU has 18,944 cores and the CPU has 288, so the GPU is 65× more parallel.” Where is this wrong, and what would you compare instead <span class="cite">L01 p.34</span>?</li>
+<li><span class="lv hard">hard</span><strong>Evaluate.</strong> The GPU has 18,944 cores and the CPU has 288, so the GPU is 65× more parallel. Where is this wrong, and what would you compare instead <span class="cite">L01 p.34</span>?</li>
 </ol>
 <p>The answers are not given here on purpose. Bring yours to the chat and I'll grade them the way an examiner would.</p>
 
 <h2>Read next</h2>
 <p>Primary source: Hwu, Kirk &amp; El Hajj, <em>Programming Massively Parallel Processors</em>, chapter 1 (recommended on <span class="cite">L03 p.6</span>). The worked numbers are also in the <a href="../lectures/01-introduction.html">lecture 01 hub</a>. Then review with the <a href="../reference/l01-introduction.html">L01 cheat sheet</a>.</p>
 
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0012"> Lesson 0012 complete</label>
-</div>
 
 <footer>
-	<p>Something unclear? Ask me in chat. Say “I don't get X” and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0013-l02-programming-model-keywords.html">0013 · The CUDA programming model</a>.</p>
+	<p>Something unclear? Ask me in chat. Say I don't get X and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0013-l02-programming-model-keywords.html">0013 · The CUDA programming model</a>.</p>
 </footer>
 
 </main>

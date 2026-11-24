@@ -24,6 +24,8 @@
 	You can define all 21 keywords, compute work and step counts for both scans, run the slide's partition, and explain merge path and bank conflicts with the right vocabulary.
 </div>
 
+<div class="mm"><strong>Mind map</strong><ul><li>Lecture 05 — scans, sorting, and synopsis, in 21 keywords<ul><li>1 · Scans</li><li>2 · What scans are for</li><li>3 · Sorting</li><li>4 · Merging and shared memory</li><li>5 · Keyword recall drill</li><li>6 · Practice questions</li><li>Read next</li></ul></li></ul></div>
+
 <p>Every keyword below follows the same pattern: <strong>term → one-line definition → why it matters → slide</strong>. Read a card, then try to say it back before moving on. Citations like <span class="cite">L03 p.18</span> are the page of the PDF in <code>slides/</code>.</p>
 
 <ul class="kw-strip">
@@ -34,7 +36,7 @@
 <dl class="kw">
 <div id="k-scan"><dt>scan / prefix sum <span class="alt">inclusive · exclusive</span></dt>
 <dd><ul class="kwb"><li>Every prefix of a sequence: inclusive <code>b[j] = a[0] ⊕ … ⊕ a[j]</code>, exclusive up to <code>a[j−1]</code> (starting with the neutral element).</li><li>Serial cost <code>O(n)</code>. <span class="cite">L05 p.7</span></li></ul>
-<span class="so">The exclusive scan answers "how many came before me?" — the basis of partition, compaction and sorting.</span></dd></div>
+<span class="so">The exclusive scan answers how many came before me? — the basis of partition, compaction and sorting.</span></dd></div>
 <div id="k-hs"><dt>Hillis–Steele scan</dt>
 <dd><ul class="kwb"><li>At step d every element adds the element d positions left, d = 1, 2, 4, …;</li><li>from APL (Iverson 1962) and Hillis &amp;</li><li>Steele. <span class="cite">L05 p.8</span></li></ul>
 <span class="so"><code>O(log n)</code> time only if <code>p ≥ n</code>; on GPUs <code>n ≫ p</code>, so its extra work costs real time.</span></dd></div>
@@ -69,7 +71,7 @@
 <span class="so">One scan gives every element a unique slot — deterministic and stable, no atomics. Essential for many sorting algorithms.</span></dd></div>
 <div id="k-compact"><dt>stream compaction</dt>
 <dd><ul class="kwb"><li>Keep only elements with <code>P = 1</code>: exclusive scan of <code>P</code> gives each kept element its output index;</li><li>count = last scan value + last flag. <span class="cite">L05 pp.12, 14</span></li></ul>
-<span class="so">"Discarding unwanted results".</span></dd></div>
+<span class="so">Discarding unwanted results.</span></dd></div>
 <div id="k-sat"><dt>summed-area table <span class="alt">SAT</span></dt>
 <dd><ul class="kwb"><li>A 2-D inclusive scan of an image;</li><li>any box sum then needs four lookups. <span class="cite">L05 p.12</span></li></ul>
 <span class="so">Box filters of arbitrary size in <code>O(1)</code> per pixel.</span></dd></div>
@@ -89,7 +91,7 @@
 <dl class="kw">
 <div id="k-sortfactors"><dt>choosing a sort</dt>
 <dd><ul class="kwb"><li>The best algorithm depends on stability requirements, whether non-comparison sorting is possible, number and size of data, cache size and locality, and presortedness.</li><li>Fast GPU sorts combine strategies per warp, block and grid. <span class="cite">L05 p.16</span></li></ul>
-<span class="so">Exam answers that just say "O(n log n)" miss the point.</span></dd></div>
+<span class="so">Exam answers that just say O(n log n) miss the point.</span></dd></div>
 <div id="k-stable"><dt>stable sort</dt>
 <dd>Equal keys keep their original relative order. <span class="cite">L05 p.16</span>
 <span class="so">Required e.g. for radix sort's digit passes and sort-by-key; partition via scan is stable.</span></dd></div>
@@ -766,12 +768,9 @@
 <h2>Read next</h2>
 <p>Primary source: <a href="https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda">GPU Gems 3, ch. 39</a> (scan) and <em>PMPP</em> chapters 11–13, as listed on <span class="cite">L05 pp.15, 22</span>. Practice: lessons <a href="0007-scan-and-compaction.html">0007</a> and <a href="0011-work-efficient-scan-partition-sort.html">0011</a>. Checklist: <a href="../reference/slide-checklist.html#l05">lecture 05</a>.</p>
 
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0016"> Lesson 0016 complete</label>
-</div>
 
 <footer>
-	<p>Something unclear? Ask in chat — say <em>"I don't get X"</em> and the agent explains it again step by step, starting from what X builds on (in Vietnamese first if you ask, then in English). Say <em>"quiz me on lecture NN"</em> for a Socratic drill. </p>
+	<p>Something unclear? Ask in chat — say <em>I don't get X</em> and the agent explains it again step by step, starting from what X builds on (in Vietnamese first if you ask, then in English). Say <em>quiz me on lecture NN</em> for a Socratic drill. </p>
 </footer>
 
 </main>

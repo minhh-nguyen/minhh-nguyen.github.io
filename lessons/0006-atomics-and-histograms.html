@@ -23,13 +23,15 @@
 	You can compute exactly how many updates a race destroys in a warp, explain why <code>+=</code> fails and atomics fix it, and design a shared-memory privatised histogram with the right two barriers.
 </div>
 
+<div class="mm"><strong>Mind map</strong><ul><li>Atomics &amp; histograms<ul><li>The failure, observed first</li><li>Why += loses updates<ul><li>32 increments become 1</li><li>unspecified</li></ul></li><li>The minimal fix</li><li>The fast fix: privatisation</li><li>The dispatch question: which launch?<ul><li>4,032 threads</li><li>one column</li></ul></li></ul></li></ul></div>
+
 <h2>1. The failure, observed first</h2>
 
 <ul><li>The program builds a 1024×1024 plot where each bar's height is <code>hist[i] / 1200</code> (integer division).</li><li>If the bars are <strong>flat</strong> — glued to the floor — then <code>hist[i] &lt; 1200</code>, while the expected average is:</li></ul>
 
 <span class="math">12,192,768 ÷ 32 ≈ 381,024 → bar height ≈ 317 px</span>
 
-<ul><li>Losing a factor of 300+ is not a "slightly wrong formula" failure.</li><li>It is the signature of lost updates.</li></ul>
+<ul><li>Losing a factor of 300+ is not a slightly wrong formula failure.</li><li>It is the signature of lost updates.</li></ul>
 
 <h2>2. Why <code>+=</code> loses updates</h2>
 
@@ -48,7 +50,7 @@ t31       store v+1                  v+1    ← 31 of 32 updates destroyed</div>
 <p>When the 32 lanes of a warp all load before any of them stores, they all load the same value, add one, and store the same value: <strong>32 increments become 1.</strong> With 126 warps competing over 32 bins, the loss compounds to two or three orders of magnitude.</p>
 
 <div class="note">
-	<span class="label">Precision: "lockstep" is the typical case, not a guarantee</span>
+	<span class="label">Precision: lockstep is the typical case, not a guarantee</span>
 	Since Volta, each thread has its own program counter (<a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#independent-thread-scheduling">CUDA Guide — Independent Thread Scheduling</a>), so the hardware is <em>allowed</em> to interleave the lanes differently. The exact number of surviving increments is therefore <strong>unspecified</strong> — anywhere from 1 to 32 — and can change between runs. That unpredictability is the point: a data race has no defined result, so the only correct fix is to make the update atomic.
 </div>
 
@@ -160,10 +162,6 @@ for(int row = 0; row &lt; h; ++row) { /* pixel at x + row*w */ }</code></pre>
 	<li><a href="../reference/patterns.html">Reference — Patterns</a>, section 4 (histogram)</li>
 	<li><a href="../lectures/04-synchronization-across-blocks.html">Lecture 04 — Synchronization Across Blocks</a></li>
 </ul>
-
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0006"> Lesson 0006 complete</label>
-</div>
 
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher. Review its key ideas later in <a href="0009-interleaved-review.html">0009 — Interleaved review</a>. Next: <a href="0007-scan-and-compaction.html">0007 — Scan &amp; stream compaction</a>.</p>

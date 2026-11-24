@@ -87,12 +87,12 @@
 
 <div class="note">
 	<span class="label">Why three dimensions?</span>
-	Mostly convenience and history: 1D buffers, 2D textures, 3D voxel grids. Hardware does not "understand" an image; it hands out IDs. You convert an ID into coordinates. For images 2D is convenient; for a histogram 1D is enough.
+	Mostly convenience and history: 1D buffers, 2D textures, 3D voxel grids. Hardware does not understand an image; it hands out IDs. You convert an ID into coordinates. For images 2D is convenient; for a histogram 1D is enough.
 </div>
 
 <h2 id="loop">3. From loops to kernels</h2>
 
-<ul><li>This is the most important idea of the lecture, and the answer to "what is a kernel".</li><li>Lecture 03 rewrites a serial loop into a fictional hierarchical parallel loop:</li></ul>
+<ul><li>This is the most important idea of the lecture, and the answer to what is a kernel.</li><li>Lecture 03 rewrites a serial loop into a fictional hierarchical parallel loop:</li></ul>
 
 <pre><code>void vector_addition(float const * a, float const * b, float * c, std::size_t n)
 {
@@ -113,7 +113,7 @@ void vector_addition_hierarchical(/* ... */)
 	}
 }</code></pre>
 
-<ul><li>The kernel is exactly the <strong>innermost loop body</strong>.</li><li>The two <code>parallel for</code> keywords become hardware: every thread receives one <code>(blockIdx, threadIdx)</code> pair and runs the body once.</li><li>There is no "loop over the image" inside a kernel — there are millions of threads, one element each.</li></ul>
+<ul><li>The kernel is exactly the <strong>innermost loop body</strong>.</li><li>The two <code>parallel for</code> keywords become hardware: every thread receives one <code>(blockIdx, threadIdx)</code> pair and runs the body once.</li><li>There is no loop over the image inside a kernel — there are millions of threads, one element each.</li></ul>
 
 <div class="warn">
 	<span class="label">Direct consequence</span>
@@ -223,7 +223,7 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 	<li><strong>Why throw only when <code>pointer == nullptr</code>, and not when <code>err != cudaSuccess</code>?</strong> Because the CUDA API is C and many errors are reported <em>asynchronously</em>, often belonging to an earlier call. Testing <code>pointer</code> tells you whether this call actually allocated; <code>err</code> is handed back so the caller can decide.</li>
 </ol>
 
-<ul><li>In the repo, <code>pointer.h</code> implements exactly this pattern.</li><li>Task 1.1a requires using it — which is why the task is not just "call a function".</li></ul>
+<ul><li>In the repo, <code>pointer.h</code> implements exactly this pattern.</li><li>Task 1.1a requires using it — which is why the task is not just call a function.</li></ul>
 
 <h2 id="launch">7. Execution configuration and asynchrony</h2>
 
@@ -269,7 +269,7 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 </table>
 </div>
 
-<ul><li>Terminology trap: CUDA's "local memory" is <strong>not</strong> OpenCL's "local memory".</li><li>In CUDA, local memory is per-thread storage in device memory; shared memory is per-block.</li><li>In OpenCL, "local memory" is per-work-group.</li></ul>
+<ul><li>Terminology trap: CUDA's local memory is <strong>not</strong> OpenCL's local memory.</li><li>In CUDA, local memory is per-thread storage in device memory; shared memory is per-block.</li><li>In OpenCL, local memory is per-work-group.</li></ul>
 
 <ul><li>Why CUDA rather than OpenCL?</li><li>The slides list: single-source compilation allowing templated kernels, a leaner runtime API than the driver API, ahead-of-time compilation (errors at build time rather than runtime), better debugging and profiling tooling, and OpenCL being deprecated on some platforms — notably Apple, which moved to Metal.</li></ul>
 
@@ -408,10 +408,6 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 	<li><a href="../lessons/0002-from-loops-to-kernels.html">Lesson 0002 — From loops to kernels</a></li>
 	<li><a href="../reference/cuda-indexing.html">Reference — Indexing &amp; bounds</a></li>
 </ul>
-
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="l2"> Lecture 02 complete</label>
-</div>
 
 <footer>
 	<p>If anything is unclear, ask the agent. Next: <a href="03-memory-spaces.html">03 — Memory Spaces and Synchronization</a>.</p>

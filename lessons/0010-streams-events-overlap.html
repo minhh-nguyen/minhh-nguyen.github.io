@@ -21,8 +21,10 @@
 
 <div class="win">
 	<span class="label">After this lesson</span>
-	You can read stream/event code from the exam and predict its schedule, compute the speedup of a copy–compute pipeline, and explain the three classic reasons a "concurrent" version does not overlap at all.
+	You can read stream/event code from the exam and predict its schedule, compute the speedup of a copy–compute pipeline, and explain the three classic reasons a concurrent version does not overlap at all.
 </div>
+
+<div class="mm"><strong>Mind map</strong><ul><li>Streams, events, and overlap<ul><li>A stream is a queue<ul><li>no ordering at all</li><li>copy engines</li></ul></li><li>The copy–compute pipeline<ul><li>19 ms</li></ul></li><li>Three reasons there is no overlap<ul><li>page-locked</li></ul></li><li>Events: ordering across streams<ul><li>Order of calls matters</li><li>Events are reusable</li></ul></li><li>Two more ways to synchronise<ul><li>Make block sync explicit</li><li>Grid-wide sync</li><li>not executed</li><li>Instantiate</li></ul></li></ul></li></ul></div>
 
 <div class="note">
 	<span class="label">Warm-up from memory (lesson 0003)</span>
@@ -36,7 +38,7 @@
 
 <h2>1. A stream is a queue</h2>
 
-<ul><li>A <strong>stream</strong> is an in-order queue of GPU operations — kernels, copies, stream-ordered allocations (OpenCL calls it a <em>command queue</em>).</li><li>Within one stream, operation <em>k+1</em> starts only after <em>k</em> has finished.</li><li>That is exactly why "a kernel launch acts as a join": the next kernel in the same stream sees all writes of the previous one (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">Lecture 04, slides 9 and 19</a>).</li></ul>
+<ul><li>A <strong>stream</strong> is an in-order queue of GPU operations — kernels, copies, stream-ordered allocations (OpenCL calls it a <em>command queue</em>).</li><li>Within one stream, operation <em>k+1</em> starts only after <em>k</em> has finished.</li><li>That is exactly why a kernel launch acts as a join: the next kernel in the same stream sees all writes of the previous one (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">Lecture 04, slides 9 and 19</a>).</li></ul>
 
 <ul><li>Between <em>different</em> streams there is <strong>no ordering at all</strong> — launch order in your source code means nothing.</li><li>That is the source of task parallelism in CUDA, and also of a whole new class of races.</li></ul>
 
@@ -89,7 +91,7 @@ D2H                [ 1 ]     [ 2 ]          [ 3 ]           → 13 ms</div>
 
 <div class="warn">
 	<span class="label">Reason 1 — pageable host memory</span>
-	<code>cudaMemcpyAsync</code> can only overlap with other work if the host buffer is <strong>page-locked</strong> (pinned), e.g. allocated with <code>cudaMallocHost</code>. With ordinary pageable memory (<code>std::vector</code>, <code>new</code>) the copy is staged and effectively synchronous (<a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#asynchronous-concurrent-execution">CUDA Guide — Asynchronous Concurrent Execution</a>). The slide's "requires <code>cudaMemcpyAsync</code>" is necessary, not sufficient.
+	<code>cudaMemcpyAsync</code> can only overlap with other work if the host buffer is <strong>page-locked</strong> (pinned), e.g. allocated with <code>cudaMallocHost</code>. With ordinary pageable memory (<code>std::vector</code>, <code>new</code>) the copy is staged and effectively synchronous (<a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#asynchronous-concurrent-execution">CUDA Guide — Asynchronous Concurrent Execution</a>). The slide's requires <code>cudaMemcpyAsync</code> is necessary, not sufficient.
 </div>
 
 <div class="warn">
@@ -109,7 +111,7 @@ D2H                [ 1 ]     [ 2 ]          [ 3 ]           → 13 ms</div>
 
 <h2>4. Events: ordering across streams</h2>
 
-<ul><li>To express "kernel3 in stream 0 needs the result of kernel2b in stream 1", record an <strong>event</strong> in the producing stream and make the consuming stream wait for it.</li><li>The slide example (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">slide 24</a>):</li></ul>
+<ul><li>To express kernel3 in stream 0 needs the result of kernel2b in stream 1, record an <strong>event</strong> in the producing stream and make the consuming stream wait for it.</li><li>The slide example (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">slide 24</a>):</li></ul>
 
 <pre><code>kernel1&lt;&lt;&lt;1, 1, 0, stream[0]&gt;&gt;&gt;();
 cudaEventRecord(event[0], stream[0]);        // "kernel1 is done" marker
@@ -145,7 +147,7 @@ kernel2 ∥ kernel2b may overlap · kernel3 waits for both</div>
 <h3>5.1 Cooperative groups</h3>
 <ul><li>Types for groups of threads (<code>thread_block</code>, tiles of a warp, <code>grid_group</code>) with a <code>sync()</code> and collectives (reduce, scan).</li><li>Two uses from the slides (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">slide 30</a>):</li></ul>
 <ul>
-	<li><strong>Make block sync explicit</strong>: a <code>__device__</code> function that takes <code>thread_block const&amp;</code> tells every caller "all threads of the block must call me" — a hidden <code>__syncthreads()</code> inside a helper is a classic deadlock source.</li>
+	<li><strong>Make block sync explicit</strong>: a <code>__device__</code> function that takes <code>thread_block const&amp;</code> tells every caller all threads of the block must call me — a hidden <code>__syncthreads()</code> inside a helper is a classic deadlock source.</li>
 	<li><strong>Grid-wide sync</strong> with <code>grid_group::sync()</code> — only with a <em>cooperative launch</em>, which requires all blocks to be resident on the GPU simultaneously. That caps the grid size, which is why a second kernel launch remains the standard cross-block barrier.</li>
 </ul>
 
@@ -207,12 +209,8 @@ kernel2 ∥ kernel2b may overlap · kernel3 waits for both</div>
 	<li><a href="../lectures/04-synchronization-across-blocks.html#streams">Lecture 04 hub, §7</a> · <a href="../reference/memory-sync.html">Reference — Memory &amp; sync</a>, §8–9 · <a href="../reference/slide-checklist.html#l04">Slide checklist, lecture 04</a></li>
 </ul>
 
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0010"> Lesson 0010 complete</label>
-</div>
-
 <footer>
-	<p>If anything is unclear, ask the agent — it is your teacher. Try: <em>"quiz me on streams"</em>. Next: <a href="0011-work-efficient-scan-partition-sort.html">0011 — Work-efficient scan, partition, sort</a>.</p>
+	<p>If anything is unclear, ask the agent — it is your teacher. Try: <em>quiz me on streams</em>. Next: <a href="0011-work-efficient-scan-partition-sort.html">0011 — Work-efficient scan, partition, sort</a>.</p>
 </footer>
 
 </main>

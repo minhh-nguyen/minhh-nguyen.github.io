@@ -23,6 +23,8 @@
 	You can tell host, device and managed memory apart at the pointer level, explain why a PCIe copy costs about 130× a GPU-memory read, and know when managed memory is the wrong choice.
 </div>
 
+<div class="mm"><strong>Mind map</strong><ul><li>Choosing a memory space<ul><li>Three places data can live</li><li>The cost of a copy<ul><li>reduce the number of PCIe crossings</li></ul></li><li>Why not use managed memory for everything</li><li>cudaMemcpy: direction and synchrony<ul><li>synchronous</li></ul></li></ul></li></ul></div>
+
 <h2>1. Three places data can live</h2>
 
 <div class="table-scroll">
@@ -77,7 +79,7 @@ using cuda_ptr = std::unique_ptr&lt;T, cuda_deleter&gt;; // make_managed_cuda_ar
 </table>
 </div>
 
-<ul><li>Design consequence: <strong>reduce the number of PCIe crossings</strong>, not only the number of bytes.</li><li>One copy costs more than hundreds of reads inside a kernel, so the right pipeline is "copy in once, run many kernels, copy out once".</li></ul>
+<ul><li>Design consequence: <strong>reduce the number of PCIe crossings</strong>, not only the number of bytes.</li><li>One copy costs more than hundreds of reads inside a kernel, so the right pipeline is copy in once, run many kernels, copy out once.</li></ul>
 
 <h2>3. Why not use managed memory for everything</h2>
 
@@ -89,7 +91,7 @@ using cuda_ptr = std::unique_ptr&lt;T, cuda_deleter&gt;; // make_managed_cuda_ar
 	<li>Prefetching and hints (<code>cudaMemPrefetchAsync</code>) help, but must be done deliberately.</li>
 </ul>
 
-<ul><li>Lecture 02 says it plainly: managed memory is <em>easier</em> and supports oversubscription, but "often unclear when data is transferred and where it is" and "harder to optimize".</li><li>In the exercise managed memory is a reasonable learning choice; in real code people copy explicitly.</li></ul>
+<ul><li>Lecture 02 says it plainly: managed memory is <em>easier</em> and supports oversubscription, but often unclear when data is transferred and where it is and harder to optimize.</li><li>In the exercise managed memory is a reasonable learning choice; in real code people copy explicitly.</li></ul>
 
 <h2>4. cudaMemcpy: direction and synchrony</h2>
 
@@ -160,10 +162,6 @@ using cuda_ptr = std::unique_ptr&lt;T, cuda_deleter&gt;; // make_managed_cuda_ar
 	<li><a href="../reference/memory-sync.html">Reference — Memory &amp; synchronization</a></li>
 	<li><a href="../lectures/02-programming-model.html">Lecture 02</a> and <a href="../lectures/01-introduction.html">Lecture 01</a></li>
 </ul>
-
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0003"> Lesson 0003 complete</label>
-</div>
 
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher. Next: <a href="0004-shared-memory-and-reduction.html">0004 — Shared memory &amp; reduction</a>.</p>

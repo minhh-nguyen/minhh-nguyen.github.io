@@ -24,6 +24,8 @@
 	You can take the 3×3 convolution you already wrote for task 1.3 (plain global memory) and explain, in the exam or in a later exercise, how a shared-memory version would be organised and why it is or is not worth it.
 </div>
 
+<div class="mm"><strong>Mind map</strong><ul><li>Tiled stencil with a halo<ul><li>Where the waste is<ul><li>9 word loads per output pixel</li><li>109,734,912</li></ul></li><li>Tile + halo geometry<ul><li>output tile</li><li>bigger block</li><li>bigger filter</li><li>4,624 B</li></ul></li><li>More input than threads: who loads the halo?<ul><li>global x</li></ul></li><li>The border: clamp while loading</li><li>Exactly one barrier — and the early-return trap<ul><li>read-before-write race</li></ul></li><li>Bank conflicts: when the 34-word stride matters<ul><li>no conflicts</li></ul></li><li>Is it worth it? Be honest in the exam<ul><li>Caches already help</li><li>The filter belongs in constant memory</li><li>Cost of the extra code</li></ul></li></ul></li></ul></div>
+
 <div class="note">
 	<span class="label">Before you start — 60-second warm-up (no peeking)</span>
 	Without opening lesson 0004: what does <code>__syncthreads()</code> guarantee, and why must every thread of the block reach it? Say it out loud or write it below. You will need the answer in section 5.
@@ -95,7 +97,7 @@
 	<input type="text" inputmode="numeric" aria-label="loads"> <span class="unit">loads</span>
 	<button type="button" data-check>Check</button>
 	<p class="feedback"></p>
-	<div class="explain" hidden>Grid = <code>126 × 95 = 11,970</code> blocks (3024/32 = 94.5 rounds up). Each loads 1,156 words → <strong>13,837,320</strong>. Against drill 1: <code>109,734,912 / 13,837,320 ≈ 7.9×</code> fewer loads. The last block row is half outside the image, so some loads are "wasted" on clamped duplicates.</div>
+	<div class="explain" hidden>Grid = <code>126 × 95 = 11,970</code> blocks (3024/32 = 94.5 rounds up). Each loads 1,156 words → <strong>13,837,320</strong>. Against drill 1: <code>109,734,912 / 13,837,320 ≈ 7.9×</code> fewer loads. The last block row is half outside the image, so some loads are wasted on clamped duplicates.</div>
 </div>
 
 <h2>3. More input than threads: who loads the halo?</h2>
@@ -171,7 +173,7 @@ phase 2  compute every thread with a valid output: read 9 taps from tile[][], wr
 <ul><li>A second barrier is only needed if the block <em>reuses</em> the tile — for example a loop that slides the block over several tiles.</li><li>Then you need a barrier before overwriting the tile, so no thread is still reading the old one.</li><li>With one tile per block, one barrier is enough.</li></ul>
 
 <div class="recall" data-recall="L0008-early-return" data-tag="L0008">
-	<p class="q">Explain to a classmate why "return early if out of bounds" is correct in the naive convolution kernel but wrong in the tiled one. Use the last block row of the 4032 × 3024 image.</p>
+	<p class="q">Explain to a classmate why return early if out of bounds is correct in the naive convolution kernel but wrong in the tiled one. Use the last block row of the 4032 × 3024 image.</p>
 	<div class="model" hidden>
 		<ul><li>3024 / 32 = 94.5, so the last block row has 16 rows of threads outside the image.</li><li>In the naive kernel those threads have nothing to do and no one depends on them.</li><li>In the tiled kernel they are responsible for some tile words (their halo / clamped loads), and every thread must reach <code>__syncthreads()</code>.</li><li>Returning before the barrier means part of the tile is never written and the barrier is in divergent code (undefined behaviour).</li><li>Correct order: load for everyone, barrier, then guard only the final write.</li></ul>
 	</div>
@@ -199,7 +201,7 @@ phase 2  compute every thread with a valid output: read 9 taps from tile[][], wr
 <ul>
 	<li><strong>Caches already help.</strong> Modern GPUs cache global loads in L1/L2, so many of the 9 redundant loads hit in cache. For a 3×3 filter the measured gain of tiling can be modest; for 5×5 or larger the gain grows quickly (see the table in section 2). <em>Measure before claiming</em> — the profiling exercise later in the course is where you check this.</li>
 	<li><strong>The filter belongs in constant memory.</strong> All threads of a warp read the same tap <code>w[i + j·fw]</code> at the same time — the access pattern constant memory broadcasts efficiently (<a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#constant">CUDA Guide — <code>__constant__</code></a>). This is independent of tiling.</li>
-	<li><strong>Cost of the extra code:</strong> index arithmetic for k → (row, col), clamping in the load phase, and one barrier. Correctness risk moves from "wrong formula" to "race".</li>
+	<li><strong>Cost of the extra code:</strong> index arithmetic for k → (row, col), clamping in the load phase, and one barrier. Correctness risk moves from wrong formula to race.</li>
 </ul>
 
 <h2>8. Quick check</h2>
@@ -254,12 +256,8 @@ phase 2  compute every thread with a valid output: read 9 taps from tile[][], wr
 	<li><a href="../lectures/03-memory-spaces.html#conv">Lecture 03 hub, section 9</a> · <a href="../reference/patterns.html">Reference — Patterns</a>, section 2 (stencil) · <a href="../reference/memory-sync.html">Reference — Memory &amp; sync</a></li>
 </ul>
 
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0008"> Lesson 0008 complete</label>
-</div>
-
 <footer>
-	<p>If anything is unclear, ask the agent — it is your teacher. A good question to bring: <em>"quiz me on tiling"</em> — the agent will run you through it Socratically. Next: <a href="0009-interleaved-review.html">0009 — Interleaved review</a>.</p>
+	<p>If anything is unclear, ask the agent — it is your teacher. A good question to bring: <em>quiz me on tiling</em> — the agent will run you through it Socratically. Next: <a href="0009-interleaved-review.html">0009 — Interleaved review</a>.</p>
 </footer>
 
 </main>

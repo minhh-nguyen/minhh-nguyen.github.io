@@ -20,8 +20,10 @@
 
 <div class="win">
 	<span class="label">After this lesson</span>
-	You can produce an exclusive scan manually, explain why compaction is "scan then scatter", and see why a scan is the bridge between a counting pass and a writing pass.
+	You can produce an exclusive scan manually, explain why compaction is scan then scatter, and see why a scan is the bridge between a counting pass and a writing pass.
 </div>
+
+<div class="mm"><strong>Mind map</strong><ul><li>Scan &amp; stream compaction<ul><li>Reduction gives one number; a scan gives every prefix</li><li>Hillis–Steele by hand</li><li>Compaction: scan then scatter</li><li>Why this matters beyond the exercise<ul><li>Radix sort</li><li>Histogram CDF</li></ul></li></ul></li></ul></div>
 
 <h2>1. Reduction gives one number; a scan gives every prefix</h2>
 
@@ -36,7 +38,7 @@
 </table>
 </div>
 
-<ul><li>The exclusive scan is the inclusive scan shifted right by one with a zero prepended.</li><li>That is the version used for indexing, because it answers "how many came <em>before</em> me".</li></ul>
+<ul><li>The exclusive scan is the inclusive scan shifted right by one with a zero prepended.</li><li>That is the version used for indexing, because it answers how many came <em>before</em> me.</li></ul>
 
 <h2>2. Hillis–Steele by hand</h2>
 
@@ -147,10 +149,6 @@
 	<li><a href="../reference/patterns.html">Reference — Patterns</a>, sections 5 and 6</li>
 	<li><a href="../lectures/05-scans-sorting.html">Lecture 05 — Scans, Sorting, and Synopsis</a></li>
 </ul>
-
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0007"> Lesson 0007 complete</label>
-</div>
 
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher. Next: <a href="0008-tiled-stencil-with-halo.html">0008 — Tiled stencil with halo</a>.</p>

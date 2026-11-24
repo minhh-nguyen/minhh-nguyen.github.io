@@ -22,6 +22,23 @@ LESSONS = os.path.join(os.path.dirname(__file__), "..", "..", "lessons")
 REFS = os.path.join(os.path.dirname(__file__), "..", "..", "reference")
 
 
+def unquote(h):
+    """Drop quotation marks from text; leave tags, code and pre untouched."""
+    parts = re.split(r"(<(?:pre|code|script|style)\b.*?</(?:pre|code|script|style)>|<[^>]+>)", h, flags=re.S)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r'[“”"]|&quot;', "", parts[i])
+    return "".join(parts)
+
+
+def mindmap(title, branches):
+    """Plain nested-list mind map. branches = [(label, [(text, anchor or None)])]."""
+    rows = ""
+    for label, leaves in branches:
+        items = "".join(f'<li><a href="#{a}">{t}</a></li>' if a else f"<li>{t}</li>" for t, a in leaves)
+        rows += f"<li>{label}<ul>{items}</ul></li>"
+    return f'<div class="mm"><strong>Mind map</strong><ul><li>{title}<ul>{rows}</ul></li></ul></div>\n\n'
+
+
 def lv(level):
     return f'<span class="lv {level}">{level}</span>'
 
@@ -66,6 +83,7 @@ def render_lesson(L):
         check(f'{L["num"]} read the code', L["code"])
 
     strip = "".join(f'<li><a href="#k-{k[0]}">{k[1]}</a></li>' for k in allkw)
+    mm = mindmap(html.escape(L["topic"]), [(sc["h"], [(k[1], "k-" + k[0]) for k in sc["kws"]]) for sc in L["sections"]])
     out = []
     sec = 0
     for s in L["sections"]:
@@ -152,7 +170,7 @@ def render_lesson(L):
 <div class="win"><span class="label">Your win today</span>
 {win} About {L['minutes']} minutes.</div>
 
-<ul class="kw-strip">
+{mm}<ul class="kw-strip">
 {strip}
 </ul>
 
@@ -161,9 +179,6 @@ def render_lesson(L):
 <h2>Read next</h2>
 <p>{L['readnext']} Then review with the <a href="../reference/{L['sheet']}">L{L['lec']} cheat sheet</a>.</p>
 
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-{L['num']}"> Lesson {L['num']} complete</label>
-</div>
 
 <footer>
 	<p>Something unclear? Ask me in chat. Say “I don't get X” and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English.{nxt}</p>
@@ -223,8 +238,8 @@ for mod in sys.argv[1:]:
     L["extra_mcq"] = list(MORE.get("mcq", []))
     lp = os.path.join(LESSONS, f"{L['num']}-{L['slug']}.html")
     with open(lp, "w") as f:
-        f.write(render_lesson(L))
+        f.write(unquote(render_lesson(L)))
     with open(os.path.join(REFS, L["sheet"]), "w") as f:
-        f.write(render_sheet(L))
+        f.write(unquote(render_sheet(L)))
     n = sum(len(s["kws"]) for s in L["sections"])
     print(f"{lp}: {n} keywords; sheet {L['sheet']}")

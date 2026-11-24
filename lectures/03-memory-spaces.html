@@ -59,7 +59,7 @@
 </table>
 </div>
 
-<ul><li>Easily confused: <strong>local memory is not inside the SM</strong>.</li><li>It lives in <strong>device memory and is merely private per thread</strong>.</li><li>"Local" describes access scope, not speed.</li><li>The slides add a nice detail: local memory is internally transposed so that 4-byte loads at the same relative address are still coalesced when all threads access it simultaneously.</li></ul>
+<ul><li>Easily confused: <strong>local memory is not inside the SM</strong>.</li><li>It lives in <strong>device memory and is merely private per thread</strong>.</li><li>Local describes access scope, not speed.</li><li>The slides add a nice detail: local memory is internally transposed so that 4-byte loads at the same relative address are still coalesced when all threads access it simultaneously.</li></ul>
 
 <ul><li>On modern GPUs, global and host memory share one 64-bit address space (unified virtual addressing).</li><li>That does <em>not</em> mean host code can efficiently dereference device pointers — it means addresses do not collide and validity can be checked.</li></ul>
 
@@ -70,7 +70,7 @@
 
 <h2 id="shared">3. Shared memory</h2>
 
-<ul><li>Shared memory is on-chip memory shared within a block.</li><li>The slides call it "effectively a programmable L1 cache". Two declarations:</li></ul>
+<ul><li>Shared memory is on-chip memory shared within a block.</li><li>The slides call it effectively a programmable L1 cache. Two declarations:</li></ul>
 
 <pre><code>// size known at compile time
 __shared__ float s[512];
@@ -212,7 +212,7 @@ Address: 0x800 0x804 0x808 ... 0x87C
 
 <h3>7.1 Local memory and register spills</h3>
 
-<ul><li>If an array is indexed dynamically (e.g. <code>arr[i]</code> with runtime <code>i</code>), the compiler may place it in local memory.</li><li>Local memory lives in device memory, so access is far slower than registers.</li><li>This is why a "clean-looking" kernel can still be slow: too many live variables → registers spill → local memory.</li></ul>
+<ul><li>If an array is indexed dynamically (e.g. <code>arr[i]</code> with runtime <code>i</code>), the compiler may place it in local memory.</li><li>Local memory lives in device memory, so access is far slower than registers.</li><li>This is why a clean-looking kernel can still be slow: too many live variables → registers spill → local memory.</li></ul>
 
 <h2 id="float">8. Non-associative floating point</h2>
 
@@ -240,7 +240,7 @@ Address: 0x800 0x804 0x808 ... 0x87C
 
 output(x,y) = Σ input(x-1+i, y-1+j) · w[i + j·3]</div>
 
-<ul><li>In the repo the filter is stored row-major with index <code>i + j·fw</code>, where <code>i</code> is the column and <code>j</code> the row.</li><li>This is the easiest detail to get wrong: swap <code>i</code> and <code>j</code> and the filter is transposed, so the output is wrong even though it "still looks like an edge image".</li></ul>
+<ul><li>In the repo the filter is stored row-major with index <code>i + j·fw</code>, where <code>i</code> is the column and <code>j</code> the row.</li><li>This is the easiest detail to get wrong: swap <code>i</code> and <code>j</code> and the filter is transposed, so the output is wrong even though it still looks like an edge image.</li></ul>
 
 <h3>9.1 Decisions that must match the CPU reference</h3>
 
@@ -446,10 +446,6 @@ shared: 34·34·4 B ≈ 4.5 KB</div>
 	<li><a href="../lessons/0005-warps-divergence-coalescing.html">Lesson 0005 — Warps, divergence, coalescing</a></li>
 	<li><a href="../reference/memory-sync.html">Reference — Memory &amp; synchronization</a></li>
 </ul>
-
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="l3"> Lecture 03 complete</label>
-</div>
 
 <footer>
 	<p>If anything is unclear, ask the agent. Next: <a href="04-synchronization-across-blocks.html">04 — Synchronization Across Blocks</a>.</p>
