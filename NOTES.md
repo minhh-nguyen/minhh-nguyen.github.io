@@ -42,7 +42,7 @@
 
 ## 2026-11-23 — four-format practice questions
 
-- AGENTS.md rule: every question section has multiple choice, true/false, exercises and open-ended questions (no answers), **10 each, 5 easy + 5 hard**, covering the whole lesson. Implemented in keyword lessons 0012–0016 as section "Practice questions" (A–D). Banks live in `tools/kwgen/kw_l0N_q.py`; `kwgen.py` asserts 10 per format and 5/5 levels, so a malformed bank fails to generate.
+- AGENTS.md rule: every question section has multiple choice, true/false, exercises and open-ended questions (no answers), **20 each, 10 easy + 10 hard** (raised from 10 on 2026-11-24), covering the whole lesson. Implemented in keyword lessons 0012–0016 as section "Practice questions" (A–D). Banks live in `tools/kwgen/kw_l0N_q.py`; `kwgen.py` asserts 10 per format and 5/5 levels, so a malformed bank fails to generate.
 - Decks 01–05 are the exam material. Deck 06 (Final Project Topics) is **out of scope** (see `AGENTS.md`): no lecture hub, lesson, questions or checklist rows for it. When lecture 07 appears: extract text, write `kw_l07.py` + `kw_l07_q.py`, add a slide-checklist section.
 - Grade open-ended (D) answers in chat like an examiner; record genuine understanding in learning-records.
 
@@ -50,7 +50,7 @@
 
 - The learner wants the lessons to read like their FOMO course (`~/Documents/tuda/lectures/4.ws2627/fomo/FOMO-AI-study/lessons/0003-numa-and-chiplets.html` is the model): short one-line subtitle, plain short sentences, slide quotes in “…”, cites inline, ~2–3 click-to-answer MCQs after each section (3 options), recall drill, then question bank.
 - **No coding exercises** (no project-style or long code). Short "Read the code" snippets (2–6 lines) are fine. True/False is mandatory.
-- Question bank per lesson, 10 each (5 easy + 5 hard, enforced by the generator): mid-lesson MCQs, True/False, What is …? (hidden answer), Calculations (hidden solution), Read the code (L02+ only), Exam-style written (no answers, graded in chat).
+- Question bank per lesson, 20 each (10 easy + 10 hard, enforced by the generator): mid-lesson MCQs, True/False, What is …? (hidden answer), Calculations (hidden solution), Read the code (L02+ only), Exam-style written (no answers, graded in chat).
 - Generator: `tools/lessongen/lessongen.py` + data `l01.py`…`l04.py`; also writes one cheat sheet per lesson to `reference/lNN-*.html`. Run from `tools/lessongen/`: `PYTHONDONTWRITEBYTECODE=1 python3 -I lessongen.py l01 l02 l03 l04`.
 - Lecture 05 (lesson 0016) is still in the older `tools/kwgen` format; convert it to `lessongen` when the learner asks.
 - Click-to-answer component: `assets/bq.js` (`.bq` + `button.opt` + `.why`, `data-answer` = 0-based index).
@@ -58,3 +58,8 @@
 ## 2026-11-24 — lecture 06 removed
 
 - The learner marked `slides/06-…Final_Project_Topics.pdf` as not examined. Deleted `lectures/06-final-project.html`, lesson 0017, `tools/kwgen/kw_l06*.py`, and every link, checklist row, glossary entry and resource entry for it.
+
+## 2026-11-24 — doubled questions, bullet definitions
+
+- Lessons 0012–0016: every question format now has 20 questions (10 easy + 10 hard). Extra questions live in `tools/lessongen/lNN_x.py` (lessons 0012–0015, `MORE` dict) and `tools/kwgen/kw_l05_x.py` (lesson 0016); the generators append them and assert the 20 / 10+10 rule. Original banks are untouched.
+- Keyword definitions render as bullet lists (`ul.kwb`): the generators split a definition at sentence ends and `;`, and keep the slide cite on the last bullet. Lessons 0001–0011 and lecture hubs 01–05: multi-sentence `<p>` paragraphs were turned into plain `<ul><li>` bullets (sentence split; quizzes, details, tables, warn/key boxes untouched). Keep new HTML simple: plain `<ul><li>`, no extra classes.

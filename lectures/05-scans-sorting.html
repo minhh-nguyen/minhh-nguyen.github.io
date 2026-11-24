@@ -42,11 +42,11 @@
 
 <h2 id="goals">1. Learning goals</h2>
 
-<p>Three goals: understand scans, get the basics of sorting, and refresh terminology. The final slides devote a whole page to terminology — a clear sign that the exam values precise definitions.</p>
+<ul><li>Three goals: understand scans, get the basics of sorting, and refresh terminology.</li><li>The final slides devote a whole page to terminology — a clear sign that the exam values precise definitions.</li></ul>
 
 <h2 id="scan">2. What a scan is</h2>
 
-<p>Reduction gives one number: the total. A scan gives an array: the running total at every position.</p>
+<ul><li>Reduction gives one number: the total.</li><li>A scan gives an array: the running total at every position.</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -75,11 +75,11 @@ void exclusive_scan_serial(std::span&lt;float const&gt; a, std::span&lt;float&gt
 		b[i] = b[i - 1] + a[i - 1];
 }</code></pre>
 
-<p>Problem: this loop has a data dependency — <code>b[i]</code> depends on <code>b[i−1]</code> — so it cannot simply be split across threads. As with reduction, the solution is to use <strong>associativity</strong> to reorder the additions.</p>
+<ul><li>Problem: this loop has a data dependency — <code>b[i]</code> depends on <code>b[i−1]</code> — so it cannot simply be split across threads.</li><li>As with reduction, the solution is to use <strong>associativity</strong> to reorder the additions.</li></ul>
 
 <h2 id="hillis">3. Hillis–Steele</h2>
 
-<p>Idea: at each step, every element adds the element <code>d</code> positions before it, with <code>d = 1, 2, 4, 8, …</code>. After <code>log2(n)</code> steps every position has accumulated all preceding elements.</p>
+<ul><li>Idea: at each step, every element adds the element <code>d</code> positions before it, with <code>d = 1, 2, 4, 8, …</code>.</li><li>After <code>log2(n)</code> steps every position has accumulated all preceding elements.</li></ul>
 
 <div class="figure">d = 1:  b[i] = a[i] + a[i-1]
 d = 2:  b[i] = a[i] + a[i-2]
@@ -141,9 +141,9 @@ d = 4:  b[i] = a[i] + a[i-4]
 </table>
 </div>
 
-<p>The result is the <strong>exclusive scan</strong>. For inclusive, add <code>a[i]</code>.</p>
+<ul><li>The result is the <strong>exclusive scan</strong>.</li><li>For inclusive, add <code>a[i]</code>.</li></ul>
 
-<p>Advantage: work <code>O(n)</code>, and it can run in place in shared memory because up-sweep and down-sweep never read and write conflicting locations. Disadvantage: more barriers (<code>2 log n</code> levels), so for small arrays it can be slower than Hillis–Steele.</p>
+<ul><li>Advantage: work <code>O(n)</code>, and it can run in place in shared memory because up-sweep and down-sweep never read and write conflicting locations.</li><li>Disadvantage: more barriers (<code>2 log n</code> levels), so for small arrays it can be slower than Hillis–Steele.</li></ul>
 
 <div class="note">
 	<span class="label">Exam question</span>
@@ -161,7 +161,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 	<li>Add each block's offset to every element in that block.</li>
 </ol>
 
-<p>That is why scans exist in CUB (<code>DeviceScan</code>), Thrust (<code>inclusive_scan</code>, <code>exclusive_scan</code>) and cooperative groups. In practice you rarely hand-write a large-array scan.</p>
+<ul><li>That is why scans exist in CUB (<code>DeviceScan</code>), Thrust (<code>inclusive_scan</code>, <code>exclusive_scan</code>) and cooperative groups.</li><li>In practice you rarely hand-write a large-array scan.</li></ul>
 
 <h3>5.1 Applications</h3>
 
@@ -171,7 +171,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 	<li><strong>Summed area table (SAT)</strong> — in image processing, gives any-size box filter in <code>O(1)</code> after building the table.</li>
 </ul>
 
-<p>SAT is a nice bridge to the exercise: a naive 3×3 box filter needs 9 additions per pixel; with a SAT it needs four lookups per pixel, whatever the window size. The cost is memory and a build phase (a 2D scan).</p>
+<ul><li>SAT is a nice bridge to the exercise: a naive 3×3 box filter needs 9 additions per pixel; with a SAT it needs four lookups per pixel, whatever the window size.</li><li>The cost is memory and a build phase (a 2D scan).</li></ul>
 
 <h2 id="partition">6. Partition and stream compaction</h2>
 
@@ -203,7 +203,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 </table>
 </div>
 
-<p><code>m = 3 + 1 = 4</code>. Result: <code>d0 d3 d5 d7 | d1 d2 d4 d6</code> — four false then four true.</p>
+<ul><li><code>m = 3 + 1 = 4</code>.</li><li>Result: <code>d0 d3 d5 d7 | d1 d2 d4 d6</code> — four false then four true.</li></ul>
 
 <h3>6.2 Stream compaction</h3>
 
@@ -242,7 +242,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <h3>7.1 Sorting networks</h3>
 
-<p>A sorting network sorts a fixed number of values with a fixed sequence of comparisons that is <strong>independent of the data</strong>. Hence easy to parallelise: comparators of the same colour run concurrently.</p>
+<ul><li>A sorting network sorts a fixed number of values with a fixed sequence of comparisons that is <strong>independent of the data</strong>.</li><li>Hence easy to parallelise: comparators of the same colour run concurrently.</li></ul>
 
 <ul>
 	<li>Bitonic mergesort and Batcher odd-even mergesort are the popular examples.</li>
@@ -257,7 +257,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <span class="math">k₀ = n/m₀ blocks of size m₀ → k₁ = k₀/2 blocks of size 2m₀ → … → 1 block of size n</span>
 
-<p>Serially merging two sorted arrays is <code>O(n+m)</code>, but efficient parallel merging is hard. Hence merge path.</p>
+<ul><li>Serially merging two sorted arrays is <code>O(n+m)</code>, but efficient parallel merging is hard.</li><li>Hence merge path.</li></ul>
 
 <h2 id="merge">8. Merge path</h2>
 
@@ -265,9 +265,9 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <span class="math">A[i][j] = 1 if a[i] ≥ b[j], else 0</span>
 
-<p>The matrix is monotone: each row and column switches from 1 to 0 exactly once. The boundary between the 1 and 0 regions is the <strong>merge path</strong>. Walking that path yields the merged array: vertical segments come from <code>a</code>, horizontal segments from <code>b</code>.</p>
+<ul><li>The matrix is monotone: each row and column switches from 1 to 0 exactly once.</li><li>The boundary between the 1 and 0 regions is the <strong>merge path</strong>.</li><li>Walking that path yields the merged array: vertical segments come from <code>a</code>, horizontal segments from <code>b</code>.</li></ul>
 
-<p>Parallel idea: binary search along diagonals to split the merge path into <code>p</code> segments of equal output size. Each thread merges one segment with no contention.</p>
+<ul><li>Parallel idea: binary search along diagonals to split the merge path into <code>p</code> segments of equal output size.</li><li>Each thread merges one segment with no contention.</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -294,7 +294,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <h2 id="bank">9. Bank conflicts</h2>
 
-<p>Shared memory is split into <strong>32 banks</strong> of 4 bytes, mapped to successive words. A warp touches 32 addresses; if two threads hit the same bank at different addresses, access is <strong>serialised</strong>.</p>
+<ul><li>Shared memory is split into <strong>32 banks</strong> of 4 bytes, mapped to successive words.</li><li>A warp touches 32 addresses; if two threads hit the same bank at different addresses, access is <strong>serialised</strong>.</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -341,7 +341,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <div class="exercise">
 	<span class="label">Exercise 5.2 — Hillis–Steele</span>
-	<p>Step through Hillis–Steele inclusive scan on the same array. How many steps, and what is the work?</p>
+	<ul><li>Step through Hillis–Steele inclusive scan on the same array.</li><li>How many steps, and what is the work?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -353,7 +353,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <div class="exercise">
 	<span class="label">Exercise 5.3 — Blelloch</span>
-	<p>Why does Blelloch need two phases? What do you get from up-sweep alone?</p>
+	<ul><li>Why does Blelloch need two phases?</li><li>What do you get from up-sweep alone?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -364,7 +364,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <div class="exercise">
 	<span class="label">Exercise 5.4 — Partition</span>
-	<p>With <code>P = [1, 0, 1, 0, 0, 1, 0, 1]</code>, compute <code>f</code>, <code>m</code>, and the new position of each element. What is the final order?</p>
+	<ul><li>With <code>P = [1, 0, 1, 0, 0, 1, 0, 1]</code>, compute <code>f</code>, <code>m</code>, and the new position of each element.</li><li>What is the final order?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -377,7 +377,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <div class="exercise">
 	<span class="label">Exercise 5.5 — Compaction</span>
-	<p>With <code>P = [0, 1, 1, 0, 1, 0, 0, 1]</code>, run stream compaction keeping <code>P = 1</code>. Which elements go where?</p>
+	<ul><li>With <code>P = [0, 1, 1, 0, 1, 0, 0, 1]</code>, run stream compaction keeping <code>P = 1</code>.</li><li>Which elements go where?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -389,7 +389,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <div class="exercise">
 	<span class="label">Exercise 5.6 — Bank conflicts</span>
-	<p>For <code>s[threadIdx.x * stride]</code> with stride 1, 2, 3, 32: how many conflict ways? How do you remove them?</p>
+	<ul><li>For <code>s[threadIdx.x * stride]</code> with stride 1, 2, 3, 32: how many conflict ways?</li><li>How do you remove them?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -401,7 +401,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <div class="exercise">
 	<span class="label">Exercise 5.7 — Link to the histogram</span>
-	<p>The 32-bin histogram sums to 12,192,768. How would you compute its CDF and its mean? What does this have to do with scans?</p>
+	<ul><li>The 32-bin histogram sums to 12,192,768.</li><li>How would you compute its CDF and its mean?</li><li>What does this have to do with scans?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -414,7 +414,7 @@ d = 4:  b[i] = a[i] + a[i-4]
 
 <div class="exercise">
 	<span class="label">No TODO for lecture 05 yet</span>
-	<p>Exercise 1 does not require a scan. To practise, write a small scan kernel in a scratch file (not in the exercise) and compare against <code>std::exclusive_scan</code> on the host. Start with 256 elements in a single block using shared memory. The goal is understanding, not submission.</p>
+	<ul><li>Exercise 1 does not require a scan.</li><li>To practise, write a small scan kernel in a scratch file (not in the exercise) and compare against <code>std::exclusive_scan</code> on the host.</li><li>Start with 256 elements in a single block using shared memory.</li><li>The goal is understanding, not submission.</li></ul>
 </div>
 
 <h2 id="quiz">11. Quick check</h2>

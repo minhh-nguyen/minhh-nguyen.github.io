@@ -25,7 +25,7 @@
 
 <h2>1. Why shared memory</h2>
 
-<p>A serial reduction is <code>O(n)</code> but not parallelisable. To parallelise, turn the chain of additions into a tree — and a tree needs a place where threads can <strong>see each other's results</strong>. Registers are private; global memory is far too slow. Shared memory sits in between: on-chip, inside the SM, shared within a block.</p>
+<ul><li>A serial reduction is <code>O(n)</code> but not parallelisable.</li><li>To parallelise, turn the chain of additions into a tree — and a tree needs a place where threads can <strong>see each other's results</strong>.</li><li>Registers are private; global memory is far too slow.</li><li>Shared memory sits in between: on-chip, inside the SM, shared within a block.</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -70,11 +70,11 @@ if(threadIdx.x == 0)
 </table>
 </div>
 
-<p>Check: <code>3+1+4+1+5+9+2+6 = 31</code> — correct. Levels: <code>log2(8) = 3</code>. Barriers: 1 after loading + 3 (one per level) = <strong>4</strong>.</p>
+<ul><li>Check: <code>3+1+4+1+5+9+2+6 = 31</code> — correct.</li><li>Levels: <code>log2(8) = 3</code>.</li><li>Barriers: 1 after loading + 3 (one per level) = <strong>4</strong>.</li></ul>
 
 <h2>3. What the barrier protects</h2>
 
-<p>Level <code>m = 2</code> reads <code>s[2]</code> and <code>s[3]</code>, which are results written at level <code>m = 4</code> by threads 2 and 3. Without a barrier between levels, thread 0 could read <code>s[2]</code> <em>before</em> thread 2 has written it. The result would be computed from 4 + 6 instead of 8 + 6.</p>
+<ul><li>Level <code>m = 2</code> reads <code>s[2]</code> and <code>s[3]</code>, which are results written at level <code>m = 4</code> by threads 2 and 3.</li><li>Without a barrier between levels, thread 0 could read <code>s[2]</code> <em>before</em> thread 2 has written it.</li><li>The result would be computed from 4 + 6 instead of 8 + 6.</li></ul>
 
 <div class="warn">
 	<span class="label">A silent race</span>
@@ -93,7 +93,7 @@ if(threadIdx.x == 0)
 	__syncthreads();
 }</code></pre>
 
-<p>At <code>m = 4</code>, threads 4–7 <code>break</code> and leave the loop. Threads 0–3 reach <code>__syncthreads()</code>, which waits for <em>every thread in the block</em>. Threads 4–7 never arrive → <strong>deadlock</strong>.</p>
+<ul><li>At <code>m = 4</code>, threads 4–7 <code>break</code> and leave the loop.</li><li>Threads 0–3 reach <code>__syncthreads()</code>, which waits for <em>every thread in the block</em>.</li><li>Threads 4–7 never arrive → <strong>deadlock</strong>.</li></ul>
 
 <p>The barrier must sit outside the condition, and the condition must guard only the <em>body</em>:</p>
 
@@ -115,7 +115,7 @@ __syncthreads();        // every thread reaches this</code></pre>
 </table>
 </div>
 
-<p>On real hardware the second is always better: a thread reads its slice into registers and accumulates (no barriers), then only goes to shared memory for the tree. That is exactly the structure of <code>scalar_product_kernel</code> in lecture 04.</p>
+<ul><li>On real hardware the second is always better: a thread reads its slice into registers and accumulates (no barriers), then only goes to shared memory for the tree.</li><li>That is exactly the structure of <code>scalar_product_kernel</code> in lecture 04.</li></ul>
 
 <h2>5. Neutral element</h2>
 
@@ -134,7 +134,7 @@ __syncthreads();        // every thread reaches this</code></pre>
 </table>
 </div>
 
-<p>The subtle point from lecture 04: for <code>float</code> the neutral element is <code>-0.f</code> rather than <code>0.f</code>, because <code>0.f + (-0.f) = 0.f</code> while <code>(-0.f) + (-0.f) = -0.f</code>. If every element is <code>-0.f</code>, initialising with <code>0.f</code> loses the sign.</p>
+<ul><li>The subtle point from lecture 04: for <code>float</code> the neutral element is <code>-0.f</code> rather than <code>0.f</code>, because <code>0.f + (-0.f) = 0.f</code> while <code>(-0.f) + (-0.f) = -0.f</code>.</li><li>If every element is <code>-0.f</code>, initialising with <code>0.f</code> loses the sign.</li></ul>
 
 <h2>6. Quick check</h2>
 

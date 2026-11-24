@@ -44,7 +44,7 @@ using host_ptr = std::unique_ptr&lt;T&gt;;               // make_host_array
 template&lt;typename T&gt;
 using cuda_ptr = std::unique_ptr&lt;T, cuda_deleter&gt;; // make_managed_cuda_array</code></pre>
 
-<p>See <code>src/pointer.h:11-14</code>. <code>cpu_matrix&lt;T&gt;::data</code> is a <code>host_ptr</code>; <code>gpu_matrix&lt;T&gt;::data</code> is a <code>cuda_ptr</code>. The member type decides which allocator is valid — it is not a matter of taste.</p>
+<ul><li>See <code>src/pointer.h:11-14</code>.</li><li><code>cpu_matrix&lt;T&gt;::data</code> is a <code>host_ptr</code>; <code>gpu_matrix&lt;T&gt;::data</code> is a <code>cuda_ptr</code>.</li><li>The member type decides which allocator is valid — it is not a matter of taste.</li></ul>
 
 <div class="warn">
 	<span class="label">Undefined behaviour</span>
@@ -77,7 +77,7 @@ using cuda_ptr = std::unique_ptr&lt;T, cuda_deleter&gt;; // make_managed_cuda_ar
 </table>
 </div>
 
-<p>Design consequence: <strong>reduce the number of PCIe crossings</strong>, not only the number of bytes. One copy costs more than hundreds of reads inside a kernel, so the right pipeline is "copy in once, run many kernels, copy out once".</p>
+<ul><li>Design consequence: <strong>reduce the number of PCIe crossings</strong>, not only the number of bytes.</li><li>One copy costs more than hundreds of reads inside a kernel, so the right pipeline is "copy in once, run many kernels, copy out once".</li></ul>
 
 <h2>3. Why not use managed memory for everything</h2>
 
@@ -89,7 +89,7 @@ using cuda_ptr = std::unique_ptr&lt;T, cuda_deleter&gt;; // make_managed_cuda_ar
 	<li>Prefetching and hints (<code>cudaMemPrefetchAsync</code>) help, but must be done deliberately.</li>
 </ul>
 
-<p>Lecture 02 says it plainly: managed memory is <em>easier</em> and supports oversubscription, but "often unclear when data is transferred and where it is" and "harder to optimize". In the exercise managed memory is a reasonable learning choice; in real code people copy explicitly.</p>
+<ul><li>Lecture 02 says it plainly: managed memory is <em>easier</em> and supports oversubscription, but "often unclear when data is transferred and where it is" and "harder to optimize".</li><li>In the exercise managed memory is a reasonable learning choice; in real code people copy explicitly.</li></ul>
 
 <h2>4. cudaMemcpy: direction and synchrony</h2>
 
@@ -106,7 +106,7 @@ using cuda_ptr = std::unique_ptr&lt;T, cuda_deleter&gt;; // make_managed_cuda_ar
 </table>
 </div>
 
-<p><code>cudaMemcpy</code> (not <code>Async</code>) is <strong>synchronous</strong>. That is why the host/device example in the slides needs no <code>cudaDeviceSynchronize()</code>, unlike the managed-memory example.</p>
+<ul><li><code>cudaMemcpy</code> (not <code>Async</code>) is <strong>synchronous</strong>.</li><li>That is why the host/device example in the slides needs no <code>cudaDeviceSynchronize()</code>, unlike the managed-memory example.</li></ul>
 
 <div class="note">
 	<span class="label">Byte count</span>

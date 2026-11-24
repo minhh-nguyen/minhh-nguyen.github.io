@@ -36,11 +36,11 @@
 </table>
 </div>
 
-<p>The exclusive scan is the inclusive scan shifted right by one with a zero prepended. That is the version used for indexing, because it answers "how many came <em>before</em> me".</p>
+<ul><li>The exclusive scan is the inclusive scan shifted right by one with a zero prepended.</li><li>That is the version used for indexing, because it answers "how many came <em>before</em> me".</li></ul>
 
 <h2>2. Hillis–Steele by hand</h2>
 
-<p>At step <code>d</code>, each element adds the element <code>d</code> positions earlier. Double <code>d</code> each step until it exceeds the array length.</p>
+<ul><li>At step <code>d</code>, each element adds the element <code>d</code> positions earlier.</li><li>Double <code>d</code> each step until it exceeds the array length.</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -56,7 +56,7 @@
 
 <p>Worked example for the very first update: <code>b[1] = a[1] + a[0] = 1 + 3 = 4</code>; <code>b[2] = a[2] + a[1] = 4 + 1 = 5</code>; <code>b[3] = a[3] + a[2] = 1 + 4 = 5</code>.</p>
 
-<p>Note that step <code>d = 2</code> reads values written by step <code>d = 1</code>. In a kernel this needs either a barrier between steps (same array) or double buffering (separate source and destination).</p>
+<ul><li>Note that step <code>d = 2</code> reads values written by step <code>d = 1</code>.</li><li>In a kernel this needs either a barrier between steps (same array) or double buffering (separate source and destination).</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -87,7 +87,7 @@
 </table>
 </div>
 
-<p>Kept count = <code>scan[7] + P[7] = 3 + 1 = 4</code>. Output: <code>d1, d2, d4, d7</code> at positions 0, 1, 2, 3.</p>
+<ul><li>Kept count = <code>scan[7] + P[7] = 3 + 1 = 4</code>.</li><li>Output: <code>d1, d2, d4, d7</code> at positions 0, 1, 2, 3.</li></ul>
 
 <div class="note">
 	<span class="label">Why the scan is the key</span>

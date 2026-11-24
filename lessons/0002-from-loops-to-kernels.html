@@ -57,7 +57,7 @@
 	c[i] = a[i] + b[i];
 }</code></pre>
 
-<p><code>blockIdx</code>, <code>threadIdx</code>, <code>blockDim</code> and <code>gridDim</code> are not loop variables — hardware supplies them to each thread. That is the whole trick.</p>
+<ul><li><code>blockIdx</code>, <code>threadIdx</code>, <code>blockDim</code> and <code>gridDim</code> are not loop variables — hardware supplies them to each thread.</li><li>That is the whole trick.</li></ul>
 
 <div class="note">
 	<span class="label">How to remember</span>
@@ -88,7 +88,7 @@
 </table>
 </div>
 
-<p>64,512 surplus threads. If not stopped, they write outside the 48.77 MB allocation — corrupting another variable or crashing.</p>
+<ul><li>64,512 surplus threads.</li><li>If not stopped, they write outside the 48.77 MB allocation — corrupting another variable or crashing.</li></ul>
 
 <h3>2.2 Example: histogram, block 64, 1D launch</h3>
 
@@ -103,7 +103,7 @@
 </table>
 </div>
 
-<p>The give-away: <code>compute_dim(img.width, ...)</code> only counts <strong>width</strong>. If the intent were one thread per pixel, both dimensions would be used. Because only width is used, the design is "one thread per column", and the kernel must loop over rows.</p>
+<ul><li>The give-away: <code>compute_dim(img.width, ...)</code> only counts <strong>width</strong>.</li><li>If the intent were one thread per pixel, both dimensions would be used.</li><li>Because only width is used, the design is "one thread per column", and the kernel must loop over rows.</li></ul>
 
 <div class="warn">
 	<span class="label">Do not change the launch</span>

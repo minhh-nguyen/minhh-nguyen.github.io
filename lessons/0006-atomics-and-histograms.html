@@ -25,11 +25,11 @@
 
 <h2>1. The failure, observed first</h2>
 
-<p>The program builds a 1024×1024 plot where each bar's height is <code>hist[i] / 1200</code> (integer division). If the bars are <strong>flat</strong> — glued to the floor — then <code>hist[i] &lt; 1200</code>, while the expected average is:</p>
+<ul><li>The program builds a 1024×1024 plot where each bar's height is <code>hist[i] / 1200</code> (integer division).</li><li>If the bars are <strong>flat</strong> — glued to the floor — then <code>hist[i] &lt; 1200</code>, while the expected average is:</li></ul>
 
 <span class="math">12,192,768 ÷ 32 ≈ 381,024 → bar height ≈ 317 px</span>
 
-<p>Losing a factor of 300+ is not a "slightly wrong formula" failure. It is the signature of lost updates.</p>
+<ul><li>Losing a factor of 300+ is not a "slightly wrong formula" failure.</li><li>It is the signature of lost updates.</li></ul>
 
 <h2>2. Why <code>+=</code> loses updates</h2>
 
@@ -70,7 +70,7 @@ t31       store v+1                  v+1    ← 31 of 32 updates destroyed</div>
 
 <pre><code>atomicAdd(&amp;hist[bin], 1u);</code></pre>
 
-<p>Now two threads on the same address cannot interleave. Correct — but it issues <strong>12,192,768 global atomics on 32 addresses</strong>, the worst possible contention pattern.</p>
+<ul><li>Now two threads on the same address cannot interleave.</li><li>Correct — but it issues <strong>12,192,768 global atomics on 32 addresses</strong>, the worst possible contention pattern.</li></ul>
 
 <h2>4. The fast fix: privatisation</h2>
 
@@ -105,7 +105,7 @@ t31       store v+1                  v+1    ← 31 of 32 updates destroyed</div>
 
 <h2>5. The dispatch question: which launch?</h2>
 
-<p>The given launch is 1D: <code>compute_dim(img.width, 64) = 63</code> blocks of 64 threads. That is <strong>4,032 threads</strong> for 12,192,768 pixels. Therefore each thread owns <strong>one column</strong> and loops over 3,024 rows:</p>
+<ul><li>The given launch is 1D: <code>compute_dim(img.width, 64) = 63</code> blocks of 64 threads.</li><li>That is <strong>4,032 threads</strong> for 12,192,768 pixels.</li><li>Therefore each thread owns <strong>one column</strong> and loops over 3,024 rows:</li></ul>
 
 <pre><code>auto x = blockIdx.x * blockDim.x + threadIdx.x;
 if(x &gt;= w) return;

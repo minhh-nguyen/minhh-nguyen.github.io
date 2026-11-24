@@ -7,10 +7,20 @@ Each lesson module defines LESSON = dict(
 kw = (id, term, alt, definition_html, why_html, cite, short_answer)
 quiz = (question_html, [opt_a, opt_b, opt_c], correct_index, explanation_html)
 """
-import html, importlib, sys, os
+import html, importlib, sys, os, re
 
 OUT = sys.argv[1]
 LETTERS = "abc"
+
+
+def bullets(d, c=""):
+    """Render a definition as bullets (split at sentence ends); the cite goes on the last bullet."""
+    d = d.strip()
+    parts = [p for p in re.split(r"(?<=[.;])\s+(?=[A-Z0-9<“\"(])|(?<=;)\s+", d) if p]
+    if len(parts) < 2:
+        return d + cite(c)
+    parts[-1] += cite(c)
+    return '<ul class="kwb">' + "".join(f"<li>{p}</li>" for p in parts) + "</ul>"
 
 
 def cite(c):
@@ -22,8 +32,8 @@ LEVEL = {"easy": '<span class="badge ok">easy</span>', "hard": '<span class="bad
 
 def check_bank(name, items):
     levels = [it[0] for it in items]
-    assert len(items) == 10, f"{name}: {len(items)} questions, need 10"
-    assert levels.count("easy") == 5 and levels.count("hard") == 5, f"{name}: need 5 easy + 5 hard"
+    assert len(items) == 20, f"{name}: {len(items)} questions, need 20"
+    assert levels.count("easy") == 10 and levels.count("hard") == 10, f"{name}: need 10 easy + 10 hard"
 
 
 def radio(name, q, opts, ans, expl, letters="abcd"):
@@ -44,7 +54,7 @@ def render_practice(L, sec):
     order = lambda items: [i for i in items if i[0] == "easy"] + [i for i in items if i[0] == "hard"]
     n = L["num"]
     out = [f'<h2 id="practice">{sec} · Practice questions</h2>',
-           '<p>Four formats, ten questions each — five <span class="badge ok">easy</span> then five <span class="badge warn">hard</span> — covering every keyword above. Formats A–C check themselves; D has no answers on purpose: write them out and bring them to the chat for grading. The exam is written: half knowledge questions, half applied questions <span class="cite">L02 p.8</span>.</p>',
+           '<p>Four formats, twenty questions each — ten <span class="badge ok">easy</span> then ten <span class="badge warn">hard</span> — covering every keyword above. Formats A–C check themselves; D has no answers on purpose: write them out and bring them to the chat for grading. The exam is written: half knowledge questions, half applied questions <span class="cite">L02 p.8</span>.</p>',
            '<div class="toc"><span class="label">Formats</span><ol><li><a href="#pq-mc">Multiple choice</a></li><li><a href="#pq-tf">True / false</a></li><li><a href="#pq-ex">Exercises — compute, trace, find the bug</a></li><li><a href="#pq-open">Open-ended (no answers given)</a></li></ol></div>']
     out.append(f'<h3 id="pq-mc">A · Multiple choice</h3>')
     for i, (lv, q, opts, ans, expl) in enumerate(order(P["mc"]), 1):
@@ -89,7 +99,7 @@ def render(L):
             alt_html = f' <span class="alt">{alt}</span>' if alt else ""
             body.append(
                 f'<div id="k-{kid}"><dt>{term}{alt_html}</dt>\n'
-                f'<dd>{d}{cite(c)}\n<span class="so">{why}</span></dd></div>'
+                f'<dd>{bullets(d, c)}\n<span class="so">{why}</span></dd></div>'
             )
         body.append("</dl>")
         if quiz:
@@ -175,6 +185,12 @@ sys.path.insert(0, os.path.dirname(__file__))
 for mod in sys.argv[2:]:
     L = importlib.import_module(mod).LESSON
     L["practice"] = importlib.import_module(mod + "_q").PRACTICE
+    try:
+        more = importlib.import_module(mod + "_x").MORE
+        for k in L["practice"]:
+            L["practice"][k] = list(L["practice"][k]) + list(more.get(k, []))
+    except ModuleNotFoundError:
+        pass
     path = os.path.join(OUT, f"{L['num']}-{L['slug']}.html")
     with open(path, "w") as f:
         f.write(render(L))

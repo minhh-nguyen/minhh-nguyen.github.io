@@ -12,9 +12,11 @@ Each data module lNN.py defines LESSON with:
   exam=[(level, question)], readnext=html
 
 MCQ = (level, question, [3 options], correct_index, why).  level is "easy" or "hard".
-Rules enforced (AGENTS.md): every question format has exactly 10 questions, 5 easy + 5 hard.
+Rules enforced: every question format has exactly 20 questions, 10 easy + 10 hard.
+Optional lNN_x.py defines MORE = dict(mcq, tf, whatis, calc, code, exam) with the extra questions; they are appended.
+Keyword definitions are rendered as bullets (sentences split at '. ').
 """
-import html, importlib, os, sys
+import html, importlib, os, re, sys
 
 LESSONS = os.path.join(os.path.dirname(__file__), "..", "..", "lessons")
 REFS = os.path.join(os.path.dirname(__file__), "..", "..", "reference")
@@ -26,12 +28,25 @@ def lv(level):
 
 def check(name, items):
     levels = [it[0] for it in items]
-    assert len(items) == 10, f"{name}: has {len(items)} questions, needs 10"
-    assert levels.count("easy") == 5 and levels.count("hard") == 5, f"{name}: needs 5 easy + 5 hard"
+    assert len(items) == 20, f"{name}: has {len(items)} questions, needs 20"
+    assert levels.count("easy") == 10 and levels.count("hard") == 10, f"{name}: needs 10 easy + 10 hard"
 
 
 def ordered(items):
     return [i for i in items if i[0] == "easy"] + [i for i in items if i[0] == "hard"]
+
+
+def bullets(d):
+    """Split a definition into bullets at sentence ends; a trailing cite stays on the last bullet."""
+    d = d.strip()
+    m = re.search(r'\s*(<span class="cite">[^<]*</span>)\s*$', d)
+    cite = m.group(1) if m else ""
+    body = d[:m.start()] if m else d
+    parts = [p for p in re.split(r"(?<=[.;])\s+(?=[A-Z0-9<“\"(])|(?<=;)\s+", body) if p]
+    if len(parts) < 2:
+        return d
+    parts[-1] += (" " + cite) if cite else ""
+    return '<ul class="kwb">' + "".join(f"<li>{p}</li>" for p in parts) + "</ul>"
 
 
 def bq(q, opts, ans, why, extra_class=""):
@@ -43,7 +58,7 @@ def bq(q, opts, ans, why, extra_class=""):
 def render_lesson(L):
     allkw = [k for s in L["sections"] for k in s["kws"]]
     n_kw = len(allkw)
-    mcqs = [m for s in L["sections"] for m in s["mcq"]]
+    mcqs = [m for s in L["sections"] for m in s["mcq"]] + L.get("extra_mcq", [])
     check(f'{L["num"]} multiple choice', mcqs)
     for key, label in (("tf", "true/false"), ("whatis", "what is"), ("calc", "calculations"), ("exam", "exam")):
         check(f'{L["num"]} {label}', L[key])
@@ -58,12 +73,19 @@ def render_lesson(L):
         out.append(f'<h2>{sec} · {s["h"]}</h2>\n<dl class="kw">')
         for kid, term, alt, d, why, _short, _page in s["kws"]:
             alt_html = f' <span class="alt">{alt}</span>' if alt else ""
-            out.append(f'<div id="k-{kid}"><dt>{term}{alt_html}</dt>\n<dd>{d}\n<span class="so">{why}</span></dd></div>')
+            out.append(f'<div id="k-{kid}"><dt>{term}{alt_html}</dt>\n<dd>{bullets(d)}\n<span class="so">{why}</span></dd></div>')
         out.append("</dl>")
         if s.get("key"):
             out.append(f'<div class="key">{s["key"]}</div>')
         for level, q, opts, ans, why in s["mcq"]:
             out.append(bq(f"{lv(level)}{q}", opts, ans, why))
+
+    if L.get("extra_mcq"):
+        sec += 1
+        out.append(f'<h2 id="more-mcq">{sec} · More multiple choice</h2>\n<p>Click an option. Ten extra questions across the whole lecture.</p>\n<div class="qbank">')
+        for level, q, opts, ans, why in ordered(L["extra_mcq"]):
+            out.append(bq(f"{lv(level)}{q}", opts, ans, why, " item"))
+        out.append("</div>")
 
     sec += 1
     recall = "\n".join(f'<details><summary>{k[1]}</summary><div class="body">{k[5]}</div></details>' for k in allkw)
@@ -72,7 +94,7 @@ def render_lesson(L):
                f'<div class="kw-recall">\n{recall}\n</div>')
 
     sec += 1
-    out.append(f'<h2 id="tf">{sec} · True / False</h2>\n<p>Click True or False. The explanation appears after you answer. Five easy, then five hard.</p>\n<div class="qbank">')
+    out.append(f'<h2 id="tf">{sec} · True / False</h2>\n<p>Click True or False. The explanation appears after you answer. Ten easy, then ten hard.</p>\n<div class="qbank">')
     for level, stmt, truth, why in ordered(L["tf"]):
         out.append(bq(f'<span class="qtype tf">T / F</span>{lv(level)}{stmt}', ["True", "False"], 0 if truth else 1,
                       ("True. " if truth else "False. ") + why, " item"))
@@ -192,6 +214,13 @@ def render_sheet(L):
 sys.path.insert(0, os.path.dirname(__file__))
 for mod in sys.argv[1:]:
     L = importlib.import_module(mod).LESSON
+    try:
+        MORE = importlib.import_module(mod + "_x").MORE
+    except ModuleNotFoundError:
+        MORE = {}
+    for key in ("tf", "whatis", "calc", "code", "exam"):
+        L[key] = list(L[key]) + list(MORE.get(key, []))
+    L["extra_mcq"] = list(MORE.get("mcq", []))
     lp = os.path.join(LESSONS, f"{L['num']}-{L['slug']}.html")
     with open(lp, "w") as f:
         f.write(render_lesson(L))

@@ -25,7 +25,7 @@
 
 <h2>1. Three levels, no more</h2>
 
-<p>A launch creates a <strong>grid</strong>. The grid is divided into <strong>blocks</strong>. Each block contains <strong>threads</strong>. All three have coordinates, and each thread knows only <em>its own</em> coordinate — no thread knows what "the image" is, and there is no loop over the image. The image gets processed because millions of threads run in parallel, one pixel each.</p>
+<ul><li>A launch creates a <strong>grid</strong>.</li><li>The grid is divided into <strong>blocks</strong>.</li><li>Each block contains <strong>threads</strong>.</li><li>All three have coordinates, and each thread knows only <em>its own</em> coordinate — no thread knows what "the image" is, and there is no loop over the image.</li><li>The image gets processed because millions of threads run in parallel, one pixel each.</li></ul>
 
 <div class="figure">grid (gridDim.x × gridDim.y)
 ├── block (0,0)   blockDim.x × blockDim.y  thread
@@ -82,14 +82,14 @@
 	<li><code>grid.y = ceil(3024 / 32) = 95</code> — because <code>3024 / 32 = 94.5</code>.</li>
 </ul>
 
-<p>But <code>95 · 32 = 3040</code> thread rows while the image has only 3024 rows. That means <strong>16 surplus thread rows</strong>, i.e. <code>16 · 4032 = 64,512</code> threads with no pixel to work on. If they still write, they write outside the allocation — corrupting other data or crashing.</p>
+<ul><li>But <code>95 · 32 = 3040</code> thread rows while the image has only 3024 rows.</li><li>That means <strong>16 surplus thread rows</strong>, i.e. <code>16 · 4032 = 64,512</code> threads with no pixel to work on.</li><li>If they still write, they write outside the allocation — corrupting other data or crashing.</li></ul>
 
 <div class="note">
 	<span class="label">Rule</span>
 	One condition, checked on both axes: if <code>x ≥ w</code> or <code>y ≥ h</code>, that thread stops, reading nothing and writing nothing. No second condition, no pointer checks.
 </div>
 
-<p>Question to answer yourself: if the image divided evenly by 32 in both dimensions, could the check be dropped? (Hint: your function will be called with other images in a later task.)</p>
+<ul><li>Question to answer yourself: if the image divided evenly by 32 in both dimensions, could the check be dropped?</li><li>(Hint: your function will be called with other images in a later task.)</li></ul>
 
 <h2>4. From coordinate to memory address</h2>
 
@@ -97,9 +97,9 @@
 
 <span class="math">idx = x + y · w</span>
 
-<p>Here <code>w</code> is the <strong>number of columns</strong> (pixels per row) — not the number of bytes per row. Confusing the two is a classic error.</p>
+<ul><li>Here <code>w</code> is the <strong>number of columns</strong> (pixels per row) — not the number of bytes per row.</li><li>Confusing the two is a classic error.</li></ul>
 
-<p>Performance consequence: threads with consecutive <code>threadIdx.x</code> handle consecutive <code>x</code> → consecutive addresses → one memory transaction serves the whole warp (<em>coalesced access</em>). Swap the roles of the two axes and each thread jumps <code>w</code> pixels, so bandwidth collapses.</p>
+<ul><li>Performance consequence: threads with consecutive <code>threadIdx.x</code> handle consecutive <code>x</code> → consecutive addresses → one memory transaction serves the whole warp (<em>coalesced access</em>).</li><li>Swap the roles of the two axes and each thread jumps <code>w</code> pixels, so bandwidth collapses.</li></ul>
 
 <h2>5. Quick check</h2>
 

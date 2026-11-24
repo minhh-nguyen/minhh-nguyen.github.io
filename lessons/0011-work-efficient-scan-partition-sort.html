@@ -26,16 +26,16 @@
 
 <div class="recall" data-recall="L0011-warmup-hs" data-tag="L0007">
 	<p class="q">Warm-up from lesson 0007: inclusive Hillis–Steele scan of <code>[3, 1, 4, 1, 5, 9, 2, 6]</code> — the values after each step, and its total work.</p>
-	<div class="model" hidden><p>d=1: <code>3, 4, 5, 5, 6, 14, 11, 8</code>; d=2: <code>3, 4, 8, 9, 11, 19, 17, 22</code>; d=4: <code>3, 4, 8, 9, 14, 23, 25, 31</code>. Work: 7 + 6 + 4 = 17 additions (<code>O(n log n)</code>), 3 steps; needs double buffering.</p></div>
+	<div class="model" hidden><ul><li>d=1: <code>3, 4, 5, 5, 6, 14, 11, 8</code>; d=2: <code>3, 4, 8, 9, 11, 19, 17, 22</code>; d=4: <code>3, 4, 8, 9, 14, 23, 25, 31</code>.</li><li>Work: 7 + 6 + 4 = 17 additions (<code>O(n log n)</code>), 3 steps; needs double buffering.</li></ul></div>
 </div>
 
 <h2>1. Why another scan?</h2>
 
-<p>Hillis–Steele does <code>O(n log n)</code> additions. That is fine only if you have <code>p ≥ n</code> processors — and on a GPU, <code>n ≫ p</code> almost always (<a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">Lecture 05, slide 8</a>). Extra work then costs real time. The <strong>work-efficient</strong> scan (Blelloch; <a href="https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda">GPU Gems 3, ch. 39</a>) does <code>O(n)</code> work in two tree passes, and works in place.</p>
+<ul><li>Hillis–Steele does <code>O(n log n)</code> additions.</li><li>That is fine only if you have <code>p ≥ n</code> processors — and on a GPU, <code>n ≫ p</code> almost always (<a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">Lecture 05, slide 8</a>).</li><li>Extra work then costs real time.</li><li>The <strong>work-efficient</strong> scan (Blelloch; <a href="https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda">GPU Gems 3, ch.</li><li>39</a>) does <code>O(n)</code> work in two tree passes, and works in place.</li></ul>
 
 <h2>2. Up-sweep: a reduction into the rightmost element</h2>
 
-<p>At stride <code>d = 1, 2, 4</code>: every element at index <code>i</code> with <code>(i+1) mod 2d = 0</code> adds the element <code>d</code> to its left. It is your lesson-0004 reduction, but summing to the right end.</p>
+<ul><li>At stride <code>d = 1, 2, 4</code>: every element at index <code>i</code> with <code>(i+1) mod 2d = 0</code> adds the element <code>d</code> to its left.</li><li>It is your lesson-0004 reduction, but summing to the right end.</li></ul>
 
 <div class="figure">index        0   1   2   3   4   5   6   7
 start        3   1   4   1   5   9   2   6
@@ -46,7 +46,7 @@ set last:    3   4   4   9   5  14   2   0     ← neutral element</div>
 
 <h2>3. Down-sweep: push prefixes back down</h2>
 
-<p>At stride <code>d = 4, 2, 1</code>, for each pair (<em>left</em> = <code>i − d</code>, <em>right</em> = <code>i</code>): <code>t = left; left = right; right = right + t</code>. The left child receives the parent's prefix; the right child receives the parent's prefix plus the left subtree's sum.</p>
+<ul><li>At stride <code>d = 4, 2, 1</code>, for each pair (<em>left</em> = <code>i − d</code>, <em>right</em> = <code>i</code>): <code>t = left; left = right; right = right + t</code>.</li><li>The left child receives the parent's prefix; the right child receives the parent's prefix plus the left subtree's sum.</li></ul>
 
 <div class="figure">index        0   1   2   3   4   5   6   7
 start        3   4   4   9   5  14   2   0
@@ -119,7 +119,7 @@ result = exclusive scan of the input ✓</div>
 </table>
 </div>
 
-<p><code>m = f[7] + e[7] = 3 + 1 = 4</code> false elements. Result: <code>d0 d3 d5 d7 | d1 d2 d4 d6</code>. <code>t[i]</code> counts "true elements before me" (<code>i − f[i]</code>) and shifts past the false block (<code>+ m</code>). Every element gets a unique slot from one scan — no atomics, deterministic, stable. Stream compaction is the same idea, keeping only one group.</p>
+<ul><li><code>m = f[7] + e[7] = 3 + 1 = 4</code> false elements.</li><li>Result: <code>d0 d3 d5 d7 | d1 d2 d4 d6</code>.</li><li><code>t[i]</code> counts "true elements before me" (<code>i − f[i]</code>) and shifts past the false block (<code>+ m</code>).</li><li>Every element gets a unique slot from one scan — no atomics, deterministic, stable.</li><li>Stream compaction is the same idea, keeping only one group.</li></ul>
 
 <div class="drill" data-numeric data-answer="5">
 	<p class="q">Drill 4. <code>P = [1, 0, 0, 1, 1, 0]</code>. Partition as above. What is the new index of element <code>d4</code>?</p>
@@ -131,14 +131,14 @@ result = exclusive scan of the input ✓</div>
 
 <h2>6. Summed-area tables</h2>
 
-<p>A 2-D inclusive scan (rows, then columns) gives <code>S(x, y)</code> = sum of all pixels in the rectangle from <code>(0,0)</code> to <code>(x,y)</code>. Then any box sum costs 4 lookups, independent of the box size — an <code>O(1)</code> box filter (<a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">slide 12</a>):</p>
+<ul><li>A 2-D inclusive scan (rows, then columns) gives <code>S(x, y)</code> = sum of all pixels in the rectangle from <code>(0,0)</code> to <code>(x,y)</code>.</li><li>Then any box sum costs 4 lookups, independent of the box size — an <code>O(1)</code> box filter (<a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">slide 12</a>):</li></ul>
 <span class="math">box(x₁..x₂, y₁..y₂) = S(x₂,y₂) − S(x₁−1,y₂) − S(x₂,y₁−1) + S(x₁−1,y₁−1)</span>
 <p>Compare with lesson 0008: a 5×5 box blur by convolution reads 25 values per pixel; with a summed-area table it reads 4, at any filter size.</p>
 
 <h2>7. Sorting: networks inside blocks, merge path across them</h2>
 
 <h3>7.1 Sorting networks</h3>
-<p>A fixed sequence of compare-and-swap operations, independent of the data: no data-dependent branching (little divergence), every stage fully parallel. Bitonic mergesort needs <code>O(n log² n)</code> comparisons — not work-efficient, but ideal for small <code>n</code> inside a block (<a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">slide 18</a>; <a href="https://doi.org/10.1145/1468075.1468121">Batcher 1968</a>).</p>
+<ul><li>A fixed sequence of compare-and-swap operations, independent of the data: no data-dependent branching (little divergence), every stage fully parallel.</li><li>Bitonic mergesort needs <code>O(n log² n)</code> comparisons — not work-efficient, but ideal for small <code>n</code> inside a block (<a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">slide 18</a>; <a href="https://doi.org/10.1145/1468075.1468121">Batcher 1968</a>).</li></ul>
 
 <div class="drill" data-numeric data-answer="24">
 	<p class="q">Drill 5. Bitonic sort of n = 8 has <code>log₂n · (log₂n + 1) / 2</code> stages, each with n/2 comparators. Total comparators?</p>
@@ -149,7 +149,7 @@ result = exclusive scan of the input ✓</div>
 </div>
 
 <h3>7.2 Merging in parallel: merge path</h3>
-<p>Sort blocks of size <code>m₀</code>, then merge pairs repeatedly (sizes <code>m₀, 2m₀, 4m₀, …</code>) until one block remains (<a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">slides 19–21</a>; <a href="https://doi.org/10.1145/2304576.2304621">Green et al. 2012</a>). The hard part is merging two sorted arrays with many threads.</p>
+<ul><li>Sort blocks of size <code>m₀</code>, then merge pairs repeatedly (sizes <code>m₀, 2m₀, 4m₀, …</code>) until one block remains (<a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">slides 19–21</a>; <a href="https://doi.org/10.1145/2304576.2304621">Green et al.</li><li>2012</a>).</li><li>The hard part is merging two sorted arrays with many threads.</li></ul>
 <ul>
 	<li>The <strong>merge matrix</strong> <code>M[i][j] = (a[i] ≥ b[j])</code> is 1 in a staircase region. The <strong>merge path</strong> follows the boundary: each step down takes the next <code>a</code>, each step right takes the next <code>b</code>.</li>
 	<li>Output position <code>k</code> lies on the cross-diagonal <code>i + j = k</code>. A <strong>binary search along that diagonal</strong> finds where the path crosses it — i.e. how many elements of <code>a</code> and <code>b</code> precede output <code>k</code>.</li>
@@ -171,7 +171,7 @@ check: a[1] = 4 ≤ b[2] = 7  and  b[1] = 3 &lt; a[2] = 6   ✓</div>
 </div>
 
 <h3>7.3 Choosing a sort (exam favourite)</h3>
-<p>Asymptotics are a poor predictor (<a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">slide 17</a>). Radix sort is <code>O(b·n)</code> but has a large constant and needs keys you can split into digits, not an arbitrary comparator — its digit passes are partitions built from scans. Quicksort is <code>O(n log n)</code> on average but <code>O(n²)</code> worst case, with great cache locality. Bubble sort is <code>O(n)</code> on presorted data. Real GPU sorts combine strategies per warp, block and grid. Stability, key size, data size, cache and presortedness decide.</p>
+<ul><li>Asymptotics are a poor predictor (<a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">slide 17</a>).</li><li>Radix sort is <code>O(b·n)</code> but has a large constant and needs keys you can split into digits, not an arbitrary comparator — its digit passes are partitions built from scans.</li><li>Quicksort is <code>O(n log n)</code> on average but <code>O(n²)</code> worst case, with great cache locality.</li><li>Bubble sort is <code>O(n)</code> on presorted data.</li><li>Real GPU sorts combine strategies per warp, block and grid.</li><li>Stability, key size, data size, cache and presortedness decide.</li></ul>
 
 <h2>8. Quick check</h2>
 
@@ -213,7 +213,7 @@ check: a[1] = 4 ≤ b[2] = 7  and  b[1] = 3 &lt; a[2] = 6   ✓</div>
 
 <div class="recall" data-recall="L0011-downsweep-rule" data-tag="L0011">
 	<p class="q">From memory: the down-sweep update rule for a pair (left, right), and what you must do between up-sweep and down-sweep.</p>
-	<div class="model" hidden><p>Set the last element (the root, holding the total) to the neutral element. Then per pair: <code>t = left; left = right; right = right + t</code>, strides <code>n/2 … 1</code>, barrier between strides. The result is the exclusive scan.</p></div>
+	<div class="model" hidden><ul><li>Set the last element (the root, holding the total) to the neutral element.</li><li>Then per pair: <code>t = left; left = right; right = right + t</code>, strides <code>n/2 … 1</code>, barrier between strides.</li><li>The result is the exclusive scan.</li></ul></div>
 </div>
 
 <h2>9. Read more</h2>

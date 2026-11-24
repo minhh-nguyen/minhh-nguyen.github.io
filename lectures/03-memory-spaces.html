@@ -42,7 +42,7 @@
 
 <h2 id="goals">1. Learning goals</h2>
 
-<p>Three goals: understand memory spaces, understand reductions, understand synchronisation. They are tightly linked: reduction is the example problem that forces you to use shared memory <em>and</em> barriers; omit either and the result is wrong or the program hangs.</p>
+<ul><li>Three goals: understand memory spaces, understand reductions, understand synchronisation.</li><li>They are tightly linked: reduction is the example problem that forces you to use shared memory <em>and</em> barriers; omit either and the result is wrong or the program hangs.</li></ul>
 
 <h2 id="spaces">2. Memory spaces</h2>
 
@@ -59,9 +59,9 @@
 </table>
 </div>
 
-<p>Easily confused: <strong>local memory is not inside the SM</strong>. It lives in <strong>device memory and is merely private per thread</strong>. "Local" describes access scope, not speed. The slides add a nice detail: local memory is internally transposed so that 4-byte loads at the same relative address are still coalesced when all threads access it simultaneously.</p>
+<ul><li>Easily confused: <strong>local memory is not inside the SM</strong>.</li><li>It lives in <strong>device memory and is merely private per thread</strong>.</li><li>"Local" describes access scope, not speed.</li><li>The slides add a nice detail: local memory is internally transposed so that 4-byte loads at the same relative address are still coalesced when all threads access it simultaneously.</li></ul>
 
-<p>On modern GPUs, global and host memory share one 64-bit address space (unified virtual addressing). That does <em>not</em> mean host code can efficiently dereference device pointers — it means addresses do not collide and validity can be checked.</p>
+<ul><li>On modern GPUs, global and host memory share one 64-bit address space (unified virtual addressing).</li><li>That does <em>not</em> mean host code can efficiently dereference device pointers — it means addresses do not collide and validity can be checked.</li></ul>
 
 <div class="note">
 	<span class="label">Quick selection rule</span>
@@ -70,7 +70,7 @@
 
 <h2 id="shared">3. Shared memory</h2>
 
-<p>Shared memory is on-chip memory shared within a block. The slides call it "effectively a programmable L1 cache". Two declarations:</p>
+<ul><li>Shared memory is on-chip memory shared within a block.</li><li>The slides call it "effectively a programmable L1 cache". Two declarations:</li></ul>
 
 <pre><code>// size known at compile time
 __shared__ float s[512];
@@ -89,14 +89,14 @@ extern __shared__ float s[];</code></pre>
 
 <h2 id="barrier">4. Barriers and <code>__syncthreads()</code></h2>
 
-<p>A barrier is a stopping point: every thread in scope must arrive before any may continue. In CUDA, <code>__syncthreads()</code> synchronises the <strong>whole block</strong>. It does two things:</p>
+<ul><li>A barrier is a stopping point: every thread in scope must arrive before any may continue.</li><li>In CUDA, <code>__syncthreads()</code> synchronises the <strong>whole block</strong>. It does two things:</li></ul>
 
 <ol>
 	<li><strong>Control synchronisation</strong>: no thread passes before all have arrived.</li>
 	<li><strong>Memory fence</strong>: every write to global/shared before the barrier is visible after it, within the same block.</li>
 </ol>
 
-<p>The life-or-death consequence: <strong>all threads in the block must reach the barrier</strong>. If one returns early or is stuck in another branch, the others wait forever — deadlock, or undefined behaviour on real hardware.</p>
+<ul><li>The life-or-death consequence: <strong>all threads in the block must reach the barrier</strong>.</li><li>If one returns early or is stuck in another branch, the others wait forever — deadlock, or undefined behaviour on real hardware.</li></ul>
 
 <div class="warn">
 	<span class="label">Why you cannot <code>break</code> out of a reduction loop</span>
@@ -120,7 +120,7 @@ extern __shared__ float s[];</code></pre>
 
 <h2 id="reduction">5. Tree reduction</h2>
 
-<p>Problem: sum <code>n</code> elements. Serially that is <code>O(n)</code>. It parallelises because addition has two properties:</p>
+<ul><li>Problem: sum <code>n</code> elements.</li><li>Serially that is <code>O(n)</code>. It parallelises because addition has two properties:</li></ul>
 
 <ul>
 	<li><strong>Associativity</strong>: <code>(a+b)+c = a+(b+c)</code> — turns a chain into a tree. This is <em>required</em>.</li>
@@ -135,11 +135,11 @@ step 3:  (a0+a1)+(a2+a3)   (a4+a5)+(a6+a7)
 step 4:  sum of everything
           └── log2(8) = 3 steps ──┘</div>
 
-<p>Each step halves the number of working threads. But because of the barrier, <em>all</em> threads must participate, even those with no work left. Hence the canonical structure is <code>if(threadIdx.x &lt; m)</code>, not <code>return</code>/<code>break</code>.</p>
+<ul><li>Each step halves the number of working threads.</li><li>But because of the barrier, <em>all</em> threads must participate, even those with no work left.</li><li>Hence the canonical structure is <code>if(threadIdx.x &lt; m)</code>, not <code>return</code>/<code>break</code>.</li></ul>
 
 <h3>5.1 Complexity</h3>
 
-<p>Lecture 03 gives <code>O(n log p / p)</code> for a pure tree with barriers. Lecture 04 refines it: if each thread first sums <code>n/p</code> elements serially and only then builds the tree, the cost is <code>O(n/p + log p)</code>.</p>
+<ul><li>Lecture 03 gives <code>O(n log p / p)</code> for a pure tree with barriers.</li><li>Lecture 04 refines it: if each thread first sums <code>n/p</code> elements serially and only then builds the tree, the cost is <code>O(n/p + log p)</code>.</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -151,11 +151,11 @@ step 4:  sum of everything
 </table>
 </div>
 
-<p>A common exam question: why is the pure tree not work-efficient? The total number of additions is <code>n−1</code>, but if every level still employs <code>p</code> threads and synchronises the block, time is dominated by levels with little work that still wait at barriers.</p>
+<ul><li>A common exam question: why is the pure tree not work-efficient?</li><li>The total number of additions is <code>n−1</code>, but if every level still employs <code>p</code> threads and synchronises the block, time is dominated by levels with little work that still wait at barriers.</li></ul>
 
 <h2 id="warp">6. Warps, SIMT, divergence</h2>
 
-<p>An SM creates, manages, schedules and executes threads in groups of <strong>32</strong> called <em>warps</em>. A block is partitioned into warps by <strong>linearised thread index</strong>:</p>
+<ul><li>An SM creates, manages, schedules and executes threads in groups of <strong>32</strong> called <em>warps</em>.</li><li>A block is partitioned into warps by <strong>linearised thread index</strong>:</li></ul>
 
 <pre><code>tid = threadIdx.x
     + threadIdx.y * blockDim.x
@@ -163,26 +163,26 @@ step 4:  sum of everything
 warp = tid / 32;
 lane = tid % 32;</code></pre>
 
-<p>Warps are <strong>not</strong> part of the CUDA programming model — they are a performance-relevant hardware property. Some intrinsics (votes, matches, shuffles, warp reductions) make them explicit.</p>
+<ul><li>Warps are <strong>not</strong> part of the CUDA programming model — they are a performance-relevant hardware property.</li><li>Some intrinsics (votes, matches, shuffles, warp reductions) make them explicit.</li></ul>
 
 <h3>6.1 SIMD vs SIMT</h3>
 
 <div class="cols">
 <div>
 <h3>SIMD</h3>
-<p>Vector width is exposed to software. The programmer (or compiler) writes operations on vectors. Example: AVX-512 processes 16 floats at once.</p>
+<ul><li>Vector width is exposed to software.</li><li>The programmer (or compiler) writes operations on vectors.</li><li>Example: AVX-512 processes 16 floats at once.</li></ul>
 </div>
 <div>
 <h3>SIMT</h3>
-<p>Instructions describe the behaviour of <em>one</em> thread. The scheduler coalesces threads executing the same instruction into a warp-wide operation. Programmers write thread code; hardware handles the parallelism.</p>
+<ul><li>Instructions describe the behaviour of <em>one</em> thread.</li><li>The scheduler coalesces threads executing the same instruction into a warp-wide operation.</li><li>Programmers write thread code; hardware handles the parallelism.</li></ul>
 </div>
 </div>
 
-<p>Modern GPUs use <strong>independent thread scheduling</strong>: each thread has its own program counter. This allows finer-grained interleaving, but also means <em>re-convergence after a branch is not guaranteed</em>. <code>__syncwarp()</code> can help the scheduler re-coalesce.</p>
+<ul><li>Modern GPUs use <strong>independent thread scheduling</strong>: each thread has its own program counter.</li><li>This allows finer-grained interleaving, but also means <em>re-convergence after a branch is not guaranteed</em>.</li><li><code>__syncwarp()</code> can help the scheduler re-coalesce.</li></ul>
 
 <h3>6.2 Divergence</h3>
 
-<p>When threads within a warp take different control-flow paths they <strong>diverge</strong>. Only threads performing the same operation are coalesced into a vector operation; the rest are masked and sit <em>idle</em>. Consequences:</p>
+<ul><li>When threads within a warp take different control-flow paths they <strong>diverge</strong>.</li><li>Only threads performing the same operation are coalesced into a vector operation; the rest are masked and sit <em>idle</em>. Consequences:</li></ul>
 
 <ul>
 	<li>Branching on <code>threadIdx</code> or data costs performance, especially when both paths are substantial.</li>
@@ -190,20 +190,20 @@ lane = tid % 32;</code></pre>
 	<li>Loops with different trip counts per thread also diverge.</li>
 </ul>
 
-<p>In reduction, <code>if(threadIdx.x &lt; m)</code> diverges deliberately: half the warp idles in the last steps. That is the price of the barrier, not a bug.</p>
+<ul><li>In reduction, <code>if(threadIdx.x &lt; m)</code> diverges deliberately: half the warp idles in the last steps.</li><li>That is the price of the barrier, not a bug.</li></ul>
 
 <h2 id="coalescing">7. Coalescing</h2>
 
-<p>Global memory is accessed via <strong>32, 64 or 128-byte transactions</strong> and addresses must be aligned: the low 5, 6 or 7 bits must be zero. Each thread reads or writes 1, 2, 4, 8 or 16 bytes. For a warp to merge into one transaction, threads must access <strong>consecutive, aligned words</strong>.</p>
+<ul><li>Global memory is accessed via <strong>32, 64 or 128-byte transactions</strong> and addresses must be aligned: the low 5, 6 or 7 bits must be zero.</li><li>Each thread reads or writes 1, 2, 4, 8 or 16 bytes.</li><li>For a warp to merge into one transaction, threads must access <strong>consecutive, aligned words</strong>.</li></ul>
 
-<p>The slides' canonical example: 32 threads reading a 4-byte <code>float</code>, thread 0 at <code>0x800</code>, thread 1 at <code>0x804</code>, …, thread 31 at <code>0x87c</code>. That is 128 consecutive bytes, 128-aligned → <strong>one</strong> transaction.</p>
+<ul><li>The slides' canonical example: 32 threads reading a 4-byte <code>float</code>, thread 0 at <code>0x800</code>, thread 1 at <code>0x804</code>, …, thread 31 at <code>0x87c</code>.</li><li>That is 128 consecutive bytes, 128-aligned → <strong>one</strong> transaction.</li></ul>
 
 <div class="figure">Thread:    0     1     2   ...   31
 Address: 0x800 0x804 0x808 ... 0x87C
           └──────── 128 bytes ────────┘
           → 1 transaction (when aligned)</div>
 
-<p>If threads are strided by <code>w</code> pixels (for example because you swapped the roles of the two axes), each thread lands in a different transaction → 32 transactions instead of 1. Effective bandwidth drops by roughly 32×.</p>
+<ul><li>If threads are strided by <code>w</code> pixels (for example because you swapped the roles of the two axes), each thread lands in a different transaction → 32 transactions instead of 1.</li><li>Effective bandwidth drops by roughly 32×.</li></ul>
 
 <div class="note">
 	<span class="label">Images</span>
@@ -212,7 +212,7 @@ Address: 0x800 0x804 0x808 ... 0x87C
 
 <h3>7.1 Local memory and register spills</h3>
 
-<p>If an array is indexed dynamically (e.g. <code>arr[i]</code> with runtime <code>i</code>), the compiler may place it in local memory. Local memory lives in device memory, so access is far slower than registers. This is why a "clean-looking" kernel can still be slow: too many live variables → registers spill → local memory.</p>
+<ul><li>If an array is indexed dynamically (e.g. <code>arr[i]</code> with runtime <code>i</code>), the compiler may place it in local memory.</li><li>Local memory lives in device memory, so access is far slower than registers.</li><li>This is why a "clean-looking" kernel can still be slow: too many live variables → registers spill → local memory.</li></ul>
 
 <h2 id="float">8. Non-associative floating point</h2>
 
@@ -220,9 +220,9 @@ Address: 0x800 0x804 0x808 ... 0x87C
 
 <span class="math">(a + b) + c ≠ a + (b + c)</span>
 
-<p>Numeric example in <code>float</code>: <code>(1e20 + (−1e20)) + 1 = 1</code>, but <code>1e20 + (−1e20 + 1) = 0</code>. Same numbers, different order, different result.</p>
+<ul><li>Numeric example in <code>float</code>: <code>(1e20 + (−1e20)) + 1 = 1</code>, but <code>1e20 + (−1e20 + 1) = 0</code>.</li><li>Same numbers, different order, different result.</li></ul>
 
-<p>So why is parallel reduction allowed? Because the error of <strong>pairwise summation</strong> (a tree) is <code>O(ε log n)</code>, while serial summation is <code>O(ε n)</code>. The tree is not only faster, it is <em>more accurate</em>. That is Higham's result cited in the slides.</p>
+<ul><li>So why is parallel reduction allowed?</li><li>Because the error of <strong>pairwise summation</strong> (a tree) is <code>O(ε log n)</code>, while serial summation is <code>O(ε n)</code>.</li><li>The tree is not only faster, it is <em>more accurate</em>.</li><li>That is Higham's result cited in the slides.</li></ul>
 
 <div class="warn">
 	<span class="label">Practical consequence</span>
@@ -231,7 +231,7 @@ Address: 0x800 0x804 0x808 ... 0x87C
 
 <h2 id="conv">9. Convolution — task 1.3</h2>
 
-<p>A 3×3 convolution is a <strong>stencil</strong>: each output pixel is a weighted sum over a neighbourhood of input pixels. For a 3×3 filter, that neighbourhood is 3×3 around the pixel, centred on it.</p>
+<ul><li>A 3×3 convolution is a <strong>stencil</strong>: each output pixel is a weighted sum over a neighbourhood of input pixels.</li><li>For a 3×3 filter, that neighbourhood is 3×3 around the pixel, centred on it.</li></ul>
 
 <div class="figure">input around (x,y):        filter:
 (x-1,y-1) (x,y-1) (x+1,y-1)     w0 w1 w2
@@ -240,7 +240,7 @@ Address: 0x800 0x804 0x808 ... 0x87C
 
 output(x,y) = Σ input(x-1+i, y-1+j) · w[i + j·3]</div>
 
-<p>In the repo the filter is stored row-major with index <code>i + j·fw</code>, where <code>i</code> is the column and <code>j</code> the row. This is the easiest detail to get wrong: swap <code>i</code> and <code>j</code> and the filter is transposed, so the output is wrong even though it "still looks like an edge image".</p>
+<ul><li>In the repo the filter is stored row-major with index <code>i + j·fw</code>, where <code>i</code> is the column and <code>j</code> the row.</li><li>This is the easiest detail to get wrong: swap <code>i</code> and <code>j</code> and the filter is transposed, so the output is wrong even though it "still looks like an edge image".</li></ul>
 
 <h3>9.1 Decisions that must match the CPU reference</h3>
 
@@ -260,15 +260,15 @@ output(x,y) = Σ input(x-1+i, y-1+j) · w[i + j·3]</div>
 
 <h3>9.2 The signed-integer trap</h3>
 
-<p>The source coordinate is <code>x − x_offset</code>. With <code>x = 0</code> and offset 1 the value is <strong>−1</strong>. Computed in <code>uint64</code>, <code>0 − 1</code> is not −1 but <code>18,446,744,073,709,551,615</code>. Then <code>std::max(0, ...)</code> clamps nothing, because every unsigned value is already <code>≥ 0</code>.</p>
+<ul><li>The source coordinate is <code>x − x_offset</code>.</li><li>With <code>x = 0</code> and offset 1 the value is <strong>−1</strong>.</li><li>Computed in <code>uint64</code>, <code>0 − 1</code> is not −1 but <code>18,446,744,073,709,551,615</code>.</li><li>Then <code>std::max(0, ...)</code> clamps nothing, because every unsigned value is already <code>≥ 0</code>.</li></ul>
 
-<p>The symptom is distinctive: the image is correct everywhere except <strong>one row or column at the border</strong>, or the program crashes reading an enormous address. Avoid it by doing all index arithmetic in a <strong>signed</strong> type (<code>int64_t</code>) and casting to unsigned only when forming the final address.</p>
+<ul><li>The symptom is distinctive: the image is correct everywhere except <strong>one row or column at the border</strong>, or the program crashes reading an enormous address.</li><li>Avoid it by doing all index arithmetic in a <strong>signed</strong> type (<code>int64_t</code>) and casting to unsigned only when forming the final address.</li></ul>
 
 <h3>9.3 Cost and optimisation</h3>
 
-<p>Naive: each output reads 9 pixels × 3 channels = 27 loads. Over 12,192,768 pixels that is ~329 million loads — mostly redundant, since neighbouring pixels share their 3×3 neighbourhoods. L1/L2 absorb some, but the traffic is still wasteful.</p>
+<ul><li>Naive: each output reads 9 pixels × 3 channels = 27 loads.</li><li>Over 12,192,768 pixels that is ~329 million loads — mostly redundant, since neighbouring pixels share their 3×3 neighbourhoods.</li><li>L1/L2 absorb some, but the traffic is still wasteful.</li></ul>
 
-<p>The standard optimisation: each block loads a <strong>tile plus halo</strong> into shared memory. For a 32×32 tile and a 3×3 filter you need 34×34 pixels. Global reads drop from 9 per pixel to about 1.13 per pixel. In exchange you manage the halo and a barrier.</p>
+<ul><li>The standard optimisation: each block loads a <strong>tile plus halo</strong> into shared memory.</li><li>For a 32×32 tile and a 3×3 filter you need 34×34 pixels.</li><li>Global reads drop from 9 per pixel to about 1.13 per pixel.</li><li>In exchange you manage the halo and a barrier.</li></ul>
 
 <div class="figure">tile 32×32 + 1-pixel halo on each side = 34×34
 ┌──────────────────────────┐
@@ -280,7 +280,7 @@ output(x,y) = Σ input(x-1+i, y-1+j) · w[i + j·3]</div>
 └──────────────────────────┘
 shared: 34·34·4 B ≈ 4.5 KB</div>
 
-<p>Task 1.3 does <strong>not</strong> require shared memory. But this is the place to see why lecture 03 teaches shared memory before convolution: a stencil is the most natural application of tile + halo.</p>
+<ul><li>Task 1.3 does <strong>not</strong> require shared memory.</li><li>But this is the place to see why lecture 03 teaches shared memory before convolution: a stencil is the most natural application of tile + halo.</li></ul>
 
 <h2 id="exercises">10. Exercises</h2>
 
@@ -288,7 +288,7 @@ shared: 34·34·4 B ≈ 4.5 KB</div>
 
 <div class="exercise">
 	<span class="label">Exercise 3.1 — Reduction by hand</span>
-	<p>Given <code>[3, 1, 4, 1, 5, 9, 2, 6]</code> in shared memory with 8 threads, write the shared-memory state after each step of the tree. How many steps and how many barriers?</p>
+	<ul><li>Given <code>[3, 1, 4, 1, 5, 9, 2, 6]</code> in shared memory with 8 threads, write the shared-memory state after each step of the tree.</li><li>How many steps and how many barriers?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -314,7 +314,7 @@ shared: 34·34·4 B ≈ 4.5 KB</div>
 
 <div class="exercise">
 	<span class="label">Exercise 3.3 — Coalescing</span>
-	<p>A warp of 32 threads each reads one consecutive <code>uint32</code>, starting at an address divisible by 128. How many transactions? And if each thread reads with a stride of 32 elements?</p>
+	<ul><li>A warp of 32 threads each reads one consecutive <code>uint32</code>, starting at an address divisible by 128.</li><li>How many transactions?</li><li>And if each thread reads with a stride of 32 elements?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -326,7 +326,7 @@ shared: 34·34·4 B ≈ 4.5 KB</div>
 
 <div class="exercise">
 	<span class="label">Exercise 3.4 — Shared memory for a tile</span>
-	<p>How much shared memory does a 32×32 <code>uint32</code> tile need? And with a 1-pixel halo for a 3×3 filter? Does it fit?</p>
+	<ul><li>How much shared memory does a 32×32 <code>uint32</code> tile need?</li><li>And with a 1-pixel halo for a 3×3 filter?</li><li>Does it fit?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -337,7 +337,7 @@ shared: 34·34·4 B ≈ 4.5 KB</div>
 
 <div class="exercise">
 	<span class="label">Exercise 3.5 — Unsigned underflow</span>
-	<p>Evaluate <code>0ull - 1</code> in C++. Why does <code>std::max(0ull, 0ull - 1)</code> fail to clamp to 0?</p>
+	<ul><li>Evaluate <code>0ull - 1</code> in C++.</li><li>Why does <code>std::max(0ull, 0ull - 1)</code> fail to clamp to 0?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -348,7 +348,7 @@ shared: 34·34·4 B ≈ 4.5 KB</div>
 
 <div class="exercise">
 	<span class="label">Exercise 3.6 — Floating point</span>
-	<p>Demonstrate with an example that <code>float</code> addition is not associative. What does that imply for parallel reduction?</p>
+	<ul><li>Demonstrate with an example that <code>float</code> addition is not associative.</li><li>What does that imply for parallel reduction?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -383,7 +383,7 @@ shared: 34·34·4 B ≈ 4.5 KB</div>
 
 <div class="exercise">
 	<span class="label">Measure and compare</span>
-	<p>Run the job, then compare each CPU/GPU pair with <code>cmp</code>. Then temporarily remove <code>__syncthreads()</code> (if you use shared memory) to observe the result <em>changing between runs</em> — the most convincing demonstration of a race. Restore it afterwards.</p>
+	<ul><li>Run the job, then compare each CPU/GPU pair with <code>cmp</code>.</li><li>Then temporarily remove <code>__syncthreads()</code> (if you use shared memory) to observe the result <em>changing between runs</em> — the most convincing demonstration of a race.</li><li>Restore it afterwards.</li></ul>
 </div>
 
 <h2 id="quiz">11. Quick check</h2>

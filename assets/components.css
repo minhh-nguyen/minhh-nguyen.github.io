@@ -409,3 +409,5 @@ dl.kw dd .so::before { content: "→ why it matters: "; font-family: ui-monospac
 .key { border: 1px solid var(--rule); padding: 0.8rem 1rem; margin: 1.2rem 0; border-radius: 4px; background: #fff; font-size: 0.95rem; }
 .key > strong:first-child { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 0.3rem; }
 @media print { .bq .why { display: block; } }
+dl.kw dd ul.kwb { margin: 0.2rem 0 0.1rem; padding-left: 1.15rem; }
+dl.kw dd ul.kwb li { margin: 0.12rem 0; }

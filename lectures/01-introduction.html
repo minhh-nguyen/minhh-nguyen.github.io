@@ -41,7 +41,7 @@
 
 <h2 id="goals">1. Learning goals and content</h2>
 
-<p>The slides state three goals: introduce the course, clarify assessment, and motivate the topic. The technical content sits in the second half: comparing CPU and massively parallel architecture, and giving bandwidth numbers.</p>
+<ul><li>The slides state three goals: introduce the course, clarify assessment, and motivate the topic.</li><li>The technical content sits in the second half: comparing CPU and massively parallel architecture, and giving bandwidth numbers.</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -66,7 +66,7 @@
 
 <h3>2.1 Moore's law still holds — but it no longer makes CPUs faster</h3>
 
-<p>Moore's law says transistor count doubles roughly every two years. That is still true. But since about 2003 the <strong>clock frequency</strong> has been essentially flat. Extra transistors can no longer be turned into a higher clock, so they must be turned into <strong>more cores</strong> and <strong>wider SIMD/SIMT units</strong>.</p>
+<ul><li>Moore's law says transistor count doubles roughly every two years.</li><li>That is still true.</li><li>But since about 2003 the <strong>clock frequency</strong> has been essentially flat.</li><li>Extra transistors can no longer be turned into a higher clock, so they must be turned into <strong>more cores</strong> and <strong>wider SIMD/SIMT units</strong>.</li></ul>
 
 <h3>2.2 Why the clock cannot keep rising</h3>
 
@@ -74,7 +74,7 @@
 
 <span class="math">P ≈ C · V² · f</span>
 
-<p>where <em>C</em> is gate capacitance, <em>V</em> is supply voltage and <em>f</em> is frequency. To switch faster you must not only raise <em>f</em>: you must raise <em>V</em> so gates still reach their threshold in time. But <em>V</em> appears squared. The result: power grows <strong>faster than linearly</strong> in frequency, while heat removal does not keep up.</p>
+<ul><li>where <em>C</em> is gate capacitance, <em>V</em> is supply voltage and <em>f</em> is frequency.</li><li>To switch faster you must not only raise <em>f</em>: you must raise <em>V</em> so gates still reach their threshold in time.</li><li>But <em>V</em> appears squared.</li><li>The result: power grows <strong>faster than linearly</strong> in frequency, while heat removal does not keep up.</li></ul>
 
 <div class="figure">P ~ C·V²·f
    │        ╱  ← a small rise in f costs a large rise in P
@@ -83,11 +83,11 @@
    │  ╱
    └────────────── f</div>
 
-<p>This is the physical reason "just buy a CPU with a higher clock" stopped working. The only remaining answer is <strong>parallelism</strong>: more cores, more threads, more arithmetic units at the same power budget.</p>
+<ul><li>This is the physical reason "just buy a CPU with a higher clock" stopped working.</li><li>The only remaining answer is <strong>parallelism</strong>: more cores, more threads, more arithmetic units at the same power budget.</li></ul>
 
 <h3>2.3 Consequence for HPC</h3>
 
-<p>In HPC, energy is a real cost. The Green500 ranks the fastest supercomputers by <strong>flop/s per watt</strong>. The June 2025 top ten consists entirely of GPU-accelerated systems. In other words: GPUs are not only faster, they are more <em>energy-efficient</em> for most parallel workloads.</p>
+<ul><li>In HPC, energy is a real cost.</li><li>The Green500 ranks the fastest supercomputers by <strong>flop/s per watt</strong>.</li><li>The June 2025 top ten consists entirely of GPU-accelerated systems.</li><li>In other words: GPUs are not only faster, they are more <em>energy-efficient</em> for most parallel workloads.</li></ul>
 
 <h2 id="amdahl">3. Amdahl's law</h2>
 
@@ -95,7 +95,7 @@
 
 <span class="math">S(N) = 1 / ( (1 − p) + p / N )</span>
 
-<p>As <em>N → ∞</em> the term <em>p/N</em> vanishes and <strong>S → 1/(1 − p)</strong>. That is a hard ceiling: no number of cores removes the serial part.</p>
+<ul><li>As <em>N → ∞</em> the term <em>p/N</em> vanishes and <strong>S → 1/(1 − p)</strong>.</li><li>That is a hard ceiling: no number of cores removes the serial part.</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -124,7 +124,7 @@
 
 <h2 id="cpu-gpu">4. CPU vs massively parallel processor</h2>
 
-<p>The slides use two words: <strong>latency-oriented</strong> and <strong>throughput-oriented</strong>. That is a far more precise framing than "CPU fast, GPU many cores".</p>
+<ul><li>The slides use two words: <strong>latency-oriented</strong> and <strong>throughput-oriented</strong>.</li><li>That is a far more precise framing than "CPU fast, GPU many cores".</li></ul>
 
 <div class="cols">
 <div>
@@ -151,7 +151,7 @@
 </div>
 </div>
 
-<p>Programming consequence: a CPU hides latency with caches and prediction; a GPU hides latency with <strong>very many threads</strong> so arithmetic units always have work. GPU code therefore needs abundant parallelism, and each thread must be cheap.</p>
+<ul><li>Programming consequence: a CPU hides latency with caches and prediction; a GPU hides latency with <strong>very many threads</strong> so arithmetic units always have work.</li><li>GPU code therefore needs abundant parallelism, and each thread must be cheap.</li></ul>
 
 <h2 id="bandwidth">5. Bandwidth: the number that decides</h2>
 
@@ -166,11 +166,11 @@
 </table>
 </div>
 
-<p>The ratio worth remembering: PCIe is about <strong>130×</strong> slower than GPU memory (8.2 TB/s ÷ 63 GB/s ≈ 130). Hence the mantra of every GPU exercise: <em>copy as little as possible, compute as much as possible</em>.</p>
+<ul><li>The ratio worth remembering: PCIe is about <strong>130×</strong> slower than GPU memory (8.2 TB/s ÷ 63 GB/s ≈ 130).</li><li>Hence the mantra of every GPU exercise: <em>copy as little as possible, compute as much as possible</em>.</li></ul>
 
 <h3>5.1 Applied to Exercise 1</h3>
 
-<p>The Cornell image is 4032 × 3024. In memory each pixel is one <code>uint32</code> (4 bytes), not 3:</p>
+<ul><li>The Cornell image is 4032 × 3024.</li><li>In memory each pixel is one <code>uint32</code> (4 bytes), not 3:</li></ul>
 
 <span class="math">12,192,768 pixels × 4 B = 48,771,072 B ≈ 48.77 MB</span>
 
@@ -182,7 +182,7 @@
 
 <span class="math">48.77 MB ÷ 8.2 TB/s ≈ 5.95 µs</span>
 
-<p>The program writes ten output images (five CPU/GPU pairs) — nearly <strong>490 MB</strong> of writes alone. If every stage round-tripped host ↔ device, copy time would dominate compute time. This is why task 1.1b matters far more than it looks.</p>
+<ul><li>The program writes ten output images (five CPU/GPU pairs) — nearly <strong>490 MB</strong> of writes alone.</li><li>If every stage round-tripped host ↔ device, copy time would dominate compute time.</li><li>This is why task 1.1b matters far more than it looks.</li></ul>
 
 <div class="note">
 	<span class="label">Design lesson</span>
@@ -191,7 +191,7 @@
 
 <h2 id="cores">6. A "CUDA core" is not a CPU core</h2>
 
-<p>The slides ask a sharp question: high-end CPUs have ~100–300 cores, while GPUs are advertised with 10,000–30,000 "CUDA cores". The two numbers are <strong>not comparable</strong>.</p>
+<ul><li>The slides ask a sharp question: high-end CPUs have ~100–300 cores, while GPUs are advertised with 10,000–30,000 "CUDA cores".</li><li>The two numbers are <strong>not comparable</strong>.</li></ul>
 
 <ul>
 	<li>An <strong>SM (streaming multiprocessor)</strong> is a self-contained compute engine — roughly the analogue of a CPU core.</li>
@@ -203,9 +203,9 @@
 
 <h2 id="mpp">7. MPP does not mean GPU</h2>
 
-<p>GPUs are the most important category of massively parallel processor, not the only one. The slides list Intel Xeon Phi (discontinued), PEZY-SCx (Japan), Sunway SW26010P (China), and Cerebras WSE-3 (wafer-scale). What they share is a throughput-oriented design, not a form factor.</p>
+<ul><li>GPUs are the most important category of massively parallel processor, not the only one.</li><li>The slides list Intel Xeon Phi (discontinued), PEZY-SCx (Japan), Sunway SW26010P (China), and Cerebras WSE-3 (wafer-scale).</li><li>What they share is a throughput-oriented design, not a form factor.</li></ul>
 
-<p>So when asked "what is a massively parallel processor", do not define it as "a graphics card". Define it by <strong>architecture</strong>: many arithmetic units, wide buses, simple control, exploiting parallelism at scale.</p>
+<ul><li>So when asked "what is a massively parallel processor", do not define it as "a graphics card".</li><li>Define it by <strong>architecture</strong>: many arithmetic units, wide buses, simple control, exploiting parallelism at scale.</li></ul>
 
 <h2 id="raii">8. C++ and RAII inside the exercise</h2>
 
@@ -218,7 +218,7 @@
 	<li><strong>One resource per class</strong>; prefer composition over shared ownership.</li>
 </ul>
 
-<p>The subtle point from the slides: a <code>unique_ptr</code> deleter only <em>frees memory</em>; it does not run per-element destructors. So the helper is only correct when <code>std::is_trivially_destructible_v&lt;T&gt;</code> holds — which it does for <code>uint32</code> and <code>float</code> here.</p>
+<ul><li>The subtle point from the slides: a <code>unique_ptr</code> deleter only <em>frees memory</em>; it does not run per-element destructors.</li><li>So the helper is only correct when <code>std::is_trivially_destructible_v&lt;T&gt;</code> holds — which it does for <code>uint32</code> and <code>float</code> here.</li></ul>
 
 <div class="warn">
 	<span class="label">Direct link</span>
@@ -231,7 +231,7 @@
 
 <div class="exercise">
 	<span class="label">Exercise 1.1 — Amdahl</span>
-	<p>A program spends 95% of its time in parallelisable code. What is the maximum speedup with 64 cores, and with infinitely many cores?</p>
+	<ul><li>A program spends 95% of its time in parallelisable code.</li><li>What is the maximum speedup with 64 cores, and with infinitely many cores?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -243,7 +243,7 @@
 
 <div class="exercise">
 	<span class="label">Exercise 1.2 — Inverse Amdahl</span>
-	<p>You want a speedup of at least 10× regardless of core count. What is the largest serial fraction allowed?</p>
+	<ul><li>You want a speedup of at least 10× regardless of core count.</li><li>What is the largest serial fraction allowed?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -254,7 +254,7 @@
 
 <div class="exercise">
 	<span class="label">Exercise 1.3 — Copy cost</span>
-	<p>An image is 4032×3024 stored as <code>uint32</code>. Compute the one-way copy time over PCIe 5.0 ×16 (63 GB/s) and compare with reading the same data from GPU memory (8.2 TB/s).</p>
+	<ul><li>An image is 4032×3024 stored as <code>uint32</code>.</li><li>Compute the one-way copy time over PCIe 5.0 ×16 (63 GB/s) and compare with reading the same data from GPU memory (8.2 TB/s).</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -315,7 +315,7 @@
 
 <div class="exercise">
 	<span class="label">Measure it</span>
-	<p>On the cluster, run <code>nvidia-smi --query-gpu=name,memory.total,clocks.max.sm --format=csv</code> to learn the actual GPU. Then time the program and compare with the estimated 0.774 ms per image. If the real time is much larger, decide how much is copy, how much is kernel, and how much is CUDA context creation.</p>
+	<ul><li>On the cluster, run <code>nvidia-smi --query-gpu=name,memory.total,clocks.max.sm --format=csv</code> to learn the actual GPU.</li><li>Then time the program and compare with the estimated 0.774 ms per image.</li><li>If the real time is much larger, decide how much is copy, how much is kernel, and how much is CUDA context creation.</li></ul>
 </div>
 
 <h2 id="quiz">10. Quick check</h2>

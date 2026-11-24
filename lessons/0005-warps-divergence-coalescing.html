@@ -29,12 +29,10 @@
 
             <h2>1. What a warp is</h2>
 
-            <p>
-                An SM creates and schedules threads in groups of
-                <strong>32</strong>. A block is partitioned into warps by
+            <ul><li>An SM creates and schedules threads in groups of
+                <strong>32</strong>.</li><li>A block is partitioned into warps by
                 <strong>linear thread index</strong>, not by
-                <code>threadIdx.x</code> alone:
-            </p>
+                <code>threadIdx.x</code> alone:</li></ul>
 
             <pre><code>tid  = threadIdx.x
      + threadIdx.y * blockDim.x
@@ -56,12 +54,10 @@ lane = tid % 32;</code></pre>
 
             <h2>2. Divergence</h2>
 
-            <p>
-                When threads in a warp take different branches, the warp
+            <ul><li>When threads in a warp take different branches, the warp
                 executes the branches one at a time, masking the threads not in
-                the current branch. Masked threads are <strong>idle</strong> —
-                the arithmetic units are still occupied.
-            </p>
+                the current branch.</li><li>Masked threads are <strong>idle</strong> —
+                the arithmetic units are still occupied.</li></ul>
 
             <div class="figure">
                 if(threadIdx.x % 2 == 0) { A } else { B } warp 0, branch A: ── A
@@ -83,23 +79,19 @@ lane = tid % 32;</code></pre>
                 </li>
             </ul>
 
-            <p>
-                Modern GPUs use <em>independent thread scheduling</em>: each
+            <ul><li>Modern GPUs use <em>independent thread scheduling</em>: each
                 thread has its own program counter, allowing finer-grained
-                scheduling. But
+                scheduling.</li><li>But
                 <strong>re-convergence is not guaranteed</strong>, so
                 <code>__syncwarp()</code> can help the scheduler re-coalesce
-                lanes.
-            </p>
+                lanes.</li></ul>
 
             <h2>3. Coalescing</h2>
 
-            <p>
-                Global memory is accessed through 32 / 64 / 128-byte
+            <ul><li>Global memory is accessed through 32 / 64 / 128-byte
                 transactions, with alignment required (the low 5 / 6 / 7 bits
-                zero). When a warp reads consecutive, aligned words, the
-                accesses merge into <strong>one</strong> transaction.
-            </p>
+                zero).</li><li>When a warp reads consecutive, aligned words, the
+                accesses merge into <strong>one</strong> transaction.</li></ul>
 
             <div class="figure">
                 Coalesced (stride 1): lane: 0 1 2 … 31 address: 0x800 0x804
@@ -142,15 +134,13 @@ lane = tid % 32;</code></pre>
 
             <h2>4. Applied to images</h2>
 
-            <p>
-                Images are row-major: address <code>x + y·w</code>. Threads with
+            <ul><li>Images are row-major: address <code>x + y·w</code>.</li><li>Threads with
                 the same <code>y</code> and consecutive
-                <code>threadIdx.x</code> read consecutive addresses. Therefore
+                <code>threadIdx.x</code> read consecutive addresses.</li><li>Therefore
                 <strong
                     ><code>threadIdx.x</code> must run across columns</strong
                 >
-                (the fastest axis of memory).
-            </p>
+                (the fastest axis of memory).</li></ul>
 
             <div class="cols">
                 <div>
@@ -179,27 +169,20 @@ pos_y = blockIdx.x*blockDim.x
                 </div>
             </div>
 
-            <p>
-                For a 4032-column image, <code>w·4 = 16,128</code> bytes. Every
+            <ul><li>For a 4032-column image, <code>w·4 = 16,128</code> bytes.</li><li>Every
                 lane lands in a different 128-byte transaction → 32 transactions
-                instead of 1.
-            </p>
+                instead of 1.</li></ul>
 
             <h3>4.1 Stencils and halos</h3>
 
-            <p>
-                In a 3×3 convolution each thread reads nine offset pixels.
-                Reading straight from global stays coalesced
+            <ul><li>In a 3×3 convolution each thread reads nine offset pixels.</li><li>Reading straight from global stays coalesced
                 <em>within each tap</em> (threads of the same tap have
                 consecutive <code>x</code>), but that is nine reads per pixel
-                while each pixel only needs to be read once.
-            </p>
+                while each pixel only needs to be read once.</li></ul>
 
-            <p>
-                Solution: load a tile plus halo into shared memory once, then
-                let the taps read from shared memory. Global reads drop from 9
-                to about 1.13 per pixel.
-            </p>
+            <ul><li>Solution: load a tile plus halo into shared memory once, then
+                let the taps read from shared memory.</li><li>Global reads drop from 9
+                to about 1.13 per pixel.</li></ul>
 
             <h2>5. Bank conflicts (brief)</h2>
 

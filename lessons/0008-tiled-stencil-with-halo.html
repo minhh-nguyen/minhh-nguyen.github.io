@@ -32,16 +32,16 @@
 <div class="recall" data-recall="L0008-warmup-barrier" data-tag="L0004">
 	<p class="q">What two things does <code>__syncthreads()</code> guarantee, and what goes wrong if only some threads of the block reach it?</p>
 	<div class="model" hidden>
-		<p>(1) No thread of the block continues past the barrier until <em>all</em> threads of the block have arrived. (2) Shared- and global-memory writes made before the barrier by threads of the block are visible to all threads of the block after it.</p>
-		<p>If only some threads reach it (barrier inside a branch that not all threads take), the behaviour is undefined — typically a hang or silently wrong data. The barrier must be in code that the whole block executes.</p>
+		<ul><li>(1) No thread of the block continues past the barrier until <em>all</em> threads of the block have arrived.</li><li>(2) Shared- and global-memory writes made before the barrier by threads of the block are visible to all threads of the block after it.</li></ul>
+		<ul><li>If only some threads reach it (barrier inside a branch that not all threads take), the behaviour is undefined — typically a hang or silently wrong data.</li><li>The barrier must be in code that the whole block executes.</li></ul>
 	</div>
 </div>
 
 <h2>1. Where the waste is</h2>
 
-<p>In your task 1.3 kernel each thread computes one output pixel and reads its 3×3 neighbourhood straight from global memory. A packed pixel is one 32-bit word (<code>r | g&lt;&lt;8 | b&lt;&lt;16</code>), so that is <strong>9 word loads per output pixel</strong>.</p>
+<ul><li>In your task 1.3 kernel each thread computes one output pixel and reads its 3×3 neighbourhood straight from global memory.</li><li>A packed pixel is one 32-bit word (<code>r | g&lt;&lt;8 | b&lt;&lt;16</code>), so that is <strong>9 word loads per output pixel</strong>.</li></ul>
 
-<p>But neighbouring outputs share neighbours. An interior input pixel is part of the neighbourhood of 9 different outputs — so it is fetched from global memory up to 9 times, by 9 different threads.</p>
+<ul><li>But neighbouring outputs share neighbours.</li><li>An interior input pixel is part of the neighbourhood of 9 different outputs — so it is fetched from global memory up to 9 times, by 9 different threads.</li></ul>
 
 <div class="drill" data-numeric data-answer="109734912">
 	<p class="q">Drill 1. The Cornell image is 4032 × 3024. How many global word loads does the naive 3×3 kernel issue in total (ignore caches and the border)?</p>
@@ -55,7 +55,7 @@
 
 <h2>2. Tile + halo geometry</h2>
 
-<p>A block of <code>B × B</code> threads produces a <code>B × B</code> <strong>output tile</strong>. With filter radius <code>r</code> (3×3 → r = 1, 5×5 → r = 2) the outputs at the tile edge need <code>r</code> extra input pixels on every side. Those extra pixels are the <strong>halo</strong>.</p>
+<ul><li>A block of <code>B × B</code> threads produces a <code>B × B</code> <strong>output tile</strong>.</li><li>With filter radius <code>r</code> (3×3 → r = 1, 5×5 → r = 2) the outputs at the tile edge need <code>r</code> extra input pixels on every side.</li><li>Those extra pixels are the <strong>halo</strong>.</li></ul>
 
 <div class="figure">input tile = (B + 2r) × (B + 2r)                 example: B = 4, r = 1 → 6 × 6
 
@@ -100,22 +100,22 @@
 
 <h2>3. More input than threads: who loads the halo?</h2>
 
-<p>The block has <code>B²</code> threads but must load <code>(B + 2r)²</code> words. There are two standard answers (<a href="https://doi.org/10.1016/C2024-0-03956-2">Hwu, Kirk &amp; El Hajj, <em>PMPP</em>, chapter on convolution / tiled convolution</a>):</p>
+<ul><li>The block has <code>B²</code> threads but must load <code>(B + 2r)²</code> words.</li><li>There are two standard answers (<a href="https://doi.org/10.1016/C2024-0-03956-2">Hwu, Kirk &amp; El Hajj, <em>PMPP</em>, chapter on convolution / tiled convolution</a>):</li></ul>
 
 <div class="cols">
 	<div class="exercise">
 		<span class="label">Option A — block sized to the input tile</span>
-		<p>Launch <code>(B+2r)²</code> threads. Every thread loads exactly one word; only the inner <code>B²</code> threads compute an output, the halo threads idle after the barrier.</p>
+		<ul><li>Launch <code>(B+2r)²</code> threads.</li><li>Every thread loads exactly one word; only the inner <code>B²</code> threads compute an output, the halo threads idle after the barrier.</li></ul>
 		<p class="where">simple loads · wasted threads in the compute phase</p>
 	</div>
 	<div class="exercise">
 		<span class="label">Option B — block sized to the output tile</span>
-		<p>Launch <code>B²</code> threads. Number the input-tile words <code>k = 0 … (B+2r)²−1</code> in row-major order; thread <code>t</code> loads <code>k = t, t + B², t + 2B², …</code> while <code>k</code> is in range. Every thread computes.</p>
+		<ul><li>Launch <code>B²</code> threads.</li><li>Number the input-tile words <code>k = 0 … (B+2r)²−1</code> in row-major order; thread <code>t</code> loads <code>k = t, t + B², t + 2B², …</code> while <code>k</code> is in range.</li><li>Every thread computes.</li></ul>
 		<p class="where">no idle threads · a short loop and a divide/modulo to turn k into (row, col)</p>
 	</div>
 </div>
 
-<p>Option B is the same idea as the grid-stride loop from lecture 04, but inside one block and over the tile. Work it through on the small example (B = 4, r = 1: 16 threads, 36 words, so 3 rounds):</p>
+<ul><li>Option B is the same idea as the grid-stride loop from lecture 04, but inside one block and over the tile.</li><li>Work it through on the small example (B = 4, r = 1: 16 threads, 36 words, so 3 rounds):</li></ul>
 
 <div class="figure">round 0: threads 0..15 load k =  0..15
 round 1: threads 0..15 load k = 16..31
@@ -150,9 +150,9 @@ tile (row, col) → global (bx·4 − 1 + col,  by·4 − 1 + row)   then clamp 
 
 <h2>4. The border: clamp while loading</h2>
 
-<p>Your CPU reference handles the image edge by <strong>clamping</strong> the source coordinate into <code>[0, w−1] × [0, h−1]</code> (<code>src/filtering.cpp</code>). In a tiled kernel that decision moves to the <em>load</em> phase: when a halo word lies outside the image, load the clamped pixel into the tile. Then the compute phase reads <code>tile[...]</code> with no border logic at all — every tap is guaranteed to exist.</p>
+<ul><li>Your CPU reference handles the image edge by <strong>clamping</strong> the source coordinate into <code>[0, w−1] × [0, h−1]</code> (<code>src/filtering.cpp</code>).</li><li>In a tiled kernel that decision moves to the <em>load</em> phase: when a halo word lies outside the image, load the clamped pixel into the tile.</li><li>Then the compute phase reads <code>tile[...]</code> with no border logic at all — every tap is guaranteed to exist.</li></ul>
 
-<p>The signed-index rule from <a href="../learning-records/0001-starting-point-and-index-misconception.md">learning record 0001</a> applies even more here: <code>bx·B − r + col</code> is negative for the first block column. Compute it in a signed type, clamp, and only then form an address.</p>
+<ul><li>The signed-index rule from <a href="../learning-records/0001-starting-point-and-index-misconception.md">learning record 0001</a> applies even more here: <code>bx·B − r + col</code> is negative for the first block column.</li><li>Compute it in a signed type, clamp, and only then form an address.</li></ul>
 
 <h2>5. Exactly one barrier — and the early-return trap</h2>
 
@@ -168,18 +168,18 @@ phase 2  compute every thread with a valid output: read 9 taps from tile[][], wr
 	<p>So the bounds check moves: load (with clamping) for everyone → barrier → <em>then</em> guard the output write.</p>
 </div>
 
-<p>A second barrier is only needed if the block <em>reuses</em> the tile — for example a loop that slides the block over several tiles. Then you need a barrier before overwriting the tile, so no thread is still reading the old one. With one tile per block, one barrier is enough.</p>
+<ul><li>A second barrier is only needed if the block <em>reuses</em> the tile — for example a loop that slides the block over several tiles.</li><li>Then you need a barrier before overwriting the tile, so no thread is still reading the old one.</li><li>With one tile per block, one barrier is enough.</li></ul>
 
 <div class="recall" data-recall="L0008-early-return" data-tag="L0008">
 	<p class="q">Explain to a classmate why "return early if out of bounds" is correct in the naive convolution kernel but wrong in the tiled one. Use the last block row of the 4032 × 3024 image.</p>
 	<div class="model" hidden>
-		<p>3024 / 32 = 94.5, so the last block row has 16 rows of threads outside the image. In the naive kernel those threads have nothing to do and no one depends on them. In the tiled kernel they are responsible for some tile words (their halo / clamped loads), and every thread must reach <code>__syncthreads()</code>. Returning before the barrier means part of the tile is never written and the barrier is in divergent code (undefined behaviour). Correct order: load for everyone, barrier, then guard only the final write.</p>
+		<ul><li>3024 / 32 = 94.5, so the last block row has 16 rows of threads outside the image.</li><li>In the naive kernel those threads have nothing to do and no one depends on them.</li><li>In the tiled kernel they are responsible for some tile words (their halo / clamped loads), and every thread must reach <code>__syncthreads()</code>.</li><li>Returning before the barrier means part of the tile is never written and the barrier is in divergent code (undefined behaviour).</li><li>Correct order: load for everyone, barrier, then guard only the final write.</li></ul>
 	</div>
 </div>
 
 <h2>6. Bank conflicts: when the 34-word stride matters</h2>
 
-<p>Shared memory has 32 banks of 4-byte words; word address <code>a</code> lives in bank <code>a mod 32</code> (<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/#shared-memory-and-memory-banks">Best Practices Guide — shared memory and memory banks</a>). With a 34-wide tile, element <code>(row, col)</code> is word <code>row·34 + col</code>.</p>
+<ul><li>Shared memory has 32 banks of 4-byte words; word address <code>a</code> lives in bank <code>a mod 32</code> (<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/#shared-memory-and-memory-banks">Best Practices Guide — shared memory and memory banks</a>).</li><li>With a 34-wide tile, element <code>(row, col)</code> is word <code>row·34 + col</code>.</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -192,7 +192,7 @@ phase 2  compute every thread with a valid output: read 9 taps from tile[][], wr
 </table>
 </div>
 
-<p>With your launch (<code>blockDim = 32 × 32</code>), a warp is one row of <code>threadIdx.x</code>, so every tap read is a row read — <strong>no conflicts</strong>, even with the odd-looking stride of 34. The stride only bites when a warp walks down a column (a transpose, or a block shaped 1 × 32). This corrects an imprecise note in earlier material: the stride is a problem for column access, not for the convolution as launched.</p>
+<ul><li>With your launch (<code>blockDim = 32 × 32</code>), a warp is one row of <code>threadIdx.x</code>, so every tap read is a row read — <strong>no conflicts</strong>, even with the odd-looking stride of 34.</li><li>The stride only bites when a warp walks down a column (a transpose, or a block shaped 1 × 32).</li><li>This corrects an imprecise note in earlier material: the stride is a problem for column access, not for the convolution as launched.</li></ul>
 
 <h2>7. Is it worth it? Be honest in the exam</h2>
 
@@ -242,7 +242,7 @@ phase 2  compute every thread with a valid output: read 9 taps from tile[][], wr
 
 <div class="recall" data-recall="L0008-formula" data-tag="L0008">
 	<p class="q">From memory: the loads-per-output formula for a tiled stencil, and the numbers for B = 32, r = 1.</p>
-	<div class="model" hidden><p><code>(B + 2r)² / B²</code> versus naive <code>(2r + 1)²</code>. For B = 32, r = 1: <code>34² / 32² = 1156 / 1024 ≈ 1.13</code> versus 9 — about 8× fewer loads, 4,624 B of shared memory per block.</p></div>
+	<div class="model" hidden><ul><li><code>(B + 2r)² / B²</code> versus naive <code>(2r + 1)²</code>.</li><li>For B = 32, r = 1: <code>34² / 32² = 1156 / 1024 ≈ 1.13</code> versus 9 — about 8× fewer loads, 4,624 B of shared memory per block.</li></ul></div>
 </div>
 
 <h2>9. Read more</h2>

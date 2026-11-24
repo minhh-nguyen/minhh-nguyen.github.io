@@ -41,7 +41,7 @@
 
 <h2 id="goals">1. Learning goals</h2>
 
-<p>Three goals: understand the GPGPU background, know CUDA/OpenCL terminology, and understand a complete CUDA example. The running example is vector addition — small, yet it contains almost every concept of the programming model.</p>
+<ul><li>Three goals: understand the GPGPU background, know CUDA/OpenCL terminology, and understand a complete CUDA example.</li><li>The running example is vector addition — small, yet it contains almost every concept of the programming model.</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -59,7 +59,7 @@
 
 <h2 id="kernel">2. Kernels and built-in variables</h2>
 
-<p>A kernel is a function run by thousands of threads executing <strong>the same code</strong>, each with its own data. The <code>__global__</code> specifier marks it. From the slides:</p>
+<ul><li>A kernel is a function run by thousands of threads executing <strong>the same code</strong>, each with its own data.</li><li>The <code>__global__</code> specifier marks it. From the slides:</li></ul>
 
 <pre><code>__global__ void vector_addition_kernel(
 	float const * a, float const * b, float * c, std::size_t n)
@@ -83,7 +83,7 @@
 </table>
 </div>
 
-<p><code>dim3</code> is like <code>uint3</code> except unspecified components are initialised to <strong>1</strong>. So <code>dim3{32}</code> means <code>(32, 1, 1)</code>, not <code>(32, 0, 0)</code>. A small detail, frequently examined, frequently the cause of broken 1D launches.</p>
+<ul><li><code>dim3</code> is like <code>uint3</code> except unspecified components are initialised to <strong>1</strong>.</li><li>So <code>dim3{32}</code> means <code>(32, 1, 1)</code>, not <code>(32, 0, 0)</code>.</li><li>A small detail, frequently examined, frequently the cause of broken 1D launches.</li></ul>
 
 <div class="note">
 	<span class="label">Why three dimensions?</span>
@@ -92,7 +92,7 @@
 
 <h2 id="loop">3. From loops to kernels</h2>
 
-<p>This is the most important idea of the lecture, and the answer to "what is a kernel". Lecture 03 rewrites a serial loop into a fictional hierarchical parallel loop:</p>
+<ul><li>This is the most important idea of the lecture, and the answer to "what is a kernel".</li><li>Lecture 03 rewrites a serial loop into a fictional hierarchical parallel loop:</li></ul>
 
 <pre><code>void vector_addition(float const * a, float const * b, float * c, std::size_t n)
 {
@@ -113,7 +113,7 @@ void vector_addition_hierarchical(/* ... */)
 	}
 }</code></pre>
 
-<p>The kernel is exactly the <strong>innermost loop body</strong>. The two <code>parallel for</code> keywords become hardware: every thread receives one <code>(blockIdx, threadIdx)</code> pair and runs the body once. There is no "loop over the image" inside a kernel — there are millions of threads, one element each.</p>
+<ul><li>The kernel is exactly the <strong>innermost loop body</strong>.</li><li>The two <code>parallel for</code> keywords become hardware: every thread receives one <code>(blockIdx, threadIdx)</code> pair and runs the body once.</li><li>There is no "loop over the image" inside a kernel — there are millions of threads, one element each.</li></ul>
 
 <div class="warn">
 	<span class="label">Direct consequence</span>
@@ -122,11 +122,11 @@ void vector_addition_hierarchical(/* ... */)
 
 <h3>3.1 Why the hierarchy</h3>
 
-<p>The answer is architectural: a GPU consists of many <strong>SMs</strong>. Threads on the same SM share an L1 cache, shared memory, and cheap synchronisation primitives. The hierarchical model therefore is not cosmetic: it mirrors the hardware and lets threads within a block cooperate (for instance sharing one data tile in shared memory).</p>
+<ul><li>The answer is architectural: a GPU consists of many <strong>SMs</strong>.</li><li>Threads on the same SM share an L1 cache, shared memory, and cheap synchronisation primitives.</li><li>The hierarchical model therefore is not cosmetic: it mirrors the hardware and lets threads within a block cooperate (for instance sharing one data tile in shared memory).</li></ul>
 
 <h2 id="bounds">4. Bounds checks and launch arithmetic</h2>
 
-<p>The block count is rounded <strong>up</strong>: <code>grid = ceil(n / block)</code>. So the total thread count usually exceeds the number of elements. Surplus threads must stop, otherwise they write outside the array.</p>
+<ul><li>The block count is rounded <strong>up</strong>: <code>grid = ceil(n / block)</code>.</li><li>So the total thread count usually exceeds the number of elements.</li><li>Surplus threads must stop, otherwise they write outside the array.</li></ul>
 
 <p>For the Cornell image 4032×3024 with a 32×32 block:</p>
 
@@ -144,12 +144,12 @@ void vector_addition_hierarchical(/* ... */)
 </table>
 </div>
 
-<p>The 64,512 surplus threads correspond to 16 thread rows (since <code>95·32 = 3040</code> versus 3024 rows). They own no pixel. The only condition needed:</p>
+<ul><li>The 64,512 surplus threads correspond to 16 thread rows (since <code>95·32 = 3040</code> versus 3024 rows).</li><li>They own no pixel. The only condition needed:</li></ul>
 
 <pre><code>if(x &gt;= w || y &gt;= h)
 	return;</code></pre>
 
-<p>Check both axes even when one divides evenly. The function will be called with other images later, and a correct condition costs nothing measurable.</p>
+<ul><li>Check both axes even when one divides evenly.</li><li>The function will be called with other images later, and a correct condition costs nothing measurable.</li></ul>
 
 <details>
 	<summary>Self-check: what if the image were 4000×3000 with a 32×32 block?</summary>
@@ -161,7 +161,7 @@ void vector_addition_hierarchical(/* ... */)
 
 <h2 id="memory">5. Host, device, managed memory</h2>
 
-<p>The device has its own memory. Unless unified/managed memory is used, the host cannot dereference device pointers and vice versa. Three options:</p>
+<ul><li>The device has its own memory.</li><li>Unless unified/managed memory is used, the host cannot dereference device pointers and vice versa. Three options:</li></ul>
 
 <div class="table-scroll">
 <table>
@@ -191,7 +191,7 @@ void vector_addition_hierarchical(/* ... */)
 
 <h3>5.1 Why not use managed memory everywhere</h3>
 
-<p>Because host ↔ device transfers are far slower than GPU memory (lecture 01: 63 GB/s versus 8.2 TB/s). Managed memory <em>hides</em> the copy but does not make it faster. When you do not control when data moves, you cannot optimise the moves. In the exercise, managed is a reasonable learning choice; in production code people copy explicitly and keep data on the device as long as possible.</p>
+<ul><li>Because host ↔ device transfers are far slower than GPU memory (lecture 01: 63 GB/s versus 8.2 TB/s).</li><li>Managed memory <em>hides</em> the copy but does not make it faster.</li><li>When you do not control when data moves, you cannot optimise the moves.</li><li>In the exercise, managed is a reasonable learning choice; in production code people copy explicitly and keep data on the device as long as possible.</li></ul>
 
 <h2 id="raii">6. The RAII helper and asynchronous errors</h2>
 
@@ -223,7 +223,7 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 	<li><strong>Why throw only when <code>pointer == nullptr</code>, and not when <code>err != cudaSuccess</code>?</strong> Because the CUDA API is C and many errors are reported <em>asynchronously</em>, often belonging to an earlier call. Testing <code>pointer</code> tells you whether this call actually allocated; <code>err</code> is handed back so the caller can decide.</li>
 </ol>
 
-<p>In the repo, <code>pointer.h</code> implements exactly this pattern. Task 1.1a requires using it — which is why the task is not just "call a function".</p>
+<ul><li>In the repo, <code>pointer.h</code> implements exactly this pattern.</li><li>Task 1.1a requires using it — which is why the task is not just "call a function".</li></ul>
 
 <h2 id="launch">7. Execution configuration and asynchrony</h2>
 
@@ -243,7 +243,7 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 </table>
 </div>
 
-<p>A kernel launch is <strong>asynchronous</strong>: the host continues immediately while the GPU works. To read results you need synchronisation — <code>cudaDeviceSynchronize()</code>, a synchronous <code>cudaMemcpy</code>, or an event. The slides stress that full-device synchronisation is expensive and should be avoided in real applications.</p>
+<ul><li>A kernel launch is <strong>asynchronous</strong>: the host continues immediately while the GPU works.</li><li>To read results you need synchronisation — <code>cudaDeviceSynchronize()</code>, a synchronous <code>cudaMemcpy</code>, or an event.</li><li>The slides stress that full-device synchronisation is expensive and should be avoided in real applications.</li></ul>
 
 <div class="warn">
 	<span class="label">Launch errors do not appear immediately</span>
@@ -269,9 +269,9 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 </table>
 </div>
 
-<p>Terminology trap: CUDA's "local memory" is <strong>not</strong> OpenCL's "local memory". In CUDA, local memory is per-thread storage in device memory; shared memory is per-block. In OpenCL, "local memory" is per-work-group.</p>
+<ul><li>Terminology trap: CUDA's "local memory" is <strong>not</strong> OpenCL's "local memory".</li><li>In CUDA, local memory is per-thread storage in device memory; shared memory is per-block.</li><li>In OpenCL, "local memory" is per-work-group.</li></ul>
 
-<p>Why CUDA rather than OpenCL? The slides list: single-source compilation allowing templated kernels, a leaner runtime API than the driver API, ahead-of-time compilation (errors at build time rather than runtime), better debugging and profiling tooling, and OpenCL being deprecated on some platforms — notably Apple, which moved to Metal.</p>
+<ul><li>Why CUDA rather than OpenCL?</li><li>The slides list: single-source compilation allowing templated kernels, a leaner runtime API than the driver API, ahead-of-time compilation (errors at build time rather than runtime), better debugging and profiling tooling, and OpenCL being deprecated on some platforms — notably Apple, which moved to Metal.</li></ul>
 
 <h2 id="exercises">9. Exercises</h2>
 
@@ -279,7 +279,7 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 
 <div class="exercise">
 	<span class="label">Exercise 2.1 — Launch arithmetic</span>
-	<p>Image 4032×3024, block 32×32. Compute <code>grid.x</code>, <code>grid.y</code>, total threads, and surplus threads. If the bounds check were removed, how many threads would write out of range?</p>
+	<ul><li>Image 4032×3024, block 32×32.</li><li>Compute <code>grid.x</code>, <code>grid.y</code>, total threads, and surplus threads.</li><li>If the bounds check were removed, how many threads would write out of range?</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -290,7 +290,7 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 
 <div class="exercise">
 	<span class="label">Exercise 2.2 — Coordinates and addresses</span>
-	<p>Block 32×32, <code>blockIdx = (100, 90)</code>, <code>threadIdx = (17, 4)</code>. Compute <code>x</code>, <code>y</code>, and the linear address with <code>w = 4032</code>.</p>
+	<ul><li>Block 32×32, <code>blockIdx = (100, 90)</code>, <code>threadIdx = (17, 4)</code>.</li><li>Compute <code>x</code>, <code>y</code>, and the linear address with <code>w = 4032</code>.</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -302,7 +302,7 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 
 <div class="exercise">
 	<span class="label">Exercise 2.3 — 1D launch</span>
-	<p>A 1D array has <code>n = 1000</code> elements, block 256 threads. How many blocks, total threads, surplus threads? Write the bounds condition.</p>
+	<ul><li>A 1D array has <code>n = 1000</code> elements, block 256 threads.</li><li>How many blocks, total threads, surplus threads?</li><li>Write the bounds condition.</li></ul>
 	<details>
 		<summary>Answer</summary>
 		<div class="body">
@@ -313,7 +313,7 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 
 <div class="exercise">
 	<span class="label">Exercise 2.4 — Choosing a memory space</span>
-	<p>For the pipeline (load image → grayscale → convolution → histogram → save), where should you use explicit device memory and where is managed memory acceptable? Argue with bandwidth.</p>
+	<ul><li>For the pipeline (load image → grayscale → convolution → histogram → save), where should you use explicit device memory and where is managed memory acceptable?</li><li>Argue with bandwidth.</li></ul>
 	<details>
 		<summary>Model answer</summary>
 		<div class="body">
@@ -327,13 +327,13 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 <div class="exercise">
 	<span class="label">Task 1.1a — Allocation</span>
 	<p class="where">src/image.cpp:13 and :32</p>
-	<p>Leading questions: <code>cpu_matrix::data</code> is <code>host_ptr&lt;T[]&gt;</code>, <code>gpu_matrix::data</code> is <code>cuda_ptr&lt;T[]&gt;</code>. That decides which allocating function is valid. And note the wrappers multiply by <code>sizeof(T)</code> themselves — you pass an <em>element count</em>.</p>
+	<ul><li>Leading questions: <code>cpu_matrix::data</code> is <code>host_ptr&lt;T[]&gt;</code>, <code>gpu_matrix::data</code> is <code>cuda_ptr&lt;T[]&gt;</code>.</li><li>That decides which allocating function is valid.</li><li>And note the wrappers multiply by <code>sizeof(T)</code> themselves — you pass an <em>element count</em>.</li></ul>
 </div>
 
 <div class="exercise">
 	<span class="label">Task 1.1b — Copy</span>
 	<p class="where">src/image.cpp:52 and :70</p>
-	<p>Two directions, two different enums. Ask yourself: if <code>to_gpu</code> used <code>DeviceToHost</code>, what would be on the device? If <code>to_cpu</code> skipped the copy, what would the output image contain?</p>
+	<ul><li>Two directions, two different enums.</li><li>Ask yourself: if <code>to_gpu</code> used <code>DeviceToHost</code>, what would be on the device?</li><li>If <code>to_cpu</code> skipped the copy, what would the output image contain?</li></ul>
 </div>
 
 <div class="exercise">
@@ -358,7 +358,7 @@ cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements, /* ... */)
 
 <div class="exercise">
 	<span class="label">Compare CPU and GPU</span>
-	<p>After building and running, compare <code>out/cornell_cpu_grayscale.ppm</code> with <code>out/cornell_gpu_grayscale.ppm</code> using <code>cmp</code>. If they differ, do not guess: check the file sizes first, then inspect a pixel at the image border, where bounds bugs show up first.</p>
+	<ul><li>After building and running, compare <code>out/cornell_cpu_grayscale.ppm</code> with <code>out/cornell_gpu_grayscale.ppm</code> using <code>cmp</code>.</li><li>If they differ, do not guess: check the file sizes first, then inspect a pixel at the image border, where bounds bugs show up first.</li></ul>
 </div>
 
 <h2 id="quiz">10. Quick check</h2>
