@@ -14,8 +14,6 @@
   Kernel launch as a join, grid-stride, kernel fusion, atomics and contention, streams/events, cooperative groups, graphs.
 - [Lecture 05 — Scans, Sorting, and Synopsis](../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf)
   Inclusive/exclusive scan, Hillis–Steele, Blelloch, partition, stream compaction, sorting networks, merge path, bank conflicts.
-- [Lecture 06 — Final Project Topics](../slides/06-Programming_Massively_Parallel_Processors-Final_Project_Topics.pdf)
-  Implicit geometry, marching cubes, implicit complexes, discretization and refinement.
 
 ### Reference documentation (authoritative)
 
@@ -49,8 +47,6 @@
 - Higham — *The Accuracy of Floating Point Summation*, DOI [10.1137/0914050](https://doi.org/10.1137/0914050)
   Why pairwise summation has error `O(ε log n)`.
 - Green et al. — *GPU merge path: a GPU merging algorithm*, DOI [10.1145/2304576.2304621](https://doi.org/10.1145/2304576.2304621)
-- Ju et al. — *Adaptive grid generation for discretizing implicit complexes*, DOI [10.1145/3658215](https://doi.org/10.1145/3658215)
-  The paper the final project asks you to read.
 - Batcher — *Sorting networks and their applications*, DOI [10.1145/1468075.1468121](https://doi.org/10.1145/1468075.1468121)
 
 ### Online long-form

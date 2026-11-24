@@ -160,7 +160,7 @@ if(threadIdx.x &lt; num_bins)
 		<tr><th>Thread mapping</th><td>1 thread per element, with data dependencies between steps</td></tr>
 		<tr><th>Memory</th><td>shared (within a block) plus global (between blocks)</td></tr>
 		<tr><th>Traps</th><td>double buffering when p &lt; n; many barriers</td></tr>
-		<tr><th>Used by</th><td>no TODO yet; lecture 05 and the final project</td></tr>
+		<tr><th>Used by</th><td>no TODO yet; lecture 05</td></tr>
 	</tbody>
 </table>
 </div>
@@ -195,7 +195,7 @@ if(threadIdx.x &lt; num_bins)
 	<tbody>
 		<tr><th>Synchronisation</th><td>across blocks requires a kernel launch (scan of block sums)</td></tr>
 		<tr><th>Traps</th><td>wrong output index → lost or duplicated elements</td></tr>
-		<tr><th>Used by</th><td>the basis of marching cubes (lecture 06)</td></tr>
+		<tr><th>Used by</th><td>the basis of partition, radix sort and stream compaction (lecture 05)</td></tr>
 	</tbody>
 </table>
 </div>
