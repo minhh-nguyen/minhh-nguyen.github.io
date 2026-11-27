@@ -9,6 +9,15 @@
             content="Minh Nguyen's academic notebook: course study sites and writing on data systems, parallel computing, and learning in public."
         />
         <link rel="stylesheet" href="/assets/site.css" />
+        <script>
+            (function () {
+                try {
+                    var t = localStorage.getItem("theme");
+                    if (t === "light" || t === "dark")
+                        document.documentElement.setAttribute("data-theme", t);
+                } catch (e) {}
+            })();
+        </script>
     </head>
     <body>
         <main class="wrap">
@@ -18,10 +27,10 @@
                     <a href="/" aria-current="page">Home</a>
                     <a href="/ws26-27/">Courses</a>
                     <a href="/blog/">Blog</a>
+                    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
                 </nav>
             </header>
 
-            <h1>Notes from a systems student</h1>
             <p class="lede">
                 I turn my lectures at TU Darmstadt into study sites, and write
                 about the parts that took me too long to understand. Data
@@ -29,9 +38,7 @@
             </p>
 
             <h2 id="courses">Courses</h2>
-            <p>
-                All four study sites for this term live together on one page.
-            </p>
+            <p>All four study sites for this term live together on one page.</p>
 
             <a class="card" href="/ws26-27/">
                 <span class="badge accent">Winter Semester 2026/27</span>
@@ -56,17 +63,8 @@
                 up at <a href="/blog/">/blog/</a>.
             </div>
 
-            <h2 id="about">About</h2>
-            <p>
-                I am Minh, a computer science student at TU Darmstadt. Most of
-                what is here started as exam preparation and grew into a habit
-                of writing things down properly. Everything is plain HTML and
-                CSS, hosted on GitHub Pages.
-            </p>
-            <p>
-                Found a mistake, or want to argue about a definition? Open an
-                issue on <a href="https://github.com/minhh-nguyen">GitHub</a>.
-            </p>
+            what is here started as exam preparation and grew into a habit of
+            writing things down properly.
 
             <footer>
                 <p>
@@ -75,11 +73,8 @@
                         >github.com/minhh-nguyen</a
                     >
                 </p>
-                <p>
-                    Built with plain HTML and CSS. Course sites live in their
-                    own repositories.
-                </p>
             </footer>
         </main>
+        <script src="/assets/theme.js" defer></script>
     </body>
 </html>

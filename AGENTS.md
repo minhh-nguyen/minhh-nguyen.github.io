@@ -22,6 +22,7 @@ Each course keeps its own internal lesson/exercise pages, CSS and JS exactly as 
 - `ws26-27/<course>/` — one course's own site, each still carrying its own local stylesheet(s)/scripts.
 - `assets/site.css` — the stylesheet for the home page and blog.
 - `assets/site-nav.js` + `assets/site-nav.css` — the shared header/footer component injected into each `ws26-27/<course>/index.html` (via `data-site-header`/`data-site-footer` mount points) so the four course sites don't each carry their own copy of the same cross-site nav markup. Self-contained styling (does not read each course's own `:root` tokens) so it looks identical everywhere it's mounted.
+- `assets/theme.js` — shared light/dark toggle behavior for every page that has a `[data-theme-toggle]` button (home/blog/hub buttons are static markup; the four course pages get theirs from `site-nav.js`). Reads/writes `localStorage["theme"]` and sets `data-theme="light"|"dark"` on `<html>`. Each page also carries a tiny inline `<script>` in `<head>` (before any stylesheet/script tag) that applies the stored choice immediately, to avoid a flash of the wrong theme.
 - `.github/workflows/static.yml` — deploys on push to `main`
 
 ## Rule
@@ -34,10 +35,10 @@ Each course keeps its own internal lesson/exercise pages, CSS and JS exactly as 
 
 Keep the visual tone identical to the course sites (Tufte-ish academic paper):
 
-- Palette lives in `assets/site.css` CSS variables: paper `#fdfcf8`, ink `#1c1b19`, accent maroon `#7a3b2e`, muted `#6d6862`, rules `#dcd7cd`. Dark mode is handled via `prefers-color-scheme`.
+- Palette lives in each stylesheet's CSS variables: paper `#fdfcf8`, ink `#1c1b19`, accent maroon `#7a3b2e`, muted `#6d6862`, rules `#dcd7cd` (home/blog/hub, HCSD, PMPP) or paper `#fffff8`, accent `#8b2e16` (FOMO, Chinese). Do not drift to a new accent.
 - Serif body stack (`Iowan Old Style`, Palatino, Georgia). No external fonts, CDNs, or frameworks.
 - Reuse existing classes (`.wrap`, `.card`, `.badge`, `.lede`, `.note`, `.entry-list`) before adding new ones.
-- Course sites use `#fdfcf8`/`#7a3b2e` (PMPP, HCSD) or `#fffff8`/`#8b2e16` (FOMO). Do not drift to a new accent.
+- Theme follows `prefers-color-scheme` by default, with an explicit override: every page's dark-mode `@media` block is scoped `:root:not([data-theme="light"])`, plus a `:root[data-theme="dark"]` block with the same values, so a visitor's manual choice (the sun/moon button, via `assets/theme.js`) always wins over the OS setting. When adding a new hardcoded color to any stylesheet, give it a CSS variable with a dark counterpart in both blocks instead of a bare hex value — see `--card` in `assets/site.css` for the pattern.
 
 ## Preview and deploy
 

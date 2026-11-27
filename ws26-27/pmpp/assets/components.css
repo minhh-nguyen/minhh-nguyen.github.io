@@ -5,7 +5,7 @@
 .hero {
 	margin: 0 0 2.4rem;
 	padding: 1.4rem 1.6rem;
-	background: linear-gradient(180deg, var(--accent-soft), #fff);
+	background: linear-gradient(180deg, var(--accent-soft), var(--card));
 	border: 1px solid var(--rule);
 	border-radius: 6px;
 }
@@ -20,7 +20,7 @@
 
 .card {
 	display: block;
-	background: #fff;
+	background: var(--card);
 	border: 1px solid var(--rule);
 	border-radius: 6px;
 	padding: 1rem 1.1rem;
@@ -57,7 +57,7 @@
 .toc {
 	margin: 0 0 2.2rem;
 	padding: 0.9rem 1.2rem;
-	background: #fff;
+	background: var(--card);
 	border: 1px solid var(--rule);
 	border-radius: 6px;
 	font-size: 0.9rem;
@@ -78,7 +78,7 @@
 .exercise {
 	margin: 1.4rem 0;
 	padding: 1rem 1.2rem;
-	background: #fff;
+	background: var(--card);
 	border: 1px solid var(--rule);
 	border-left: 4px solid var(--accent);
 	border-radius: 0 6px 6px 0;
@@ -157,7 +157,7 @@
 	margin-bottom: 0.35rem;
 	cursor: pointer;
 	font-size: 0.93rem;
-	background: #fff;
+	background: var(--card);
 }
 .quiz .options label:hover { border-color: var(--accent); }
 .quiz .options input { margin-right: 0.5rem; accent-color: var(--accent); }
@@ -203,7 +203,7 @@
 .drill, .recall {
 	margin: 1.4rem 0 2rem;
 	padding: 1.1rem 1.2rem;
-	background: #fff;
+	background: var(--card);
 	border: 1px solid var(--rule);
 	border-radius: 4px;
 }
@@ -271,7 +271,7 @@
 	font-size: 0.85rem;
 	color: var(--muted);
 }
-.recall .grades button { background: #fff; color: var(--ink); border-color: var(--rule); }
+.recall .grades button { background: var(--card); color: var(--ink); border-color: var(--rule); }
 .recall .grades button:hover:not(:disabled) { border-color: var(--accent); }
 .recall .grades button:disabled { opacity: 0.55; cursor: default; }
 .recall-kind, .recall-meta {
@@ -297,7 +297,7 @@
 	padding: 0.6rem 0;
 	border-bottom: 1px solid var(--rule);
 }
-.deck-bar button { background: #fff; color: var(--accent); }
+.deck-bar button { background: var(--card); color: var(--accent); }
 .deck-empty { color: var(--muted); font-style: italic; }
 
 @media print {
@@ -308,7 +308,7 @@
 
 /* ---------- Keyword lessons (lessons 0012+) ---------- */
 .kw-strip { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.6rem 0 1.6rem; padding: 0; list-style: none; }
-.kw-strip li { margin: 0; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.72rem; padding: 0.15rem 0.6rem; border: 1px solid var(--rule); border-radius: 999px; background: #fff; }
+.kw-strip li { margin: 0; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.72rem; padding: 0.15rem 0.6rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--card); }
 .kw-strip a { color: var(--ink); border-bottom: none; }
 .kw-strip a:hover { color: var(--accent); }
 dl.kw { margin: 1rem 0 1.6rem; }
@@ -329,7 +329,7 @@ dl.kw dd .so::before { content: "→ why it matters: "; font-family: ui-monospac
 @media print { .kw-recall details > .body { display: block; } }
 
 /* ---------- Click-to-answer questions (assets/bq.js), FOMO-style lessons ---------- */
-.bq { margin: 1.3rem 0; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
+.bq { margin: 1.3rem 0; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); }
 .bq .q { margin: 0 0 0.7rem; font-weight: 600; }
 .bq button.opt { display: block; width: 100%; text-align: left; margin: 0.35rem 0; padding: 0.55rem 0.8rem; font: inherit; font-size: 0.95rem; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 4px; cursor: pointer; }
 .bq button.opt:hover:not(:disabled) { border-color: var(--accent); }
@@ -339,7 +339,7 @@ dl.kw dd .so::before { content: "→ why it matters: "; font-family: ui-monospac
 .bq .why { display: none; margin: 0.6rem 0 0; font-size: 0.92rem; }
 .bq.done .why { display: block; }
 .qbank { counter-reset: qn; }
-.qbank .item { counter-increment: qn; margin: 1rem 0; padding: 0.7rem 1rem; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
+.qbank .item { counter-increment: qn; margin: 1rem 0; padding: 0.7rem 1rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); }
 .qbank .item.bq { padding: 0.7rem 1rem; }
 .qbank .item > p:first-child::before { content: counter(qn) ". "; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 700; color: var(--muted); }
 .qbank .item > p:first-child { margin: 0 0 0.3rem; }
@@ -354,7 +354,7 @@ dl.kw dd .so::before { content: "→ why it matters: "; font-family: ui-monospac
 .qtype.code { background: var(--warn-soft); color: var(--warn); }
 .lv { display: inline-block; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.08rem 0.4rem; border-radius: 3px; margin-right: 0.35rem; vertical-align: 0.1em; border: 1px solid var(--rule); color: var(--muted); }
 .lv.hard { border-color: var(--warn); color: var(--warn); }
-.key { border: 1px solid var(--rule); padding: 0.8rem 1rem; margin: 1.2rem 0; border-radius: 4px; background: #fff; font-size: 0.95rem; }
+.key { border: 1px solid var(--rule); padding: 0.8rem 1rem; margin: 1.2rem 0; border-radius: 4px; background: var(--card); font-size: 0.95rem; }
 .key > strong:first-child { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 0.3rem; }
 @media print { .bq .why { display: block; } }
 dl.kw dd ul.kwb { margin: 0.2rem 0 0.1rem; padding-left: 1.15rem; }

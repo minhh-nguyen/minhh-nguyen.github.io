@@ -16,11 +16,16 @@
   --mono: "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #1b1b19; --fg: #e8e6df; --muted: #a09d93; --rule: #3a3934;
     --accent: #e0937a; --accent-soft: #2e231f; --code-bg: #26251f;
     --ok: #8cc79a; --ok-soft: #1f2b21; --bad: #e59a9a; --bad-soft: #2f1f1f;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1b19; --fg: #e8e6df; --muted: #a09d93; --rule: #3a3934;
+  --accent: #e0937a; --accent-soft: #2e231f; --code-bg: #26251f;
+  --ok: #8cc79a; --ok-soft: #1f2b21; --bad: #e59a9a; --bad-soft: #2f1f1f;
 }
 * { box-sizing: border-box; }
 html { font-size: 18px; }

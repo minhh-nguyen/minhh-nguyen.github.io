@@ -40,8 +40,28 @@
 .site-header nav {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.9rem;
     text-transform: uppercase;
+}
+
+.site-header .theme-toggle {
+    font-size: 0.85rem;
+    line-height: 1;
+    color: #6d6862;
+    background: none;
+    border: 1px solid #dcd7cd;
+    border-radius: 999px;
+    width: 1.7rem;
+    height: 1.7rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.site-header .theme-toggle:hover {
+    color: #7a3b2e;
+    border-color: #7a3b2e;
 }
 
 .site-footer {

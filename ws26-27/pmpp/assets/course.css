@@ -13,6 +13,38 @@
 	--warn: #8a6410;
 	--warn-soft: #fbf4e2;
 	--code-bg: #f2efe8;
+	--card: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--ink: #e8e6df;
+		--muted: #a09d93;
+		--rule: #3a3934;
+		--paper: #1b1b19;
+		--accent: #e0937a;
+		--accent-soft: #2e231f;
+		--ok: #8cc79a;
+		--ok-soft: #1f2b21;
+		--warn: #d9b26a;
+		--warn-soft: #2e2718;
+		--code-bg: #26251f;
+		--card: #232320;
+	}
+}
+:root[data-theme="dark"] {
+	--ink: #e8e6df;
+	--muted: #a09d93;
+	--rule: #3a3934;
+	--paper: #1b1b19;
+	--accent: #e0937a;
+	--accent-soft: #2e231f;
+	--ok: #8cc79a;
+	--ok-soft: #1f2b21;
+	--warn: #d9b26a;
+	--warn-soft: #2e2718;
+	--code-bg: #26251f;
+	--card: #232320;
 }
 
 * { box-sizing: border-box; }
@@ -180,7 +212,7 @@ tbody tr:last-child td { border-bottom: none; }
 .quiz {
 	margin: 1.4rem 0 2rem;
 	padding: 1.1rem 1.2rem;
-	background: #fff;
+	background: var(--card);
 	border: 1px solid var(--rule);
 	border-radius: 4px;
 }
@@ -192,7 +224,7 @@ details {
 	margin: 0.6rem 0 1.6rem;
 	border: 1px solid var(--rule);
 	border-radius: 4px;
-	background: #fff;
+	background: var(--card);
 }
 details > summary {
 	cursor: pointer;
@@ -216,7 +248,7 @@ details > .body > :first-child { margin-top: 0.8rem; }
 .figure {
 	margin: 1.4rem 0;
 	padding: 1rem;
-	background: #fff;
+	background: var(--card);
 	border: 1px solid var(--rule);
 	border-radius: 4px;
 	font-family: ui-monospace, "SF Mono", Menlo, monospace;

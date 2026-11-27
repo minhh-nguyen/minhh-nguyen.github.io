@@ -9,6 +9,15 @@
             content="Course study sites for Winter Semester 2026/27: Foundations of Modern Data Systems, Programming Massively Parallel Processors, Human-Centric Synthetic Data, and Chinese I & II."
         />
         <link rel="stylesheet" href="/assets/site.css" />
+        <script>
+            (function () {
+                try {
+                    var t = localStorage.getItem("theme");
+                    if (t === "light" || t === "dark")
+                        document.documentElement.setAttribute("data-theme", t);
+                } catch (e) {}
+            })();
+        </script>
     </head>
     <body>
         <main class="wrap">
@@ -18,6 +27,7 @@
                     <a href="/">Home</a>
                     <a href="/ws26-27/" aria-current="page">Courses</a>
                     <a href="/blog/">Blog</a>
+                    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
                 </nav>
             </header>
 
@@ -83,5 +93,6 @@
                 <p><a href="/">Back to home</a></p>
             </footer>
         </main>
+        <script src="/assets/theme.js" defer></script>
     </body>
 </html>

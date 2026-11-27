@@ -28,6 +28,7 @@
             COURSES.map(function (course) {
                 return courseLink(course, current);
             }).join("") +
+            '<button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>' +
             "</nav>";
     });
 
