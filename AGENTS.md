@@ -10,9 +10,11 @@ The WS 26/27 course study sites used to live in separate repositories; they were
 - `/ws26-27/fomo/` — Foundations of Modern Data Systems
 - `/ws26-27/pmpp/` — Programming Massively Parallel Processors
 - `/ws26-27/hcsd/` — Human-Centric Synthetic Data
-- `/ws26-27/chinese/` — Chinese I & II (its `index.html` is generated from `AI-slide/src/index.md` via the `lecture-slides` skill render script — see its own `AGENTS.md`; the shared header/footer markup added below the stylesheet `<link>` is hand-added and will need to be re-added if that file is ever fully re-rendered)
+- `/ws26-27/chinese/` — Chinese I & II (its `index.html` is generated from `AI-slide/src/index.md` via the `lecture-slides` skill render script — see its own `AGENTS.md`; the shared header/footer markup added below the stylesheet `<link>` is hand-added and will need to be re-added if that file is ever fully re-rendered. Same for the theme inline script on the `AI-slide/lessons/` and `AI-slide/cheat-sheets/` pages: re-rendering regenerates them from Markdown and drops it, so re-inject it afterwards)
 
-Each course keeps its own internal lesson/exercise pages, CSS and JS exactly as in its original repo — only each course's top-level `index.html` was touched, to add the cross-site header/footer nav (plain static markup, same pattern as the home page — see Layout below). Do not rewrite lesson/exercise content to "match" the other courses unless asked.
+Each course keeps its own internal lesson/exercise pages, CSS and JS exactly as in its original repo — the top-level `index.html` was touched to add the cross-site header/footer nav (plain static markup, same pattern as the home page — see Layout below), and every inner page got the theme inline script (see Layout). Do not rewrite lesson/exercise content to "match" the other courses unless asked.
+
+Why every page needs that inline script: course stylesheets key dark mode off `@media (prefers-color-scheme: dark)` scoped to `:root:not([data-theme="light"])`. A page without the script never sets `data-theme`, so a visitor who picked light on one page silently gets the OS dark theme on the next one. That was a real bug (81 pages) — do not add a page without the script.
 
 ## Layout
 
