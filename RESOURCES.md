@@ -23,3 +23,5 @@
 - Intel Intrinsics Guide — https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html (Vectorization p.50; lesson 0005)
 - Algorithmica, SIMD masking — https://en.algorithmica.org/hpc/simd/masking/ (Vectorization p.50; lesson 0005)
 - Kersten et al., "Everything You Always Wanted to Know About Compiled and Vectorized Queries But Were Afraid to Ask" — https://db.in.tum.de/~kersten/vectorization_vs_compilation.pdf (Vectorization p.28)
+- Franke, Russell, Kirkwood, "Fuss, Futexes and Furwocks" — https://cis.temple.edu/~giorgio/cis307/readings/futex.pdf (Concurrency p.31; lesson 0006)
+- Eli Bendersky, "Basics of Futexes" — https://eli.thegreenplace.net/2018/basics-of-futexes/ (Concurrency p.31)

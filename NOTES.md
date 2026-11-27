@@ -18,7 +18,7 @@ Today is 22.11.26; GPUs lecture is 23.11.26. Lectures 01–06 are out.
 3. 0003 NUMA / chiplets (L03) — written
 4. 0004 Execution inside the CPU (L04) — written
 5. 0005 Vectorization / SIMD (L05) — written
-6. 0006 Concurrency & parallelism (L06)
+6. 0006 Concurrency & parallelism (L06) — written
 7. Experiments / performance analysis (tutorial; only in `ws25⁄26/lectures/Lecture_01-Experiments.pdf`)
 Then keep pace with new lectures; spaced review of earlier units interleaved in quizzes.
 
@@ -33,3 +33,8 @@ Then keep pace with new lectures; spaced review of earlier units interleaved in 
 - Each new lesson: 10 MCQs, 10 T/F, 8 What-is, 5 calculations, 4 written questions.
 - Calculations that use assumed numbers: none in 0004/0005 (all from slides or derived from them).
 - Learner has not yet answered any quiz or diagnostic; next: diagnostic Q1, then grade written answers. Next lesson: 0006 Concurrency (L06).
+
+## 2026-11-27 (later)
+- Produced lesson 0006 (Concurrency & parallelism, 16 keywords) + L06 cheat sheet; slide numbers cited as printed (PDF p.11 = slide 17 onward, +6).
+- Added `index.html` home page linking all lessons, cheat sheets and state files.
+- Next: 0007 GPUs (deck already in lectures/); learner still has no quiz answers recorded.

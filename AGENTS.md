@@ -57,7 +57,7 @@ uv run --with pypdf python -c "from pypdf import PdfReader; r=PdfReader('lecture
   `../assets/quiz.js` — reuse those components, don't inline duplicates. Compressed references go in `reference/*.html`;
   durable state in `MISSION.md`, `RESOURCES.md`, `learning-records/000N-*.md`, `NOTES.md`.
 - **The workspace is initialized** (2026-11-22): read `FOMO-AI-study/MISSION.md` and `FOMO-AI-study/NOTES.md` before teaching.
-  Mission: top grade (1.0–1.7), 1–3 h/week, behind on lectures 01–06, mostly Socratic quizzing. Lessons so far: 0001 Storage, 0002 Memory & caches, 0003 NUMA & chiplets, 0004 Exec inside CPU, 0005 Vectorization. Each lesson ends with a question bank: True/False, “What is…” (no options, hidden answer), calculations (hidden solution), written exam questions.
+  Mission: top grade (1.0–1.7), 1–3 h/week, behind on lectures 01–06, mostly Socratic quizzing. Lessons so far: 0001 Storage, 0002 Memory & caches, 0003 NUMA & chiplets, 0004 Exec inside CPU, 0005 Vectorization, 0006 Concurrency. Home page: `index.html` (update its table with every new lesson). Each lesson ends with a question bank: True/False, “What is…” (no options, hidden answer), calculations (hidden solution), written exam questions.
 - **Keyword format** (user preference): every lesson opens with a keyword strip, teaches each concept as a keyword card
   (term → one-line definition → "why it matters" → slide cite), and ends with a keyword recall drill plus written
   exam-style questions.

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOMO Study Home</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<nav class="crumbs">FOMO · TU Darmstadt · WS 2026/27 · Home</nav>
+<h1>Foundations of Modern Data Systems</h1>
+<p class="subtitle">Lessons, cheat sheets and question banks for the written exam on 16 March 2027.</p>
+
+<div class="win"><strong>How to use this</strong>
+Open a lesson. Read the keyword cards, answer the multiple-choice questions as you go, then do the recall drill, True/False, “What is”, and calculations at the end.
+Write the exam questions on paper and send them in chat for grading. Use the cheat sheet the day before the exam.</div>
+
+<h2>Lessons</h2>
+<div class="table-wrap"><table>
+<tr><th>#</th><th>Lecture</th><th>Lesson</th><th>Cheat sheet</th><th>Core skill</th></tr>
+<tr><td>01</td><td>Storage</td><td><a href="lessons/0001-storage-latency-math.html">0001</a></td><td><a href="reference/l01-storage.html">L01</a></td><td>HDD vs SSD time, Little’s Law, NVMe</td></tr>
+<tr><td>02</td><td>Memory &amp; Cache</td><td><a href="lessons/0002-memory-and-caches.html">0002</a></td><td><a href="reference/l02-memory-cache.html">L02</a></td><td>locality, cache lines, TLB, huge pages, MESI</td></tr>
+<tr><td>03</td><td>NUMA &amp; Chiplets</td><td><a href="lessons/0003-numa-and-chiplets.html">0003</a></td><td><a href="reference/l03-numa-chiplets.html">L03</a></td><td>local vs remote cost, first touch, chiplet LLC</td></tr>
+<tr><td>04</td><td>Execution inside the CPU</td><td><a href="lessons/0004-exec-inside-cpu.html">0004</a></td><td><a href="reference/l04-exec-inside-cpu.html">L04</a></td><td>pipelining, OoO, branch prediction, ISAs</td></tr>
+<tr><td>05</td><td>Vectorization</td><td><a href="lessons/0005-vectorization.html">0005</a></td><td><a href="reference/l05-vectorization.html">L05</a></td><td>SIMD lanes, dependencies, masks, memory wall</td></tr>
+<tr><td>06</td><td>Concurrency &amp; Parallelism</td><td><a href="lessons/0006-concurrency-parallelism.html">0006</a></td><td><a href="reference/l06-concurrency-parallelism.html">L06</a></td><td>Amdahl, context switches, locks, futex, pipelines</td></tr>
+</table></div>
+
+<h2>Coming next</h2>
+<ul>
+<li>07 · GPUs — slides already in <code>lectures/</code></li>
+<li>Experiments / performance analysis (tutorial; previous-year deck only)</li>
+<li>Accelerators, networking, cloud, virtualization — taught later in the term</li>
+</ul>
+
+<h2>Study state</h2>
+<ul>
+<li><a href="MISSION.md">MISSION.md</a> — goal, deadline, constraints</li>
+<li><a href="NOTES.md">NOTES.md</a> — preferences and progress log</li>
+<li><a href="RESOURCES.md">RESOURCES.md</a> — trusted sources</li>
+</ul>
+
+<footer>Something unclear? Ask in chat: “I don’t get X” or “quiz me on lecture N”.</footer>
+</main>
+</body>
+</html>

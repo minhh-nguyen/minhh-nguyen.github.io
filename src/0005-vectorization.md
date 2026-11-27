@@ -10,6 +10,8 @@ subtitle: Learn when one instruction can work on many values, how to get the com
 win: You can explain why a dot-product loop does not vectorize, restructure it with partial sums and a remainder loop, and judge with the memory-wall numbers on Vectorization p.52 whether SIMD will pay off.
 minutes: 40
 cheat: l05-vectorization.html
+next: 0006-concurrency-parallelism.html
+next_title: Concurrency and parallelism
 ---
 
 Page numbers are the numbers printed on the slides (from slide 26 on, they are one higher than the PDF page).
