@@ -1,15 +1,14 @@
 // theme.js — explicit light/dark override on top of the OS preference.
 // Shared by the home site, the blog, the WS 26/27 hub, and (via
 // site-nav.js) every course page. Stores the choice in localStorage under
-// "theme"; with nothing stored, the page follows prefers-color-scheme.
+// "theme". Each page's inline head script already resolves and sets
+// data-theme on <html> before this runs (defaulting to the OS preference
+// when nothing is stored), so that attribute is the single source of
+// truth here — read it back instead of recomputing it, so this never
+// disagrees with what's actually painted on screen.
 (function () {
     function effectiveTheme() {
-        var stored = null;
-        try {
-            stored = localStorage.getItem("theme");
-        } catch (e) {}
-        if (stored === "light" || stored === "dark") return stored;
-        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     }
 
     function apply(button) {

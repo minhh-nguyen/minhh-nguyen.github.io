@@ -13,8 +13,12 @@
             (function () {
                 try {
                     var t = localStorage.getItem("theme");
-                    if (t === "light" || t === "dark")
-                        document.documentElement.setAttribute("data-theme", t);
+                    if (t !== "light" && t !== "dark") {
+                        t = window.matchMedia("(prefers-color-scheme: dark)").matches
+                            ? "dark"
+                            : "light";
+                    }
+                    document.documentElement.setAttribute("data-theme", t);
                 } catch (e) {}
             })();
         </script>
@@ -27,7 +31,14 @@
                     <a href="/" aria-current="page">Home</a>
                     <a href="/ws26-27/">Courses</a>
                     <a href="/blog/">Blog</a>
-                    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+                    <button
+                        type="button"
+                        class="theme-toggle"
+                        data-theme-toggle
+                        aria-label="Switch theme"
+                    >
+                        &#9728;
+                    </button>
                 </nav>
             </header>
 
