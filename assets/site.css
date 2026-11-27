@@ -18,6 +18,8 @@
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
+/* Duplicated below in :root[data-theme="dark"] on purpose: this block is the
+   noscript fallback (JS normally sets data-theme explicitly before paint). */
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
         --ink: #e8e6df;

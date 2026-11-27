@@ -16,6 +16,8 @@
 	--card: #ffffff;
 }
 
+/* Duplicated below in :root[data-theme="dark"] on purpose: this block is the
+   noscript fallback (JS normally sets data-theme explicitly before paint). */
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) {
 		--ink: #e8e6df;
@@ -285,10 +287,78 @@ footer {
 	html { font-size: 11pt; }
 	body { background: #fff; }
 	.wrap { max-width: none; padding: 0; }
-	.breadcrumb, footer { display: none; }
+	.breadcrumb, footer, .site-header { display: none; }
 	details { break-inside: avoid; }
 	details > summary { display: none; }
 	details > .body { border-top: none; }
 	h2 { break-after: avoid; }
 	a { color: var(--ink); border-bottom: none; }
+}
+
+/* Cross-site header/footer: links back to minhh.systems and the other
+   WS 26/27 courses. Uses this file's own --rule/--muted/--accent, so it
+   already follows this page's light/dark theme with no separate palette. */
+.site-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.6rem 1.2rem;
+	padding-bottom: 1rem;
+	margin-bottom: 2rem;
+	border-bottom: 1px solid var(--rule);
+	font-family: ui-monospace, "SF Mono", Menlo, monospace;
+	font-size: 0.72rem;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+.site-header .site-name,
+.site-footer {
+	color: var(--muted);
+}
+.site-header a,
+.site-footer a {
+	color: var(--muted);
+	text-decoration: none;
+	border: none;
+}
+.site-header a:hover,
+.site-footer a:hover,
+.site-header a[aria-current="page"] {
+	color: var(--accent);
+}
+.site-header nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.9rem;
+}
+.theme-toggle {
+	font-size: 0.85rem;
+	line-height: 1;
+	color: var(--muted);
+	background: none;
+	border: 1px solid var(--rule);
+	border-radius: 999px;
+	width: 1.7rem;
+	height: 1.7rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}
+.theme-toggle:hover {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+.site-footer {
+	margin-top: 3rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--rule);
+	font-family: ui-monospace, "SF Mono", Menlo, monospace;
+	font-size: 0.72rem;
+	letter-spacing: 0.05em;
+}
+.site-footer a {
+	color: var(--accent);
 }

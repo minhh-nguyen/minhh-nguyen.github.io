@@ -5,13 +5,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>FOMO Study Home</title>
         <link rel="stylesheet" href="assets/style.css" />
-        <link rel="stylesheet" href="/assets/site-nav.css" />
         <script>
             (function () {
                 try {
                     var t = localStorage.getItem("theme");
                     if (t !== "light" && t !== "dark") {
-                        t = window.matchMedia("(prefers-color-scheme: dark)").matches
+                        t = window.matchMedia("(prefers-color-scheme: dark)")
+                            .matches
                             ? "dark"
                             : "light";
                     }
@@ -19,16 +19,23 @@
                 } catch (e) {}
             })();
         </script>
-        <script src="/assets/site-nav.js" defer></script>
         <script src="/assets/theme.js" defer></script>
     </head>
     <body>
         <main>
-            <header
-                class="site-header"
-                data-site-header
-                data-course="FOMO"
-            ></header>
+            <header class="site-header">
+                <a class="site-name" href="/">Minh Nguyen</a>
+                <nav aria-label="Site">
+                    <a href="/">Home</a>
+                    <a href="/ws26-27/">WS 26/27</a>
+                    <a href="/blog/">Blog</a>
+                    <a href="/ws26-27/fomo/" aria-current="page">FOMO</a>
+                    <a href="/ws26-27/pmpp/">PMPP</a>
+                    <a href="/ws26-27/hcsd/">HCSD</a>
+                    <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+                    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+                </nav>
+            </header>
             <nav class="crumbs">FOMO · TU Darmstadt · WS 2026/27 · Home</nav>
             <h1>Foundations of Modern Data Systems</h1>
             <p class="subtitle">
@@ -137,7 +144,10 @@
                 Something unclear? Ask in chat: “I don’t get X” or “quiz me on
                 lecture N”.
             </footer>
-            <footer class="site-footer" data-site-footer></footer>
+            <footer class="site-footer">
+                <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+                <a href="/">minhh.systems</a>
+            </footer>
         </main>
     </body>
 </html>

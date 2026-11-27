@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="assets/course.css">
 <link rel="stylesheet" href="assets/components.css">
 <script src="assets/course.js" defer></script>
-<link rel="stylesheet" href="/assets/site-nav.css">
 <script>
 (function () {
     try {
@@ -19,13 +18,24 @@
     } catch (e) {}
 })();
 </script>
-<script src="/assets/site-nav.js" defer></script>
 <script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
 
-<header class="site-header" data-site-header data-course="PMPP"></header>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 
 <nav class="breadcrumb">
 	learn / index
@@ -243,7 +253,10 @@
 
 <footer><p><a href="MISSION.md">MISSION.md</a> · <a href="RESOURCES.md">RESOURCES.md</a> · <a href="NOTES.md">NOTES.md</a></p></footer>
 
-<footer class="site-footer" data-site-footer></footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 
 </main>
 </body>

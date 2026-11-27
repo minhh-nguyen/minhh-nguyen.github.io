@@ -15,6 +15,8 @@
   --sans: -apple-system, "Helvetica Neue", Arial, sans-serif;
   --mono: "SF Mono", Menlo, Consolas, monospace;
 }
+/* Duplicated below in :root[data-theme="dark"] on purpose: this block is the
+   noscript fallback (JS normally sets data-theme explicitly before paint). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #1b1b19; --fg: #e8e6df; --muted: #a09d93; --rule: #3a3934;
@@ -84,6 +86,7 @@ details[open] summary { margin-bottom: .4rem; }
   body { background: #fff; color: #000; }
   .quiz button.opt { border-color: #999; }
   details { display: block; } details > * { display: block !important; }
+  .site-header, .site-footer { display: none; }
 }
 
 /* Keyword cards — learner studies best by keywords (NOTES.md) */
@@ -113,3 +116,71 @@ dl.kw dd .so::before { content: "→ why it matters: "; font-family: var(--sans)
 .qtype.tf { background: var(--accent-soft); color: var(--accent); }
 .qtype.calc { background: var(--ok-soft); color: var(--ok); }
 .qbank details { border-left: none; padding-left: 0; margin: .3rem 0 0; }
+
+/* Cross-site header/footer: links back to minhh.systems and the other
+   WS 26/27 courses. Uses this file's own --rule/--muted/--accent, so it
+   already follows this page's light/dark theme with no separate palette. */
+.site-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.6rem 1.2rem;
+	padding-bottom: 1rem;
+	margin-bottom: 2rem;
+	border-bottom: 1px solid var(--rule);
+	font-family: ui-monospace, "SF Mono", Menlo, monospace;
+	font-size: 0.72rem;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+.site-header .site-name,
+.site-footer {
+	color: var(--muted);
+}
+.site-header a,
+.site-footer a {
+	color: var(--muted);
+	text-decoration: none;
+	border: none;
+}
+.site-header a:hover,
+.site-footer a:hover,
+.site-header a[aria-current="page"] {
+	color: var(--accent);
+}
+.site-header nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.9rem;
+}
+.theme-toggle {
+	font-size: 0.85rem;
+	line-height: 1;
+	color: var(--muted);
+	background: none;
+	border: 1px solid var(--rule);
+	border-radius: 999px;
+	width: 1.7rem;
+	height: 1.7rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}
+.theme-toggle:hover {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+.site-footer {
+	margin-top: 3rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--rule);
+	font-family: ui-monospace, "SF Mono", Menlo, monospace;
+	font-size: 0.72rem;
+	letter-spacing: 0.05em;
+}
+.site-footer a {
+	color: var(--accent);
+}

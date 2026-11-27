@@ -1,7 +1,7 @@
 // theme.js — explicit light/dark override on top of the OS preference.
-// Shared by the home site, the blog, the WS 26/27 hub, and (via
-// site-nav.js) every course page. Stores the choice in localStorage under
-// "theme". Each page's inline head script already resolves and sets
+// Shared by the home site, the blog, the WS 26/27 hub, and every course
+// page. Stores the choice in localStorage under "theme". Each page's
+// inline head script already resolves and sets
 // data-theme on <html> before this runs (defaulting to the OS preference
 // when nothing is stored), so that attribute is the single source of
 // truth here — read it back instead of recomputing it, so this never
