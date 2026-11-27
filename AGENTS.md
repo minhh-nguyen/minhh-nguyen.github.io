@@ -20,7 +20,9 @@ or a package manifest, and do not try to "fix" the missing ones.
 - `ws25⁄26/` — full previous-year archive: 13 lecture decks (through GPUs, accelerators, networking, cloud, virtualization),
   exercises 01–06/09/11, projects 1–3.
 - `.agents/skills/{teach,socratic-tutor}` — pinned in `skills-lock.json`, symlinked into `.claude/skills/`.
-- `FOMO-AI-study/` — **everything the agent creates lives here, nothing at the repo root**: `MISSION.md`, `NOTES.md`, `RESOURCES.md`, `assets/` (shared `style.css` with keyword-card styles, `quiz.js`), `lessons/000N-*.html`, `reference/lNN-*.html` (one cheat sheet per lesson), `learning-records/000N-*.md`.
+- `FOMO-AI-study/` — **everything the agent creates lives here, nothing at the repo root**: `MISSION.md`, `NOTES.md`, `RESOURCES.md`, `assets/` (shared `style.css` with keyword-card styles, `quiz.js`), `lessons/000N-*.html`, `reference/lNN-*.html` (one cheat sheet per lesson; `cheat-sheets/` is a symlink to it), `learning-records/000N-*.md`.
+  From lesson 0004 on, lessons are written as Markdown sources in `src/` and rendered with the `lecture-slides` skill's
+  `render.py` (pass an absolute path); never hand-edit those rendered HTML files.
 
 ### Gotchas
 
@@ -55,7 +57,7 @@ uv run --with pypdf python -c "from pypdf import PdfReader; r=PdfReader('lecture
   `../assets/quiz.js` — reuse those components, don't inline duplicates. Compressed references go in `reference/*.html`;
   durable state in `MISSION.md`, `RESOURCES.md`, `learning-records/000N-*.md`, `NOTES.md`.
 - **The workspace is initialized** (2026-11-22): read `FOMO-AI-study/MISSION.md` and `FOMO-AI-study/NOTES.md` before teaching.
-  Mission: top grade (1.0–1.7), 1–3 h/week, behind on lectures 01–06, mostly Socratic quizzing. Lessons so far: 0001 Storage, 0002 Memory & caches, 0003 NUMA & chiplets. Each lesson ends with a question bank: True/False, “What is…” (no options, hidden answer), calculations (hidden solution), written exam questions.
+  Mission: top grade (1.0–1.7), 1–3 h/week, behind on lectures 01–06, mostly Socratic quizzing. Lessons so far: 0001 Storage, 0002 Memory & caches, 0003 NUMA & chiplets, 0004 Exec inside CPU, 0005 Vectorization. Each lesson ends with a question bank: True/False, “What is…” (no options, hidden answer), calculations (hidden solution), written exam questions.
 - **Keyword format** (user preference): every lesson opens with a keyword strip, teaches each concept as a keyword card
   (term → one-line definition → "why it matters" → slide cite), and ends with a keyword recall drill plus written
   exam-style questions.

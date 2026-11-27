@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L05 Vectorized Execution on CPUs · cheat sheet</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<nav class="crumbs">FOMO · Reference · <a href="../lessons/0005-vectorization.html">Lesson 0005</a></nav>
+<h1>Lecture 05 · Vectorized Execution on CPUs</h1>
+<p class="subtitle">The whole deck on two pages.</p>
+
+<p>Page numbers are the numbers printed on the slides of <code>../lectures/Lecture_05_Vectorization.pdf</code> (from slide 26 on, PDF page + 1).</p>
+<h2>SIMD basics</h2>
+<ul>
+<li>Scalar (SISD): one operation on one item; SIMD: one operation on a vector of items <span class="cite">pp.4–5</span></li>
+<li>Builds on pipelining, superscalar and OoO; an ISA extension <span class="cite">p.3</span></li>
+<li>x86: MMX, SSE, AVX · Arm: NEON, SVE <span class="cite">p.13</span></li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>Registers</th>
+<th>Width</th>
+<th>fp32 lanes</th>
+<th>p.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSE (1999)</td>
+<td>—</td>
+<td>128 bit</td>
+<td>4</td>
+<td>14</td>
+</tr>
+<tr>
+<td>AVX2</td>
+<td>16</td>
+<td>256 bit</td>
+<td>8</td>
+<td>15</td>
+</tr>
+<tr>
+<td>AVX-512</td>
+<td>32</td>
+<td>512 bit</td>
+<td>16</td>
+<td>15</td>
+</tr>
+</tbody>
+</table></div>
+<span class="math">lanes = register bits ÷ element bits</span>
+<ul>
+<li>Instruction classes: load/store; arithmetic (ADD, SUB, MUL, DIV, SQRT, MAX, MIN); bitwise; compare (==, &lt;, …) and shuffle; conversion; cache control (store bypassing the cache) <span class="cite">pp.16–17</span></li>
+</ul>
+<h2>Three ways to vectorize</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>How</th>
+<th>Catch</th>
+<th>p.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>automatic</td>
+<td>compiler rewrites simple loops</td>
+<td>simple loops are rare; aliasing blocks it</td>
+<td>18–20</td>
+</tr>
+<tr>
+<td>hints</td>
+<td><code>restrict</code> (distinct arrays), <code>#pragma ivdep</code> (ignore dependencies)</td>
+<td>restrict not in C++ standard; ivdep correctness is on you</td>
+<td>21–23</td>
+</tr>
+<tr>
+<td>intrinsics</td>
+<td><code>_mm256_load_ps</code>, <code>_mm256_mul_ps</code>, <code>_mm256_store_ps</code></td>
+<td>potentially not portable</td>
+<td>24, 26</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Dependencies and fixes</h2>
+<ul>
+<li>Vectorizable only if steps are independent: no RAW or WAR hazards <span class="cite">p.30</span></li>
+<li>SAXPY X[i] = a·X[i] + Y[i]: fine if X and Y don't overlap <span class="cite">pp.31–32</span></li>
+<li>Sparse SAXPY X[K[i]] … Y[M[i]]: vectorizable only if no index collisions <span class="cite">pp.33–34</span></li>
+<li>Explicit SAXPY: broadcast a → load 8 of X, Y → multiply, add → store <span class="cite">p.36</span></li>
+<li>Dot product: loop-carried dependency on sum → partial sums, then one SIMD reduce <span class="cite">pp.37–40</span></li>
+<li>Remainder: split_point = n − (n % 4); scalar tail runs &lt; 4 times <span class="cite">pp.41–43</span></li>
+<li>Branch in loop prevents vectorization → predication: X[i] = ((X[i] &lt; 50) + 1) * X[i] <span class="cite">pp.45–47</span></li>
+<li>SIMD branches: compare → mask → AND; <code>_mm256_blendv_epi8</code>, <code>_mm256_blend_epi32</code>, masked load/store <span class="cite">pp.49–50</span></li>
+</ul>
+<h2>Where it pays</h2>
+<ul>
+<li>DB operations: scans, joins, sorting, aggregation <span class="cite">p.27</span></li>
+<li>Column filter → bit vector: 8.4× dense, 2.7× sparse, TPC-H Q6 end-to-end 1.4× <span class="cite">p.28</span></li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>2010 (i7-960)</th>
+<th>2026 (Ryzen 9 9950X)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Peak fp32 GFLOP/s</td>
+<td>102</td>
+<td>~5 100</td>
+</tr>
+<tr>
+<td>DRAM bandwidth</td>
+<td>32 GB/s</td>
+<td>~90 GB/s</td>
+</tr>
+<tr>
+<td>Bandwidth needed for peak</td>
+<td>~1.2 TB/s</td>
+<td>~61 TB/s</td>
+</tr>
+<tr>
+<td>DRAM too slow by</td>
+<td>~38×</td>
+<td>~680×</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.52</p>
+<ul>
+<li>Peak only with data in cache; GPUs use HBM against the memory wall <span class="cite">p.52</span></li>
+<li>Advice: intrinsics only for non-trivial code; otherwise compiler-friendly code + pragmas; best: domain libraries <span class="cite">p.53</span></li>
+</ul>
+<h2>Exam-style questions</h2>
+<p>The deck has no exam-style slide. The lesson's written section has four practice questions.</p>
+</main>
+</body>
+</html>

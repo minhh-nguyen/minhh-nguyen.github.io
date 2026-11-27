@@ -20,3 +20,6 @@
 - Course Moodle forum (Kickoff p.13) and the Thursday Q&A exercise sessions (Kickoff p.12).
 - Ulrich Drepper, "What Every Programmer Should Know About Memory" (2007) —
   https://people.freebsd.org/~lstewart/articles/cpumemory.pdf (DRAM §2, caches §3, TLB §4.3; lesson 0002)
+- Intel Intrinsics Guide — https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html (Vectorization p.50; lesson 0005)
+- Algorithmica, SIMD masking — https://en.algorithmica.org/hpc/simd/masking/ (Vectorization p.50; lesson 0005)
+- Kersten et al., "Everything You Always Wanted to Know About Compiled and Vectorized Queries But Were Afraid to Ask" — https://db.in.tum.de/~kersten/vectorization_vs_compilation.pdf (Vectorization p.28)

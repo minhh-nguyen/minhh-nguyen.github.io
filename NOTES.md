@@ -16,11 +16,20 @@ Today is 22.11.26; GPUs lecture is 23.11.26. Lectures 01–06 are out.
 1. 0001 Storage (L01) — written (keyword version)
 2. 0002 Memory & caches (L02) — written
 3. 0003 NUMA / chiplets (L03) — written
-4. 0004 Execution inside the CPU (L04)
-5. 0005 Vectorization / SIMD (L05)
+4. 0004 Execution inside the CPU (L04) — written
+5. 0005 Vectorization / SIMD (L05) — written
 6. 0006 Concurrency & parallelism (L06)
 7. Experiments / performance analysis (tutorial; only in `ws25⁄26/lectures/Lecture_01-Experiments.pdf`)
 Then keep pace with new lectures; spaced review of earlier units interleaved in quizzes.
 
 ## Working notes
 - Each deck ends with an "Exam-style questions" slide — use these as the target for each unit.
+- Lecture 05 has no exam-style slide; slide numbers printed on slides are PDF page + 1 from slide 26 on (lessons cite printed numbers).
+
+## 2026-11-27
+- Produced lessons 0004 (Exec inside CPU, 16 keywords) and 0005 (Vectorization, 16 keywords) with the `lecture-slides` skill:
+  sources in `src/`, rendered with `uv run ~/.claude/skills/lecture-slides/scripts/render.py <absolute path>`
+  (a relative path makes the renderer misclassify the lesson as a cheat sheet). `cheat-sheets/` is a symlink to `reference/`.
+- Each new lesson: 10 MCQs, 10 T/F, 8 What-is, 5 calculations, 4 written questions.
+- Calculations that use assumed numbers: none in 0004/0005 (all from slides or derived from them).
+- Learner has not yet answered any quiz or diagnostic; next: diagnostic Q1, then grade written answers. Next lesson: 0006 Concurrency (L06).
