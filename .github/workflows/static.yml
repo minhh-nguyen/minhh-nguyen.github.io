@@ -38,8 +38,8 @@ jobs:
         with:
           # Upload entire repository
           path: '.'
-      - name: Wait loading artifacts
-        run: sleep 10
+      - name: Wait for artifact to be listed
+        run: sleep 20
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
