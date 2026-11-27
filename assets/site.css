@@ -69,7 +69,7 @@ body {
 }
 
 .wrap {
-    max-width: 46rem;
+    max-width: 64rem;
     margin: 0 auto;
     padding: 2.5rem 1.5rem 5rem;
 }
@@ -167,6 +167,7 @@ h3 {
 
 p {
     margin: 0 0 1rem;
+    max-width: 42rem;
 }
 
 a {
@@ -205,6 +206,7 @@ kbd {
 
 .card {
     display: block;
+    max-width: 28rem;
     padding: 1rem 1.1rem;
     border: 1px solid var(--rule);
     border-radius: 4px;

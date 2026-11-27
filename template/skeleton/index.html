@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{COURSE_TITLE}} · learning map</title>
+<link rel="stylesheet" href="assets/course.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="/assets/site-nav.css">
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<script src="/assets/site-nav.js" defer></script>
+<script src="/assets/theme.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<header class="site-header" data-site-header data-course="{{COURSE_LABEL}}"></header>
+
+<nav class="breadcrumb">{{COURSE_LABEL}} · {{COURSE_TITLE}} · TU Darmstadt WS 2026/27</nav>
+
+<h1>{{COURSE_TITLE}}</h1>
+<p class="lede">{{COURSE_LEDE}}</p>
+
+<h2>Lessons</h2>
+<div class="grid">
+	<a class="card" href="lessons/0001-example.html">
+		<span class="badge ok">ready</span>
+		<h3>0001 · First lesson</h3>
+		<p>Replace with the real keyword lesson. One card per lesson.</p>
+		<span class="meta">Lecture 1</span>
+	</a>
+</div>
+
+<footer>
+<p><a href="MISSION.md">MISSION</a> · <a href="RESOURCES.md">RESOURCES</a> · <a href="NOTES.md">NOTES</a></p>
+</footer>
+
+<footer class="site-footer" data-site-footer></footer>
+
+</main>
+</body>
+</html>
