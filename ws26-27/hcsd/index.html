@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCSD · learning map</title>
+<link rel="stylesheet" href="assets/course.css">
+<link rel="stylesheet" href="assets/components.css?v=2026-11-23">
+<script src="assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">HCSD · Human-Centric Synthetic Data · TU Darmstadt WS 2026/27</nav>
+
+<h1>HCSD study map</h1>
+<p class="lede">Keywords first, then questions. Every claim cites a slide, so you can check it in the PDF.</p>
+
+<div class="hero">
+<p><strong>Goal:</strong> exam grade 2.0 by understanding, not by finishing every notebook. The slides in <code>slides/</code> are the exam source of truth.</p>
+<div class="progress-wrap"><div class="progress-track"><div class="progress-fill" data-progress-bar></div></div><span data-progress-label>0/0</span></div>
+</div>
+
+<h2>Keyword lessons — start here</h2>
+<p>Each lesson: keyword strip → keyword cards with slide quotes → click-to-answer questions → recall drill → True/False → What is …? → Calculations → written exam questions (graded in chat).</p>
+<div class="grid">
+<a class="card" href="lessons/0001-l01-synthetic-human-data-keywords.html">
+<span class="badge ok">ready</span>
+<h3>0001 · Why synthetic human data</h3>
+<p>Spectrum real → synthetic, three routes, limits of real data, six challenges.</p>
+<span class="meta">Lecture 1 · 31 keywords · ~40 min</span>
+</a>
+<a class="card" href="lessons/0002-l02-neural-network-preliminaries-keywords.html">
+<span class="badge ok">ready</span>
+<h3>0002 · Neural network preliminaries</h3>
+<p>Neurons, softmax and CE, backprop, SGD/Adam, convolutions, ResNet, U-Net, regularisation. Exercise 02.</p>
+<span class="meta">Lecture 2 · 39 keywords · ~60 min</span>
+</a>
+<a class="card" href="lessons/0003-l03-representation-learning-keywords.html">
+<span class="badge ok">ready</span>
+<h3>0003 · Representation learning</h3>
+<p>Embeddings, attention and ViT, CosFace/ArcFace, contrastive learning, ROC and EER. Exercise 03.</p>
+<span class="meta">Lecture 3, parts 1–2 · 43 keywords · ~70 min</span>
+</a>
+<a class="card" href="lessons/0004-l04-vaes-keywords.html">
+<span class="badge ok">ready</span>
+<h3>0004 · VAEs and ELBO</h3>
+<p>Latent variables, KL, ELBO, β, reparameterisation, conditional VAE. Exercise 04.</p>
+<span class="meta">Lecture 4 · 31 keywords · ~60 min</span>
+</a>
+<a class="card" href="lessons/0005-l05-gans-keywords.html">
+<span class="badge ok">ready</span>
+<h3>0005 · GANs and WGAN-GP</h3>
+<p>Adversarial loss, mode collapse, WGAN-GP, StyleGAN, latent editing, inversion. Exercise 05.</p>
+<span class="meta">Lecture 5 · 40 keywords · ~60 min</span>
+</a>
+<a class="card" href="lessons/0006-l06-diffusion-keywords.html">
+<span class="badge ok">ready</span>
+<h3>0006 · Diffusion I</h3>
+<p>Forward process, ε-prediction, DDPM vs DDIM, CFG, latent diffusion. Exercise 06.</p>
+<span class="meta">Lecture 6 · 27 keywords · ~55 min</span>
+</a>
+</div>
+<p>Lectures 7–12 have no slides on disk yet. They will be added when the PDFs arrive.</p>
+
+<h2>Quick reference</h2>
+<div class="grid">
+<a class="card" href="reference/l01-introduction.html">
+<span class="badge">cheat sheet</span>
+<h3>L01 · numbers and keywords</h3>
+<p>One line per keyword, with slide numbers.</p>
+<span class="meta">printable</span>
+</a>
+<a class="card" href="reference/l02-neural-networks.html">
+<span class="badge">cheat sheet</span>
+<h3>L02 · formulas and keywords</h3>
+<p>Backprop, optimisers, conv sizes, init, worked numbers.</p>
+<span class="meta">printable</span>
+</a>
+<a class="card" href="reference/l03-representation-learning.html">
+<span class="badge">cheat sheet</span>
+<h3>L03 · embeddings and margins</h3>
+<p>Conv sizes, attention numbers, margin losses, EER.</p>
+<span class="meta">printable</span>
+</a>
+<a class="card" href="reference/l04-vaes.html">
+<span class="badge">cheat sheet</span>
+<h3>L04 · VAE formulas</h3>
+<p>KL, ELBO, β-weighting, reparameterisation, worked numbers.</p>
+<span class="meta">printable</span>
+</a>
+<a class="card" href="reference/l05-gans.html">
+<span class="badge">cheat sheet</span>
+<h3>L05 · GAN formulas</h3>
+<p>Minimax value, D*, saturation, R1, latent editing numbers.</p>
+<span class="meta">printable</span>
+</a>
+<a class="card" href="reference/l06-diffusion.html">
+<span class="badge">cheat sheet</span>
+<h3>L06 · diffusion formulas</h3>
+<p>ᾱ schedule, ε-loss, DDPM/DDIM, CFG, latent compression.</p>
+<span class="meta">printable</span>
+</a>
+</div>
+
+<h2>Exercise guides (before you open each Colab notebook)</h2>
+<p>What each TODO asks and why, self-checks, six pre-coding questions and written questions. No solution code: you write it.</p>
+<div class="grid">
+<a class="card" href="exercise-guides/ex01-why-synthetic.html">
+<span class="badge">guide</span>
+<h3>Exercise 01 · CelebA audit</h3>
+<p>Attribute audit, yaw meter, re-identification.</p>
+<span class="meta">Lesson 0001</span>
+</a>
+<a class="card" href="exercise-guides/ex02-nn-preliminaries.html">
+<span class="badge">guide</span>
+<h3>Exercise 02 · NN preliminaries</h3>
+<p>Backprop, optimisers, schedules, ResNet block, attention.</p>
+<span class="meta">Lesson 0002</span>
+</a>
+<a class="card" href="exercise-guides/ex03-representation-learning.html">
+<span class="badge">guide</span>
+<h3>Exercise 03 · Representation learning</h3>
+<p>Embeddings, margin losses, ROC and EER.</p>
+<span class="meta">Lesson 0003</span>
+</a>
+<a class="card" href="exercise-guides/ex04-vaes.html">
+<span class="badge">guide</span>
+<h3>Exercise 04 · VAEs</h3>
+<p>ELBO, β-KL, pose-conditioned generation.</p>
+<span class="meta">Lesson 0004</span>
+</a>
+<a class="card" href="exercise-guides/ex05-gans.html">
+<span class="badge">guide</span>
+<h3>Exercise 05 · GANs</h3>
+<p>Training, mode collapse, latent pose editing.</p>
+<span class="meta">Lesson 0005</span>
+</a>
+<a class="card" href="exercise-guides/ex06-diffusion.html">
+<span class="badge">guide</span>
+<h3>Exercise 06 · Diffusion</h3>
+<p>Forward process, ε-prediction, sampling, CFG.</p>
+<span class="meta">Lesson 0006</span>
+</a>
+</div>
+
+<h2>How to use a lesson</h2>
+<ol class="steps">
+<li>Read the keyword cards. Open the slide for any card you do not trust.</li>
+<li>Answer the click-to-answer questions after each section.</li>
+<li>Do the recall drill with the page covered.</li>
+<li>Work True/False, What is …?, Calculations on paper.</li>
+<li>Write the exam-style answers and bring them to the chat for grading.</li>
+</ol>
+
+<footer>
+<p><a href="MISSION.md">MISSION</a> · <a href="RESOURCES.md">RESOURCES</a> · <a href="NOTES.md">NOTES</a> · learning records in <code>learning-records/</code></p>
+</footer>
+
+</main>
+</body>
+</html>
