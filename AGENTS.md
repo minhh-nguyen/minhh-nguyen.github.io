@@ -2,22 +2,26 @@
 
 ## What this repo is
 
-GitHub Pages **user site** for `https://minhh.systems/`. It is the root homepage only: static HTML/CSS, no build step, no package manager, no tests.
+GitHub Pages **user site** for `https://minhh.systems/`: a static HTML/CSS monorepo, no build step, no package manager, no tests.
 
-The course sites are **separate repositories** deployed as GitHub Pages project sites under the same domain. They are not directories here:
+The WS 26/27 course study sites used to live in separate repositories; they were merged into this repo under `ws26-27/<course>/` on 2026-11-27 via `git subtree add` (per-course history preserved, not squashed — each original commit keeps its authored date). Their old repos (`minhh-nguyen/tuda-fomo`, `tuda_pmpp`, `tuda_hcsd`, `tuda-chinese-I-II`) are retired; do not re-split them back out or re-add them as separate repos.
 
-- `/tuda-fomo/` — Foundations of Modern Data Systems
-- `/tuda_pmpp/` — Programming Massively Parallel Processors (source: `../tu-darmstadt/tuda_pmpp`, repo `minhh-nguyen/tuda_pmpp`)
-- `/tuda_hcsd/` — Human-Centric Synthetic Data
-- `/tuda-chinese-I-II/` — Chinese I & II
+- `/ws26-27/` — hub page linking to all four course sites for this term.
+- `/ws26-27/fomo/` — Foundations of Modern Data Systems
+- `/ws26-27/pmpp/` — Programming Massively Parallel Processors
+- `/ws26-27/hcsd/` — Human-Centric Synthetic Data
+- `/ws26-27/chinese/` — Chinese I & II (its `index.html` is generated from `AI-slide/src/index.md` via the `lecture-slides` skill render script — see its own `AGENTS.md`; the shared header/footer markup added below the stylesheet `<link>` is hand-added and will need to be re-added if that file is ever fully re-rendered)
 
-Do not copy course content into this repo. Edit the course's own repo and link to it with root-relative URLs (`/tuda_pmpp/`, not `tuda_pmpp/`), because this site is served from the domain root.
+Each course keeps its own internal lesson/exercise pages, CSS and JS exactly as in its original repo — only each course's top-level `index.html` was touched, to wire in the shared header/footer component below. Do not rewrite lesson/exercise content to "match" the other courses unless asked.
 
 ## Layout
 
-- `index.html` — academic blog-style homepage: intro, course cards, writing, about.
+- `index.html` — academic blog-style homepage: intro, courses pointer, writing, about.
 - `blog/index.html` — blog index; no posts yet.
-- `assets/site.css` — the only stylesheet; shared by home and blog.
+- `ws26-27/index.html` — hub page for this term's four course sites.
+- `ws26-27/<course>/` — one course's own site, each still carrying its own local stylesheet(s)/scripts.
+- `assets/site.css` — the stylesheet for the home page and blog.
+- `assets/site-nav.js` + `assets/site-nav.css` — the shared header/footer component injected into each `ws26-27/<course>/index.html` (via `data-site-header`/`data-site-footer` mount points) so the four course sites don't each carry their own copy of the same cross-site nav markup. Self-contained styling (does not read each course's own `:root` tokens) so it looks identical everywhere it's mounted.
 - `.github/workflows/static.yml` — deploys on push to `main`
 
 ## Rule
@@ -37,7 +41,7 @@ Keep the visual tone identical to the course sites (Tufte-ish academic paper):
 
 ## Preview and deploy
 
-- Local preview: `python3 -m http.server 8000` then open `http://localhost:8000/`. Root-relative links to course sites will 404 locally — that is expected; they exist only on the deployed domain.
+- Local preview: `python3 -m http.server 8000` then open `http://localhost:8000/`. All course sites now live under `/ws26-27/` and preview locally like any other page.
 - Deploy: push to `main`. The workflow uploads the **entire repo root** (`path: '.'`), so anything committed becomes public. Never commit drafts, secrets, `.env`, or large binaries.
 - The workflow has a `sleep 10` step for artifact-API eventual consistency. Do not remove it to "speed up" deploys.
 - Custom domain `minhh.systems` is configured outside this repo; there is no `CNAME` file. Do not add or change domain/Pages config unless explicitly asked.
