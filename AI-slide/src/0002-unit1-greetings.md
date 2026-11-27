@@ -5,34 +5,34 @@ lecture: 01
 topic: Unit 1 你好
 deck: Book
 lesson: 0002
-title: 叫 nói tên, 姓 nói họ, 是 nói "là ai"
-subtitle: Chào hỏi, hỏi tên, giới thiệu bản thân, đặt câu hỏi với 什么 và 呢.
-win: Bạn diễn lại được hội thoại Mark–Wang Yu và trả lời đúng 你姓什么？ / 你叫什么名字？. Khoảng 30 phút.
+title: 叫 gives the name, 姓 the surname, 是 says who someone is
+subtitle: Greet, ask for names, introduce yourself, ask questions with 什么 and 呢.
+win: You can act out the Mark–Wang Yu dialogue and answer 你姓什么？ / 你叫什么名字？ correctly. About 30 minutes.
 minutes: 30
 cheat: l01-unit1-greetings.html
 next: 0003-unit2-nationality.html
 next_title: Unit 2 · 你是哪国人
 ---
 
-## 1 · Chào hỏi
+## 1 · Greetings
 
 ```keywords
-nihao | 你好 | nǐ hǎo | Lời chào "hello"; đáp lại cũng bằng 你好 [[p.18]]. | Câu mở đầu mọi hội thoại trong Unit 1.
-greet | 早上好 / 晚上好 / 好久不见 | zǎoshang hǎo | Good morning / good evening / long time no see (Chinese to go) [[p.20]]. | Chọn câu chào theo thời điểm.
-qingwen | 请问 | qǐngwèn | "Xin hỏi" (may I ask, excuse me); 请 = please, 问 = ask [[p.19]]. | Lịch sự trước một câu hỏi.
+nihao | 你好 | nǐ hǎo | "Hello"; the reply is also 你好 [[p.18]]. | Opens every dialogue in Unit 1.
+greet | 早上好 / 晚上好 / 好久不见 | zǎoshang hǎo | Good morning / good evening / long time no see (Chinese to go) [[p.20]]. | Pick the greeting by time and situation.
+qingwen | 请问 | qǐngwèn | "May I ask, excuse me"; 请 = please, 问 = ask [[p.19]]. | Polite opener before a question.
 ```
 
 ```mcq
-Q: Gặp lại bạn sau rất lâu, bạn nói gì?
+Q: You meet a friend after a very long time. What do you say?
 - 早上好！
 - 好久不见！
 - 晚上好！
 A: 2
-Why: 好久不见 = long time no see; hai câu kia chào theo buổi [[p.20]].
+Why: 好久不见 = long time no see; the others depend on the time of day [[p.20]].
 ```
 
 ```mcq
-Q: Từ nào nghĩa là "may I ask"?
+Q: Which word means "may I ask"?
 - 请问
 - 认识
 - 对不起
@@ -40,144 +40,144 @@ A: 1
 Why: 请问 = may I ask; 认识 = know; 对不起 = sorry [[p.19]].
 ```
 
-## 2 · Ba động từ: 叫, 姓, 是
+## 2 · Three verbs: 叫, 姓, 是
 
 ```keywords
-jiao | 叫 | jiào | "Be called"; giới thiệu tên hoặc họ tên đầy đủ: 我叫王玉 [[p.22]]. | Dùng với 名字 trong câu hỏi tên.
-xing | 姓 | xìng | Giới thiệu họ (surname): 我姓王 [[p.22]]. | Mark gọi nhầm 玉小姐, Wang Yu sửa: 对不起，我姓王 [[p.19]].
-shi | 是 | shì | "Be"; xác định một người hoặc vật: 他是马克 [[p.22]]. | Động từ không đổi hình theo chủ ngữ.
+jiao | 叫 | jiào | "Be called"; introduces the first name or full name: 我叫王玉 [[p.22]]. | Used with 名字 when asking for a name.
+xing | 姓 | xìng | Introduces the surname: 我姓王 [[p.22]]. | Mark wrongly says 玉小姐; Wang Yu corrects him: 对不起，我姓王 [[p.19]].
+shi | 是 | shì | "Be"; identifies someone or something: 他是马克 [[p.22]]. | Verbs never change form with the subject.
 ```
 
 ```mcq
-Q: Họ của 王玉 là gì, và câu nào nói đúng?
+Q: What is Wang Yu's surname, and which sentence says it correctly?
 - 我叫王。
 - 我姓玉。
 - 我姓王。
 A: 3
-Why: 姓 chỉ giới thiệu họ; họ đứng trước nên là 王 [[pp.19, 22]].
+Why: 姓 introduces only the surname, which comes first: 王 [[pp.19, 22]].
 ```
 
 ```mcq
-Q: Phát biểu nào đúng về 叫, 姓, 是?
-- Chúng đổi hình khi chủ ngữ đổi.
-- 姓 nói họ, 叫 nói tên, 是 xác định ai.
-- 是 chỉ dùng để nói họ.
+Q: Which statement about 叫, 姓, 是 is correct?
+- They change form when the subject changes.
+- 姓 gives the surname, 叫 the name, 是 identifies.
+- 是 is only used for surnames.
 A: 2
-Why: Đây là giải thích đúng của sách; động từ không đổi hình [[p.22]].
+Why: That is the book's explanation; the verbs never change form [[p.22]].
 ```
 
-## 3 · Câu hỏi với 什么 và 呢
+## 3 · Questions with 什么 and 呢
 
 ```keywords
-shenme | 什么 | shénme | Từ hỏi "what"; đứng đúng chỗ của câu trả lời: 你姓什么？ → 我姓王 [[p.22]]. | Không đảo trật tự từ như tiếng Anh.
-mingzi | 名字 | míngzi | "Name": 你叫什么名字？ [[p.19]]. | Mẫu hỏi tên chuẩn.
-ne | 呢 | ne | Trợ từ hỏi tiếp "còn bạn?": 我叫王玉。你呢？ [[pp.18, 23]]. | Nghĩa của 你呢 phụ thuộc câu trước.
+shenme | 什么 | shénme | Question word "what"; it stands where the answer stands: 你姓什么？ → 我姓王 [[p.22]]. | No word-order change as in English.
+mingzi | 名字 | míngzi | "Name": 你叫什么名字？ [[p.19]]. | The standard name question.
+ne | 呢 | ne | Follow-up particle "and you?": 我叫王玉。你呢？ [[pp.18, 23]]. | What 你呢 asks depends on the previous sentence.
 ```
 
 ```mcq
-Q: A nói 我姓丁，你呢？ — A muốn biết gì?
-- Tên đầy đủ của B
-- Họ của B
-- B có khỏe không
+Q: A says 我姓丁，你呢？ — what does A want to know?
+- B's full name
+- B's surname
+- How B is doing
 A: 2
-Why: Câu trước nói về họ, nên 你呢 hỏi họ [[p.23]].
+Why: The previous sentence was about the surname, so 你呢 asks for the surname [[p.23]].
 ```
 
 ```mcq
-Q: Câu hỏi nào đúng trật tự?
+Q: Which question has the correct word order?
 - 你叫名字什么？
 - 什么你叫名字？
 - 你叫什么名字？
 A: 3
-Why: 什么 đứng trước 名字, ở vị trí của câu trả lời [[p.22]].
+Why: 什么 stands before 名字, in the slot of the answer [[p.22]].
 ```
 
-## 4 · Trật tự câu và 的
+## 4 · Word order and 的
 
 ```keywords
-svo | trật tự câu (I) | S + V + O | Câu đơn = chủ ngữ + vị ngữ; trật tự chủ–động–tân giống tiếng Anh: 我是王玉 [[p.22]]. | Nền cho mọi câu trong khóa.
-de1 | 的 (sở hữu) | de | Nối người sở hữu với danh từ: Mark 的中文名字是马克 [[p.22]]. | Unit 3 học thêm khi nào bỏ 的.
+svo | word order (I) | S + V + O | A simple sentence = subject + predicate; subject–verb–object order as in English: 我是王玉 [[p.22]]. | The base of every sentence in the course.
+de1 | 的 (possession) | de | Links the owner to a noun: Mark 的中文名字是马克 [[p.22]]. | Unit 3 adds when 的 can be dropped.
 ```
 
 ```mcq
-Q: Câu nào nghĩa là "Mark's Chinese name is Mǎkè"?
+Q: Which sentence means "Mark's Chinese name is Mǎkè"?
 - Mark 的中文名字是马克。
 - Mark 中文的名字是马克。
 - 马克是 Mark 的名字中文。
 A: 1
-Why: Người sở hữu + 的 + danh từ [[p.22]].
+Why: Owner + 的 + noun [[p.22]].
 ```
 
 ```mcq
-Q: Vị ngữ trong 我姓王 gồm những gì?
-- Chủ ngữ và tân ngữ
-- Động từ và tân ngữ
-- Chỉ có chủ ngữ
+Q: In 我姓王, what does the predicate consist of?
+- A subject and an object
+- A verb and an object
+- Only the subject
 A: 2
-Why: Vị ngữ = động từ 姓 + tân ngữ 王 [[p.22]].
+Why: Predicate = verb 姓 + object 王 [[p.22]].
 ```
 
-## 5 · Xưng hô và số nhiều
+## 5 · Addressing people and plurals
 
 ```keywords
-renshi | 认识你很高兴 | rènshi nǐ hěn gāoxìng | "Rất vui được biết bạn"; 认识 = know, 很 = very, 高兴 = glad [[p.19]]. | Câu kết thúc màn giới thiệu.
-titles | 小姐 / 先生 / 女士 / 太太 | danh xưng | Miss / Mr / Ms / Mrs; đặt sau họ: 李先生, 王小姐; trong trường gọi 同学 hoặc 老师 [[p.26]]. | Gọi bằng tên riêng là sai họ (như 玉小姐).
-plural | 你们 / 大家 | nǐmen / dàjiā | You (plural) / everybody: 你们好、大家好 [[p.21]]. | Chào cả nhóm.
+renshi | 认识你很高兴 | rènshi nǐ hěn gāoxìng | "Glad to meet you"; 认识 = know, 很 = very, 高兴 = glad [[p.19]]. | Closes an introduction.
+titles | 小姐 / 先生 / 女士 / 太太 | titles | Miss / Mr / Ms / Mrs; placed after the surname: 李先生, 王小姐; on campus use 同学 or 老师 [[p.26]]. | A title after the given name is wrong (玉小姐).
+plural | 你们 / 大家 | nǐmen / dàjiā | You (plural) / everybody: 你们好, 大家好 [[p.21]]. | Greeting a group.
 ```
 
 ```mcq
-Q: Gọi bà Wang lịch sự thế nào?
+Q: How do you politely address Miss Wang?
 - 小姐王
 - 王小姐
 - 玉小姐
 A: 2
-Why: Họ + danh xưng; 玉 là tên, không phải họ [[pp.19, 26]].
+Why: Surname + title; 玉 is the given name, not the surname [[pp.19, 26]].
 ```
 
 ```mcq
-Q: Chào cả lớp, bạn nói?
+Q: You greet the whole class. You say:
 - 大家好！
 - 你好吗？
 - 好久不见！
 A: 1
-Why: 大家 = everybody; Anna nói 大家好！ [[p.21]].
+Why: 大家 = everybody; Anna says 大家好！ [[p.21]].
 ```
 
-## 6 · Văn hóa tên và chữ
+## 6 · Names and characters
 
 ```keywords
-names | tên người Trung Quốc | 2–3 chữ | Họ luôn đứng trước tên; họ thường 1 âm tiết, tên 1–2 âm tiết; hiếm khi gọi chỉ bằng họ [[p.24]]. | Gọi tên riêng thể hiện quan hệ thân hơn tiếng Anh.
-rad1 | bộ 亻 và 女 | người / phụ nữ | 亻: 你, 他; 女: 娜, 姓; 好 = 女 + 子 [[p.24]]. | Nhận bộ thủ để đoán nghĩa.
+names | Chinese names | 2–3 characters | The surname always comes first; surnames are usually one syllable, given names one or two; a person is seldom called by the surname alone [[p.24]]. | Using the given name signals a closer relationship than in English.
+rad1 | radicals 亻 and 女 | person / woman | 亻: 你, 他; 女: 娜, 姓; 好 = 女 + 子 [[p.24]]. | Radicals help guess meanings.
 ```
 
 ```mcq
-Q: Trong tên 丁元 (Ding Yuan), họ là gì?
+Q: In the name 丁元 (Ding Yuan), which part is the surname?
 - 元
-- Không xác định được
+- It cannot be decided
 - 丁
 A: 3
-Why: Họ luôn đứng trước [[p.24]].
+Why: The surname always comes first [[p.24]].
 ```
 
 ```mcq
-Q: Chữ 好 ghép từ những bộ nào?
-- 女 và 子
-- 亻 và 子
-- 女 và 口
+Q: Which components form 好?
+- 女 and 子
+- 亻 and 子
+- 女 and 口
 A: 1
-Why: Người phụ nữ + đứa con = tốt [[p.24]].
+Why: A woman with a child means good [[p.24]].
 ```
 
 ## 7 · Use the keywords: the exam question
 
-*Đề: Complete the conversation with 高兴, 请问, 叫: 史蒂夫：____，你叫什么名字？ 王玉：我____王玉。你呢？ 史蒂夫：我叫史蒂夫。 王玉：认识你很____。* [[p.25]]
+*Exam task: Complete the conversation with 高兴, 请问, 叫: 史蒂夫：____，你叫什么名字？ 王玉：我____王玉。你呢？ 史蒂夫：我叫史蒂夫。 王玉：认识你很____。* [[p.25]]
 
 ```steps
-Step 1: Chỗ trống đầu là gì? | Mở đầu lịch sự trước câu hỏi: 请问 [[p.19]].
-Step 2: Chỗ trống thứ hai? | Nói tên: 叫 → 我叫王玉 [[p.22]].
-Step 3: Chỗ trống cuối? | Mẫu 认识你很高兴 [[p.19]].
-Step 4: Kiểm tra trật tự | S + V + O; 你呢 hỏi lại tên [[pp.22–23]].
-Key: Xác định chức năng chỗ trống (chào / hỏi / nêu tên / kết) → chọn từ → đọc lại cả câu.
+Step 1: What fills the first gap? | A polite opener before a question: 请问 [[p.19]].
+Step 2: The second gap? | Stating the name: 叫 → 我叫王玉 [[p.22]].
+Step 3: The last gap? | The fixed phrase 认识你很高兴 [[p.19]].
+Step 4: Check the order | S + V + O; 你呢 asks back for the name [[pp.22–23]].
+Key: Decide what each gap does (greet / ask / name / close) → pick the word → reread the full sentence.
 ```
 
 ## 8 · Keyword recall drill
@@ -188,58 +188,58 @@ Key: Xác định chức năng chỗ trống (chào / hỏi / nêu tên / kết)
 ## 9 · True / False
 
 ```tf
-F | 姓 dùng để nói tên riêng. | Sai: 姓 nói họ, 叫 nói tên [[p.22]].
-T | Trong câu hỏi, 什么 đứng ở chỗ của câu trả lời. | Đúng [[p.22]].
-T | 你呢 có thể hỏi tên hoặc họ tùy câu trước. | Đúng [[p.23]].
-F | Động từ 是 đổi hình khi chủ ngữ là 他. | Sai: động từ không đổi hình [[p.22]].
-T | 先生, 女士, 太太 đặt sau họ. | Đúng: 李先生 [[p.26]].
-F | Người Trung Quốc thường gọi nhau chỉ bằng họ. | Sai: hiếm khi [[p.24]].
-T | 大家 nghĩa là everybody. | Đúng [[p.21]].
-F | 晚上好 nghĩa là good morning. | Sai: good evening; good morning là 早上好 [[p.20]].
-T | 对不起 nghĩa là sorry. | Đúng [[p.19]].
+F | 姓 is used to give your first name. | False: 姓 gives the surname, 叫 the name [[p.22]].
+T | In a question, 什么 stands where the answer stands. | True [[p.22]].
+T | 你呢 can ask for a name or a surname, depending on the sentence before. | True [[p.23]].
+F | The verb 是 changes form when the subject is 他. | False: verbs never change form [[p.22]].
+T | 先生, 女士 and 太太 follow the surname. | True: 李先生 [[p.26]].
+F | Chinese people usually address each other by surname alone. | False: this is seldom done [[p.24]].
+T | 大家 means everybody. | True [[p.21]].
+F | 晚上好 means good morning. | False: good evening; good morning is 早上好 [[p.20]].
+T | 对不起 means sorry. | True [[p.19]].
 ```
 
 ## 10 · What is …?
 
 ```whatis
-câu hỏi tên chuẩn? | 你叫什么名字？ [[p.19]].
-câu hỏi họ? | 你姓什么？ [[p.22]].
-nghĩa của 认识? | Know, get to know [[p.19]].
-ba từ ghép thành 认识你很高兴? | 认识 + 你 + 很高兴: biết bạn – rất vui [[p.19]].
-同学 dùng khi nào? | Gọi bạn học hoặc người lạ trong trường [[p.26]].
-tên nam phổ biến trong sách? | 华 splendid, 英 outstanding, 瑜 fine jade, 伟 great [[p.20]].
-tên nữ phổ biến trong sách? | 花 flower, 莹 crystal clear, 玉 jade, 薇 rose [[p.20]].
+the standard question for a name? | 你叫什么名字？ [[p.19]].
+the question for a surname? | 你姓什么？ [[p.22]].
+the meaning of 认识? | Know, get to know [[p.19]].
+the parts of 认识你很高兴? | 认识 + 你 + 很高兴: knowing you – very glad [[p.19]].
+the use of 同学? | Addressing a schoolmate or a stranger on campus [[p.26]].
+common characters in male names? | 华 splendid, 英 outstanding, 瑜 fine jade, 伟 great [[p.20]].
+common characters in female names? | 花 flower, 莹 crystal clear, 玉 jade, 薇 rose [[p.20]].
 中文? | Chinese (language): 我的中文名字是马克 [[pp.21, 26]].
 ```
 
 ## 11 · Calculations
 
 ```calc
-Q: Tách họ và tên: 我叫王玉，我姓____。 你姓____，你叫张伟。 我是丁云，我姓____。
-S: 王 · 张 · 丁 — họ luôn là chữ đầu [[p.23]].
+Q: Split surname and name: 我叫王玉，我姓____。 你姓____，你叫张伟。 我是丁云，我姓____。
+S: 王 · 张 · 丁 — the surname is always the first character [[p.23]].
 
-Q: Sắp xếp: 什么 / 叫 / 你 / 名字 / ?
+Q: Put in order: 什么 / 叫 / 你 / 名字 / ?
 S: 你叫什么名字？ [[p.25]].
 
-Q: Sắp xếp: 什么 / 王玉 / 姓 / ?
+Q: Put in order: 什么 / 王玉 / 姓 / ?
 S: 王玉姓什么？ [[p.25]].
 
-Q: Sắp xếp: 什么 / 是 / Mark / 中文 / 名字 / 的 / ?
+Q: Put in order: 什么 / 是 / Mark / 中文 / 名字 / 的 / ?
 S: Mark 的中文名字是什么？ [[p.25]].
 
-Q: Đổi câu trả lời thành câu hỏi về phần gạch chân: 我叫 _马克_。
-S: 你叫什么名字？ — thay phần trả lời bằng 什么 名字 [[p.22]].
+Q: Ask about the underlined part: 我叫 _马克_。
+S: 你叫什么名字？ — replace the answer with 什么名字 [[p.22]].
 ```
 
 ## 12 · Exam-style questions (written)
 
 ```exam
-Explain why | Vì sao Wang Yu đáp 对不起，我姓王 khi Mark nói 认识你很高兴，玉小姐？
-Compare | So sánh 叫 và 姓: mỗi từ giới thiệu phần nào của tên, câu hỏi tương ứng là gì?
-Design | Viết đoạn tự giới thiệu 4 câu với 大家好, 叫, 中文名字, 认识你们很高兴.
-Argue | Lập luận vì sao 你呢 không có nghĩa cố định nếu thiếu câu trước.
+Explain why | Why does Wang Yu answer 对不起，我姓王 when Mark says 认识你很高兴，玉小姐？
+Compare | Compare 叫 and 姓: which part of the name does each introduce, and what is the matching question?
+Design | Write a four-sentence self-introduction with 大家好, 叫, 中文名字 and 认识你们很高兴.
+Argue | Argue why 你呢 has no fixed meaning without the sentence before it.
 ```
 
 ## Read next
 
-Book pp.18–26; cheat sheet L01. Tiếp theo: Unit 2.
+Book pp.18–26; cheat sheet L01. Next: Unit 2.

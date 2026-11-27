@@ -2,21 +2,21 @@
 kind: cheat
 course: Chinesisch
 lecture: 03
-topic: Unit 3 Gia đình
+topic: Unit 3 Family
 deck: Book
-title: Unit 3 Gia đình
+title: Unit 3 Family
 lesson_file: 0004-unit3-family.html
 ---
 
-## Hội thoại cốt lõi
+## Core dialogues
 
 - 永民：她是你妹妹吗？ 马克：是，她是我妹妹。这是我弟弟。 永民：你妹妹和弟弟也是学生吗？ 马克：我弟弟是学生，但是我妹妹是记者。 [[p.38]]
 - 安娜：你爸爸做什么工作？ 马克：他是医生。 安娜：你妈妈在哪里工作？ 马克：她在医院工作。我爸爸妈妈都是医生。 [[p.39]]
-- Thư Wang Yu: 这是我家的照片。他是我爸爸，她是我妈妈。他们都在医院工作，他们都是医生。这是我哥哥，他在学校工作，他是老师。这是我姐姐，她是记者。这是我，我是学生。 [[p.41]]
+- Wang Yu's letter: 这是我家的照片。他是我爸爸，她是我妈妈。他们都在医院工作，他们都是医生。这是我哥哥，他在学校工作，他是老师。这是我姐姐，她是记者。这是我，我是学生。 [[p.41]]
 
-## Từ vựng (target)
+## Target vocabulary
 
-| 汉字 | pinyin | nghĩa | 汉字 | pinyin | nghĩa |
+| 汉字 | pinyin | meaning | 汉字 | pinyin | meaning |
 | --- | --- | --- | --- | --- | --- |
 | 她 | tā | she | 他 | tā | he |
 | 妹妹 | mèimei | younger sister | 医生 | yīshēng | doctor |
@@ -32,12 +32,12 @@ lesson_file: 0004-unit3-family.html
 
 [[p.46]]
 
-- Mở rộng: 护士 nurse · 导游 · 律师 · 厨师 · 秘书 · 工程师 · 服务员 · 修理工 · 理发师 [[p.46]]
+- Extension: 护士 nurse · 导游 · 律师 · 厨师 · 秘书 · 工程师 · 服务员 · 修理工 · 理发师 [[p.46]]
 
-## Ngữ pháp
+## Grammar
 
-- 也 / 都 trước vị ngữ; 都 cần chủ ngữ số nhiều [[p.42]]
-- 不 sau 也/都: 我妈妈也不是医生 · 我爸爸和妈妈都不是医生 [[p.42]]
+- 也 / 都 before the predicate; 都 needs a plural subject [[p.42]]
+- 不 after 也/都: 我妈妈也不是医生 · 我爸爸和妈妈都不是医生 [[p.42]]
 
 | S | Adverbial | V | O |
 | --- | --- | --- | --- |
@@ -48,14 +48,14 @@ lesson_file: 0004-unit3-family.html
 
 [[p.43]]
 
-- 的: bỏ được trước người thân (我妈妈, 我姐姐), giữ trước vật (我的名字, 我的工作, 他的照片) [[p.43]]
-- Hỏi nghề: 做什么工作？ · Hỏi nơi làm: 在哪里工作？ [[p.39]]
+- 的: omit before family members (我妈妈, 我姐姐), keep before things (我的名字, 我的工作, 他的照片) [[p.43]]
+- Job: 做什么工作？ · Workplace: 在哪里工作？ [[p.39]]
 
-## Phiếu đăng ký, văn hóa, chữ
+## Form, culture, characters
 
 - 学生登记表: 姓名 · 年龄 · 国籍 · 紧急联系人 · 姓名 · 关系 · 职业; 你的紧急联系人是谁？ [[p.44]]
-- 改革开放 (late 1970s); 铁饭碗 = việc làm suốt đời; công chức lại được ưa chuộng [[p.44]]
-- Bộ 宀: 安 宾 家 · bộ 阝 (phải): 都 那 [[p.45]]
+- 改革开放 (late 1970s); 铁饭碗 = job for life; civil service popular again [[p.44]]
+- Radical 宀: 安 宾 家 · radical 阝 (right): 都 那 [[p.45]]
 - Chinese to go: 我姐姐是警察。 — 真棒！ [[p.40]]
 
 ## Exam-style questions from the deck

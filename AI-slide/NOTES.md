@@ -4,7 +4,7 @@
 - Goal: 1.0 in the midterm; exam soon.
 - Time: not stated.
 - Style: both (lesson then questions; Socratic in chat).
-- Language: Vietnamese prompt → Vietnamese prose; Chinese with pinyin; English glosses where the book uses them.
+- Language: English prose in all generated material (learner override 2026-11-27), Chinese with pinyin; chat replies may stay Vietnamese.
 - Wants: full coverage of Units 1–4; simple HTML.
 - The lesson-format defaults below apply. "Calculations" bank = sentence transformations / numbers (no maths in this course).
 
@@ -35,3 +35,5 @@
 - Location override (learner, 2026-11-27): course workspace lives in the project folder `AI-slide/` (src/, lessons/, cheat-sheets/, assets/ copied from the skill), not in ~/.claude/study. Render with an absolute source path: `uv run ~/.claude/skills/lecture-slides/scripts/render.py "<abs>/AI-slide/src/<file>.md"` (a relative path makes render.py treat a lesson as a cheat sheet).
 - All 5 lessons and 5 cheat sheets rendered with exit 0. Lesson 0005 also links Review 1 (pp.57–60) in its cheat sheet.
 - Not covered by these lessons: class-only handout content (A-不-A questions, 定语 + 的, extended family terms, extra countries) — see AI-slide/Class-Notes-Folders-1-6.html.
+- Workspace moved by the learner to `AI-Chinese-study/AI-slide/` (git repo). Home page: `lessons/index.html`, rendered from `src/index.md` with `-o lessons/index.html` (kind: cheat, so ../assets paths resolve).
+- Language override (2026-11-27): all lessons, cheat sheets and the index rewritten in English; all re-rendered with exit 0; index links checked.

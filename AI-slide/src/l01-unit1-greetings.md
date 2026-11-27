@@ -8,15 +8,15 @@ title: Unit 1 你好
 lesson_file: 0002-unit1-greetings.html
 ---
 
-## Hội thoại cốt lõi
+## Core dialogues
 
 - 马克：你好！ 王玉：你好！ 马克：请问，你叫什么名字？ 王玉：我叫王玉。你呢？ [[p.18]]
 - 马克：我叫马克，Mark Johnson。认识你很高兴，玉小姐。 王玉：对不起，我姓王。 [[p.19]]
 - 我叫 Mark Johnson，中文名字是马克。认识你们很高兴。 · 大家好！我是 Anna Pollard，中文名字是安娜。很高兴认识大家。 [[p.21]]
 
-## Từ vựng (target)
+## Target vocabulary
 
-| 汉字 | pinyin | nghĩa | 汉字 | pinyin | nghĩa |
+| 汉字 | pinyin | meaning | 汉字 | pinyin | meaning |
 | --- | --- | --- | --- | --- | --- |
 | 你好 | nǐ hǎo | hello | 认识 | rènshi | know |
 | 请问 | qǐngwèn | may I ask | 很 | hěn | very |
@@ -30,23 +30,23 @@ lesson_file: 0002-unit1-greetings.html
 
 [[p.26]]
 
-- Mở rộng: 他/她 tā · 先生 Mr · 女士 Ms · 太太 Mrs · 同学 schoolmate · 老师 teacher [[p.26]]
+- Extension: 他/她 tā · 先生 Mr · 女士 Ms · 太太 Mrs · 同学 schoolmate · 老师 teacher [[p.26]]
 - Chinese to go: 早上好 · 晚上好 · 好久不见 [[p.20]]
 
-## Ngữ pháp
+## Grammar
 
-- S + V + O, giống tiếng Anh: 我是王玉 · 我姓王 · 他叫马克 [[p.22]]
-- 姓 = họ · 叫 = tên/họ tên · 是 = xác định; động từ không đổi hình [[p.22]]
-- 什么 đứng ở chỗ câu trả lời: 你姓什么？→ 我姓 Brown [[p.22]]
-- 呢 hỏi tiếp theo câu trước: 我姓丁，你呢？ = 你姓什么？ [[p.23]]
+- S + V + O, as in English: 我是王玉 · 我姓王 · 他叫马克 [[p.22]]
+- 姓 = surname · 叫 = name / full name · 是 = identify; verbs never change form [[p.22]]
+- 什么 stands in the answer's slot: 你姓什么？→ 我姓 Brown [[p.22]]
+- 呢 follows up on the previous sentence: 我姓丁，你呢？ = 你姓什么？ [[p.23]]
 - 的: Mark 的中文名字是马克 [[p.22]]
 
-## Văn hóa và chữ
+## Culture and characters
 
-- Họ trước tên; họ 1 âm tiết, tên 1–2; hiếm khi gọi chỉ bằng họ; gọi tên riêng = thân [[p.24]]
-- Danh xưng sau họ: 李先生, 王小姐; trong trường: 同学, 老师 [[p.26]]
-- Tên nam: 华 英 瑜 伟; tên nữ: 花 莹 玉 薇 [[p.20]]
-- Bộ 亻: 你 他 · bộ 女: 娜 姓 · 好 = 女 + 子 [[p.24]]
+- Surname first; surname one syllable, given name one or two; seldom surname alone; given name = close relationship [[p.24]]
+- Title after the surname: 李先生, 王小姐; on campus: 同学, 老师 [[p.26]]
+- Male names: 华 英 瑜 伟; female names: 花 莹 玉 薇 [[p.20]]
+- Radical 亻: 你 他 · radical 女: 娜 姓 · 好 = 女 + 子 [[p.24]]
 
 ## Exam-style questions from the deck
 
