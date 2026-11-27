@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0005 · SIMD vectorization, in 16 keywords</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<nav class="crumbs">FOMO · Lecture 05 Vectorized Execution on CPUs · Lesson 0005 · <a href="../cheat-sheets/l05-vectorization.html">L05 cheat sheet</a> · next: <a href="0006-concurrency-parallelism.html">0006</a></nav>
+<h1>SIMD vectorization, in 16 keywords</h1>
+<p class="subtitle">Learn when one instruction can work on many values, how to get the compiler to do it, and why memory often stops it.</p>
+
+<div class="win"><strong>Your win today</strong>
+You can explain why a dot-product loop does not vectorize, restructure it with partial sums and a remainder loop, and judge with the memory-wall numbers on Vectorization p.52 whether SIMD will pay off. About 40 minutes.</div>
+
+<ul class="kw-strip">
+<li><a href="#k-simd">SIMD</a></li><li><a href="#k-sse">SSE</a></li><li><a href="#k-avx">AVX2 / AVX-512</a></li><li><a href="#k-arm">NEON / SVE</a></li><li><a href="#k-auto">auto-vectorization</a></li><li><a href="#k-alias">pointer aliasing</a></li><li><a href="#k-restrict">restrict</a></li><li><a href="#k-ivdep">pragma ivdep</a></li><li><a href="#k-intrin">intrinsics</a></li><li><a href="#k-dep">data dependency</a></li><li><a href="#k-lcd">loop-carried dependency</a></li><li><a href="#k-tail">remainder loop</a></li><li><a href="#k-sparse">sparse SAXPY</a></li><li><a href="#k-pred">predication</a></li><li><a href="#k-colscan">columnar scan</a></li><li><a href="#k-wall">memory wall</a></li>
+</ul>
+
+<p>Page numbers are the numbers printed on the slides (from slide 26 on, they are one higher than the PDF page).</p>
+<h2>1 · Scalar vs SIMD</h2>
+<dl class="kw">
+<div id="k-simd"><dt>SIMD <span class="alt">single instruction, multiple data</span></dt>
+<dd>A vectorized instruction applies one operation to a vector of data items at once; a scalar (SISD) instruction handles one item <span class="cite">Vectorization pp.4–5</span>.
+<span class="so">It is a CPU instruction-set extension on top of pipelining, superscalar and OoO execution <span class="cite">Vectorization p.3</span>.</span></dd></div>
+<div id="k-sse"><dt>SSE <span class="alt">128-bit registers</span></dt>
+<dd>Intel's Streaming SIMD Extensions (1999) use 128-bit registers that hold four 32-bit values, and one operation works on all four <span class="cite">Vectorization p.14</span>.
+<span class="so">Register width ÷ element width = number of lanes.</span></dd></div>
+<div id="k-avx"><dt>AVX2 / AVX-512 <span class="alt">16 × 256-bit / 32 × 512-bit</span></dt>
+<dd>AVX2 has 16 vector registers of 256 bits; AVX-512 has 32 of 512 bits <span class="cite">Vectorization p.15</span>.
+<span class="so">Wider registers mean more lanes per instruction: 8 or 16 floats.</span></dd></div>
+<div id="k-arm"><dt>NEON / SVE <span class="alt">Arm SIMD</span></dt>
+<dd>Arm's SIMD extensions are NEON and the Scalable Vector Extension; x86 has MMX, SSE and AVX <span class="cite">Vectorization p.13</span>.
+<span class="so">Intrinsics written for one family do not run on the other.</span></dd></div>
+</dl>
+<div class="quiz" data-answer="1">
+<p class="q">How many 32-bit floats fit in one AVX2 register?</p>
+<button class="opt">4</button><button class="opt">8</button><button class="opt">16</button>
+<p class="why">AVX2 registers are 256 bits; 256 / 32 = 8. Four is SSE (128 bits), sixteen is AVX-512 <span class="cite">Vectorization pp.14–15</span>.</p></div>
+<div class="quiz" data-answer="0">
+<p class="q">Which instruction class can move data from a SIMD register straight to memory, bypassing the CPU cache?</p>
+<button class="opt">Cache control instructions</button><button class="opt">Shuffle instructions</button><button class="opt">Bitwise instructions</button>
+<p class="why">Cache control moves data directly from SIMD registers to memory, bypassing the cache <span class="cite">Vectorization p.17</span>.</p></div>
+<h2>2 · Getting SIMD into your code</h2>
+<dl class="kw">
+<div id="k-auto"><dt>auto-vectorization <span class="alt">choice 1</span></dt>
+<dd>The compiler finds loops whose body it can rewrite as vector operations, such as c[i] = a[i] + b[i] <span class="cite">Vectorization pp.18–19</span>.
+<span class="so">It works only for "simple loops", which are rare in most applications <span class="cite">Vectorization p.19</span>.</span></dd></div>
+<div id="k-alias"><dt>pointer aliasing <span class="alt">X, Y, Z may overlap</span></dt>
+<dd>If pointers might point to the same address, the compiler must assume the additions happen one after the other and will not vectorize <span class="cite">Vectorization p.20</span>.
+<span class="so">It is the most common reason a simple-looking loop stays scalar.</span></dd></div>
+<div id="k-restrict"><dt>restrict <span class="alt">compiler hint</span></dt>
+<dd>The restrict keyword tells the compiler that the arrays are distinct memory locations <span class="cite">Vectorization p.22</span>.
+<span class="so">Not in the C++ standard, but supported by most compilers <span class="cite">Vectorization p.22</span>.</span></dd></div>
+<div id="k-ivdep"><dt>pragma ivdep <span class="alt">compiler hint</span></dt>
+<dd>Tells the compiler to ignore loop dependencies for the vectors in the loop <span class="cite">Vectorization p.23</span>.
+<span class="so">The compiler no longer checks: correctness is up to you <span class="cite">Vectorization p.23</span>.</span></dd></div>
+<div id="k-intrin"><dt>intrinsics <span class="alt">explicit vectorization</span></dt>
+<dd>Functions such as _mm256_load_ps and _mm256_mul_ps let you load SIMD registers and run vector instructions yourself <span class="cite">Vectorization pp.24, 26</span>.
+<span class="so">Full control, but potentially not portable <span class="cite">Vectorization p.24</span>.</span></dd></div>
+</dl>
+<div class="quiz" data-answer="1">
+<p class="q">Why is <code>void add(int *X, int *Y, int *Z)</code> with <code>Z[i] = X[i] + Y[i]</code> not auto-vectorized?</p>
+<button class="opt">The loop has too few iterations</button><button class="opt">The pointers might point to the same address</button><button class="opt">Integer additions have no SIMD version</button>
+<p class="why">Possible aliasing forces the compiler to treat the additions as sequential <span class="cite">Vectorization p.20</span>.</p></div>
+<div class="quiz" data-answer="0">
+<p class="q">You add <code>#pragma ivdep</code> to a loop that really has a dependency. What happens?</p>
+<button class="opt">The compiler vectorizes it anyway and results may be wrong</button><button class="opt">The compiler detects the dependency and refuses</button><button class="opt">The CPU serialises the vector lanes at run time</button>
+<p class="why">ivdep tells the compiler to ignore dependencies; making sure that is correct is up to the developer <span class="cite">Vectorization p.23</span>.</p></div>
+<h2>3 · Dependencies decide</h2>
+<dl class="kw">
+<div id="k-dep"><dt>data dependency <span class="alt">RAW · WAR</span></dt>
+<dd>A step is vectorizable only if it consists of independent steps that can run in parallel without data hazards such as read-after-write and write-after-read <span class="cite">Vectorization p.30</span>.
+<span class="so">"The keyword is dependency" <span class="cite">Vectorization p.30</span>.</span></dd></div>
+<div id="k-lcd"><dt>loop-carried dependency <span class="alt">sum = sum + X[i]·Y[i]</span></dt>
+<dd>Each iteration needs the sum from the previous one, so the dot product cannot be vectorized directly; fix it with independent partial sums, then reduce them to one value <span class="cite">Vectorization pp.38–40</span>.
+<span class="so">The reduction itself fits in a single SIMD operation <span class="cite">Vectorization p.40</span>.</span></dd></div>
+<div id="k-tail"><dt>remainder loop <span class="alt">n not divisible by width</span></dt>
+<dd>Run the vector loop up to split_point = n − (n % 4) and finish the rest with a scalar loop that runs fewer than 4 times <span class="cite">Vectorization pp.41–43</span>.
+<span class="so">Without it, the vector loop would read past the end of the arrays.</span></dd></div>
+</dl>
+<div class="quiz" data-answer="0">
+<p class="q">What blocks direct vectorization of <code>sum = sum + X[i] * Y[i]</code>?</p>
+<button class="opt">A loop-carried dependency on sum</button><button class="opt">Pointer aliasing between X and Y</button><button class="opt">The multiplication of two floats</button>
+<p class="why">Every iteration reads the sum written by the previous one <span class="cite">Vectorization p.38</span>.</p></div>
+<div class="quiz" data-answer="2">
+<p class="q">With 4 partial sums and n = 1 003, how many iterations does the scalar remainder loop run?</p>
+<button class="opt">1</button><button class="opt">4</button><button class="opt">3</button>
+<p class="why">split_point = 1 003 − (1 003 % 4) = 1 000, so the remainder loop runs i = 1 000, 1 001, 1 002 <span class="cite">Vectorization p.43</span>.</p></div>
+<h2>4 · Hard cases: indirect access and branches</h2>
+<dl class="kw">
+<div id="k-sparse"><dt>sparse SAXPY <span class="alt">X[K[i]] = a·X[K[i]] + Y[M[i]]</span></dt>
+<dd>The indices come from arrays K and M, so two iterations might write the same element of X <span class="cite">Vectorization pp.33–34</span>.
+<span class="so">It is still vectorizable if you can guarantee the compiler that there are no collisions <span class="cite">Vectorization p.34</span>.</span></dd></div>
+<div id="k-pred"><dt>predication <span class="alt">masks · blend</span></dt>
+<dd>Replace a branch inside the loop by computing a 0/1 condition and using it arithmetically, e.g. X[i] = ((X[i] &lt; 50) + 1) * X[i] <span class="cite">Vectorization p.47</span>.
+<span class="so">With SIMD, a vector compare produces a mask, and AND, blend or masked load/store apply it per lane <span class="cite">Vectorization pp.49–50</span>.</span></dd></div>
+</dl>
+<div class="quiz" data-answer="0">
+<p class="q">The loop <code>if (X[i] &lt; 50) X[i] = 2*X[i];</code> does not vectorize. Why?</p>
+<button class="opt">The branch prevents vectorization</button><button class="opt">rand() values are not aligned</button><button class="opt">Doubling needs a shuffle instruction</button>
+<p class="why">The branching instruction prevents vectorization; the fix is predication <span class="cite">Vectorization p.46</span>.</p></div>
+<div class="quiz" data-answer="1">
+<p class="q">In explicit SIMD, what does a vector comparison such as xs &gt; condition produce?</p>
+<button class="opt">A single true/false flag for the whole vector</button><button class="opt">A vector of 1s and 0s, one per lane</button><button class="opt">The index of the first matching element</button>
+<p class="why">The comparison produces a mask; AND-ing xs with it keeps the value or gives 0 in each lane <span class="cite">Vectorization p.49</span>.</p></div>
+<h2>5 · Where SIMD pays off</h2>
+<dl class="kw">
+<div id="k-colscan"><dt>columnar scan <span class="alt">filter → bit vector</span></dt>
+<dd>Scanning and filtering a column with a simple comparison is a good match for SIMD: scan the column, produce a bit vector <span class="cite">Vectorization p.28</span>.
+<span class="so">Dense input gave 8.4×, sparse input only 2.7×, and the whole TPC-H Q6 query 1.4×, because other operations also take time <span class="cite">Vectorization p.28</span>.</span></dd></div>
+<div id="k-wall"><dt>memory wall <span class="alt">FLOP/byte</span></dt>
+<dd>Peak SIMD throughput is only reached if the data is in cache; otherwise the computational intensity (FLOP per byte) must exceed what DRAM bandwidth can deliver <span class="cite">Vectorization p.52</span>.
+<span class="so">In 2026, DRAM is ~680× too slow to feed a Ryzen 9 9950X at peak (2010: ~38×) <span class="cite">Vectorization p.52</span>.</span></dd></div>
+</dl>
+<div class="quiz" data-answer="0">
+<p class="q">A SIMD filter is 8.4× faster on dense input, but the full TPC-H Q6 query only 1.4×. Why?</p>
+<button class="opt">The filter is only part of the query's time</button><button class="opt">SIMD is disabled for TPC-H queries</button><button class="opt">Q6 uses sparse input everywhere</button>
+<p class="why">End-to-end results also depend on the other operations in the query <span class="cite">Vectorization p.28</span>.</p></div>
+<div class="quiz" data-answer="1">
+<p class="q">When is SIMD on a CPU of limited use, according to the summary?</p>
+<button class="opt">When the code uses floating point</button><button class="opt">When data doesn't fit in cache or intensity is low</button><button class="opt">When the loop has more than 1 000 iterations</button>
+<p class="why">"Usefulness of SIMD limited on CPUs if data doesn't fit in cache or computational intensity is very low" <span class="cite">Vectorization p.53</span>.</p></div>
+<h2>6 · Use the keywords: the exam question</h2>
+<p><em>Vectorize <code>for (i=0; i&lt;n; i++) sum = sum + X[i] * Y[i];</code> for AVX2 (8 floats per register) with n = 1 003. Why doesn't it vectorize as written, and how do you restructure it?</em> <span class="cite">Vectorization pp.37–43</span> Try it on paper first, then open each step.</p>
+<details><summary>Step 1: Find the blocker</summary><p>sum is read and written every iteration: a loop-carried dependency <span class="cite">Vectorization p.38</span>.</p></details>
+<details><summary>Step 2: Break the dependency</summary><p>Keep 8 independent partial sums, one per lane; the inner loop over j = 0..7 has no dependency and maps to one vector multiply and add per step <span class="cite">Vectorization p.39</span>.</p></details>
+<details><summary>Step 3: Handle the remainder</summary><p>split_point = 1 003 − (1 003 % 8) = 1 000. The vector loop runs 1 000 / 8 = 125 times; a scalar loop handles i = 1 000…1 002 (3 elements) <span class="cite">Vectorization p.43</span>.</p></details>
+<details><summary>Step 4: Reduce</summary><p>Add the 8 partial sums into one value; this fits in a single SIMD reduce operation <span class="cite">Vectorization p.40</span>.</p></details>
+<details><summary>Step 5: Check if it pays</summary><p>A dot product does 2 FLOPs per 8 bytes read: if X and Y come from DRAM, the memory wall, not the SIMD width, sets the speed <span class="cite">Vectorization pp.52–53</span>.</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+Name the dependency → partial sums → split point and remainder → reduction → memory-bound or compute-bound?</div>
+<h2>7 · Keyword recall drill</h2>
+<div class="recall">
+<details><summary>SIMD</summary>A vectorized instruction applies one operation to a vector of data items at once; a scalar (SISD) instruction handles one item.</details>
+<details><summary>SSE</summary>Intel's Streaming SIMD Extensions (1999) use 128-bit registers that hold four 32-bit values, and one operation works on all four.</details>
+<details><summary>AVX2 / AVX-512</summary>AVX2 has 16 vector registers of 256 bits; AVX-512 has 32 of 512 bits.</details>
+<details><summary>NEON / SVE</summary>Arm's SIMD extensions are NEON and the Scalable Vector Extension; x86 has MMX, SSE and AVX.</details>
+<details><summary>auto-vectorization</summary>The compiler finds loops whose body it can rewrite as vector operations, such as c[i] = a[i] + b[i].</details>
+<details><summary>pointer aliasing</summary>If pointers might point to the same address, the compiler must assume the additions happen one after the other and will not vectorize.</details>
+<details><summary>restrict</summary>The restrict keyword tells the compiler that the arrays are distinct memory locations.</details>
+<details><summary>pragma ivdep</summary>Tells the compiler to ignore loop dependencies for the vectors in the loop.</details>
+<details><summary>intrinsics</summary>Functions such as _mm256_load_ps and _mm256_mul_ps let you load SIMD registers and run vector instructions yourself.</details>
+<details><summary>data dependency</summary>A step is vectorizable only if it consists of independent steps that can run in parallel without data hazards such as read-after-write and write-after-read.</details>
+<details><summary>loop-carried dependency</summary>Each iteration needs the sum from the previous one, so the dot product cannot be vectorized directly; fix it with independent partial sums, then reduce them to one value.</details>
+<details><summary>remainder loop</summary>Run the vector loop up to split_point = n − (n % 4) and finish the rest with a scalar loop that runs fewer than 4 times.</details>
+<details><summary>sparse SAXPY</summary>The indices come from arrays K and M, so two iterations might write the same element of X.</details>
+<details><summary>predication</summary>Replace a branch inside the loop by computing a 0/1 condition and using it arithmetically, e.g.</details>
+<details><summary>columnar scan</summary>Scanning and filtering a column with a simple comparison is a good match for SIMD: scan the column, produce a bit vector.</details>
+<details><summary>memory wall</summary>Peak SIMD throughput is only reached if the data is in cache; otherwise the computational intensity (FLOP per byte) must exceed what DRAM bandwidth can deliver.</details>
+</div>
+<h2>8 · True / False</h2>
+<div class="qbank">
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>SSE registers are 128 bits wide and hold four 32-bit values.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">Vectorization p.14</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>AVX-512 provides 16 vector registers of 512 bits.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. AVX-512 has 32 registers of 512 bits; AVX2 has 16 of 256 bits <span class="cite">Vectorization p.15</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Auto-vectorization handles most loops in real applications.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It works for simple loops only, which are rare <span class="cite">Vectorization p.19</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>The restrict keyword is part of the C++ standard.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It is not standard C++ but works in most compilers <span class="cite">Vectorization p.22</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>With pragma ivdep, the compiler proves the loop has no dependencies before vectorizing.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It ignores them; correctness is up to the developer <span class="cite">Vectorization p.23</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Code written with intrinsics is portable across all CPU families.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. Intrinsics are potentially not portable <span class="cite">Vectorization p.24</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>A loop-carried dependency on an accumulator prevents direct vectorization.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">Vectorization p.38</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Sparse SAXPY can still be vectorized if the indices are guaranteed not to collide.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">Vectorization p.34</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Predication turns a branch into arithmetic on a 0/1 condition.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">Vectorization p.47</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Peak SIMD utilization is only achievable when the data is in cache.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">Vectorization p.52</span>.</p></div>
+</div>
+<h2>9 · What is …?</h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype">What is</span>the difference between SIMD and SISD</p>
+<details><summary>Show answer</summary><p>SISD processes one data item per instruction; SIMD performs the same operation on multiple values with one instruction <span class="cite">Vectorization p.5</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the three ways to use SIMD extensions</p>
+<details><summary>Show answer</summary><p>Automatic vectorization by the compiler, compiler hints (restrict, pragmas), and explicit vectorization with intrinsics <span class="cite">Vectorization p.18</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a read-after-write (RAW) hazard</p>
+<details><summary>Show answer</summary><p>A later step reads a value that an earlier step writes, so the two cannot run in parallel <span class="cite">Vectorization p.30</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>broadcasting in the explicit SAXPY</p>
+<details><summary>Show answer</summary><p>Setting all 8 floats of a vector register to the scalar a, so it can be multiplied with 8 elements of X at once <span class="cite">Vectorization p.36</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>_mm256_blendv_epi8</p>
+<details><summary>Show answer</summary><p>An intrinsic that combines the values of two vectors, choosing per element according to a mask vector <span class="cite">Vectorization p.50</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>masked load and store</p>
+<details><summary>Show answer</summary><p>_mm256_maskload_epi32 / _mm256_maskstore_epi32 load or store a SIMD block and apply a mask in the same step <span class="cite">Vectorization p.50</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the SIMD instruction classes</p>
+<details><summary>Show answer</summary><p>Data movement (load/store), arithmetic (ADD, MUL, SQRT, MIN, MAX…), bitwise, comparison and shuffle, conversion, and cache control <span class="cite">Vectorization pp.16–17</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the slides' recommended choice for most developers</p>
+<details><summary>Show answer</summary><p>Use libraries for your domain; use intrinsics only for non-trivial code when you know what you're doing; otherwise write compiler-friendly code with pragmas <span class="cite">Vectorization p.53</span>.</p></details></div>
+</div>
+<h2>10 · Calculations</h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype calc">Compute</span>How many lanes does one register give for 32-bit floats in SSE, AVX2 and AVX-512? How many 16-bit integers fit in one AVX-512 register?</p>
+<details><summary>Show solution</summary><p>Lanes = register bits ÷ element bits. SSE: 128 / 32 = <strong>4</strong>; AVX2: 256 / 32 = <strong>8</strong>; AVX-512: 512 / 32 = <strong>16</strong> <span class="cite">Vectorization pp.14–15</span>. 16-bit integers in AVX-512: 512 / 16 = <strong>32</strong>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>The demo multiplies two float arrays of n = 1 000 000 elements (c[i] = a[i] * b[i]). How many multiply instructions does the scalar loop execute, and how many does the AVX2 loop with i += 8 execute?</p>
+<details><summary>Show solution</summary><p>Scalar: one per element, <strong>1 000 000</strong>. AVX2: one _mm256_mul_ps per 8 elements, 1 000 000 / 8 = <strong>125 000</strong>, i.e. 8× fewer <span class="cite">Vectorization p.26</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A dot product with 4 partial sums runs on n = 1 003 elements. Compute split_point, the number of vector iterations and the number of scalar remainder iterations.</p>
+<details><summary>Show solution</summary><p>split_point = 1 003 − (1 003 % 4) = 1 003 − 3 = <strong>1 000</strong>. Vector iterations: 1 000 / 4 = <strong>250</strong>. Remainder: <strong>3</strong> scalar iterations (i = 1 000, 1 001, 1 002) <span class="cite">Vectorization p.43</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Using the memory-wall table, how many FLOPs per byte must a kernel perform so that DRAM bandwidth does not limit it, in 2010 (102 GFLOP/s, 32 GB/s) and in 2026 (~5 100 GFLOP/s, ~90 GB/s)?</p>
+<details><summary>Show solution</summary><p>Needed intensity = peak FLOP/s ÷ bandwidth. 2010: 102 / 32 ≈ <strong>3.2 FLOP/byte</strong>. 2026: 5 100 / 90 ≈ <strong>57 FLOP/byte</strong> <span class="cite">Vectorization p.52</span>. The bar rose ~18× in 16 years.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Single-precision SAXPY (X[i] = a·X[i] + Y[i]) reads X[i] and Y[i] and writes X[i], 4 bytes each, and does 2 FLOPs per element. What is its intensity, and is it compute-bound or memory-bound on the 2026 CPU?</p>
+<details><summary>Show solution</summary><p>Bytes per element: 3 × 4 = 12. Intensity = 2 / 12 ≈ <strong>0.17 FLOP/byte</strong>, far below the ~57 needed <span class="cite">Vectorization pp.32, 52</span>. It is <strong>memory-bound</strong>: on data from DRAM, wider SIMD barely helps <span class="cite">Vectorization p.53</span>.</p></details></div>
+</div>
+<h2>11 · Exam-style questions (written)</h2>
+<ol class="examq">
+<li><strong>Explain.</strong> Explain why the compiler refuses to auto-vectorize <code>Z[i] = X[i] + Y[i]</code> over three pointer arguments, and give two ways to make it vectorize <span class="cite">Vectorization pp.20–23</span>.</li>
+<li><strong>Compare.</strong> Compare auto-vectorization, compiler hints and intrinsics in terms of effort, control, correctness risk and portability <span class="cite">Vectorization pp.18–24</span>.</li>
+<li><strong>Argue.</strong> Should you hand-vectorize a filter over a 100 GB column that lives in DRAM? Argue with the memory-wall numbers <span class="cite">Vectorization p.52</span>.</li>
+<li><strong>Transfer.</strong> Sketch how to vectorize <code>if (x[i] &gt; t) y[i] = 3*x[i]; else y[i] = x[i];</code> with masks, and name the instructions you would use <span class="cite">Vectorization pp.47–50</span>.</li>
+</ol>
+<p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
+<h2>Read next</h2>
+<p>Primary source: the deck (<code>../lectures/Lecture_05_Vectorization.pdf</code>, slides 30–50 are the core). The slides recommend the Intel Intrinsics Guide (https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html) and the masking chapter of Algorithmica (https://en.algorithmica.org/hpc/simd/masking/) <span class="cite">Vectorization p.50</span>. Review with the cheat sheet.</p>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
+Next: <a href="0006-concurrency-parallelism.html">0006 · Concurrency and parallelism</a>.</footer>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

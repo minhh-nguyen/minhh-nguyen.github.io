@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0004 · Execution inside the CPU, in 16 keywords</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<nav class="crumbs">FOMO · Lecture 04 Code Execution on a CPU · Lesson 0004 · <a href="../cheat-sheets/l04-exec-inside-cpu.html">L04 cheat sheet</a> · next: <a href="0005-vectorization.html">0005</a></nav>
+<h1>Execution inside the CPU, in 16 keywords</h1>
+<p class="subtitle">Learn how a core overlaps, reorders and guesses instructions, and when your code works against it.</p>
+
+<div class="win"><strong>Your win today</strong>
+You can answer the exam questions on ExecInsideCPU p.21 — whether an n-way superscalar CPU always runs n instructions in parallel, and whether a last-time predictor can learn an alternating branch. About 35 minutes.</div>
+
+<ul class="kw-strip">
+<li><a href="#k-stages">instruction stages</a></li><li><a href="#k-subscalar">subscalar CPU</a></li><li><a href="#k-pipe">pipelining</a></li><li><a href="#k-superscalar">superscalar CPU</a></li><li><a href="#k-ooo">out-of-order execution</a></li><li><a href="#k-dep">data dependency</a></li><li><a href="#k-ht">Hyper-Threading</a></li><li><a href="#k-branch">branch penalty</a></li><li><a href="#k-bpu">branch prediction unit</a></li><li><a href="#k-lasttime">last-time predictor</a></li><li><a href="#k-branchfree">branch-free code</a></li><li><a href="#k-accel">internal accelerators</a></li><li><a href="#k-cisc">CISC vs RISC</a></li><li><a href="#k-riscv">RISC-V</a></li><li><a href="#k-isa">ISA vs micro-architecture</a></li><li><a href="#k-grace">Arm server CPUs</a></li>
+</ul>
+
+<h2>1 · Instruction stages</h2>
+<dl class="kw">
+<div id="k-stages"><dt>instruction stages <span class="alt">fetch · decode · execute · mem · write</span></dt>
+<dd>An instruction is fetched from the cache, decoded into an operation and its inputs, executed, reads memory if needed, and writes its result back to registers <span class="cite">ExecInsideCPU p.4</span>.
+<span class="so">Every later trick overlaps or reorders these five stages.</span></dd></div>
+<div id="k-subscalar"><dt>subscalar CPU <span class="alt">no implicit parallelism</span></dt>
+<dd>The CPU runs one instruction at a time, so each instruction takes all five stages before the next one starts <span class="cite">ExecInsideCPU pp.5–6</span>.
+<span class="so">Two instructions already need about ten cycles, even without slow memory accesses <span class="cite">ExecInsideCPU p.6</span>.</span></dd></div>
+</dl>
+<div class="quiz" data-answer="1">
+<p class="q">In the slides' 5-stage model, which stage reads inputs from memory when an instruction needs them?</p>
+<button class="opt">execute</button><button class="opt">mem</button><button class="opt">decode</button>
+<p class="why">Decode only names the operation and its inputs; execute does the operation; mem accesses memory for inputs if needed <span class="cite">ExecInsideCPU p.4</span>.</p></div>
+<div class="quiz" data-answer="1">
+<p class="q">On a subscalar CPU, when does instruction 2 start its fetch?</p>
+<button class="opt">In cycle 2, one cycle after instruction 1</button><button class="opt">After instruction 1 has finished all five stages</button><button class="opt">In the same cycle as instruction 1</button>
+<p class="why">A subscalar CPU has no implicit parallelism: one instruction at a time <span class="cite">ExecInsideCPU pp.5–6</span>.</p></div>
+<h2>2 · Implicit parallelism inside one core</h2>
+<dl class="kw">
+<div id="k-pipe"><dt>pipelining <span class="alt">overlapping stages</span></dt>
+<dd>Different instructions are in different stages at the same time: while one executes, the next decodes and a third is fetched <span class="cite">ExecInsideCPU p.7</span>.
+<span class="so">It is the fundamental way a core parallelises implicitly, without the programmer doing anything <span class="cite">ExecInsideCPU p.7</span>.</span></dd></div>
+<div id="k-superscalar"><dt>superscalar CPU <span class="alt">n-way</span></dt>
+<dd>The core issues several instructions in the same cycle, e.g. 4 per cycle on a 4-way superscalar CPU <span class="cite">ExecInsideCPU p.8</span>.
+<span class="so">n-way is a peak; it is reached only if n independent instructions are ready.</span></dd></div>
+<div id="k-ooo"><dt>out-of-order execution <span class="alt">OoO</span></dt>
+<dd>The core executes an instruction as soon as its input data is available, not strictly in program order <span class="cite">ExecInsideCPU p.9</span>.
+<span class="so">Independent work fills the gaps while an earlier instruction waits, for example on memory <span class="cite">ExecInsideCPU p.9</span>.</span></dd></div>
+<div id="k-dep"><dt>data dependency <span class="alt">r4 ← r1 + r5 needs r1</span></dt>
+<dd>An instruction that reads a register written by an earlier one must wait for it; an independent instruction such as r6 ← r7 * r8 may run in parallel or even first <span class="cite">ExecInsideCPU p.9</span>.
+<span class="so">Dependencies, not the issue width, limit how many instructions really run together.</span></dd></div>
+<div id="k-ht"><dt>Hyper-Threading <span class="alt">SMT</span></dt>
+<dd>Modern CPUs build Hyper-Threading on superscalar and OoO execution to keep the core's resources busy <span class="cite">ExecInsideCPU pp.8–9</span>.
+<span class="so">Unlike multi-core and NUMA placement, it is handled internally by the CPU, not controlled from outside <span class="cite">ExecInsideCPU p.22</span>.</span></dd></div>
+</dl>
+<div class="quiz" data-answer="0">
+<p class="q">Program: (1) r1 ← r2 / r3, (2) r4 ← r1 + r5, (3) r6 ← r7 * r8. Which instruction may an OoO core run before (1)?</p>
+<button class="opt">Instruction (3)</button><button class="opt">Instruction (2)</button><button class="opt">Neither of them</button>
+<p class="why">(2) needs r1 from (1); (3) is independent of both, so it can run in parallel or before them <span class="cite">ExecInsideCPU p.9</span>.</p></div>
+<div class="quiz" data-answer="1">
+<p class="q">What does pipelining overlap?</p>
+<button class="opt">The same stage of one instruction on many cores</button><button class="opt">Different stages of different instructions</button><button class="opt">Two threads sharing one cache line</button>
+<p class="why">Pipelining overlaps stages of different instructions in one core <span class="cite">ExecInsideCPU p.7</span>.</p></div>
+<h2>3 · Branches and prediction</h2>
+<dl class="kw">
+<div id="k-branch"><dt>branch penalty <span class="alt">wasted pipeline slots</span></dt>
+<dd>A jump is only resolved in its execute stage; without prediction, the instructions fetched behind it are thrown away and the target is fetched late <span class="cite">ExecInsideCPU p.11</span>.
+<span class="so">In the slide's example, two fetch slots are wasted and the jump target starts in cycle 4 instead of cycle 2 <span class="cite">ExecInsideCPU p.11</span>.</span></dd></div>
+<div id="k-bpu"><dt>branch prediction unit <span class="alt">BPU</span></dt>
+<dd>Hardware that guesses whether the branch at an address is taken and, if so, the target address; CPUs use different logic for loops, jumps and IFs <span class="cite">ExecInsideCPU p.13</span>.
+<span class="so">A correct guess at decode lets the target be fetched in cycle 3, saving a slot <span class="cite">ExecInsideCPU p.12</span>; a wrong guess wastes the work.</span></dd></div>
+<div id="k-lasttime"><dt>last-time predictor <span class="alt">1-bit BHT</span></dt>
+<dd>A one-bit Branch History Table entry per branch predicts the branch's last outcome and is updated after each execution <span class="cite">ExecInsideCPU p.13</span>.
+<span class="so">It is a "toy example"; modern CPUs use lots of execution history, some AMD CPUs even neural-network predictors <span class="cite">ExecInsideCPU p.13</span>.</span></dd></div>
+<div id="k-branchfree"><dt>branch-free code <span class="alt">trade compute for branches</span></dt>
+<dd>Rewrite an if into arithmetic that always runs, e.g. m += mdelta instead of if (month changed) m++ <span class="cite">ExecInsideCPU p.14</span>.
+<span class="so">You do a bit more work every time, but nothing can be mispredicted <span class="cite">ExecInsideCPU p.14</span>.</span></dd></div>
+</dl>
+<div class="quiz" data-answer="1">
+<p class="q">Without branch prediction, why are instructions 2 and 3 discarded in the slides' jmp example?</p>
+<button class="opt">They depend on the result of the jump</button><button class="opt">The jump is only resolved at execute</button><button class="opt">The cache cannot hold three instructions</button>
+<p class="why">The jump is known only after its execute stage, so the instructions fetched after it were the wrong path <span class="cite">ExecInsideCPU p.11</span>.</p></div>
+<div class="quiz" data-answer="0">
+<p class="q">What does a last-time predictor predict for a branch?</p>
+<button class="opt">The outcome it had last time</button><button class="opt">The outcome most common so far</button><button class="opt">Always "taken" for loops</button>
+<p class="why">One bit per branch, set to the latest outcome <span class="cite">ExecInsideCPU p.13</span>.</p></div>
+<h2>4 · Internal accelerators</h2>
+<dl class="kw">
+<div id="k-accel"><dt>internal accelerators <span class="alt">FPU · SIMD · AES-NI · NPU</span></dt>
+<dd>CPUs contain specialised units for heavy workloads: floating-point units, vector (SIMD) instructions, crypto instructions such as Intel AES-NI, and NPUs for tensor operations <span class="cite">ExecInsideCPU p.15</span>.
+<span class="so">They are not always one per core: several FPUs can be shared across cores <span class="cite">ExecInsideCPU p.15</span>.</span></dd></div>
+</dl>
+<div class="quiz" data-answer="2">
+<p class="q">Which internal accelerator performs the same operation on a vector of data items?</p>
+<button class="opt">Neural Processing Unit</button><button class="opt">AES-NI extension</button><button class="opt">Vectorized instructions (SIMD)</button>
+<p class="why">SIMD instructions are data-parallel operations on vectors; NPUs target tensors and AES-NI crypto <span class="cite">ExecInsideCPU p.15</span>.</p></div>
+<div class="quiz" data-answer="0">
+<p class="q">True for floating-point units in modern CPUs, according to the slides?</p>
+<button class="opt">Several units can be shared across cores</button><button class="opt">Each core always has exactly one FPU</button><button class="opt">FPUs were removed in favour of NPUs</button>
+<p class="why">"Several units shared across cores (not always 1:1!)" <span class="cite">ExecInsideCPU p.15</span>.</p></div>
+<h2>5 · Instruction sets</h2>
+<dl class="kw">
+<div id="k-cisc"><dt>CISC vs RISC <span class="alt">x86 vs Arm</span></dt>
+<dd>CISC instructions are complex (micro-code), take variable time and save memory; RISC instructions take predictable time and need more memory, which is no longer an issue <span class="cite">ExecInsideCPU p.16</span>.
+<span class="so">Real chips are "not so different": a 72-core Arm Grace and a 24-core x86 Xeon both sit at 250 W <span class="cite">ExecInsideCPU p.17</span>.</span></dd></div>
+<div id="k-riscv"><dt>RISC-V <span class="alt">RV32I / RV64I + M A F D C V</span></dt>
+<dd>An open, royalty-free RISC ISA with a minimal integer base (no mul/div) and optional extensions; profiles like RVA23 fix standard combinations <span class="cite">ExecInsideCPU p.18</span>.
+<span class="so">Accelerators, NICs, storage controllers and even NVIDIA GPUs ship RISC-V cores <span class="cite">ExecInsideCPU pp.18–19</span>.</span></dd></div>
+<div id="k-isa"><dt>ISA vs micro-architecture <span class="alt">what vs how</span></dt>
+<dd>The ISA is the instruction set; the micro-architecture is how a chip implements it, from tiny controllers to wide superscalar OoO cores <span class="cite">ExecInsideCPU p.18</span>.
+<span class="so">A simple ISA does not mean a simple CPU: pipelining and speculation apply to RISC too <span class="cite">ExecInsideCPU pp.16, 18</span>.</span></dd></div>
+<div id="k-grace"><dt>Arm server CPUs <span class="alt">NVIDIA Grace</span></dt>
+<dd>Grace has 72 Arm Neoverse V2 cores and up to 480 GB LPDDR5X; a Superchip couples two chips (144 cores) via NVLink-C2C at 900 GB/s <span class="cite">ExecInsideCPU p.19</span>.
+<span class="so">Arm is now a real server option, so software can no longer assume x86 <span class="cite">ExecInsideCPU pp.19, 21</span>.</span></dd></div>
+</dl>
+<div class="quiz" data-answer="0">
+<p class="q">Which ISA can anyone implement or extend without a licence?</p>
+<button class="opt">RISC-V</button><button class="opt">x86</button><button class="opt">Arm</button>
+<p class="why">RISC-V is open and royalty-free; x86 is Intel/AMD only and Arm is licensed <span class="cite">ExecInsideCPU p.18</span>.</p></div>
+<div class="quiz" data-answer="0">
+<p class="q">Why can a CISC instruction take a variable number of cycles?</p>
+<button class="opt">It is complex and runs as micro-code</button><button class="opt">It always needs a memory access</button><button class="opt">It cannot be pipelined at all</button>
+<p class="why">CISC instructions are internally complex (micro-code) and also vary because of speculation under the hood <span class="cite">ExecInsideCPU p.16</span>.</p></div>
+<h2>6 · Use the keywords: the exam question</h2>
+<p><em>For <code>for x in 0..N: if (x%2==0) do A else do B</code>, can a last-time predictor learn the pattern? Which predictor would work, and how?</em> <span class="cite">ExecInsideCPU p.21</span> Try it on paper first, then open each step.</p>
+<details><summary>Step 1: Write the branch outcomes</summary><p>The if alternates: taken, not taken, taken, not taken, … (T, N, T, N).</p></details>
+<details><summary>Step 2: Apply the last-time rule</summary><p>It predicts the previous outcome. After T it predicts T but sees N; after N it predicts N but sees T. Every prediction is wrong: 0% accuracy <span class="cite">ExecInsideCPU p.13</span>.</p></details>
+<details><summary>Step 3: What would work</summary><p>A predictor that uses history: remember the last outcome(s) of this branch and learn which outcome follows each history. After "T" comes "N" and after "N" comes "T", so it reaches ~100% after a short warm-up. Modern CPUs use exactly this kind of execution history <span class="cite">ExecInsideCPU p.13</span>.</p></details>
+<details><summary>Step 4: Alternative in software</summary><p>Remove the branch: compute both paths as arithmetic and select with x%2, trading compute for no misprediction <span class="cite">ExecInsideCPU p.14</span>.</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+State the outcome sequence → simulate the predictor for 3–4 iterations → give the accuracy → name a history-based predictor and say what it stores.</div>
+<h2>7 · Keyword recall drill</h2>
+<div class="recall">
+<details><summary>instruction stages</summary>An instruction is fetched from the cache, decoded into an operation and its inputs, executed, reads memory if needed, and writes its result back to registers.</details>
+<details><summary>subscalar CPU</summary>The CPU runs one instruction at a time, so each instruction takes all five stages before the next one starts.</details>
+<details><summary>pipelining</summary>Different instructions are in different stages at the same time: while one executes, the next decodes and a third is fetched.</details>
+<details><summary>superscalar CPU</summary>The core issues several instructions in the same cycle, e.g.</details>
+<details><summary>out-of-order execution</summary>The core executes an instruction as soon as its input data is available, not strictly in program order.</details>
+<details><summary>data dependency</summary>An instruction that reads a register written by an earlier one must wait for it; an independent instruction such as r6 ← r7 * r8 may run in parallel or even first.</details>
+<details><summary>Hyper-Threading</summary>Modern CPUs build Hyper-Threading on superscalar and OoO execution to keep the core's resources busy.</details>
+<details><summary>branch penalty</summary>A jump is only resolved in its execute stage; without prediction, the instructions fetched behind it are thrown away and the target is fetched late.</details>
+<details><summary>branch prediction unit</summary>Hardware that guesses whether the branch at an address is taken and, if so, the target address; CPUs use different logic for loops, jumps and IFs.</details>
+<details><summary>last-time predictor</summary>A one-bit Branch History Table entry per branch predicts the branch's last outcome and is updated after each execution.</details>
+<details><summary>branch-free code</summary>Rewrite an if into arithmetic that always runs, e.g.</details>
+<details><summary>internal accelerators</summary>CPUs contain specialised units for heavy workloads: floating-point units, vector (SIMD) instructions, crypto instructions such as Intel AES-NI, and NPUs for tensor operations.</details>
+<details><summary>CISC vs RISC</summary>CISC instructions are complex (micro-code), take variable time and save memory; RISC instructions take predictable time and need more memory, which is no longer an issue.</details>
+<details><summary>RISC-V</summary>An open, royalty-free RISC ISA with a minimal integer base (no mul/div) and optional extensions; profiles like RVA23 fix standard combinations.</details>
+<details><summary>ISA vs micro-architecture</summary>The ISA is the instruction set; the micro-architecture is how a chip implements it, from tiny controllers to wide superscalar OoO cores.</details>
+<details><summary>Arm server CPUs</summary>Grace has 72 Arm Neoverse V2 cores and up to 480 GB LPDDR5X; a Superchip couples two chips (144 cores) via NVLink-C2C at 900 GB/s.</details>
+</div>
+<h2>8 · True / False</h2>
+<div class="qbank">
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>In a subscalar CPU, one instruction finishes all its stages before the next one starts.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. No implicit parallelism: one instruction at a time <span class="cite">ExecInsideCPU pp.5–6</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Out-of-order execution means the CPU follows the program order strictly but faster.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It runs instructions when their inputs are ready, not in strict program order <span class="cite">ExecInsideCPU p.9</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>In the slide's example, r6 ← r7 * r8 may execute before r1 ← r2 / r3.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. It is independent of the first two instructions <span class="cite">ExecInsideCPU p.9</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Hyper-Threading is placed and controlled by the programmer, like NUMA pinning.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. Multi-core and NUMA can be controlled from outside; Hyper-Threading is handled inside the CPU <span class="cite">ExecInsideCPU p.22</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>A branch prediction unit predicts both whether a branch is taken and its target address.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">ExecInsideCPU p.13</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Modern CPUs base branch predictions on a lot of execution history.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. The 1-bit last-time predictor is only a toy example <span class="cite">ExecInsideCPU p.13</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Branch-free code always does less work than the branching version.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It trades more compute for having no branches <span class="cite">ExecInsideCPU p.14</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>The RISC-V base ISA RV32I includes multiply and divide instructions.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. Mul/div come with the M extension; the base is integer-only <span class="cite">ExecInsideCPU p.18</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Because RISC-V is a simple ISA, RISC-V CPUs cannot use pipelining or speculation.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. A simple ISA does not mean a simple CPU <span class="cite">ExecInsideCPU p.18</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Every CPU core has its own private floating-point unit.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. FPUs can be shared across cores, not always 1:1 <span class="cite">ExecInsideCPU p.15</span>.</p></div>
+</div>
+<h2>9 · What is …?</h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype">What is</span>the job of each of the five instruction stages</p>
+<details><summary>Show answer</summary><p>Fetch the instruction from the cache, decode the operation and its inputs, execute it, access memory for inputs if needed, write results back to registers <span class="cite">ExecInsideCPU p.4</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>an n-way superscalar CPU</p>
+<details><summary>Show answer</summary><p>A core that issues up to n instructions in the same cycle, e.g. 4 on a 4-way CPU <span class="cite">ExecInsideCPU p.8</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the difference between pipelining and superscalar execution</p>
+<details><summary>Show answer</summary><p>Pipelining overlaps different stages of successive instructions; superscalar issues several instructions in the same cycle <span class="cite">ExecInsideCPU pp.7–8</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a 1-bit Branch History Table</p>
+<details><summary>Show answer</summary><p>One bit per branch holding its last outcome, updated after each execution; it implements the last-time predictor <span class="cite">ExecInsideCPU p.13</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>AES-NI</p>
+<details><summary>Show answer</summary><p>An Intel instruction-set extension that implements common cryptographic operations (partly) in hardware <span class="cite">ExecInsideCPU p.15</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>micro-code in a CISC CPU</p>
+<details><summary>Show answer</summary><p>The internal implementation of complex instructions as sequences of simpler steps, which makes their run time variable <span class="cite">ExecInsideCPU p.16</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the role of RISC-V extensions and profiles</p>
+<details><summary>Show answer</summary><p>Extensions add features to the integer base (M mul/div, A atomics, F/D floats, C compressed, V vector); profiles such as RVA23 fix standard combinations for binary compatibility <span class="cite">ExecInsideCPU p.18</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the GPU System Processor (GSP)</p>
+<details><summary>Show answer</summary><p>A RISC-V core inside NVIDIA GPUs that runs a large part of what used to be the graphics driver; 10–40 RISC-V microcontrollers manage power, clocks and security <span class="cite">ExecInsideCPU p.19</span>.</p></details></div>
+</div>
+<h2>10 · Calculations</h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype calc">Compute</span>A program has 100 instructions; every instruction needs 5 stages of 1 cycle. How many cycles does it take on a subscalar CPU, and on an ideal 5-stage pipeline? What is the speedup?</p>
+<details><summary>Show solution</summary><p>Subscalar: each instruction takes all 5 stages alone: 100 × 5 = <strong>500 cycles</strong> <span class="cite">ExecInsideCPU pp.5–6</span>. Pipeline: the first instruction needs 5 cycles, then one finishes per cycle: 5 + (100 − 1) = <strong>104 cycles</strong> <span class="cite">ExecInsideCPU p.7</span>. Speedup = 500 / 104 ≈ <strong>4.8×</strong>, close to the stage count.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>The slide shows 12 instructions on a 4-way superscalar CPU with 5 stages. Ideally, how many cycles until all 12 finish? Compare with a 1-wide pipeline.</p>
+<details><summary>Show solution</summary><p>4 instructions enter per cycle, so the 12 enter in 12 / 4 = 3 cycles. The last group finishes 5 − 1 cycles later: 5 + (3 − 1) = <strong>7 cycles</strong> <span class="cite">ExecInsideCPU p.8</span>. A 1-wide pipeline needs 5 + (12 − 1) = <strong>16 cycles</strong>, so ≈ <strong>2.3×</strong> faster, not 4×, because of the fill time.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Using the slides' jmp example, a jump without prediction wastes 2 fetch slots and a correctly predicted jump at decode wastes 1. A pipelined program runs 1 000 instructions, of which 100 are taken jumps. Estimate the cycles in both cases.</p>
+<details><summary>Show solution</summary><p>Base pipeline: 5 + 999 = 1 004 cycles. Without prediction: + 100 × 2 = <strong>1 204 cycles</strong> <span class="cite">ExecInsideCPU p.11</span>. With correct prediction at decode: + 100 × 1 = <strong>1 104 cycles</strong> <span class="cite">ExecInsideCPU p.12</span>. Prediction removes about 100 cycles, ~8%.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A loop runs 10 iterations and is executed many times. Its loop branch is taken 9 times, then not taken once at the exit. What accuracy does a last-time predictor reach on it?</p>
+<details><summary>Show solution</summary><p>Per run it mispredicts the exit (predicts taken, sees not taken) and the first iteration of the next run (predicts not taken, sees taken): 2 misses out of 10. Accuracy = 8 / 10 = <strong>80%</strong> <span class="cite">ExecInsideCPU p.13</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Grace C1 has 72 cores and up to 512 GB/s of memory bandwidth; the Xeon Gold 6542Y has 24 cores. Both are rated 250 W. Compute the memory bandwidth per Grace core and the cores per watt of each. Each Grace core has 4 × 128-bit SVE2 units: how many 32-bit float lanes is that per core?</p>
+<details><summary>Show solution</summary><p>Bandwidth per core: 512 / 72 ≈ <strong>7.1 GB/s</strong>. Cores per watt: 72 / 250 ≈ <strong>0.29</strong> vs 24 / 250 ≈ <strong>0.10</strong>, about 3× <span class="cite">ExecInsideCPU p.17</span>. Lanes: 4 × 128 / 32 = <strong>16 float lanes</strong> per core <span class="cite">ExecInsideCPU p.17</span>.</p></details></div>
+</div>
+<h2>11 · Exam-style questions (written)</h2>
+<ol class="examq">
+<li><strong>Explain.</strong> An n-way superscalar CPU can always execute n instructions in parallel. Is this statement true? Explain why <span class="cite">ExecInsideCPU p.21</span>.</li>
+<li><strong>Compare.</strong> CISC vs RISC: compare instruction timing, memory use and where each is used today, and argue why the slides call them "not so different" <span class="cite">ExecInsideCPU pp.16–17</span>.</li>
+<li><strong>Argue.</strong> Arm CPUs are spreading in server workloads. Explain what limitations, if any, applications need to overcome when running on Arm instead of x86 <span class="cite">ExecInsideCPU p.21</span>.</li>
+<li><strong>Transfer.</strong> A filter loop does <code>if (x[i] &lt; t) count++</code> over random data. Explain why it runs slowly on a modern core and sketch a branch-free rewrite; what does the rewrite cost? <span class="cite">ExecInsideCPU pp.13–14</span></li>
+</ol>
+<p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
+<h2>Read next</h2>
+<p>Primary source: the deck itself (<code>../lectures/Lecture_04_ExecInsideCPU.pdf</code>, pp.4–14 are the core). For depth on predictors, the predictor figure comes from Onur Mutlu's computer-architecture lectures (credited on p.13). Review with the cheat sheet.</p>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
+Next: <a href="0005-vectorization.html">0005 · Vectorization (SIMD)</a>.</footer>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
