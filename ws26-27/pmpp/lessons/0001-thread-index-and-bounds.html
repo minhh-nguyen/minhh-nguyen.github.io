@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0001 — Which thread owns which pixel?</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lessons / 0001
+</nav>
+
+<h1>Which thread owns which pixel?</h1>
+<p class="lede">One win: read a launch configuration and say immediately what each thread does — and which threads are surplus.</p>
+
+<div class="win">
+	<span class="label">After this lesson</span>
+	You can derive the global index of any thread from <code>&lt;&lt;&lt;grid, block&gt;&gt;&gt;</code>, know when a bounds check is mandatory, and know why the fastest axis should follow <code>threadIdx.x</code>.
+</div>
+
+<div class="mm"><strong>Mind map</strong><ul><li>Which thread owns which pixel?<ul><li>Three levels, no more<ul><li>cannot see</li></ul></li><li>From local ID to global coordinate</li><li>Why threads must be blocked (bounds check)<ul><li>16 surplus thread rows</li></ul></li><li>From coordinate to memory address<ul><li>number of columns</li></ul></li></ul></li></ul></div>
+
+<h2>1. Three levels, no more</h2>
+
+<ul><li>A launch creates a <strong>grid</strong>.</li><li>The grid is divided into <strong>blocks</strong>.</li><li>Each block contains <strong>threads</strong>.</li><li>All three have coordinates, and each thread knows only <em>its own</em> coordinate — no thread knows what the image is, and there is no loop over the image.</li><li>The image gets processed because millions of threads run in parallel, one pixel each.</li></ul>
+
+<div class="figure">grid (gridDim.x × gridDim.y)
+├── block (0,0)   blockDim.x × blockDim.y  thread
+├── block (1,0)   ├── thread (0,0)  ← threadIdx = (0,0)
+├── block (2,0)   ├── thread (1,0)
+└── ...           └── ...
+                  blockIdx = (1,0) here</div>
+
+<table>
+	<thead>
+		<tr><th>Variable</th><th>Type</th><th>Meaning</th><th>Set by</th></tr>
+	</thead>
+	<tbody>
+		<tr><td><code>threadIdx</code></td><td><code>uint3</code></td><td>Position within the block</td><td>Hardware, different per thread</td></tr>
+		<tr><td><code>blockIdx</code></td><td><code>uint3</code></td><td>Position of the block in the grid</td><td>Hardware, different per block</td></tr>
+		<tr><td><code>blockDim</code></td><td><code>dim3</code></td><td>Threads per block</td><td>You, at launch</td></tr>
+		<tr><td><code>gridDim</code></td><td><code>dim3</code></td><td>Blocks per grid</td><td>You, at launch</td></tr>
+	</tbody>
+</table>
+
+<div class="warn">
+	<span class="label">Common trap</span>
+	A kernel <strong>cannot see</strong> the image object. It only sees what is passed in the launch parentheses: pointers and sizes. Image dimensions are <em>not</em> extracted from anywhere — they are already parameters. If you write a variable such as <code>numRows</code> that was never declared, that is a compile error, not a missing feature.
+</div>
+
+<h2>2. From local ID to global coordinate</h2>
+
+<p>Global coordinate = block offset + local offset:</p>
+
+<span class="math">x = blockIdx.x · blockDim.x + threadIdx.x<br>y = blockIdx.y · blockDim.y + threadIdx.y</span>
+
+<p>With a 32×32 block, <code>blockIdx = (3, 2)</code>, <code>threadIdx = (5, 7)</code>:</p>
+
+<ul>
+	<li><code>x = 3 · 32 + 5 = 101</code></li>
+	<li><code>y = 2 · 32 + 7 = 71</code></li>
+</ul>
+
+<p>That is the whole magic of CUDA: hardware does not know what a pixel is, it only hands each thread an ID, and you convert that ID into coordinates.</p>
+
+<details>
+	<summary>Self-check: blockIdx = (0,0), threadIdx = (31,31) → which coordinate?</summary>
+	<div class="body">
+		<p><code>x = 31</code>, <code>y = 31</code>. This is the last thread of the first block — the bottom-right corner of the first 32×32 tile.</p>
+	</div>
+</details>
+
+<h2>3. Why threads must be blocked (bounds check)</h2>
+
+<p>The block count is rounded <strong>up</strong>: <code>grid = ceil(size / block)</code>. For the Cornell image 4032×3024 with a 32×32 block:</p>
+
+<ul>
+	<li><code>grid.x = 4032 / 32 = 126</code> — divides evenly.</li>
+	<li><code>grid.y = ceil(3024 / 32) = 95</code> — because <code>3024 / 32 = 94.5</code>.</li>
+</ul>
+
+<ul><li>But <code>95 · 32 = 3040</code> thread rows while the image has only 3024 rows.</li><li>That means <strong>16 surplus thread rows</strong>, i.e. <code>16 · 4032 = 64,512</code> threads with no pixel to work on.</li><li>If they still write, they write outside the allocation — corrupting other data or crashing.</li></ul>
+
+<div class="note">
+	<span class="label">Rule</span>
+	One condition, checked on both axes: if <code>x ≥ w</code> or <code>y ≥ h</code>, that thread stops, reading nothing and writing nothing. No second condition, no pointer checks.
+</div>
+
+<ul><li>Question to answer yourself: if the image divided evenly by 32 in both dimensions, could the check be dropped?</li><li>(Hint: your function will be called with other images in a later task.)</li></ul>
+
+<h2>4. From coordinate to memory address</h2>
+
+<p>Image data is a one-dimensional array stored row by row (row-major). The address of pixel <code>(x, y)</code> is:</p>
+
+<span class="math">idx = x + y · w</span>
+
+<ul><li>Here <code>w</code> is the <strong>number of columns</strong> (pixels per row) — not the number of bytes per row.</li><li>Confusing the two is a classic error.</li></ul>
+
+<ul><li>Performance consequence: threads with consecutive <code>threadIdx.x</code> handle consecutive <code>x</code> → consecutive addresses → one memory transaction serves the whole warp (<em>coalesced access</em>).</li><li>Swap the roles of the two axes and each thread jumps <code>w</code> pixels, so bandwidth collapses.</li></ul>
+
+<h2>5. Quick check</h2>
+
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Question 1. Block 32×32, <code>blockIdx = (3,2)</code>, <code>threadIdx = (5,7)</code>. The global coordinate is?</p>
+	<div class="options">
+		<label><input type="radio" name="l1q1" value="a"> The pair x = 101, y = 71</label>
+		<label><input type="radio" name="l1q1" value="b"> The pair x = 101, y = 39</label>
+		<label><input type="radio" name="l1q1" value="c"> The pair x = 37, y = 71</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><strong>A.</strong> <code>x = 3·32+5 = 101</code>, <code>y = 2·32+7 = 71</code>. Option B computes <code>2·16+7</code>, option C computes <code>1·32+5</code>.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Question 2. Image 4032×3024, block 32×32. What is <code>grid.y</code>?</p>
+	<div class="options">
+		<label><input type="radio" name="l1q2" value="a"> Exactly ninety-four blocks</label>
+		<label><input type="radio" name="l1q2" value="b"> Exactly ninety-five blocks</label>
+		<label><input type="radio" name="l1q2" value="c"> Exactly ninety-six blocks</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><strong>B.</strong> <code>ceil(3024/32) = ceil(94.5) = 95</code>. Choosing 94 loses the last half row; 96 adds a whole surplus block.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q">Question 3. A thread has <code>x ≥ w</code> (past the right edge). What should it do?</p>
+	<div class="options">
+		<label><input type="radio" name="l1q3" value="a"> Write into the last pixel of the row</label>
+		<label><input type="radio" name="l1q3" value="b"> Write into the next row instead</label>
+		<label><input type="radio" name="l1q3" value="c"> Skip, writing nothing at all</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><strong>C.</strong> A surplus thread represents no pixel. Writing into the last pixel creates a race on that pixel; into the next row writes a wrong address.</div>
+</div>
+
+<h2>6. Read more</h2>
+
+<ul>
+	<li><strong>Primary source:</strong> <a href="../../slides/02-Programming_Massively_Parallel_Processors-Programming_Model.pdf">Lecture 02 — The CUDA Programming Model</a>, sections on thread/block/grid and the index example.</li>
+	<li>Quick lookup: <a href="../reference/cuda-indexing.html">Reference — Indexing &amp; bounds</a>.</li>
+	<li>Original documentation: <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#thread-hierarchy">CUDA C++ Programming Guide — Thread Hierarchy</a>.</li>
+</ul>
+
+<footer>
+	<p>If anything is unclear, ask the agent — it is your teacher, not a code generator. Next: <a href="0002-from-loops-to-kernels.html">0002 — From loops to kernels</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>

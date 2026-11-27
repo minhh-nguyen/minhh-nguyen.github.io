@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0013 · The CUDA programming model in keywords</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb"><a href="../index.html">PMPP</a> · Lecture 02 · Lesson 0013 · <a href="../reference/l02-programming-model.html">L02 cheat sheet</a> · <a href="../../slides/02-Programming_Massively_Parallel_Processors-Programming_Model.pdf">slides</a> · prev: <a href="0012-l01-introduction-keywords.html">0012</a></nav>
+
+<h1>The CUDA programming model, in 17 keywords</h1>
+<p class="lede">You write the code for one thread. The hardware runs it millions of times, each copy with its own index.</p>
+
+<div class="win"><span class="label">Your win today</span>
+You can explain the 17 keywords, annotate every line of the lecture's <code>vector_addition_kernel</code> example, say why the bounds check and <code>cudaDeviceSynchronize()</code> are there, and translate CUDA terms into OpenCL. About 40 minutes.</div>
+
+<div class="mm"><strong>Mind map</strong><ul><li>The CUDA programming model, in 17 keywords<ul><li>1 · What CUDA is</li><li>2 · Threads, blocks, grids</li><li>3 · Memory and the RAII helper</li><li>4 · Launching, and the rest of the world</li><li>5 · More multiple choice</li><li>6 · Keyword recall drill</li><li>7 · True / False</li><li>8 · What is …? no options: answer aloud, then reveal</li><li>9 · Calculations</li><li>10 · Read the code</li><li>11 · Exam-style questions (written)<ul><li>Translate</li></ul></li><li>Read next</li></ul></li></ul></div>
+
+<ul class="kw-strip">
+<li><a href="#k-gpgpu">GPGPU</a></li><li><a href="#k-cuda">CUDA</a></li><li><a href="#k-abstractions">three key abstractions</a></li><li><a href="#k-kernel">kernel</a></li><li><a href="#k-builtins">built-in variables</a></li><li><a href="#k-dim3">uint3 / dim3</a></li><li><a href="#k-hier">grid of blocks of threads</a></li><li><a href="#k-sm">streaming multiprocessor</a></li><li><a href="#k-guard">global index + bounds check</a></li><li><a href="#k-datapar">data vs task parallelism</a></li><li><a href="#k-managed">managed memory</a></li><li><a href="#k-cudaptr">cuda_ptr&lt;T[]&gt;</a></li><li><a href="#k-asyncerr">asynchronous errors</a></li><li><a href="#k-execconf">execution configuration</a></li><li><a href="#k-asynclaunch">asynchronous launch</a></li><li><a href="#k-opencl">OpenCL terminology</a></li><li><a href="#k-whycuda">why CUDA, not OpenCL</a></li>
+</ul>
+
+<h2>1 · What CUDA is</h2>
+<dl class="kw">
+<div id="k-gpgpu"><dt>GPGPU <span class="alt">general-purpose computing on GPUs</span></dt>
+<dd><ul class="kwb"><li>Using graphics chips for non-graphics work.</li><li>Before 2001: fixed-function pipelines.</li><li>2001: programmable vertex and pixel pipelines.</li><li>2003: high-level shading languages and the first GPGPU numerics.</li><li>2007: CUDA.</li><li>2008: OpenCL 1.0. <span class="cite">L02 p.9</span></li></ul>
+<span class="so">GPGPU-specific languages let non-graphics programmers use GPUs — that is where this course starts.</span></dd></div>
+<div id="k-cuda"><dt>CUDA <span class="alt">platform + scalable model</span></dt>
+<dd>A general-purpose parallel computing platform (libraries, middleware, a C++-based language, a compiler) and a <em>scalable</em> programming model: the same program runs on embedded GPUs with hundreds of cores and on data-center GPUs with thousands. <span class="cite">L02 p.12</span>
+<span class="so">You write for the model, not for one chip. CUDA is NVIDIA-only; OpenCL has equivalents and also runs on CPUs and FPGAs.</span></dd></div>
+<div id="k-abstractions"><dt>three key abstractions</dt>
+<dd>A hierarchy of thread groups, shared memories, and barrier synchronisation. <span class="cite">L02 p.12</span>
+<span class="so">Every later lecture is one of these: indexing (L02), shared memory and barriers (L03), synchronisation across blocks (L04).</span></dd></div>
+<div id="k-kernel"><dt>kernel <span class="alt"><code>__global__</code></span></dt>
+<dd><ul class="kwb"><li>A function marked <code>__global__</code> that runs on the GPU (the <em>device</em>), executed by many threads.</li><li>The CPU is the <em>host</em>.</li><li>OpenCL: <code>__kernel</code>, thread → work item, CUDA core → processing element. <span class="cite">L02 p.15</span></li></ul>
+<span class="so">A kernel is written from one thread's point of view. The loop over the data disappears into the launch.</span></dd></div>
+</dl>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>Which keyword marks a kernel?</p>
+<button class="opt"><code>__device__</code></button>
+<button class="opt"><code>__global__</code></button>
+<button class="opt"><code>__shared__</code></button>
+<p class="why">OpenCL uses <code>__kernel</code> <span class="cite">L02 p.15</span>.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>What are CUDA's three key abstractions?</p>
+<button class="opt">Thread groups, shared memories, barriers</button>
+<button class="opt">Streams, events, graphs</button>
+<button class="opt">Kernels, pointers, copies</button>
+<p class="why">The slide's definition of CUDA <span class="cite">L02 p.12</span>.</p>
+</div>
+<h2>2 · Threads, blocks, grids</h2>
+<dl class="kw">
+<div id="k-builtins"><dt>built-in variables <span class="alt">threadIdx · blockIdx · blockDim · gridDim</span></dt>
+<dd><ul class="kwb"><li><code>threadIdx</code>: index of the thread in its block.</li><li><code>blockIdx</code>: index of the block in the grid.</li><li><code>blockDim</code>, <code>gridDim</code>: their sizes.</li><li>They exist only in code that runs on the device. <span class="cite">L02 p.16</span></li></ul>
+<span class="so">They are how a thread finds out which piece of data is its own.</span></dd></div>
+<div id="k-dim3"><dt>uint3 / dim3</dt>
+<dd><ul class="kwb"><li>Indices are <code>uint3</code>, sizes are <code>dim3</code>.</li><li><code>dim3</code> is the same as <code>uint3</code>, except that unspecified components are set to 1. <span class="cite">L02 p.16</span></li></ul>
+<span class="so"><code>dim3(64)</code> means 64 × 1 × 1. A 0 would mean no threads at all.</span></dd></div>
+<div id="k-hier"><dt>grid of blocks of threads</dt>
+<dd><ul class="kwb"><li>Threads form blocks, blocks form a grid;</li><li>each level can be 1-D, 2-D or 3-D.</li><li>The 3-D indices are mostly for convenience and historical reasons: 1-D buffers, 2-D textures, 3-D voxel grids. <span class="cite">L02 p.19</span></li></ul>
+<span class="so">Pick the dimension that matches your data: 2-D for images, 1-D for arrays.</span></dd></div>
+<div id="k-sm"><dt>streaming multiprocessor <span class="alt">SM</span></dt>
+<dd><ul class="kwb"><li>The GPU is built from many SMs.</li><li>Threads on one SM share an L1 cache, shared memory and cheap synchronisation primitives. <span class="cite">L02 p.18</span></li></ul>
+<span class="so">That is why blocks exist: a block runs on one SM, so its threads can cooperate. Threads of different blocks cannot.</span></dd></div>
+<div id="k-guard"><dt>global index + bounds check</dt>
+<dd><ul class="kwb"><li><code>i = blockIdx.x · blockDim.x + threadIdx.x</code> rebuilds a linear index.</li><li><code>if(i &gt;= n) return;</code> stops threads with no data. <span class="cite">L02 p.20</span></li></ul>
+<span class="so">The thread count is always a multiple of <code>blockDim.x</code>, so there are usually a few more threads than elements. Without the check they write out of bounds.</span></dd></div>
+<div id="k-datapar"><dt>data vs task parallelism</dt>
+<dd><ul class="kwb"><li>Data parallelism: the same operation on many data elements (one thread per element).</li><li>Task parallelism: different tasks at the same time. <span class="cite">L02 pp.20–21</span></li></ul>
+<span class="so">Kernels are data-parallel. CUDA's task parallelism comes from streams (lecture 04).</span></dd></div>
+</dl>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv easy">easy</span>What does <code>dim3 b(8, 4);</code> give as <code>b.z</code>?</p>
+<button class="opt">Zero</button>
+<button class="opt">Four</button>
+<button class="opt">One</button>
+<p class="why">Unspecified components are set to 1 <span class="cite">L02 p.16</span>.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv hard">hard</span><code>&lt;&lt;&lt;10, 128&gt;&gt;&gt;</code> for <code>n = 1200</code>. How many threads fail the bounds check?</p>
+<button class="opt">Eighty threads</button>
+<button class="opt">No threads</button>
+<button class="opt">One hundred twenty-eight</button>
+<p class="why"><code>1280 − 1200 = 80</code> <span class="cite">L02 p.20</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>Why can threads of one block cooperate, but threads of different blocks cannot?</p>
+<button class="opt">Blocks use different kernels</button>
+<button class="opt">A block runs on one SM</button>
+<button class="opt">Blocks have separate grids</button>
+<p class="why">Threads on one SM share L1, shared memory and cheap sync <span class="cite">L02 p.18</span>.</p>
+</div>
+<h2>3 · Memory and the RAII helper</h2>
+<dl class="kw">
+<div id="k-managed"><dt>managed memory <span class="alt"><code>cudaMallocManaged</code></span></dt>
+<dd><ul class="kwb"><li>Memory both host and device can use.</li><li>Modern GPUs have paged virtual memory and move pages when a page fault happens. <span class="cite">L02 p.22</span></li></ul>
+<span class="so">Pros: transfers happen automatically, and you can <em>oversubscribe</em> (allocate more than the GPU has). Cons: often unclear when data is transferred and where it is, harder to optimise.</span></dd></div>
+<div id="k-cudaptr"><dt>cuda_ptr&lt;T[]&gt; <span class="alt">RAII helper</span></dt>
+<dd><ul class="kwb"><li><code>std::unique_ptr&lt;T[], cuda_deleter&gt;</code>;</li><li>the deleter calls <code>cudaFree</code>.</li><li>It is <code>T[]</code> because <code>unique_ptr</code> only has <code>operator[]</code> for arrays. <span class="cite">L02 pp.24–26</span></li></ul>
+<span class="so">The deleter frees memory but never runs destructors, so use it only for types where <code>std::is_trivially_destructible_v&lt;T&gt;</code> is true <span class="cite">p.25</span>.</span></dd></div>
+<div id="k-asyncerr"><dt>asynchronous errors <span class="alt"><code>cudaError_t</code></span></dt>
+<dd><ul class="kwb"><li>The CUDA API is pure C: results come back through pointers, the return value is an error code.</li><li>Errors such as a failed kernel launch are often reported later, by an unrelated call. <span class="cite">L02 p.27</span></li></ul>
+<span class="so">That is why the helper only throws when the pointer is null: the error code might belong to an earlier call.</span></dd></div>
+</dl>
+<div class="bq" data-answer="2">
+<p class="q"><span class="lv easy">easy</span>Name an advantage of managed memory.</p>
+<button class="opt">You always know where data is</button>
+<button class="opt">It is easier to optimise</button>
+<button class="opt">Transfers happen automatically</button>
+<p class="why">Its disadvantages are exactly the other two <span class="cite">L02 p.22</span>.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>Why does the helper throw only if the pointer is <code>nullptr</code>?</p>
+<button class="opt">The error code may come from earlier work</button>
+<button class="opt">cudaMallocManaged never fails</button>
+<button class="opt">Exceptions are not allowed in CUDA</button>
+<p class="why">Errors are reported asynchronously <span class="cite">L02 p.27</span>.</p>
+</div>
+<h2>4 · Launching, and the rest of the world</h2>
+<dl class="kw">
+<div id="k-execconf"><dt>execution configuration <span class="alt">&lt;&lt;&lt;grid, block, shmem, stream&gt;&gt;&gt;</span></dt>
+<dd>Number of blocks, threads per block (both <code>dim3</code>), bytes of dynamic shared memory, and the stream. <span class="cite">L02 p.28</span>
+<span class="so">The last two come up again in lectures 03 and 04.</span></dd></div>
+<div id="k-asynclaunch"><dt>asynchronous launch <span class="alt"><code>cudaDeviceSynchronize</code></span></dt>
+<dd><ul class="kwb"><li>A kernel launch returns immediately;</li><li>the CPU keeps working in parallel.</li><li><code>cudaDeviceSynchronize()</code> waits until all GPU work is done. <span class="cite">L02 p.28</span></li></ul>
+<span class="so">You must wait before reading results. But full-device synchronization is very costly, avoid it in real-world applications.</span></dd></div>
+<div id="k-opencl"><dt>OpenCL terminology</dt>
+<dd>Grid → NDRange, block → work group, thread → work item, launch → enqueue, shared memory → <em>local</em> memory, CUDA local memory → <em>private</em> memory. <span class="cite">L02 p.29</span>
+<span class="so">A classic knowledge question — and a trap: OpenCL local means CUDA shared.</span></dd></div>
+<div id="k-whycuda"><dt>why CUDA, not OpenCL</dt>
+<dd><ul class="kwb"><li>Single-source Runtime API with templated kernels.</li><li>OpenCL is closer to CUDA's lower-level Driver API, needs text templating, and compiles just-in-time, so errors appear at runtime (newer versions: ahead-of-time to SPIR-V).</li><li>CUDA has better tools;</li><li>OpenCL is deprecated on some platforms (Apple → Metal).</li><li>HIP is AMD's CUDA-like option but tends to lag. <span class="cite">L02 p.30</span></li></ul>
+<span class="so">A typical argue a design decision question.</span></dd></div>
+</dl>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>Which OpenCL term means CUDA <em>shared</em> memory?</p>
+<button class="opt">Private memory</button>
+<button class="opt">Local memory</button>
+<button class="opt">Global memory</button>
+<p class="why">OpenCL local = CUDA shared; CUDA local = OpenCL private <span class="cite">L02 p.29</span>.</p>
+</div>
+<div class="bq" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>Why does the slide warn against <code>cudaDeviceSynchronize()</code> in real applications?</p>
+<button class="opt">It frees all device memory</button>
+<button class="opt">It waits for all GPU work, which is costly</button>
+<button class="opt">It resets the default stream</button>
+<p class="why">Full-device synchronization is very costly — it stalls the CPU until everything on the GPU is done <span class="cite">L02 p.28</span>.</p>
+</div>
+<div class="bq" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>Why do OpenCL kernel errors often appear only when the program runs?</p>
+<button class="opt">Kernels are compiled just in time</button>
+<button class="opt">OpenCL has no type system</button>
+<button class="opt">OpenCL kernels are interpreted</button>
+<p class="why">JIT compilation delays errors to runtime <span class="cite">L02 p.30</span>.</p>
+</div>
+<h2 id="more-mcq">5 · More multiple choice</h2>
+<p>Click an option. Ten extra questions across the whole lecture.</p>
+<div class="qbank">
+<div class="bq item" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>Which OpenCL term corresponds to a CUDA <em>block</em>?</p>
+<button class="opt">Work group</button>
+<button class="opt">NDRange</button>
+<button class="opt">Work item</button>
+<p class="why">Grid → NDRange, block → work group, thread → work item <span class="cite">L02 p.29</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>Which built-in variable holds the number of blocks in the grid?</p>
+<button class="opt"><code>gridDim</code></button>
+<button class="opt"><code>blockDim</code></button>
+<button class="opt"><code>blockIdx</code></button>
+<p class="why"><code>blockDim</code> and <code>gridDim</code> are sizes <span class="cite">L02 p.16</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>In which year was CUDA publicly released?</p>
+<button class="opt">2007</button>
+<button class="opt">2001</button>
+<button class="opt">2009</button>
+<p class="why">OpenCL 1.0 followed in 2008 <span class="cite">L02 p.9</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>What does <code>cudaDeviceSynchronize()</code> do?</p>
+<button class="opt">Waits until all GPU work is done</button>
+<button class="opt">Copies the results to the host</button>
+<button class="opt">Starts the queued kernels</button>
+<p class="why">A launch returns immediately; this call waits <span class="cite">L02 p.28</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>One thread per array element is which kind of parallelism?</p>
+<button class="opt">Data parallelism</button>
+<button class="opt">Task parallelism</button>
+<button class="opt">Pipeline parallelism</button>
+<p class="why">The same operation on many data elements <span class="cite">L02 pp.20–21</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>A block of <code>dim3(8, 8, 4)</code>. How many threads per block?</p>
+<button class="opt">256</button>
+<button class="opt">64</button>
+<button class="opt">20</button>
+<p class="why"><code>8·8·4 = 256</code> <span class="cite">L02 p.16</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="lv hard">hard</span><code>&lt;&lt;&lt;dim3(10, 10), dim3(16, 16)&gt;&gt;&gt;</code>. How many threads in total?</p>
+<button class="opt">25,600</button>
+<button class="opt">2,560</button>
+<button class="opt">256</button>
+<p class="why"><code>100 blocks · 256 threads</code> <span class="cite">L02 p.28</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>Why can a failed kernel launch show up as an error of a <em>later</em>, unrelated call?</p>
+<button class="opt">Launches are asynchronous</button>
+<button class="opt">Kernels are compiled lazily</button>
+<button class="opt">The error code is cached by the host</button>
+<p class="why">Errors are reported by whichever call notices them <span class="cite">L02 pp.27–28</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>Why does CUDA allow 3-D grids and blocks?</p>
+<button class="opt">Convenience: they match 1-D buffers, 2-D images, 3-D voxel grids</button>
+<button class="opt">The hardware has three execution units</button>
+<button class="opt">Three dimensions run faster than one</button>
+<p class="why">Mostly for convenience and historical reasons <span class="cite">L02 p.19</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>Which property lets the same CUDA program run on a small and on a huge GPU?</p>
+<button class="opt">Blocks are independent and are scheduled onto the available SMs</button>
+<button class="opt">The compiler removes surplus threads</button>
+<button class="opt">The host decides the number of cores at run time</button>
+<p class="why">That is what scalable programming model means <span class="cite">L02 p.12</span>.</p>
+</div>
+</div>
+<h2 id="recall">6 · Keyword recall drill</h2>
+<p>Cover the page. For each keyword, say the definition and why it matters, then open it to check.</p>
+<div class="kw-recall">
+<details><summary>GPGPU</summary><div class="body">Non-graphics computing on GPUs; CUDA 2007, OpenCL 2008.</div></details>
+<details><summary>CUDA</summary><div class="body">NVIDIA platform + C++ extensions; scales from small to huge GPUs.</div></details>
+<details><summary>three key abstractions</summary><div class="body">Thread-group hierarchy, shared memories, barriers.</div></details>
+<details><summary>kernel</summary><div class="body">__global__ function run by many GPU threads; host = CPU, device = GPU.</div></details>
+<details><summary>built-in variables</summary><div class="body">Thread index in block, block index in grid, and both sizes; device only.</div></details>
+<details><summary>uint3 / dim3</summary><div class="body">dim3 fills missing components with 1.</div></details>
+<details><summary>grid of blocks of threads</summary><div class="body">Up to 3-D grid of up to 3-D blocks; matches buffers, images, voxels.</div></details>
+<details><summary>streaming multiprocessor</summary><div class="body">GPU building block; its threads share L1, shared memory, cheap sync.</div></details>
+<details><summary>global index + bounds check</summary><div class="body">Linear index; guard because thread count is a multiple of the block size.</div></details>
+<details><summary>data vs task parallelism</summary><div class="body">Same op on many data vs different tasks at once.</div></details>
+<details><summary>managed memory</summary><div class="body">Host and device can access it; automatic but opaque.</div></details>
+<details><summary>cuda_ptr&lt;T[]&gt;</summary><div class="body">unique_ptr + cudaFree deleter; T[] for operator[]; trivially destructible T only.</div></details>
+<details><summary>asynchronous errors</summary><div class="body">Error codes can belong to earlier work; check the pointer.</div></details>
+<details><summary>execution configuration</summary><div class="body">Blocks, threads per block, dynamic shared bytes, stream.</div></details>
+<details><summary>asynchronous launch</summary><div class="body">Launch returns at once; device sync waits for everything, but is costly.</div></details>
+<details><summary>OpenCL terminology</summary><div class="body">NDRange, work group, work item, enqueue, local (=shared), private (=local).</div></details>
+<details><summary>why CUDA, not OpenCL</summary><div class="body">Single source + templates, AOT, better tools; OpenCL JIT and fading.</div></details>
+</div>
+<h2 id="tf">7 · True / False</h2>
+<p>Click True or False. The explanation appears after you answer. Ten easy, then ten hard.</p>
+<div class="qbank">
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span><code>blockDim</code> is only defined in code that runs on the device.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. All four built-ins are device-only <span class="cite">L02 p.16</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>A kernel launch blocks the CPU until the kernel finishes.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Launches are asynchronous <span class="cite">L02 p.28</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>CUDA runs natively on AMD GPUs.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. CUDA is NVIDIA-only; HIP is AMD's alternative <span class="cite">L02 pp.12, 30</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Managed memory can be used from both host and device code.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Pages move on faults <span class="cite">L02 p.22</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>The bounds check is needed because the thread count is a multiple of the block size.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. So there are usually surplus threads <span class="cite">L02 p.20</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>A function marked <code>__global__</code> runs on the device and is launched from the host.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. That is a kernel <span class="cite">L02 p.15</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span><code>threadIdx</code> is the index of the thread within the whole grid.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. It is the index within its <em>block</em> <span class="cite">L02 p.16</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>CUDA was released in 2007, one year before OpenCL 1.0.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. CUDA 2007, OpenCL 2008 <span class="cite">L02 p.9</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>A kernel launch is asynchronous with respect to the host.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. The CPU continues immediately <span class="cite">L02 p.28</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>OpenCL calls a thread a work item.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Thread → work item <span class="cite">L02 p.29</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span><code>dim3 grid(4);</code> launches no blocks because y and z are 0.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Unspecified components are 1 → 4 × 1 × 1 <span class="cite">L02 p.16</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>With managed memory it is always clear when data moves.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. That is its main disadvantage <span class="cite">L02 p.22</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>OpenCL local memory corresponds to CUDA local memory.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. OpenCL local = CUDA shared <span class="cite">L02 p.29</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>The error code returned by a CUDA call always belongs to that call.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Errors are often reported asynchronously <span class="cite">L02 p.27</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>The RAII helper may be used for any type <code>T</code>, including classes with destructors.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. The deleter never runs destructors; only trivially destructible T <span class="cite">L02 p.25</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>A CUDA program has to be rewritten to use a GPU with more SMs.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. The model is scalable: the same program runs on small and large GPUs <span class="cite">L02 p.12</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>With managed memory, modern GPUs move pages when a page fault happens.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Paged virtual memory <span class="cite">L02 p.22</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>OpenCL is closer to CUDA's Runtime API than to the Driver API.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. OpenCL is closer to the lower-level Driver API <span class="cite">L02 p.30</span>.</p>
+</div>
+<div class="bq item" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span><code>std::unique_ptr&lt;T&gt;</code> and <code>std::unique_ptr&lt;T[]&gt;</code> both provide <code>operator[]</code>.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">False. Only the array form does; that is why the helper returns <code>cuda_ptr&lt;T[]&gt;</code> <span class="cite">L02 pp.24–26</span>.</p>
+</div>
+<div class="bq item" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>A CUDA call can return an error that belongs to an earlier kernel launch.</p>
+<button class="opt">True</button>
+<button class="opt">False</button>
+<p class="why">True. Asynchronous errors <span class="cite">L02 p.27</span>.</p>
+</div>
+</div>
+<h2 id="whatis">8 · What is …? <span class="cite">no options: answer aloud, then reveal</span></h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>a kernel?</p>
+<details><summary>Show answer</summary><div class="body"><p>A <code>__global__</code> function that runs on the GPU, executed by many threads in parallel, launched from the host <span class="cite">L02 p.15</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the host and the device?</p>
+<details><summary>Show answer</summary><div class="body"><p>The CPU with its memory, and the GPU with its memory <span class="cite">L02 p.15</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span><code>threadIdx</code>?</p>
+<details><summary>Show answer</summary><div class="body"><p>The index of the current thread inside its block, a <code>uint3</code>; device code only <span class="cite">L02 p.16</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>managed memory?</p>
+<details><summary>Show answer</summary><div class="body"><p>Memory allocated with <code>cudaMallocManaged</code> that both host and device can access; pages move automatically on faults <span class="cite">L02 p.22</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>the execution configuration?</p>
+<details><summary>Show answer</summary><div class="body"><p>The <code>&lt;&lt;&lt;…&gt;&gt;&gt;</code> part of a launch: blocks, threads per block, dynamic shared memory bytes, stream <span class="cite">L02 p.28</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>GPGPU?</p>
+<details><summary>Show answer</summary><div class="body"><p>General-purpose computing on GPUs: using graphics chips for non-graphics work <span class="cite">L02 p.9</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>a grid?</p>
+<details><summary>Show answer</summary><div class="body"><p>All blocks of one kernel launch; 1-D, 2-D or 3-D <span class="cite">L02 p.19</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>a block?</p>
+<details><summary>Show answer</summary><div class="body"><p>A group of threads on one SM that can share memory and synchronise; 1-D, 2-D or 3-D <span class="cite">L02 pp.18–19</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span><code>dim3</code>?</p>
+<details><summary>Show answer</summary><div class="body"><p>Same as <code>uint3</code>, but unspecified components are set to 1; used for sizes <span class="cite">L02 p.16</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span><code>cudaDeviceSynchronize()</code>?</p>
+<details><summary>Show answer</summary><div class="body"><p>A host call that blocks until all previously launched GPU work is finished <span class="cite">L02 p.28</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>a scalable programming model?</p>
+<details><summary>Show answer</summary><div class="body"><p>One where the same program runs, unchanged, on GPUs from hundreds to many thousands of cores, because the hardware spreads blocks over however many SMs it has <span class="cite">L02 p.12</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>oversubscription?</p>
+<details><summary>Show answer</summary><div class="body"><p>Allocating more managed memory than the GPU physically has; pages are moved in and out as needed. <code>cudaMalloc</code> cannot do this <span class="cite">L02 p.22; L03 p.13</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the reason the helper returns <code>cuda_ptr&lt;T[]&gt;</code> and not <code>cuda_ptr&lt;T&gt;</code>?</p>
+<details><summary>Show answer</summary><div class="body"><p>We return an array, and <code>std::unique_ptr</code> only defines <code>operator[]</code> for array types <span class="cite">L02 p.26</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>an asynchronous error?</p>
+<details><summary>Show answer</summary><div class="body"><p>An error from earlier GPU work (e.g. a failed kernel) that is only reported by a later, unrelated API call <span class="cite">L02 p.27</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the difference between the CUDA Runtime API and the Driver API?</p>
+<details><summary>Show answer</summary><div class="body"><p>The Runtime API is single-source and supports templated kernels; the Driver API is lower-level, multi-source and far more complex to launch a kernel with — OpenCL resembles it <span class="cite">L02 p.30</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>an NDRange?</p>
+<details><summary>Show answer</summary><div class="body"><p>The OpenCL term for the CUDA grid: the whole index space of one launch <span class="cite">L02 p.29</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>paged virtual memory on the GPU, and why does it matter for managed memory?</p>
+<details><summary>Show answer</summary><div class="body"><p>Memory is split into pages that move between host and device on a page fault, so the program needs no explicit copies <span class="cite">L02 p.22</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>single-source programming?</p>
+<details><summary>Show answer</summary><div class="body"><p>Host code and kernels in one file, with templated kernels. CUDA's Runtime API offers it; OpenCL needs text templating <span class="cite">L02 p.30</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>HIP, and how does it relate to CUDA?</p>
+<details><summary>Show answer</summary><div class="body"><p>AMD's CUDA-like programming option; it tends to lag behind CUDA <span class="cite">L02 p.30</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>task parallelism in CUDA?</p>
+<details><summary>Show answer</summary><div class="body"><p>Different tasks at the same time, via streams (lecture 04); a single kernel launch itself is data-parallel <span class="cite">L02 pp.20–21</span>.</p></div></details></div>
+</div>
+<h2 id="calc">9 · Calculations</h2>
+<p>Work on paper first, then open the solution.</p>
+<div class="qbank">
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span><code>n = 1000</code>, 256 threads per block. How many blocks?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>⌈1000/256⌉ = 4</code> <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Same launch: how many threads fail the bounds check?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>4 · 256 − 1000 = 24</code> <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span><code>blockIdx.x = 3</code>, <code>blockDim.x = 128</code>, <code>threadIdx.x = 5</code>. Global index?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>3 · 128 + 5 = 389</code> <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span><code>dim3 block(16, 16)</code>. Threads per block?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>16 · 16 · 1 = 256</code> <span class="cite">L02 p.16</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Image 1920 × 1080, block 32 × 8. <code>gridDim.x</code> and <code>gridDim.y</code>?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>1920/32 = 60</code>, <code>⌈1080/8⌉ = 135</code> <span class="cite">L02 p.19</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span><code>n = 5000</code>, 128 threads per block. Blocks needed, and surplus threads?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>⌈5000/128⌉ = 40</code> blocks; <code>40·128 − 5000 = 120</code> surplus threads <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span><code>dim3 block(8, 8, 4)</code>. Threads per block?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>8·8·4 = 256</code> <span class="cite">L02 p.16</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Grid <code>(12, 3)</code>, block <code>(32, 4)</code>. Total threads?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>36 blocks · 128 threads = 4608</code> <span class="cite">L02 p.28</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span><code>blockIdx.x = 7</code>, <code>blockDim.x = 64</code>, <code>threadIdx.x = 63</code>. Global index?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>7·64 + 63 = 511</code> <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Image 640 × 480, block 16 × 16. <code>gridDim.x</code> and <code>gridDim.y</code>?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>640/16 = 40</code> and <code>480/16 = 30</code>; no surplus threads <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Same image and block: how many threads fail the bounds check?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>60 · 135 · 256 = 2,073,600 = 1920 · 1080</code> → none. Keep the check anyway: other image sizes need it <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Image 4032 × 3024, block 32 × 32. Total threads, and how many are surplus?</p>
+<details><summary>Show solution</summary><div class="body"><p>Grid <code>126 × 95</code> (3024/32 = 94.5 → 95). Threads <code>126·95·1024 = 12,257,280</code>; pixels <code>12,192,768</code>; surplus <code>64,512</code> — all in the last block row <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Without the cast, <code>blockIdx.x · blockDim.x</code> is 32-bit unsigned. <code>blockIdx.x = 5,000,000</code>, <code>blockDim.x = 1024</code>. What index results?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>5,120,000,000 − 2³² = 825,032,704</code>: it wraps around silently. That is why the slide casts to <code>std::size_t</code> first <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Linear thread ID of <code>threadIdx = (1, 2, 3)</code> in a 4 × 4 × 4 block?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>1 + 2·4 + 3·16 = 57</code> <span class="cite">L02 p.19</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>1-D launch with 64-thread blocks over the <em>width</em> 4032 of a 4032 × 3024 image. Blocks, threads, and pixels per thread if every pixel is covered?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>4032/64 = 63</code> blocks, <code>4032</code> threads; each thread covers one column of <code>3024</code> pixels — the row must be a loop inside the thread <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Image 1000 × 700, block 16 × 16. Grid size, total threads, surplus?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>⌈1000/16⌉ = 63</code>, <code>⌈700/16⌉ = 44</code>; <code>1008 · 704 = 709,632</code> threads; surplus <code>9,632</code> <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span><code>blockIdx.x = 2²²</code>, <code>blockDim.x = 2¹⁰</code>, both 32-bit unsigned. What is <code>blockIdx.x · blockDim.x</code> without a cast?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>2³²</code> does not fit into 32 bits and wraps to <code>0</code>: that is why the lecture casts to <code>std::size_t</code> first <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span><code>threadIdx = (3, 2, 1)</code> in a block of <code>(8, 4, 2)</code>. Linear thread ID?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>x + y·8 + z·8·4 = 3 + 16 + 32 = 51</code> <span class="cite">L02 p.16</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>A 1920 × 1080 image is processed as <code>n = 2,073,600</code> elements with 256-thread 1-D blocks. Blocks and surplus?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>2,073,600 / 256 = 8100</code> blocks exactly; surplus <code>0</code> <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span><code>n = 1,000,000</code>, 384 threads per block. Blocks and surplus?</p>
+<details><summary>Show solution</summary><div class="body"><p><code>⌈1,000,000/384⌉ = 2605</code> blocks; <code>2605·384 − 10⁶ = 320</code> surplus <span class="cite">L02 p.20</span>.</p></div></details></div>
+</div>
+<h2 id="code">10 · Read the code</h2>
+<p>Short snippets only — a few lines each. Say what they do or what is wrong, then open the answer.</p>
+<div class="qbank">
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What does each thread do?<pre><code>auto i = static_cast&lt;std::size_t&gt;(blockIdx.x) * blockDim.x + threadIdx.x;
+if(i &gt;= n) return;
+c[i] = a[i] + b[i];</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>Computes its global index, stops if it has no element, and adds one pair <code>a[i] + b[i]</code> — the lecture's vector addition <span class="cite">L02 p.14</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What is missing?<pre><code>auto i = blockIdx.x * blockDim.x + threadIdx.x;
+out[i] = 2.0f * in[i];</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>The bounds check <code>if(i &gt;= n) return;</code>. Surplus threads in the last block read and write out of bounds <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>How many threads run?<pre><code>kernel&lt;&lt;&lt;dim3(4, 2), dim3(32, 8)&gt;&gt;&gt;(…);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p><code>4·2 = 8</code> blocks × <code>32·8 = 256</code> threads = <code>2048</code> <span class="cite">L02 p.16</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What does the 3rd launch parameter mean?<pre><code>kernel&lt;&lt;&lt;g, b, 1024&gt;&gt;&gt;(…);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>1024 bytes of dynamic shared memory per block <span class="cite">L02 p.28</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>Where is the bug? (managed memory)<pre><code>add&lt;&lt;&lt;g, b&gt;&gt;&gt;(a.get(), b.get(), c.get(), n);
+std::printf("%f\n", c[0]);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>The launch is asynchronous: <code>c[0]</code> may be read before the kernel has finished. Call <code>cudaDeviceSynchronize()</code> first <span class="cite">L02 p.28</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What is wrong?<pre><code>__global__ void k(float* x) { x[threadIdx.x] = 0.f; }
+// launched as k&lt;&lt;&lt;4, 32&gt;&gt;&gt;(x);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>The index ignores <code>blockIdx</code>: all four blocks write the same 32 elements and the other elements are never touched.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What is wrong?<pre><code>dim3 b(256);
+dim3 g(n / 256);   // n = 1000</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>Integer division rounds down: 3 blocks = 768 threads, so 232 elements are never processed. Round up: <code>(n + 255) / 256</code>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>How many threads run?<pre><code>kernel&lt;&lt;&lt;0, 128&gt;&gt;&gt;(…);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>None: zero blocks means no threads, whatever the block size. Always check the error code.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What does the second line do?<pre><code>kernel&lt;&lt;&lt;g, b&gt;&gt;&gt;(p);
+cudaDeviceSynchronize();</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>The host waits until the kernel has finished. Without it, the host would continue immediately after the launch.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>How many lines are printed?<pre><code>__global__ void k() { printf("%d\n", threadIdx.x); }
+// k&lt;&lt;&lt;2, 4&gt;&gt;&gt;();</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p><code>2 · 4 = 8</code> lines: every thread of every block runs the kernel once (with <code>cudaDeviceSynchronize()</code> so the output is flushed).</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Why the cast?<pre><code>auto i = static_cast&lt;std::size_t&gt;(blockIdx.x) * blockDim.x + threadIdx.x;</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>Without it the product is computed in 32-bit unsigned and wraps for very large grids. Casting first makes the multiplication 64-bit <span class="cite">L02 p.20</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>What is wrong with this host code?<pre><code>float* p;
+cudaMalloc(&amp;p, n * sizeof(float));
+p[0] = 1.0f;</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p><code>p</code> is a device pointer; dereferencing it on the host is undefined behaviour. Copy with <code>cudaMemcpy</code> or use managed memory <span class="cite">L03 p.13</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Why <code>T[]</code>?<pre><code>template&lt;typename T&gt;
+cuda_ptr&lt;T[]&gt; make_managed_cuda_array(std::size_t elements);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>It returns an array, and <code>unique_ptr</code> only provides <code>operator[]</code> for array types <span class="cite">L02 p.26</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Why not throw when <code>err != cudaSuccess</code>?<pre><code>auto err = cudaMallocManaged(&amp;pointer, sizeof(T) * elements, flags);
+if(error) *error = err;
+if(!pointer) throw std::bad_alloc();</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>The error code may belong to earlier asynchronous work. A null pointer reliably means this allocation failed <span class="cite">L02 p.27</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>2-D launch over a w × h image. Which axis does <code>threadIdx.x</code> cover, and why?<pre><code>auto x = blockIdx.x * blockDim.x + threadIdx.x;
+auto y = blockIdx.y * blockDim.y + threadIdx.y;
+if(x &gt;= w || y &gt;= h) return;
+dst[x + y * w] = f(src[x + y * w]);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>Columns (x). Neighbouring threads then touch neighbouring addresses in the row-major image, which coalesces (lecture 03). Both axes need the guard <span class="cite">L02 p.20; L03 p.31</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>What is risky?<pre><code>cudaMallocManaged(&amp;p, n * sizeof(float));
+k&lt;&lt;&lt;g, b&gt;&gt;&gt;(p);
+p[0] = 1.0f;</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>The host touches managed memory while the kernel may still run: launches are asynchronous. Synchronise with <code>cudaDeviceSynchronize()</code> before the host access.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Which element is written out of bounds?<pre><code>auto i = blockIdx.x * blockDim.x + threadIdx.x;
+if(i &gt; n) return;
+a[i] = 0.f;</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p><code>a[n]</code>: for <code>i == n</code> the test <code>i &gt; n</code> is false. It must be <code>i &gt;= n</code> for an array of <code>n</code> elements.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Why does this not compile?<pre><code>cuda_ptr&lt;float[]&gt; a = make_managed_cuda_array&lt;float&gt;(n);
+auto b = a;</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p><code>std::unique_ptr</code> cannot be copied: it has exactly one owner. Use <code>std::move</code> to transfer ownership. <span class="cite">L02 pp.24–26</span></p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>What does <code>err</code> report?<pre><code>kernel&lt;&lt;&lt;g, b&gt;&gt;&gt;(bad_args);
+auto err = cudaMalloc(&amp;q, 16);</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p>Possibly the failed <em>launch</em>, not the allocation: errors are asynchronous and reported by a later, unrelated call <span class="cite">L02 p.27</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>What does every thread compute?<pre><code>auto i = blockIdx.y * blockDim.y + threadIdx.y;
+// launched with a 1-D grid and 1-D blocks</code></pre></p>
+<details><summary>Show answer</summary><div class="body"><p><code>0</code>: <code>y</code> components are 1 for <code>dim3</code>, so <code>blockIdx.y</code> and <code>threadIdx.y</code> are always 0. All threads work on element 0.</p></div></details></div>
+</div>
+<h2 id="exam">11 · Exam-style questions (written)</h2>
+<ol class="examq">
+<li><span class="lv easy">easy</span><strong>Explain.</strong> What is CUDA? Name its three key abstractions <span class="cite">L02 p.12</span>.</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> What do <code>threadIdx</code>, <code>blockIdx</code>, <code>blockDim</code> and <code>gridDim</code> contain <span class="cite">L02 p.16</span>?</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> Data parallelism vs task parallelism, with one CUDA example of each <span class="cite">L02 p.21; L04 p.19</span>.</li>
+<li><span class="lv easy">easy</span><strong>Translate.</strong> Each thread of a block reads from shared memory; the grid is launched once — in OpenCL terms <span class="cite">L02 p.29</span>.</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> Why does <code>vector_addition_kernel</code> need <code>if(i &gt;= n) return;</code> <span class="cite">L02 p.20</span>?</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> Give the history of GPGPU in four steps (before 2001, 2001, 2003, 2007/2008) <span class="cite">L02 p.9</span>.</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> What is a streaming multiprocessor, and what do threads on one SM share <span class="cite">L02 p.18</span>?</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> Name the four parameters of the execution configuration and what each one means <span class="cite">L02 p.28</span>.</li>
+<li><span class="lv easy">easy</span><strong>Explain.</strong> How does managed memory move data between host and device <span class="cite">L02 p.22</span>?</li>
+<li><span class="lv easy">easy</span><strong>Translate.</strong> Give the OpenCL term for grid, block, thread, launch, shared memory and CUDA local memory <span class="cite">L02 p.29</span>.</li>
+<li><span class="lv hard">hard</span><strong>Annotate.</strong> Explain every line of the vector-addition example and its launch, including the cast and <code>cudaDeviceSynchronize()</code> <span class="cite">L02 pp.14, 20, 28</span>.</li>
+<li><span class="lv hard">hard</span><strong>Explain.</strong> Why are blocks and grids 3-D, and why is a thread hierarchy good for the hardware <span class="cite">L02 pp.17–19</span>?</li>
+<li><span class="lv hard">hard</span><strong>Compare.</strong> Two advantages and two disadvantages of managed memory versus explicit device memory <span class="cite">L02 p.22; L03 pp.13–16</span>.</li>
+<li><span class="lv hard">hard</span><strong>Explain.</strong> Why is checking <code>err != cudaSuccess</code> unreliable in the RAII helper <span class="cite">L02 p.27</span>?</li>
+<li><span class="lv hard">hard</span><strong>Argue.</strong> Three reasons for CUDA over OpenCL, and one reason someone might still choose OpenCL <span class="cite">L02 pp.12, 30</span>.</li>
+<li><span class="lv hard">hard</span><strong>Explain.</strong> What does scalable programming model mean? Describe the same grid running on a small and on a large GPU <span class="cite">L02 p.12</span>.</li>
+<li><span class="lv hard">hard</span><strong>Explain.</strong> Why is a kernel launch asynchronous, what does <code>cudaDeviceSynchronize()</code> do, why does the slide warn against it in real applications, and how are errors reported <span class="cite">L02 pp.27–28</span>?</li>
+<li><span class="lv hard">hard</span><strong>Design.</strong> Process a 1000 × 700 image with a 2-D launch: block size, grid size, global indices, guard condition, and surplus threads <span class="cite">L02 pp.19–20</span>.</li>
+<li><span class="lv hard">hard</span><strong>Argue.</strong> Why is <code>cuda_ptr</code> a <code>std::unique_ptr</code> with a custom deleter? What happens on an early return or an exception <span class="cite">L02 pp.24–26</span>?</li>
+<li><span class="lv hard">hard</span><strong>Compare.</strong> CUDA's Runtime API and OpenCL: source model, templates, compilation time, tools, portability <span class="cite">L02 p.30</span>.</li>
+</ol>
+<p>The answers are not given here on purpose. Bring yours to the chat and I'll grade them the way an examiner would.</p>
+
+<h2>Read next</h2>
+<p>Primary source: <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#programming-model">CUDA C++ Programming Guide — Programming Model</a> (kernels, thread hierarchy). Applied practice: <a href="0001-thread-index-and-bounds.html">lesson 0001</a> and <a href="0002-from-loops-to-kernels.html">lesson 0002</a>. Then review with the <a href="../reference/l02-programming-model.html">L02 cheat sheet</a>.</p>
+
+
+<footer>
+	<p>Something unclear? Ask me in chat. Say I don't get X and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0014-l03-memory-sync-keywords.html">0014 · Memory spaces and synchronisation</a>.</p>
+</footer>
+
+</main>
+<script src="../assets/bq.js"></script>
+</body>
+</html>

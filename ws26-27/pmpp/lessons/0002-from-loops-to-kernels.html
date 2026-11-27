@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0002 — From loops to kernels</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lessons / 0002
+</nav>
+
+<h1>From loops to kernels</h1>
+<p class="lede">One win: read a serial loop and write the matching kernel, with the thread count and the bounds condition.</p>
+
+<div class="win">
+	<span class="label">After this lesson</span>
+	You know a kernel is the <strong>innermost loop body</strong> of a hierarchical parallel loop, and can deduce how many blocks, how many threads, and where the guard goes.
+</div>
+
+<div class="mm"><strong>Mind map</strong><ul><li>From loops to kernels<ul><li>The core idea<ul><li>two levels</li><li>loop body</li><li>index reconstruction</li></ul></li><li>Three questions before writing a kernel</li><li>Thread mappings</li></ul></li></ul></div>
+
+<h2>1. The core idea</h2>
+
+<p>Start from the familiar loop:</p>
+
+<pre><code>for(std::size_t i = 0; i &lt; n; ++i)
+	c[i] = a[i] + b[i];</code></pre>
+
+<p>Step 1: note that iterations are independent — no iteration reads another's result — so they may run concurrently:</p>
+
+<pre><code>parallel for(std::size_t i = 0; i &lt; n; ++i)   // pseudo-code
+	c[i] = a[i] + b[i];</code></pre>
+
+<p>Step 2: a GPU has no flat parallel for; it has <strong>two levels</strong>. Rewrite as nested loops:</p>
+
+<pre><code>parallel for(blockIdx.x = 0; blockIdx.x &lt; gridDim.x; ++blockIdx.x)
+{
+	parallel for(threadIdx.x = 0; threadIdx.x &lt; blockDim.x; ++threadIdx.x)
+	{
+		auto i = blockIdx.x * blockDim.x + threadIdx.x;
+		if(i &gt;= n) continue;
+		c[i] = a[i] + b[i];
+	}
+}</code></pre>
+
+<p>Step 3: drop the two <code>parallel</code> keywords and the two loops — what remains is the kernel:</p>
+
+<pre><code>__global__ void vector_addition_kernel(
+	float const* a, float const* b, float* c, std::size_t n)
+{
+	auto i = blockIdx.x * blockDim.x + threadIdx.x;
+	if(i &gt;= n) return;
+	c[i] = a[i] + b[i];
+}</code></pre>
+
+<ul><li><code>blockIdx</code>, <code>threadIdx</code>, <code>blockDim</code> and <code>gridDim</code> are not loop variables — hardware supplies them to each thread.</li><li>That is the whole trick.</li></ul>
+
+<div class="note">
+	<span class="label">How to remember</span>
+	Kernel = <strong>loop body</strong> + <strong>index reconstruction</strong>. There is no data loop inside a kernel. Data is traversed by millions of threads.
+</div>
+
+<h2>2. Three questions before writing a kernel</h2>
+
+<ol class="steps">
+	<li><strong>What is the unit of parallelism?</strong> A pixel? A column? An array element? This decides a 1D or 2D launch.</li>
+	<li><strong>How many units are there?</strong> From that, <code>grid = ceil(n / block)</code>.</li>
+	<li><strong>Are there surplus threads?</strong> If <code>n</code> is not a multiple of the block size, yes. Then a guard is required.</li>
+</ol>
+
+<h3>2.1 Example: image 4032×3024, block 32×32</h3>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Quantity</th><th>Formula</th><th>Value</th></tr></thead>
+	<tbody>
+		<tr><td>Unit of parallelism</td><td>one pixel</td><td>—</td></tr>
+		<tr><td><code>grid.x</code></td><td><code>ceil(4032/32)</code></td><td>126</td></tr>
+		<tr><td><code>grid.y</code></td><td><code>ceil(3024/32)</code></td><td>95</td></tr>
+		<tr><td>Total threads</td><td><code>126·95·1024</code></td><td>12,257,280</td></tr>
+		<tr><td>Real pixels</td><td><code>4032·3024</code></td><td>12,192,768</td></tr>
+		<tr><td>Surplus threads</td><td>difference</td><td>64,512</td></tr>
+	</tbody>
+</table>
+</div>
+
+<ul><li>64,512 surplus threads.</li><li>If not stopped, they write outside the 48.77 MB allocation — corrupting another variable or crashing.</li></ul>
+
+<h3>2.2 Example: histogram, block 64, 1D launch</h3>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Quantity</th><th>Value</th></tr></thead>
+	<tbody>
+		<tr><td>Unit of parallelism</td><td>one <strong>column</strong> (not one pixel)</td></tr>
+		<tr><td>Threads</td><td><code>63 · 64 = 4,032</code></td></tr>
+		<tr><td>Pixels per thread</td><td><code>3,024</code> (one full column)</td></tr>
+	</tbody>
+</table>
+</div>
+
+<ul><li>The give-away: <code>compute_dim(img.width, ...)</code> only counts <strong>width</strong>.</li><li>If the intent were one thread per pixel, both dimensions would be used.</li><li>Because only width is used, the design is one thread per column, and the kernel must loop over rows.</li></ul>
+
+<div class="warn">
+	<span class="label">Do not change the launch</span>
+	When a kernel and its launch disagree, change the <strong>kernel</strong>. The launch is given and encodes the design intent. Changing it means solving a different exercise.
+</div>
+
+<h2>3. Thread mappings</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Mapping</th><th>Kernel structure</th><th>Launch</th><th>Example</th></tr></thead>
+	<tbody>
+		<tr><td>1 thread / 1 element</td><td>no loop</td><td>2D, or 1D large enough</td><td>grayscale, convolution</td></tr>
+		<tr><td>1 thread / 1 column</td><td>loop over rows</td><td>1D over width</td><td>the histogram in this exercise</td></tr>
+		<tr><td>grid-stride</td><td>loop stepping by <code>blockDim·gridDim</code></td><td>fixed block count</td><td>large-array reduction</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h2>4. Quick check</h2>
+
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Question 1. To which part of the hierarchical parallel loop does the kernel correspond?</p>
+	<div class="options">
+		<label><input type="radio" name="v2q1" value="a"> Both nested loops together</label>
+		<label><input type="radio" name="v2q1" value="b"> The innermost loop's body only</label>
+		<label><input type="radio" name="v2q1" value="c"> The outer loop's exit condition</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>The two loops become hardware (grid and block). Only the body remains inside the kernel.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q">Question 2. Image 4000×3000, block 32×32. How many threads are launched?</p>
+	<div class="options">
+		<label><input type="radio" name="v2q2" value="a"> Exactly twelve million threads</label>
+		<label><input type="radio" name="v2q2" value="b"> Roughly eleven million nine hundred thousand</label>
+		<label><input type="radio" name="v2q2" value="c"> Roughly twelve million and thirty thousand</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>ceil(4000/32)=125</code>, <code>ceil(3000/32)=94</code>, so <code>125·32 · 94·32 = 4000 · 3008 = 12,032,000</code>. Surplus: 32,000 threads.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Question 3. A 1D launch with <code>compute_dim(width, ...)</code> suggests which mapping?</p>
+	<div class="options">
+		<label><input type="radio" name="v2q3" value="a"> One thread handles one column</label>
+		<label><input type="radio" name="v2q3" value="b"> One thread handles one full row</label>
+		<label><input type="radio" name="v2q3" value="c"> One thread handles one whole pixel</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Only width is used, so the thread count equals the column count. One thread per pixel would need both dimensions.</div>
+</div>
+
+<h2>5. Read more</h2>
+
+<ul>
+	<li><strong>Primary source:</strong> <a href="../../slides/03-Programming_Massively_Parallel_Processors-Memory_Spaces_and_Synchronization.pdf">Lecture 03 slides, pages 11–12</a> — From loops to kernels.</li>
+	<li><a href="../../slides/02-Programming_Massively_Parallel_Processors-Programming_Model.pdf">Lecture 02 slides, page 20</a> — reconstructing the linear index.</li>
+	<li><a href="../reference/cuda-indexing.html">Reference — Indexing &amp; bounds</a></li>
+	<li><a href="../lectures/02-programming-model.html">Lecture 02 — The CUDA Programming Model</a></li>
+	<li><a href="0001-thread-index-and-bounds.html">Lesson 0001 — Which thread owns which pixel?</a></li>
+</ul>
+
+<footer>
+	<p>If anything is unclear, ask the agent — it is your teacher. Next: <a href="0003-choosing-memory-spaces.html">0003 — Choosing a memory space</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>

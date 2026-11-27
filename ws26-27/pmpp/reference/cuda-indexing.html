@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference — Indexing &amp; bounds</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / reference / indexing
+</nav>
+
+<h1>Indexing &amp; bounds</h1>
+<p class="lede">A lookup table for while you are writing a kernel: from launch to index, from index to address, and the real numbers of Exercise 1.</p>
+
+<h2>1. The four built-in variables</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Variable</th><th>Type</th><th>Meaning</th><th>Set by</th></tr></thead>
+	<tbody>
+		<tr><td><code>threadIdx</code></td><td><code>uint3</code></td><td>Position of this thread within its block</td><td>hardware</td></tr>
+		<tr><td><code>blockIdx</code></td><td><code>uint3</code></td><td>Position of this block within the grid</td><td>hardware</td></tr>
+		<tr><td><code>blockDim</code></td><td><code>dim3</code></td><td>Threads per block</td><td>you, at launch</td></tr>
+		<tr><td><code>gridDim</code></td><td><code>dim3</code></td><td>Blocks per grid</td><td>you, at launch</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p><code>dim3</code> initialises unspecified components to <strong>1</strong>, so <code>dim3{32}</code> is <code>(32,1,1)</code>.</p>
+
+<h2>2. From launch to coordinate</h2>
+
+<span class="math">x = blockIdx.x · blockDim.x + threadIdx.x<br>y = blockIdx.y · blockDim.y + threadIdx.y<br>z = blockIdx.z · blockDim.z + threadIdx.z</span>
+
+<h2>3. From coordinate to address</h2>
+
+<span class="math">idx = x + y · w</span>
+
+<p><code>w</code> is the <strong>column count</strong> (pixels per row), not the byte count per row. Multiplying by <code>w·4</code> jumps four times too far — a classic error.</p>
+
+<h2>4. Linearised thread index</h2>
+
+<p>Needed whenever you must know which warp a thread is in (warps are formed by linear index, not by <code>threadIdx.x</code> alone):</p>
+
+<pre><code>tid  = threadIdx.x
+     + threadIdx.y * blockDim.x
+     + threadIdx.z * blockDim.x * blockDim.y;
+
+warp = tid / 32;
+lane = tid % 32;</code></pre>
+
+<h2>5. Bounds check</h2>
+
+<pre><code>if(x &gt;= w || y &gt;= h)
+	return;</code></pre>
+
+<p>Check <strong>both</strong> axes, even when one divides evenly. The function will be called with other images in later tasks.</p>
+
+<div class="warn">
+	<span class="label">Unsigned trap</span>
+	<code>0 - 1</code> in an unsigned type equals <code>2⁶⁴−1</code>, not <code>−1</code>. Then <code>std::max(0, x)</code> is a no-op, because every unsigned value is <code>≥ 0</code>. Do index arithmetic in <code>int64_t</code> and cast to unsigned only when forming the final address.
+</div>
+
+<h2>6. Real numbers for the Cornell image</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Quantity</th><th>Formula</th><th>Value</th></tr></thead>
+	<tbody>
+		<tr><td>Dimensions</td><td>—</td><td>4032 × 3024</td></tr>
+		<tr><td>Pixels</td><td><code>w·h</code></td><td>12,192,768</td></tr>
+		<tr><td>Bytes per image</td><td><code>pixels · 4</code></td><td>48,771,072 ≈ 48.77 MB</td></tr>
+		<tr><td><code>grid.x</code> (block 32)</td><td><code>4032/32</code></td><td>126 (exact)</td></tr>
+		<tr><td><code>grid.y</code> (block 32)</td><td><code>ceil(3024/32)</code></td><td>95</td></tr>
+		<tr><td>Total threads</td><td><code>126·95·1024</code></td><td>12,257,280</td></tr>
+		<tr><td>Surplus threads</td><td>difference</td><td>64,512 = 16 rows × 4032</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h3>6.1 The histogram launch (different from the two above)</h3>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Quantity</th><th>Value</th></tr></thead>
+	<tbody>
+		<tr><td>Block size</td><td>64 (1D)</td></tr>
+		<tr><td>Blocks</td><td><code>ceil(4032/64) = 63</code></td></tr>
+		<tr><td>Total threads</td><td>4,032</td></tr>
+		<tr><td>Pixels per thread</td><td>3,024 (one column)</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>Remember: a 1D launch combined with <code>compute_dim(img.width, ...)</code> signals the design one thread per column, with each thread walking the rows.</p>
+
+<h2>7. Coalescing rules</h2>
+
+<ul>
+	<li>Transactions of 32 / 64 / 128 bytes; addresses must be aligned (low 5 / 6 / 7 bits zero).</li>
+	<li>A warp reading consecutive, aligned words → one transaction.</li>
+	<li>The fastest memory axis is the column axis → let <code>threadIdx.x</code> run across columns.</li>
+</ul>
+
+<h2>8. Pre-launch checklist</h2>
+
+<div class="exercise">
+	<span class="label">Before you run</span>
+	<ul>
+		<li>Does the kernel match the launch (1D or 2D, block size)?</li>
+		<li>Does the bounds check cover both axes, in the right integer type?</li>
+		<li>Is the address <code>x + y·w</code> rather than <code>x·h + y</code>?</li>
+		<li>Are surplus threads stopped before any load or store?</li>
+		<li>With shared memory: are the barriers complete?</li>
+		<li>With atomics: are they truly needed, or only in the final step?</li>
+	</ul>
+</div>
+
+<h2>Related</h2>
+
+<ul>
+	<li><a href="../lectures/02-programming-model.html">Lecture 02 — The CUDA Programming Model</a></li>
+	<li><a href="../lectures/03-memory-spaces.html">Lecture 03 — Memory Spaces and Synchronization</a></li>
+	<li><a href="../lessons/0001-thread-index-and-bounds.html">Lesson 0001 — Which thread owns which pixel?</a></li>
+	<li><a href="glossary.html">Glossary</a></li>
+</ul>
+
+<footer>
+	<p>Part of <code>learn/</code>. If anything is unclear, ask the agent.</p>
+</footer>
+
+</main>
+</body>
+</html>

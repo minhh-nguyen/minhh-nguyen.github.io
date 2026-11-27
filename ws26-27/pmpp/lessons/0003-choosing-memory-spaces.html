@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0003 — Choosing a memory space</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lessons / 0003
+</nav>
+
+<h1>Choosing a memory space</h1>
+<p class="lede">One win: look at a line of CUDA and say where the data lives, who can read it, and what an access costs.</p>
+
+<div class="win">
+	<span class="label">After this lesson</span>
+	You can tell host, device and managed memory apart at the pointer level, explain why a PCIe copy costs about 130× a GPU-memory read, and know when managed memory is the wrong choice.
+</div>
+
+<div class="mm"><strong>Mind map</strong><ul><li>Choosing a memory space<ul><li>Three places data can live</li><li>The cost of a copy<ul><li>reduce the number of PCIe crossings</li></ul></li><li>Why not use managed memory for everything</li><li>cudaMemcpy: direction and synchrony<ul><li>synchronous</li></ul></li></ul></li></ul></div>
+
+<h2>1. Three places data can live</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Allocate with</th><th>Readable from</th><th>Copy</th><th>Oversubscription</th></tr></thead>
+	<tbody>
+		<tr><td><code>make_host_array&lt;T&gt;</code></td><td>host</td><td>—</td><td>yes (RAM)</td></tr>
+		<tr><td><code>cudaMalloc</code></td><td>device</td><td>manual</td><td>no</td></tr>
+		<tr><td><code>cudaMallocManaged</code></td><td>both</td><td>automatic</td><td>yes (on supported GPUs)</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>In the repo the two wrapper types are:</p>
+
+<pre><code>template&lt;typename T&gt;
+using host_ptr = std::unique_ptr&lt;T&gt;;               // make_host_array
+
+template&lt;typename T&gt;
+using cuda_ptr = std::unique_ptr&lt;T, cuda_deleter&gt;; // make_managed_cuda_array</code></pre>
+
+<ul><li>See <code>src/pointer.h:11-14</code>.</li><li><code>cpu_matrix&lt;T&gt;::data</code> is a <code>host_ptr</code>; <code>gpu_matrix&lt;T&gt;::data</code> is a <code>cuda_ptr</code>.</li><li>The member type decides which allocator is valid — it is not a matter of taste.</li></ul>
+
+<div class="warn">
+	<span class="label">Undefined behaviour</span>
+	<code>*p</code>, <code>p[i]</code> and <code>p-&gt;</code> on a device pointer from host code are UB, and vice versa. With <code>cudaMalloc</code> this usually crashes immediately; with managed memory it may <em>appear</em> to work (page fault, then migration) — but that is managed-memory behaviour, not device memory.
+</div>
+
+<h2>2. The cost of a copy</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Path</th><th>Bandwidth</th></tr></thead>
+	<tbody>
+		<tr><td>GPU memory (B300)</td><td>8.2 TB/s</td></tr>
+		<tr><td>CPU memory (Xeon 6990E+)</td><td>768 GB/s</td></tr>
+		<tr><td>PCIe 5.0 ×16</td><td>63 GB/s</td></tr>
+	</tbody>
+</table>
+</div>
+
+<p>One Cornell image in memory is <code>12,192,768 · 4 B = 48.77 MB</code>:</p>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Operation</th><th>Time</th></tr></thead>
+	<tbody>
+		<tr><td>Copy over PCIe</td><td>≈ 0.774 ms</td></tr>
+		<tr><td>Read from GPU memory</td><td>≈ 5.95 µs</td></tr>
+		<tr><td>Ratio</td><td>≈ 130×</td></tr>
+	</tbody>
+</table>
+</div>
+
+<ul><li>Design consequence: <strong>reduce the number of PCIe crossings</strong>, not only the number of bytes.</li><li>One copy costs more than hundreds of reads inside a kernel, so the right pipeline is copy in once, run many kernels, copy out once.</li></ul>
+
+<h2>3. Why not use managed memory for everything</h2>
+
+<p>Managed memory <em>hides</em> the copy; it does not make it faster. Consequences:</p>
+
+<ul>
+	<li>You do not know where the data is at any moment.</li>
+	<li>You do not know when transfers happen, so you cannot measure or optimise them.</li>
+	<li>Prefetching and hints (<code>cudaMemPrefetchAsync</code>) help, but must be done deliberately.</li>
+</ul>
+
+<ul><li>Lecture 02 says it plainly: managed memory is <em>easier</em> and supports oversubscription, but often unclear when data is transferred and where it is and harder to optimize.</li><li>In the exercise managed memory is a reasonable learning choice; in real code people copy explicitly.</li></ul>
+
+<h2>4. cudaMemcpy: direction and synchrony</h2>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Enum</th><th>Direction</th><th>Used for</th></tr></thead>
+	<tbody>
+		<tr><td><code>cudaMemcpyHostToDevice</code></td><td>host → device</td><td>before a kernel</td></tr>
+		<tr><td><code>cudaMemcpyDeviceToHost</code></td><td>device → host</td><td>after a kernel</td></tr>
+		<tr><td><code>cudaMemcpyDeviceToDevice</code></td><td>device → device</td><td>between GPU pointers</td></tr>
+		<tr><td><code>cudaMemcpyHostToHost</code></td><td>host → host</td><td>a costlier <code>memcpy</code></td></tr>
+		<tr><td><code>cudaMemcpyDefault</code></td><td>inferred</td><td>where supported</td></tr>
+	</tbody>
+</table>
+</div>
+
+<ul><li><code>cudaMemcpy</code> (not <code>Async</code>) is <strong>synchronous</strong>.</li><li>That is why the host/device example in the slides needs no <code>cudaDeviceSynchronize()</code>, unlike the managed-memory example.</li></ul>
+
+<div class="note">
+	<span class="label">Byte count</span>
+	<code>cudaMemcpy(dst, src, width * height * sizeof(T), kind)</code>. Forgetting <code>sizeof(T)</code> with <code>uint32</code> copies only a quarter of the data — three quarters of the image come out as garbage, but nothing crashes. A textbook silent failure.
+</div>
+
+<h2>5. Quick check</h2>
+
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q">Question 1. When is <code>cudaDeviceSynchronize()</code> unnecessary after a kernel launch?</p>
+	<div class="options">
+		<label><input type="radio" name="v3q1" value="a"> When the kernel uses fewer than a thousand threads</label>
+		<label><input type="radio" name="v3q1" value="b"> When all the data lives in managed memory instead</label>
+		<label><input type="radio" name="v3q1" value="c"> When a synchronous cudaMemcpy(memcpy) call comes right after</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>A plain <code>cudaMemcpy</code> waits on both sides, so it doubles as the synchronisation point. With <code>cudaMemcpyAsync</code> the answer differs.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Question 2. What advantage does managed memory have over device memory?</p>
+	<div class="options">
+		<label><input type="radio" name="v3q2" value="a"> It migrates data automatically and can oversubscribe</label>
+		<label><input type="radio" name="v3q2" value="b"> It offers higher bandwidth than real GPU memory</label>
+		<label><input type="radio" name="v3q2" value="c"> It never needs to be allocated before it is used</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Managed memory migrates on page faults and may exceed GPU capacity. Bandwidth is not higher; the same physical path is used.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Question 3. Why should a pipeline copy an image once rather than once per kernel?</p>
+	<div class="options">
+		<label><input type="radio" name="v3q3" value="a"> Because every copy would corrupt the previous data</label>
+		<label><input type="radio" name="v3q3" value="b"> Because PCIe is about a hundred thirty times slower than GPU memory</label>
+		<label><input type="radio" name="v3q3" value="c"> Because kernels cannot read data that was just copied over</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>0.774 ms per copy versus tens of µs for a kernel. Repeated copies would dominate total runtime.</div>
+</div>
+
+<h2>6. Read more</h2>
+
+<ul>
+	<li><strong>Primary source:</strong> <a href="../../slides/03-Programming_Massively_Parallel_Processors-Memory_Spaces_and_Synchronization.pdf">Lecture 03 slides, pages 13–17</a> — host/device memory, memcpy, bandwidth.</li>
+	<li><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#memory-management">CUDA Guide — Memory Management</a></li>
+	<li><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#um-unified-memory-programming-hd">CUDA Guide — Unified Memory</a></li>
+	<li><a href="../reference/memory-sync.html">Reference — Memory &amp; synchronization</a></li>
+	<li><a href="../lectures/02-programming-model.html">Lecture 02</a> and <a href="../lectures/01-introduction.html">Lecture 01</a></li>
+</ul>
+
+<footer>
+	<p>If anything is unclear, ask the agent — it is your teacher. Next: <a href="0004-shared-memory-and-reduction.html">0004 — Shared memory &amp; reduction</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>

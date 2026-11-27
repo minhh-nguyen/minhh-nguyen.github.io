@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0010 — Streams, events, overlap</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/course.js" defer></script>
+<script src="../assets/drills.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+
+<nav class="breadcrumb">
+	<a href="../index.html">learn</a> / lessons / 0010
+</nav>
+
+<h1>Streams, events, and overlap</h1>
+<p class="lede">One win: given a list of CUDA calls, draw the timeline — what runs in parallel, what waits for what, and how long the whole thing takes.</p>
+
+<div class="win">
+	<span class="label">After this lesson</span>
+	You can read stream/event code from the exam and predict its schedule, compute the speedup of a copy–compute pipeline, and explain the three classic reasons a concurrent version does not overlap at all.
+</div>
+
+<div class="mm"><strong>Mind map</strong><ul><li>Streams, events, and overlap<ul><li>A stream is a queue<ul><li>no ordering at all</li><li>copy engines</li></ul></li><li>The copy–compute pipeline<ul><li>19 ms</li></ul></li><li>Three reasons there is no overlap<ul><li>page-locked</li></ul></li><li>Events: ordering across streams<ul><li>Order of calls matters</li><li>Events are reusable</li></ul></li><li>Two more ways to synchronise<ul><li>Make block sync explicit</li><li>Grid-wide sync</li><li>not executed</li><li>Instantiate</li></ul></li></ul></li></ul></div>
+
+<div class="note">
+	<span class="label">Warm-up from memory (lesson 0003)</span>
+	Is <code>cudaMemcpy</code> synchronous or asynchronous with respect to the host? And a kernel launch? Answer before reading on — the whole lesson builds on the difference.
+</div>
+
+<div class="recall" data-recall="L0010-warmup-sync" data-tag="L0003">
+	<p class="q">Which is synchronous for the host: a kernel launch, <code>cudaMemcpy</code>, <code>cudaMemcpyAsync</code>? Why did the slide example with <code>cudaMemcpy</code> need no <code>cudaDeviceSynchronize()</code>?</p>
+	<div class="model" hidden><ul><li>A kernel launch returns immediately (asynchronous).</li><li><code>cudaMemcpy</code> is synchronous: it returns only when the copy is done — and since it is ordered after the kernel in the same (default) stream, the kernel is finished too.</li><li><code>cudaMemcpyAsync</code> only enqueues the copy in a stream and returns.</li></ul></div>
+</div>
+
+<h2>1. A stream is a queue</h2>
+
+<ul><li>A <strong>stream</strong> is an in-order queue of GPU operations — kernels, copies, stream-ordered allocations (OpenCL calls it a <em>command queue</em>).</li><li>Within one stream, operation <em>k+1</em> starts only after <em>k</em> has finished.</li><li>That is exactly why a kernel launch acts as a join: the next kernel in the same stream sees all writes of the previous one (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">Lecture 04, slides 9 and 19</a>).</li></ul>
+
+<ul><li>Between <em>different</em> streams there is <strong>no ordering at all</strong> — launch order in your source code means nothing.</li><li>That is the source of task parallelism in CUDA, and also of a whole new class of races.</li></ul>
+
+<div class="table-scroll">
+<table>
+	<thead><tr><th>Can overlap with each other</th><th>Limited by</th></tr></thead>
+	<tbody>
+		<tr><td>Copies (<code>cudaMemcpyAsync</code>) and kernels</td><td>number of <strong>copy engines</strong> (often one per direction)</td></tr>
+		<tr><td>Kernels with other kernels</td><td>free resources: threads/blocks, registers, shared memory per SM</td></tr>
+		<tr><td><code>cudaMallocAsync</code> / <code>cudaFreeAsync</code></td><td>stream order</td></tr>
+	</tbody>
+</table>
+</div>
+
+<h2>2. The copy–compute pipeline</h2>
+
+<ul><li>Split the data into chunks, give each chunk its own stream, and issue <code>H2D → kernel → D2H</code> per stream.</li><li>While chunk 2 is being copied in, chunk 1 is computed; while chunk 1 is copied out, chunk 2 is computed (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">Lecture 04, slide 20</a>).</li></ul>
+
+<div class="figure">Assume per chunk: H2D = 2 ms, kernel = 3 ms, D2H = 2 ms; two copy engines;
+the kernel alone fills the GPU (kernels do not overlap each other).
+
+one stream (serial):
+  H2D1 K1 K1 D2H1 H2D2 ...                                   3 · 7 = 21 ms
+
+three streams:
+time  0    2    4    5    6    7    8    10   11   13
+H2D   [ 1 ][ 2 ][ 3 ]
+K          [ 1   ][  2   ][   3   ]
+D2H                [ 1 ]     [ 2 ]          [ 3 ]           → 13 ms</div>
+
+<ul><li>In steady state the busiest resource sets the pace.</li><li>Here the kernel is the bottleneck, so total ≈ first H2D + all kernels + last D2H = <code>2 + 3·3 + 2 = 13 ms</code>.</li></ul>
+
+<div class="drill" data-numeric data-answer="28">
+	<p class="q">Drill 1. Same numbers, but 8 chunks. How long does the pipelined version take (ms)?</p>
+	<input type="text" inputmode="numeric" aria-label="ms"> <span class="unit">ms</span>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden><code>2 + 8 · 3 + 2 = 28 ms</code>, versus <code>8 · 7 = 56 ms</code> serially — a 2× speedup. The upper bound is <code>7/3 ≈ 2.33×</code> as chunks → ∞, because the kernel engine can never be idle less than 3 of every 7 ms of serial work.</div>
+</div>
+
+<div class="drill" data-numeric data-answer="19">
+	<p class="q">Drill 2. Now the kernel takes 1 ms and each copy 2 ms (copy-bound). Two copy engines, 8 chunks. Total (ms)?</p>
+	<input type="text" inputmode="numeric" aria-label="ms"> <span class="unit">ms</span>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Now the H2D engine is the bottleneck: it is busy back to back for <code>8 · 2 = 16 ms</code>. Chunk 8's kernel runs 16–17 ms and its copy-out 17–19 ms (the D2H engine is free by then). Total <strong>19 ms</strong> vs <code>8 · 5 = 40 ms</code> serially. General rule: bottleneck stage × chunks + the stages that must come after the last chunk's bottleneck step (here K + D2H).</div>
+</div>
+
+<h2>3. Three reasons there is no overlap</h2>
+
+<div class="warn">
+	<span class="label">Reason 1 — pageable host memory</span>
+	<code>cudaMemcpyAsync</code> can only overlap with other work if the host buffer is <strong>page-locked</strong> (pinned), e.g. allocated with <code>cudaMallocHost</code>. With ordinary pageable memory (<code>std::vector</code>, <code>new</code>) the copy is staged and effectively synchronous (<a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#asynchronous-concurrent-execution">CUDA Guide — Asynchronous Concurrent Execution</a>). The slide's requires <code>cudaMemcpyAsync</code> is necessary, not sufficient.
+</div>
+
+<div class="warn">
+	<span class="label">Reason 2 — the legacy default stream</span>
+	Anything launched without a stream (or with stream <code>0</code>) goes to the default stream. With the default <code>--default-stream legacy</code> it <strong>synchronises with every other blocking stream</strong>: it waits for all earlier work in them, and later work in them waits for it. One forgotten stream argument in a loop serialises the whole pipeline. Fixes: create streams with <code>cudaStreamNonBlocking</code>, or compile with <code>--default-stream per-thread</code> (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">Lecture 04, slide 25</a>).
+</div>
+
+<div class="warn">
+	<span class="label">Reason 3 — not enough resources</span>
+	Two kernels only run concurrently if both fit on the GPU at once. A kernel whose grid already occupies every SM (block size, registers, shared memory) leaves nothing for a second one (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">slide 21</a>).
+</div>
+
+<div class="recall" data-recall="L0010-legacy" data-tag="L0010">
+	<p class="q">Streams <code>s1</code>, <code>s2</code> were made with plain <code>cudaStreamCreate</code>. Code: <code>k1&lt;&lt;&lt;g,b,0,s1&gt;&gt;&gt;(); k0&lt;&lt;&lt;g,b&gt;&gt;&gt;(); k2&lt;&lt;&lt;g,b,0,s2&gt;&gt;&gt;();</code> — legacy default stream. In which order can they run?</p>
+	<div class="model" hidden><ul><li>Strictly <code>k1 → k0 → k2</code>.</li><li><code>k0</code> is in the legacy default stream, so it waits for all prior work in blocking streams (<code>k1</code>), and work issued afterwards in blocking streams (<code>k2</code>) waits for <code>k0</code>.</li><li>No overlap.</li><li>With <code>cudaStreamNonBlocking</code> streams, <code>k1</code>, <code>k0</code> and <code>k2</code> could all overlap.</li></ul></div>
+</div>
+
+<h2>4. Events: ordering across streams</h2>
+
+<ul><li>To express kernel3 in stream 0 needs the result of kernel2b in stream 1, record an <strong>event</strong> in the producing stream and make the consuming stream wait for it.</li><li>The slide example (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">slide 24</a>):</li></ul>
+
+<pre><code>kernel1&lt;&lt;&lt;1, 1, 0, stream[0]&gt;&gt;&gt;();
+cudaEventRecord(event[0], stream[0]);        // "kernel1 is done" marker
+cudaStreamWaitEvent(stream[1], event[0]);    // stream 1 waits for that marker
+kernel2&lt;&lt;&lt;1, 1, 0, stream[0]&gt;&gt;&gt;();
+kernel2b&lt;&lt;&lt;1, 1, 0, stream[1]&gt;&gt;&gt;();
+cudaEventRecord(event[1], stream[1]);
+cudaStreamWaitEvent(stream[0], event[1]);
+kernel3&lt;&lt;&lt;1, 1, 0, stream[0]&gt;&gt;&gt;();</code></pre>
+
+<div class="figure">stream 0:  kernel1 ──► kernel2 ─────────────► kernel3
+                 │                          ▲
+              event[0]                   event[1]
+                 ▼                          │
+stream 1:        └──────► kernel2b ─────────┘
+
+kernel2 ∥ kernel2b may overlap · kernel3 waits for both</div>
+
+<ul>
+	<li><strong>Order of calls matters.</strong> <code>cudaStreamWaitEvent</code> waits for the most recent <code>cudaEventRecord</code> issued <em>before</em> it. Waiting on an event that has not been recorded yet does not wait for the future record.</li>
+	<li><strong>Events are reusable.</strong> The slide asks whether two events are needed: no — one event recorded twice works, because each wait refers to the last record at the time of the wait.</li>
+	<li><code>cudaEventSynchronize(e)</code> blocks the <em>CPU</em> until <code>e</code> is reached — the cheap alternative to <code>cudaDeviceSynchronize()</code>.</li>
+	<li>Streams and events are created/destroyed with paired functions → wrap them in RAII objects (lecture 01, C++ tips).</li>
+</ul>
+
+<div class="recall" data-recall="L0010-event-order" data-tag="L0010">
+	<p class="q">A student swaps two lines: <code>cudaStreamWaitEvent(stream[1], event[0]);</code> now comes <em>before</em> <code>cudaEventRecord(event[0], stream[0]);</code>. What happens to <code>kernel2b</code>?</p>
+	<div class="model" hidden><ul><li>The wait refers to whatever was recorded before it — nothing (or an old record) — so it does not wait for <code>kernel1</code>.</li><li><code>kernel2b</code> can start before <code>kernel1</code> finishes: a cross-stream race if it reads <code>kernel1</code>'s output.</li><li>Rule of thumb from the slide: pair record and wait directly, record first.</li></ul></div>
+</div>
+
+<h2>5. Two more ways to synchronise</h2>
+
+<h3>5.1 Cooperative groups</h3>
+<ul><li>Types for groups of threads (<code>thread_block</code>, tiles of a warp, <code>grid_group</code>) with a <code>sync()</code> and collectives (reduce, scan).</li><li>Two uses from the slides (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">slide 30</a>):</li></ul>
+<ul>
+	<li><strong>Make block sync explicit</strong>: a <code>__device__</code> function that takes <code>thread_block const&amp;</code> tells every caller all threads of the block must call me — a hidden <code>__syncthreads()</code> inside a helper is a classic deadlock source.</li>
+	<li><strong>Grid-wide sync</strong> with <code>grid_group::sync()</code> — only with a <em>cooperative launch</em>, which requires all blocks to be resident on the GPU simultaneously. That caps the grid size, which is why a second kernel launch remains the standard cross-block barrier.</li>
+</ul>
+
+<h3>5.2 Graphs</h3>
+<p>Define a DAG of operations once, launch it many times: launch overhead is paid once at instantiation and the driver optimises the whole graph (<a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">slides 31–32</a>).</p>
+<ol class="steps">
+	<li><strong>Define</strong> — build nodes explicitly, or <em>capture</em> a stream: between <code>cudaStreamBeginCapture</code> and <code>cudaStreamEndCapture</code>, launches are recorded, <strong>not executed</strong>.</li>
+	<li><strong>Instantiate</strong> — <code>cudaGraphInstantiate</code> validates and sets up → an executable graph.</li>
+	<li><strong>Launch</strong> — <code>cudaGraphLaunch(exec, stream)</code>, any number of times. One executable instance cannot run concurrently with itself; instantiate twice for that.</li>
+</ol>
+
+<h2>6. Quick check</h2>
+
+<div class="quiz" data-quiz data-answer="b">
+	<p class="q">Question 1. Two kernels are launched in two different streams. What does the order of the launch calls guarantee?</p>
+	<div class="options">
+		<label><input type="radio" name="v10q1" value="a"> The first launched kernel finishes first</label>
+		<label><input type="radio" name="v10q1" value="b"> Nothing at all about their relative order</label>
+		<label><input type="radio" name="v10q1" value="c"> The second kernel starts after the first</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Streams are independent queues. Only events (or the legacy default stream) create ordering between them.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="a">
+	<p class="q">Question 2. A 4-stream pipeline with <code>cudaMemcpyAsync</code> shows zero overlap in Nsight Systems. The streams are non-blocking. First suspect?</p>
+	<div class="options">
+		<label><input type="radio" name="v10q2" value="a"> Host buffers are pageable, not page-locked</label>
+		<label><input type="radio" name="v10q2" value="b"> The kernels use too few threads per block</label>
+		<label><input type="radio" name="v10q2" value="c"> The events were recorded in the wrong order</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Async copies from pageable memory are staged and do not overlap. Allocate the host buffers with <code>cudaMallocHost</code>.</div>
+</div>
+
+<div class="quiz" data-quiz data-answer="c">
+	<p class="q">Question 3. What is the main benefit of a CUDA graph over launching the same kernels in streams?</p>
+	<div class="options">
+		<label><input type="radio" name="v10q3" value="a"> It allows kernels to share registers freely</label>
+		<label><input type="radio" name="v10q3" value="b"> It removes the need for any data transfers</label>
+		<label><input type="radio" name="v10q3" value="c"> Setup cost is paid once for many launches</label>
+	</div>
+	<button type="button" data-check>Check</button>
+	<p class="feedback"></p>
+	<div class="explain" hidden>Instantiate once, launch many times; the driver can also optimise across the whole graph.</div>
+</div>
+
+<div class="recall" data-recall="L0010-why-launch-join" data-tag="L0010">
+	<p class="q">Explain in two sentences why a grid-wide barrier inside an ordinary kernel is not available, and what the two alternatives from lecture 04 are.</p>
+	<div class="model" hidden><ul><li>Blocks are not guaranteed to be resident at the same time — a block waiting at a grid barrier could wait forever for a block that has not been scheduled yet.</li><li>Alternatives: end the kernel and launch the next one in the same stream (launch = join), or a cooperative launch with <code>grid_group::sync()</code>, which guarantees co-residency and therefore limits the grid size.</li></ul></div>
+</div>
+
+<h2>7. Read more</h2>
+<ul>
+	<li><strong>Primary source:</strong> <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/#asynchronous-concurrent-execution">CUDA C++ Programming Guide — Asynchronous Concurrent Execution</a> (streams, default stream, events, graphs, page-locked memory).</li>
+	<li><a href="../../slides/04-Programming_Massively_Parallel_Processors-Synchronization_across_Blocks.pdf">Lecture 04 slides 19–32</a></li>
+	<li><a href="../lectures/04-synchronization-across-blocks.html#streams">Lecture 04 hub, §7</a> · <a href="../reference/memory-sync.html">Reference — Memory &amp; sync</a>, §8–9 · <a href="../reference/slide-checklist.html#l04">Slide checklist, lecture 04</a></li>
+</ul>
+
+<footer>
+	<p>If anything is unclear, ask the agent — it is your teacher. Try: <em>quiz me on streams</em>. Next: <a href="0011-work-efficient-scan-partition-sort.html">0011 — Work-efficient scan, partition, sort</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>
