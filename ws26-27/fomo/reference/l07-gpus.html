@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L07 GPU Architecture and Execution · cheat sheet</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<nav class="crumbs">FOMO · Reference · <a href="../lessons/0007-gpus.html">Lesson 0007</a></nav>
+<h1>Lecture 07 · GPU Architecture and Execution</h1>
+<p class="subtitle">The whole deck on two pages.</p>
+
+<p>Page numbers are the numbers printed on the slides of <code>../lectures/Lecture_07_GPUs.pdf</code>.</p>
+<h2>Why accelerators, and the generations</h2>
+<ul>
+<li>Multi-core CPU scaling is slowing; accelerators (GPU/TPU/FPGA) trade latency for throughput; GPUs are now rack-scale, not just discrete cards <span class="cite">p.2</span></li>
+<li>GPUs have plenty of on-device HBM and fast interconnects now, which used to be the limiting factor for Big Data workloads <span class="cite">p.3</span></li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>GPU (year)</th>
+<th>Arch.</th>
+<th>SMs</th>
+<th>CUDA cores</th>
+<th>HBM</th>
+<th>Mem. BW</th>
+<th>Power</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V100 (2017)</td>
+<td>Volta</td>
+<td>80</td>
+<td>5,120</td>
+<td>16/32 GB HBM2</td>
+<td>0.9 TB/s</td>
+<td>300 W</td>
+</tr>
+<tr>
+<td>A100 (2020)</td>
+<td>Ampere</td>
+<td>108</td>
+<td>6,912</td>
+<td>40/80 GB HBM2e</td>
+<td>~2 TB/s</td>
+<td>400 W</td>
+</tr>
+<tr>
+<td>H100 (2022)</td>
+<td>Hopper</td>
+<td>132</td>
+<td>16,896</td>
+<td>80 GB HBM3</td>
+<td>3.35 TB/s</td>
+<td>700 W</td>
+</tr>
+<tr>
+<td>B200/GB300 (2024–)</td>
+<td>Blackwell</td>
+<td>144–160</td>
+<td>18,432–20,480</td>
+<td>192–288 GB HBM3e</td>
+<td>8 TB/s</td>
+<td>1,400 W</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.8</p>
+<ul>
+<li>NVLink 4 (Hopper): 50 GB/s per bidirectional link, 900 GB/s aggregate per GPU (1.8 TB/s on Blackwell); open alternative UALink 1.0 targets 200 Gbit/s/lane <span class="cite">p.9</span></li>
+<li>CPU vs GPU: ≈10–100 cores / 0.5 TB/s DDR vs ≈10,000–30,000+ cores / 3.35–20 TB/s HBM — a ≈7–40× bandwidth gap in favor of the GPU <span class="cite">p.10</span></li>
+</ul>
+<h2>Execution model: SIMT, SM, grid/block/warp</h2>
+<ul>
+<li>CPU threads: heavyweight, OS-scheduled (1–5 µs), each can run different code. GPU threads: lightweight, no OS involvement (&lt;20 ns), scheduled in batches that run the same code — "a very wide SIMD" <span class="cite">p.11</span></li>
+<li>SM = Streaming Multiprocessor: many lightweight scalar cores (FP64/FP32/INT32) + Tensor Cores (matrix ops) + SFUs, each with private local/scratchpad memory <span class="cite">pp.7, 15–16</span></li>
+<li>Precision ladder on modern Tensor Cores: FP64 → FP32/TF32 → BF16/FP16 → FP8 → FP4; Tensor Cores were 1/4 of a V100 SM, now the majority of FLOPs <span class="cite">p.16</span></li>
+<li>Grid = all threads one kernel launches; block = threads scheduled together on one SM; warp = smallest physically scheduled unit, always 32 threads <span class="cite">p.19</span></li>
+<li>blockDim = threads per block (e.g. 256); blockIdx = which block (e.g. 0–3); threadIdx = index inside the block (0, 1, …) <span class="cite">pp.20–21</span></li>
+<li>Scheduling: all threads of a block run on one SM; several blocks may share an SM; one or more warps advance per cycle (2/cycle on Volta, 4/cycle on Blackwell) <span class="cite">p.22</span></li>
+<li>Branch divergence: if one thread in a warp enters a branch, all 32 "execute" it; diverging paths run sequentially, not in parallel <span class="cite">p.23</span></li>
+<li>Physical execution: pre-Volta = strict lockstep (idle threads still scheduled); Volta onward = fine-grained scheduling that interleaves subsets of a warp <span class="cite">pp.24–25</span></li>
+</ul>
+<h2>Programming models</h2>
+<ul>
+<li>CUDA (NVIDIA, de-facto standard) · ROCm/HIP (AMD, matured, officially supports PyTorch/vLLM/SGLang) · Triton (Python tile-level DSL, default <code>torch.compile</code> backend, targets NVIDIA/AMD/TPU) <span class="cite">p.18</span></li>
+<li>Also: SYCL/oneAPI (heterogeneous incl. FPGAs); OpenCL (still used for embedded/FPGA, largely stagnant for GPGPU) <span class="cite">p.18</span></li>
+</ul>
+<h2>Latency hiding and memory access</h2>
+<ul>
+<li>Costs: issuing a warp instruction ≈4 cycles; register-dependency latency ≈24 cycles; global (off-chip) memory access ≈400 cycles <span class="cite">p.28</span></li>
+<li>Warps needed to hide a stall = stall cycles ÷ 4, scaled by how often that stall happens: 24/4 = 6 warps for register latency; 400/4 = 100 warps for memory, or ≈12.5 if only 1-in-8 instructions is a memory access <span class="cite">p.28</span></li>
+<li>Stride-1 (sequential) access by a warp coalesces into one 128-byte cache-line read (32 threads × 4 B); a stride equal to the grid size needs one separate read per thread instead <span class="cite">pp.31–34</span></li>
+</ul>
+<h2>Getting data to the GPU</h2>
+<ul>
+<li>GPU memory capacity &lt; CPU; ad-hoc PCIe transfers are expensive (PCIe 6 ×16 ≈256 GB/s vs TB/s HBM) — cache input on the GPU and process it locally <span class="cite">p.36</span></li>
+<li>Coherent CPU+GPU superchips (Grace Hopper / Vera Rubin): one address space over NVLink-C2C (900 GB/s → 1.8 TB/s), no explicit copies, up to 1 TB unified memory on GB300; discrete systems still need explicit PCIe copies. Locality still matters — "NUMA on steroids" <span class="cite">p.37</span></li>
+<li>Run-to-finish: data fits in GPU memory → copy once, run all kernels, copy back. Batching: data &gt; GPU memory → split into batches, overlap transfer and compute <span class="cite">p.38</span></li>
+<li>Numbers to keep in mind: CPU BW / interconnect / GPU BW ≈ 0.5 / 0.9–1.8 / 3.35–20 TB/s; kernel-launch and PCIe-transfer overhead ≈10s of µs; rule of thumb — get the data onto the GPU efficiently, then keep it there <span class="cite">p.41</span></li>
+<li>Consider the GPU when the workload is compute-heavy, bandwidth-sensitive, SIMD-friendly, and fits in GPU memory, or part of it can run on the GPU while the CPU keeps working. Prefer the CPU when data is too small, non-partitionable at large sizes, not SIMD-friendly, or highly latency-sensitive <span class="cite">p.42</span></li>
+</ul>
+<h2>Exam-style questions</h2>
+<p>This deck has no dedicated "Exam-style questions" slide; use the four written questions in <a href="../lessons/0007-gpus.html">lesson 0007</a>, section 11, instead.</p>
+</main>
+</body>
+</html>

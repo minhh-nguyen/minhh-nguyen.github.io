@@ -10,6 +10,8 @@ subtitle: Learn what limits parallel speedup, what synchronization costs, and wh
 win: You can solve the disk + 32-core example on Concurrency pp.10–18 with Amdahl's law, explain why more cores give only 1.04×, and say which redesign gives 16×.
 minutes: 40
 cheat: l06-concurrency-parallelism.html
+next: 0007-gpus.html
+next_title: GPUs
 ---
 
 Page numbers are the numbers printed on the slides (from slide 17 on, they differ from the PDF page).

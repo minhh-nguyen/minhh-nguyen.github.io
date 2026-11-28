@@ -19,12 +19,42 @@
 </head>
 <body>
 <main>
-<nav class="crumbs">FOMO · Lecture 06 Concurrency and Parallelism on CPUs · Lesson 0006 · <a href="../cheat-sheets/l06-concurrency-parallelism.html">L06 cheat sheet</a></nav>
+<nav class="crumbs">FOMO · Lecture 06 Concurrency and Parallelism on CPUs · Lesson 0006 · <a href="../cheat-sheets/l06-concurrency-parallelism.html">L06 cheat sheet</a> · next: <a href="0007-gpus.html">0007</a></nav>
 <h1>Concurrency and parallelism, in 16 keywords</h1>
 <p class="subtitle">Learn what limits parallel speedup, what synchronization costs, and which lock or pattern fits a workload.</p>
 
 <div class="win"><strong>Your win today</strong>
 You can solve the disk + 32-core example on Concurrency pp.10–18 with Amdahl's law, explain why more cores give only 1.04×, and say which redesign gives 16×. About 40 minutes.</div>
+
+<div class="mm"><strong>Mind map</strong>
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Concurrency and parallelism, in 16 keywords&quot;]
+    s1[&quot;1 · Levels of parallelism and Amdahl&#x27;s law&quot;]
+      k1_1[&quot;Amdahl&#x27;s law&quot;]
+      k1_2[&quot;coordination cost&quot;]
+      k1_3[&quot;parallelism taxonomy&quot;]
+      k1_4[&quot;redesign the data movement&quot;]
+    s2[&quot;2 · OS concepts&quot;]
+      k2_1[&quot;context switch&quot;]
+      k2_2[&quot;processes vs threads&quot;]
+      k2_3[&quot;system call cost&quot;]
+    s3[&quot;3 · Synchronization basics&quot;]
+      k3_1[&quot;IPC&quot;]
+      k3_2[&quot;hardware atomics and fences&quot;]
+      k3_3[&quot;semaphore / mutex&quot;]
+      k3_4[&quot;what we can assume&quot;]
+    s4[&quot;4 · Choosing a lock&quot;]
+      k4_1[&quot;copy-on-write&quot;]
+      k4_2[&quot;futex&quot;]
+      k4_3[&quot;reader/writer lock&quot;]
+    s5[&quot;5 · Parallel processing patterns&quot;]
+      k5_1[&quot;NUMA and synchronization&quot;]
+      k5_2[&quot;dataflow / pipeline pattern&quot;]
+</pre>
+</div>
+</div>
 
 <ul class="kw-strip">
 <li><a href="#k-taxonomy">parallelism taxonomy</a></li><li><a href="#k-coord">coordination cost</a></li><li><a href="#k-amdahl">Amdahl's law</a></li><li><a href="#k-redesign">redesign the data movement</a></li><li><a href="#k-thread">processes vs threads</a></li><li><a href="#k-ctx">context switch</a></li><li><a href="#k-syscall">system call cost</a></li><li><a href="#k-ipc">IPC</a></li><li><a href="#k-guarantee">what we can assume</a></li><li><a href="#k-sleeplock">semaphore / mutex</a></li><li><a href="#k-atomics">hardware atomics and fences</a></li><li><a href="#k-futex">futex</a></li><li><a href="#k-rwlock">reader/writer lock</a></li><li><a href="#k-cow">copy-on-write</a></li><li><a href="#k-pipeline">dataflow / pipeline pattern</a></li><li><a href="#k-numasync">NUMA and synchronization</a></li>
@@ -247,8 +277,18 @@ Split time into serial and parallel parts → Amdahl → name the serial bottlen
 <p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
 <h2>Read next</h2>
 <p>Primary source: the deck (<code>../lectures/Lecture_06_ConcurrencyParallelism.pdf</code>). The slides recommend for futexes Franke et al., <em>Fuss, Futexes and Furwocks</em> (https://cis.temple.edu/~giorgio/cis307/readings/futex.pdf) and <em>Basics of Futexes</em> (https://eli.thegreenplace.net/2018/basics-of-futexes/) <span class="cite">Concurrency p.31</span>. Review with the cheat sheet.</p>
-<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
+Next: <a href="0007-gpus.html">0007 · GPUs</a>.</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 <script src="../assets/quiz.js"></script>
 </body>
 </html>
