@@ -26,6 +26,34 @@
 <div class="win"><strong>Your win today</strong>
 You can answer every question on Wang Yu's Sina profile and say 他真高！也很帅，很酷！ correctly. About 35 minutes. About 35 minutes.</div>
 
+<div class="mm"><strong>Mind map</strong>
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Adjective predicates need 很 or 真, never 是&quot;]
+    s1[&quot;1 · Adjectives for people&quot;]
+      k1_1[&quot;appearance adjectives&quot;]
+      k1_2[&quot;extension adjectives&quot;]
+      k1_3[&quot;头发 / 个子&quot;]
+    s2[&quot;2 · 真 / 很 + adjective&quot;]
+      k2_1[&quot;最&quot;]
+      k2_2[&quot;真 / 很 + adjective&quot;]
+    s3[&quot;3 · The question word 谁&quot;]
+      k3_1[&quot;谁&quot;]
+    s4[&quot;4 · Numbers 11–99 and age&quot;]
+      k4_1[&quot;numbers 11–99&quot;]
+      k4_2[&quot;多大 + 岁&quot;]
+    s5[&quot;5 · Profiles and favourites&quot;]
+      k5_1[&quot;Sina profile&quot;]
+      k5_2[&quot;other Unit 4 words&quot;]
+      k5_3[&quot;最喜欢的 + N + 是 + 谁/什么&quot;]
+    s6[&quot;6 · Culture and characters&quot;]
+      k6_1[&quot;Chinese zodiac&quot;]
+      k6_2[&quot;radicals 土 and 氵&quot;]
+</pre>
+</div>
+</div>
+
 <ul class="kw-strip">
 <li><a href="#k-adj">appearance adjectives</a></li><li><a href="#k-adj2">extension adjectives</a></li><li><a href="#k-hair">头发 / 个子</a></li><li><a href="#k-zhenhen">真 / 很 + adjective</a></li><li><a href="#k-zui">最</a></li><li><a href="#k-shei">谁</a></li><li><a href="#k-num">numbers 11–99</a></li><li><a href="#k-duoda">多大 + 岁</a></li><li><a href="#k-profile">Sina profile</a></li><li><a href="#k-fav">最喜欢的 + N + 是 + 谁/什么</a></li><li><a href="#k-vocab4">other Unit 4 words</a></li><li><a href="#k-zodiac">Chinese zodiac</a></li><li><a href="#k-rad4">radicals 土 and 氵</a></li>
 </ul>
@@ -242,6 +270,15 @@ Repeat the question frame and replace the question word (多大/什么/谁) with
 <p>Book pp.48–56 and Review 1 pp.57–60; cheat sheet L04. Then revise from lesson 0001.</p>
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 <script src="../assets/quiz.js"></script>
 </body>
 </html>

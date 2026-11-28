@@ -14,274 +14,275 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>0003 · NUMA and chiplets in keywords</title>
+<title>0003 · NUMA and chiplets, in 16 keywords</title>
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
 <main>
-<nav class="crumbs">FOMO · Lecture 03 NUMA &amp; Chiplets · Lesson 0003 · <a href="../reference/l03-numa-chiplets.html">L03 cheat sheet</a> · prev: <a href="0002-memory-and-caches.html">0002</a></nav>
-<h1>NUMA and chiplets, in 18 keywords</h1>
-<p class="subtitle">One machine, many distances: where a thread runs relative to its data decides its speed.</p>
+<nav class="crumbs">FOMO · Lecture 03 NUMA and Chiplets · Lesson 0003 · <a href="../cheat-sheets/l03-numa-chiplets.html">L03 cheat sheet</a> · next: <a href="0004-exec-inside-cpu.html">0004</a></nav>
+<h1>NUMA and chiplets, in 16 keywords</h1>
+<p class="subtitle">One machine, many distances — where a thread runs relative to its data decides its speed.</p>
 
 <div class="win"><strong>Your win today</strong>
-You can explain the 18 keywords, compute the slowdown when a thread uses memory or cache on another socket or chiplet, and argue whether a data structure can be split across chiplets. That covers the exam questions on Chiplets p.28. About 40 minutes.</div>
+You can explain the 16 keywords, compute the slowdown when a thread uses memory or cache on another socket or chiplet, and argue whether a data structure can be split across chiplets. That covers the exam questions on Chiplets p.28. About 40 minutes.</div>
+
+<div class="mm"><strong>Mind map</strong>
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;NUMA and chiplets, in 16 keywords&quot;]
+    s1[&quot;1 · Why CPUs went parallel&quot;]
+      k1_1[&quot;Dennard scaling&quot;]
+      k1_2[&quot;Moore&#x27;s law&quot;]
+      k1_3[&quot;SMT&quot;]
+      k1_4[&quot;implicit vs explicit parallelism&quot;]
+    s2[&quot;2 · NUMA: memory has an address and a distance&quot;]
+      k2_1[&quot;1:2 latency, 2:1–3:1 bandwidth&quot;]
+      k2_2[&quot;NUMA&quot;]
+      k2_3[&quot;directory-based coherence&quot;]
+      k2_4[&quot;first-touch allocation&quot;]
+    s3[&quot;3 · Chiplets: one CPU made of several dies&quot;]
+      k3_1[&quot;2D · 2.5D · 3D packaging&quot;]
+      k3_2[&quot;I/O die / mixed process nodes&quot;]
+      k3_3[&quot;chiplet&quot;]
+      k3_4[&quot;yield&quot;]
+    s4[&quot;4 · Chiplets bring NUMA inside one socket&quot;]
+      k4_1[&quot;&#x27;shared&#x27; LLC&quot;]
+      k4_2[&quot;3D V-Cache&quot;]
+      k4_3[&quot;sub-NUMA&quot;]
+      k4_4[&quot;topology-aware placement&quot;]
+</pre>
+</div>
+</div>
 
 <ul class="kw-strip">
-<li><a href="#k-moore">Moore’s law</a></li><li><a href="#k-dennard">Dennard scaling</a></li><li><a href="#k-par">implicit vs explicit parallelism</a></li><li><a href="#k-smt">SMT</a></li>
-<li><a href="#k-numa">NUMA</a></li><li><a href="#k-dir">directory coherence</a></li><li><a href="#k-ratio">1:2 latency · 3:1 bandwidth</a></li><li><a href="#k-ft">first touch</a></li><li><a href="#k-numactl">numactl</a></li>
-<li><a href="#k-chiplet">chiplet</a></li><li><a href="#k-yield">yield</a></li><li><a href="#k-iod">I/O die</a></li><li><a href="#k-pkg">2D · 2.5D · 3D packaging</a></li><li><a href="#k-ucie">UCIe</a></li>
-<li><a href="#k-llc">“shared” LLC</a></li><li><a href="#k-snc">sub-NUMA</a></li><li><a href="#k-vc">3D V-Cache</a></li><li><a href="#k-place">topology-aware placement</a></li>
+<li><a href="#k-moore">Moore's law</a></li><li><a href="#k-dennard">Dennard scaling</a></li><li><a href="#k-par">implicit vs explicit parallelism</a></li><li><a href="#k-smt">SMT</a></li><li><a href="#k-numa">NUMA</a></li><li><a href="#k-dir">directory-based coherence</a></li><li><a href="#k-ratio">1:2 latency, 2:1–3:1 bandwidth</a></li><li><a href="#k-ft">first-touch allocation</a></li><li><a href="#k-chiplet">chiplet</a></li><li><a href="#k-yield">yield</a></li><li><a href="#k-iod">I/O die / mixed process nodes</a></li><li><a href="#k-pkg">2D · 2.5D · 3D packaging</a></li><li><a href="#k-llc">"shared" LLC</a></li><li><a href="#k-snc">sub-NUMA</a></li><li><a href="#k-vc">3D V-Cache</a></li><li><a href="#k-place">topology-aware placement</a></li>
 </ul>
 
 <h2>1 · Why CPUs went parallel</h2>
 <dl class="kw">
-<div id="k-moore"><dt>Moore’s law</dt>
+<div id="k-moore"><dt>Moore's law</dt>
 <dd>The number of transistors on a chip doubles roughly every two years <span class="cite">Chiplets p.4</span>.
-<span class="so">It kept going after 2005. What stopped was clock speed and power, not the growth in transistor count <span class="cite">p.5</span>.</span></dd></div>
+<span class="so">It kept going after 2005. What stopped was clock speed and power, not the growth in transistor count <span class="cite">Chiplets p.5</span>.</span></dd></div>
 <div id="k-dennard"><dt>Dennard scaling</dt>
-<dd>As transistors shrink, their power density stays constant, so power grows only with chip area <span class="cite">p.4</span>.
-<span class="so">It ended around 2005. Since then, extra transistors go into more cores instead of higher clock speeds <span class="cite">p.3</span>.</span></dd></div>
-<div id="k-par"><dt>implicit vs explicit parallelism</dt>
-<dd><em>Implicit</em> (vertical): instruction/data parallelism and SMT inside one core, done by the hardware, an “(almost) free lunch”. <em>Explicit</em> (horizontal): multicore, multi-socket and distributed systems, where “you must work hard to exploit it” <span class="cite">pp.6–9</span>.
+<dd>As transistors shrink, their power density stays constant, so power grows only with chip area <span class="cite">Chiplets p.4</span>.
+<span class="so">It ended around 2005. Since then, extra transistors go into more cores instead of higher clock speeds <span class="cite">Chiplets p.3</span>.</span></dd></div>
+<div id="k-par"><dt>implicit vs explicit parallelism <span class="alt">vertical vs horizontal</span></dt>
+<dd>Implicit (vertical): instruction/data parallelism and SMT inside one core, done by the hardware, an "(almost) free lunch". Explicit (horizontal): multicore, multi-socket and distributed systems, where "you must work hard to exploit it" <span class="cite">Chiplets pp.6–9</span>.
 <span class="so">Using more cores only speeds things up if your software is written to use them.</span></dd></div>
 <div id="k-smt"><dt>SMT <span class="alt">simultaneous multithreading</span></dt>
-<dd>Several hardware threads share the execution cycles of one core <span class="cite">p.6</span>.
-<span class="so">Two SMT threads on the same core share its L1 and L2, so they communicate the fastest (&lt;5 ns) <span class="cite">pp.13–14</span>.</span></dd></div>
+<dd>Several hardware threads share the execution cycles of one core <span class="cite">Chiplets p.6</span>.
+<span class="so">Two SMT threads on the same core share its L1 and L2, so they communicate the fastest (&lt;5 ns) <span class="cite">Chiplets pp.13–14</span>.</span></dd></div>
 </dl>
-
 <div class="quiz" data-answer="2">
 <p class="q">What ended around 2005 and pushed CPUs towards multicore?</p>
-<button class="opt">Moore’s law</button>
-<button class="opt">Little’s law</button>
-<button class="opt">Dennard scaling</button>
-<p class="why">Transistor counts kept doubling; constant power density did not <span class="cite">Chiplets pp.3–5</span>.</p>
-</div>
-
+<button class="opt">Moore's law</button><button class="opt">Little's law</button><button class="opt">Dennard scaling</button>
+<p class="why">Transistor counts kept doubling; constant power density did not <span class="cite">Chiplets pp.3–5</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">Which of these is implicit parallelism?</p>
-<button class="opt">Threads spread over two sockets</button>
-<button class="opt">SMT and ILP inside one core</button>
-<button class="opt">A job run on a cluster of nodes</button>
-<p class="why">Vertical parallelism inside a core is done by hardware, an “(almost) free lunch” <span class="cite">p.7</span>.</p>
-</div>
-
-<h2>2 · NUMA: memory has an address <em>and</em> a distance</h2>
+<button class="opt">Threads spread over two sockets</button><button class="opt">SMT and ILP inside one core</button><button class="opt">A job run on a cluster of nodes</button>
+<p class="why">Vertical parallelism inside a core is done by hardware, an "(almost) free lunch" <span class="cite">Chiplets p.7</span>.</p></div>
+<h2>2 · NUMA: memory has an address and a distance</h2>
 <dl class="kw">
 <div id="k-numa"><dt>NUMA <span class="alt">non-uniform memory access</span></dt>
-<dd>In a multi-socket machine, each CPU has its own local DRAM. Reaching the other socket's DRAM is slower <span class="cite">p.10</span>; see also <a href="0002-memory-and-caches.html">0002</a>, MemoryAndCache p.7.
-<span class="so">Threads communicate through memory. On the same core that goes via L1/L2, on the same CPU via L3, and across CPUs via main memory <span class="cite">p.13</span>.</span></dd></div>
+<dd>In a multi-socket machine, each CPU has its own local DRAM. Reaching the other socket's DRAM is slower <span class="cite">Chiplets p.10</span>.
+<span class="so">Threads communicate through memory: same core via L1/L2, same CPU via L3, across CPUs via main memory <span class="cite">Chiplets p.13</span>.</span></dd></div>
 <div id="k-dir"><dt>directory-based coherence</dt>
-<dd>A directory records which caches hold each line. It can be centralised or distributed, and it costs extra hardware and latency. It is used across NUMA regions and for CXL devices, because PCIe on its own is <em>not</em> cache-coherent <span class="cite">p.12</span>.
-<span class="so">Broadcast snooping (<a href="0002-memory-and-caches.html#k-mesi">0002</a>) does not scale. Coordination cost grows faster than linearly with the number of cores and sockets <span class="cite">p.13</span>.</span></dd></div>
-<div id="k-ratio"><dt>1:2 latency · 2:1–3:1 bandwidth</dt>
-<dd>Communication latency: same core &lt;5 ns, same socket ~80 ns, other socket ~160 ns, so about 1:2 local to remote. Bandwidth: local 60–90 GB/s vs remote 20–30 GB/s, so about 2:1 to 3:1 <span class="cite">pp.14–15</span>.
+<dd>A directory records which caches hold each line. It can be centralised or distributed, and it costs extra hardware and latency. It is used across NUMA regions and for CXL devices, because PCIe on its own is not cache-coherent <span class="cite">Chiplets p.12</span>.
+<span class="so">Broadcast snooping does not scale; coordination cost grows faster than linearly with the number of cores and sockets <span class="cite">Chiplets p.13</span>.</span></dd></div>
+<div id="k-ratio"><dt>1:2 latency, 2:1–3:1 bandwidth</dt>
+<dd>Communication latency: same core &lt;5 ns, same socket ~80 ns, other socket ~160 ns, about 1:2 local to remote. Bandwidth: local 60–90 GB/s vs remote 20–30 GB/s, about 2:1 to 3:1 <span class="cite">Chiplets pp.14–15</span>.
 <span class="so">These are the numbers to use in calculation questions.</span></dd></div>
 <div id="k-ft"><dt>first-touch allocation</dt>
-<dd>Linux places a physical page on the NUMA node of the thread that touches it first. By default, processes are scheduled on any CPU, and they can move <span class="cite">p.16</span>.
-<span class="so">If a thread fills its data on node 0 and is later moved to node 1, every access becomes remote.</span></dd></div>
-<div id="k-numactl"><dt>numactl</dt>
-<dd><code>numactl -H</code> shows the nodes, their CPUs and memory sizes, and the <em>node distances</em> (10 = local, 21 = remote). <code>--cpunodebind=0 --membind=0</code> pins a process and its memory to node 0 <span class="cite">p.16</span>.
-<span class="so">A distance of 21 vs 10 roughly predicts that remote access costs about 2× local.</span></dd></div>
+<dd>Linux places a physical page on the NUMA node of the thread that touches it first; by default, processes are scheduled on any CPU and can move <span class="cite">Chiplets p.16</span>.
+<span class="so">If a thread fills its data on node 0 and is later moved to node 1, every access becomes remote. <code>numactl -H</code> shows the nodes and their distances (10 = local, 21 = remote), and <code>--cpunodebind=0 --membind=0</code> pins a process and its memory to node 0.</span></dd></div>
 </dl>
-
 <div class="quiz" data-answer="2">
 <p class="q">A thread initialises a big array on node 0 and is then moved by the scheduler to node 1. What happens?</p>
-<button class="opt">Linux migrates the array’s pages to node 1 at once.</button>
-<button class="opt">The array is duplicated in both nodes’ local DRAM.</button>
-<button class="opt">Accesses stay on node 0’s DRAM and become remote.</button>
-<p class="why">With first touch, the pages were placed on node 0 when the thread first wrote them. After the move, the thread pays the remote ~160 ns and 20–30 GB/s <span class="cite">pp.14–16</span>.</p>
-</div>
-
+<button class="opt">Linux migrates the array's pages to node 1 at once.</button><button class="opt">The array is duplicated in both nodes' local DRAM.</button><button class="opt">Accesses stay on node 0's DRAM and become remote.</button>
+<p class="why">With first touch, the pages were placed on node 0 when the thread first wrote them. After the move, the thread pays the remote ~160 ns and 20–30 GB/s <span class="cite">Chiplets pp.14–16</span>.</p></div>
 <div class="quiz" data-answer="0">
 <p class="q">Two threads exchange data constantly. Which placement is fastest?</p>
-<button class="opt">Same core (SMT siblings)</button>
-<button class="opt">Same socket, other core</button>
-<button class="opt">Different sockets</button>
-<p class="why">Same core: &lt;5 ns via L1/L2; same socket ~80 ns; other socket ~160 ns <span class="cite">pp.13–14</span>.</p>
-</div>
-
+<button class="opt">Same core (SMT siblings)</button><button class="opt">Same socket, other core</button><button class="opt">Different sockets</button>
+<p class="why">Same core: &lt;5 ns via L1/L2; same socket ~80 ns; other socket ~160 ns <span class="cite">Chiplets pp.13–14</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q"><code>numactl -H</code> shows distances 10 and 21. Remote access costs about…</p>
-<button class="opt">the same as local</button>
-<button class="opt">twice the local cost</button>
-<button class="opt">ten times the local cost</button>
-<p class="why">21/10 ≈ 2, matching the 1:2 latency rule <span class="cite">pp.14, 16</span>.</p>
-</div>
-
+<button class="opt">the same as local</button><button class="opt">twice the local cost</button><button class="opt">ten times the local cost</button>
+<p class="why">21/10 ≈ 2, matching the 1:2 latency rule <span class="cite">Chiplets pp.14, 16</span>.</p></div>
 <h2>3 · Chiplets: one CPU made of several dies</h2>
 <dl class="kw">
-<div id="k-chiplet"><dt>chiplet <span class="alt">die · tile · CCD</span></dt>
-<dd>A modular silicon block with a defined interface. Several chiplets are packaged together and look like one CPU. AMD Zen popularised it in 2017; Intel, Apple (an Ultra is 2 Max chips) and Arm vendors now do the same <span class="cite">p.19</span>.
-<span class="so">To software it looks like one CPU, but “the physics underneath is now a micro-network” <span class="cite">p.20</span>.</span></dd></div>
+<div id="k-chiplet"><dt>chiplet <span class="alt">die, tile, CCD</span></dt>
+<dd>A modular silicon block with a defined interface. Several chiplets are packaged together and look like one CPU. AMD Zen popularised it in 2017; Intel, Apple (an Ultra is 2 Max chips) and Arm vendors now do the same <span class="cite">Chiplets p.19</span>.
+<span class="so">To software it looks like one CPU, but "the physics underneath is now a micro-network" <span class="cite">Chiplets p.20</span>.</span></dd></div>
 <div id="k-yield"><dt>yield</dt>
-<dd>The fraction of manufactured dies that work. It falls exponentially with die size, and a single defect can make a whole monolithic die unusable. Dies are also limited to ~800–850 mm² <span class="cite">p.19</span>.
-<span class="so">With chiplets, a defect costs one small die instead of the whole CPU. This is the main economic reason for chiplets.</span></dd></div>
+<dd>The fraction of manufactured dies that work. It falls exponentially with die size, and a single defect can make a whole monolithic die unusable; dies are also limited to ~800–850 mm² <span class="cite">Chiplets p.19</span>.
+<span class="so">With chiplets, a defect costs one small die instead of the whole CPU — the main economic reason for chiplets.</span></dd></div>
 <div id="k-iod"><dt>I/O die / mixed process nodes</dt>
-<dd>The compute dies use the newest, expensive process node. I/O, memory controllers and analog parts use an older, cheaper node <span class="cite">pp.19, 24</span>.
-<span class="so">This makes “Lego” CPUs possible: fast and efficient cores, accelerator dies, even dies from other vendors <span class="cite">p.24</span>.</span></dd></div>
+<dd>The compute dies use the newest, expensive process node. I/O, memory controllers and analog parts use an older, cheaper node <span class="cite">Chiplets pp.19, 24</span>.
+<span class="so">This makes "Lego" CPUs possible: fast and efficient cores, accelerator dies, even dies from other vendors <span class="cite">Chiplets p.24</span>.</span></dd></div>
 <div id="k-pkg"><dt>2D · 2.5D · 3D packaging</dt>
-<dd>2D: an MCM on a substrate, with SerDes links such as AMD Infinity Fabric (~100+ GB/s per link). 2.5D: a silicon bridge between dies (Intel EMIB). 3D: dies stacked on top of each other (Foveros, V-Cache) <span class="cite">p.20</span>.
-<span class="so">Each die-to-die hop adds latency, so it matters which die a thread and its data are on.</span></dd></div>
-<div id="k-ucie"><dt>UCIe</dt>
-<dd>Universal Chiplet Interconnect Express (2022+), an open standard for die-to-die links, “PCIe for chiplets” <span class="cite">pp.20, 24</span>.
-<span class="so">It is the first way to combine silicon from different vendors in one package.</span></dd></div>
+<dd>2D: an MCM on a substrate, with SerDes links such as AMD Infinity Fabric (~100+ GB/s per link). 2.5D: a silicon bridge between dies (Intel EMIB). 3D: dies stacked on top of each other (Foveros, V-Cache) <span class="cite">Chiplets p.20</span>.
+<span class="so">Each die-to-die hop adds latency. UCIe (Universal Chiplet Interconnect Express, 2022+) is an open standard for these die-to-die links, "PCIe for chiplets", and is the first way to combine silicon from different vendors in one package <span class="cite">Chiplets pp.20, 24</span>.</span></dd></div>
 </dl>
-
 <div class="quiz" data-answer="2">
 <p class="q">What is the main reason to build a CPU from chiplets?</p>
-<button class="opt">Faster cores through a new ISA</button>
-<button class="opt">Removing the need for caches</button>
-<button class="opt">Better yield and lower cost</button>
-<p class="why">Yield falls exponentially with die size; small dies waste less silicon <span class="cite">p.19</span>.</p>
-</div>
-
+<button class="opt">Faster cores through a new ISA</button><button class="opt">Removing the need for caches</button><button class="opt">Better yield and lower cost</button>
+<p class="why">Yield falls exponentially with die size; small dies waste less silicon <span class="cite">Chiplets p.19</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">Which packaging stacks dies on top of each other?</p>
-<button class="opt">2D MCM on a substrate</button>
-<button class="opt">3D stacking like Foveros</button>
-<button class="opt">2.5D silicon bridge (EMIB)</button>
-<p class="why">Foveros and V-Cache are 3D; EMIB is a 2.5D bridge <span class="cite">p.20</span>.</p>
-</div>
-
+<button class="opt">2D MCM on a substrate</button><button class="opt">3D stacking like Foveros</button><button class="opt">2.5D silicon bridge (EMIB)</button>
+<p class="why">Foveros and V-Cache are 3D; EMIB is a 2.5D bridge <span class="cite">Chiplets p.20</span>.</p></div>
+<div class="quiz" data-answer="1">
+<p class="q">What does UCIe mainly enable?</p>
+<button class="opt">Higher clock speed for a single die</button><button class="opt">Combining chiplets from different vendors in one package</button><button class="opt">Removing the need for an I/O die</button>
+<p class="why">UCIe is an open die-to-die standard, "PCIe for chiplets", which is what lets different vendors' dies be mixed in one package <span class="cite">Chiplets pp.20, 24</span>.</p></div>
 <h2>4 · Chiplets bring NUMA inside one socket</h2>
 <dl class="kw">
-<div id="k-llc"><dt>“shared” LLC</dt>
-<dd>A datasheet's “64 MB shared L3” is really the sum of the per-chiplet L3s, e.g. 2 × 32 MB. A thread has 32 MB near and 32 MB far, and the far part costs ~2× <span class="cite">p.21</span>.
+<div id="k-llc"><dt>"shared" LLC</dt>
+<dd>A datasheet's "64 MB shared L3" is really the sum of the per-chiplet L3s, e.g. 2 x 32 MB. A thread has 32 MB near and 32 MB far, and the far part costs ~2x <span class="cite">Chiplets p.21</span>.
 <span class="so">If your working set is larger than one chiplet's L3, the location of the thread starts to matter.</span></dd></div>
-<div id="k-snc"><dt>sub-NUMA <span class="alt">chiplet-scale NUMA · SNC</span></dt>
-<dd>The NUMA effects seen between sockets reappear inside one socket. Vendors expose this: AMD can report each L3 as a NUMA node, and Intel SNC (Sapphire Rapids) reports each die cluster as its own node. Cross-die coherence uses a directory with a <em>home node</em> per line, and a cross-die line transfer costs &gt;2× on-die <span class="cite">pp.22–23</span>.
+<div id="k-snc"><dt>sub-NUMA <span class="alt">chiplet-scale NUMA, SNC</span></dt>
+<dd>The NUMA effects seen between sockets reappear inside one socket. AMD can report each L3 as a NUMA node, and Intel SNC (Sapphire Rapids) reports each die cluster as its own node. Cross-die coherence uses a directory with a home node per line, and a cross-die line transfer costs &gt;2x on-die <span class="cite">Chiplets pp.22–23</span>.
 <span class="so">NUMA now happens at three scales: core cluster → chiplet → socket. DBMS task placement, buffer pools and lock placement must take chiplets into account.</span></dd></div>
 <div id="k-vc"><dt>3D V-Cache</dt>
-<dd>An SRAM die bonded on top of a compute chiplet, which grows its L3 from 32 to 96 MB or more <span class="cite">p.25</span>.
+<dd>An SRAM die bonded on top of a compute chiplet, which grows its L3 from 32 to 96 MB or more <span class="cite">Chiplets p.25</span>.
 <span class="so">It adds capacity, not speed. Bigger working sets fit (column scans, hash joins). Some CPUs have V-Cache on only one chiplet, which makes placement matter again.</span></dd></div>
 <div id="k-place"><dt>topology-aware placement</dt>
-<dd>Discover the topology (<code>lscpu</code>, <code>hwloc</code>). Keep each thread and its data on the same CCD (L3 domain). Shard data structures and buffer pools per chiplet. Replace one global spinlock with hierarchical or combining locks. Measure coherence traffic with <code>perf c2c</code> <span class="cite">p.26</span>.
+<dd>Discover the topology (<code>lscpu</code>, <code>hwloc</code>); keep each thread and its data on the same CCD (L3 domain); shard data structures and buffer pools per chiplet; replace one global spinlock with hierarchical or combining locks; measure coherence traffic with <code>perf c2c</code> <span class="cite">Chiplets p.26</span>.
 <span class="so">The rule: each thread next to its data.</span></dd></div>
 </dl>
-
 <div class="quiz" data-answer="0">
-<p class="q">One thread uses a 40 MB hash table on a chip with 2 × 32 MB L3. What hurts it?</p>
-<button class="opt">Part of the table sits in far L3</button>
-<button class="opt">The TLB cannot map 40 MB at all</button>
-<button class="opt">PCIe bandwidth to the SSD</button>
-<p class="why">Only 32 MB is near; the rest costs ~2× from the other chiplet <span class="cite">p.21</span>.</p>
-</div>
-
+<p class="q">One thread uses a 40 MB hash table on a chip with 2 x 32 MB L3. What hurts it?</p>
+<button class="opt">Part of the table sits in far L3</button><button class="opt">The TLB cannot map 40 MB at all</button><button class="opt">PCIe bandwidth to the SSD</button>
+<p class="why">Only 32 MB is near; the rest costs ~2x from the other chiplet <span class="cite">Chiplets p.21</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">What does 3D V-Cache add to a chiplet?</p>
-<button class="opt">Lower L3 latency</button>
-<button class="opt">More L3 capacity</button>
-<button class="opt">More CPU cores</button>
-<p class="why">“Stacking adds capacity, not speed” <span class="cite">p.25</span>.</p>
-</div>
-
-<h2>5 · Keyword recall drill</h2>
-<p>Cover the page. For each keyword, say the definition and why it matters, then open it to check.</p>
+<button class="opt">Lower L3 latency</button><button class="opt">More L3 capacity</button><button class="opt">More CPU cores</button>
+<p class="why">"Stacking adds capacity, not speed" <span class="cite">Chiplets p.25</span>.</p></div>
+<h2>5 · Use the keywords: the exam question</h2>
+<p><em>A large hash table, about half the size of the LLC: is it chiplet-partitionable? Why or why not?</em> <span class="cite">Chiplets p.28</span> Try it on paper first, then open each step.</p>
+<details><summary>Step 1: where does half-the-LLC actually live</summary><p>On a 2-chiplet CPU, "64 MB shared L3" is 32 MB per chiplet; a table of ~32 MB can fit entirely in ONE chiplet's near L3 if placed correctly <span class="cite">Chiplets p.21</span>.</p></details>
+<details><summary>Step 2: what happens if it is not partitioned</summary><p>A single thread scanning the whole table from one chiplet gets 32 MB near and the rest far, at ~2x cost, just like the 40 MB example above <span class="cite">Chiplets p.21</span>.</p></details>
+<details><summary>Step 3: the chiplet-aware fix</summary><p>Shard the table per chiplet, and keep each shard's thread on that same CCD, so each thread's lookups stay in its near L3 <span class="cite">Chiplets p.26</span>.</p></details>
+<details><summary>Step 4: the remaining cost</summary><p>Cross-shard operations still need directory-based coherence messages with a home node per line, which is slower than on-die snooping, so sharding helps most when most accesses stay within one shard <span class="cite">Chiplets pp.12, 22</span>.</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+Find the size of one near-L3 domain → check whether the structure fits inside it → if not, shard along chiplet boundaries → keep threads and their shard on the same CCD.</div>
+<h2>6 · Keyword recall drill</h2>
 <div class="recall">
-<details><summary>Moore’s law</summary>Transistor count doubles about every 2 years; it is still going.</details>
-<details><summary>Dennard scaling</summary>Constant power density as transistors shrink; ended ~2005, which led to multicore.</details>
-<details><summary>implicit vs explicit</summary>The hardware does it for you (ILP, SMT) vs you must program for it (cores, sockets, clusters).</details>
-<details><summary>SMT</summary>Hardware threads sharing one core's cycles; they share L1/L2.</details>
-<details><summary>NUMA</summary>Local DRAM is faster than the other socket's DRAM.</details>
-<details><summary>directory coherence</summary>Tracks who holds each line and sends point-to-point messages; used across NUMA regions and for CXL.</details>
-<details><summary>1:2 · 3:1</summary>~80 vs ~160 ns latency; 60–90 vs 20–30 GB/s bandwidth.</details>
-<details><summary>first touch</summary>A page goes to the node of the thread that touches it first.</details>
-<details><summary>numactl</summary>Shows nodes and distances (10/21); pins CPUs and memory.</details>
-<details><summary>chiplet</summary>Small die with a defined interface; several per package.</details>
-<details><summary>yield</summary>Falls exponentially with die size; small dies waste less.</details>
-<details><summary>I/O die</summary>Older, cheaper process node for I/O and memory controllers.</details>
-<details><summary>2D · 2.5D · 3D</summary>Substrate + SerDes / silicon bridge (EMIB) / stacked dies (Foveros, V-Cache).</details>
-<details><summary>UCIe</summary>Open die-to-die standard, “PCIe for chiplets”.</details>
-<details><summary>“shared” LLC</summary>Sum of per-chiplet L3s; the far half costs ~2×.</details>
-<details><summary>sub-NUMA</summary>NUMA inside a socket; AMD L3-as-node, Intel SNC.</details>
-<details><summary>3D V-Cache</summary>Stacked SRAM adds L3 capacity, not speed.</details>
-<details><summary>placement</summary>lscpu/hwloc, thread next to data, shard per chiplet, hierarchical locks, perf c2c.</details>
+<details><summary>Moore's law</summary>The number of transistors on a chip doubles roughly every two years.</details>
+<details><summary>Dennard scaling</summary>As transistors shrink, their power density stays constant, so power grows only with chip area.</details>
+<details><summary>implicit vs explicit parallelism</summary>Implicit (vertical): instruction/data parallelism and SMT inside one core, done by the hardware, an "(almost) free lunch".</details>
+<details><summary>SMT</summary>Several hardware threads share the execution cycles of one core.</details>
+<details><summary>NUMA</summary>In a multi-socket machine, each CPU has its own local DRAM.</details>
+<details><summary>directory-based coherence</summary>A directory records which caches hold each line.</details>
+<details><summary>1:2 latency, 2:1–3:1 bandwidth</summary>Communication latency: same core &lt;5 ns, same socket ~80 ns, other socket ~160 ns, about 1:2 local to remote.</details>
+<details><summary>first-touch allocation</summary>Linux places a physical page on the NUMA node of the thread that touches it first; by default, processes are scheduled on any CPU and can move.</details>
+<details><summary>chiplet</summary>A modular silicon block with a defined interface.</details>
+<details><summary>yield</summary>The fraction of manufactured dies that work.</details>
+<details><summary>I/O die / mixed process nodes</summary>The compute dies use the newest, expensive process node.</details>
+<details><summary>2D · 2.5D · 3D packaging</summary>2D: an MCM on a substrate, with SerDes links such as AMD Infinity Fabric (~100+ GB/s per link).</details>
+<details><summary>"shared" LLC</summary>A datasheet's "64 MB shared L3" is really the sum of the per-chiplet L3s, e.g.</details>
+<details><summary>sub-NUMA</summary>The NUMA effects seen between sockets reappear inside one socket.</details>
+<details><summary>3D V-Cache</summary>An SRAM die bonded on top of a compute chiplet, which grows its L3 from 32 to 96 MB or more.</details>
+<details><summary>topology-aware placement</summary>Discover the topology (<code>lscpu</code>, <code>hwloc</code>); keep each thread and its data on the same CCD (L3 domain); shard data structures and buffer pools per chiplet; replace one global spinlock with hierarchical or combining locks; measure coherence traffic with <code>perf c2c</code>.</details>
 </div>
-
-<h2>6 · True / False</h2>
-<p>Click True or False. The explanation appears after you answer.</p>
+<h2>7 · True / False</h2>
 <div class="qbank">
-<div class="item quiz" data-answer="1"><p class="q"><span class="qtype tf">T / F</span>Moore’s law stopped around 2005, which is why CPUs switched to multicore.</p>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Moore's law stopped around 2005, which is why CPUs switched to multicore.</p>
 <button class="opt">True</button><button class="opt">False</button>
-<p class="why">False. <em>Dennard scaling</em> stopped. Transistor counts kept doubling, but power and clock speed hit a wall <span class="cite">pp.3, 5</span>.</p></div>
-<div class="item quiz" data-answer="1"><p class="q"><span class="qtype tf">T / F</span>Chiplets have changed how the internals of a CPU core work.</p>
+<p class="why">False. Dennard scaling stopped. Transistor counts kept doubling, but power and clock speed hit a wall <span class="cite">Chiplets pp.3, 5</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Chiplets have changed how the internals of a CPU core work.</p>
 <button class="opt">True</button><button class="opt">False</button>
-<p class="why">False. Chiplets change how a CPU is <em>manufactured and packaged</em>, and therefore its cache and memory hierarchy. The core itself is unchanged <span class="cite">pp.27–28</span>.</p></div>
-<div class="item quiz" data-answer="0"><p class="q"><span class="qtype tf">T / F</span>Running threads on multiple cores is explicit parallelism: the software must be written to use it.</p>
+<p class="why">False. Chiplets change how a CPU is manufactured and packaged, and therefore its cache and memory hierarchy; the core itself is unchanged <span class="cite">Chiplets pp.27–28</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Running threads on multiple cores is explicit parallelism: the software must be written to use it.</p>
 <button class="opt">True</button><button class="opt">False</button>
-<p class="why">True. Horizontal (multicore, multi-socket, distributed) parallelism is explicit <span class="cite">p.7</span>.</p></div>
-<div class="item quiz" data-answer="1"><p class="q"><span class="qtype tf">T / F</span>By default, Linux keeps a process on the NUMA node where its memory lives.</p>
+<p class="why">True. Horizontal (multicore, multi-socket, distributed) parallelism is explicit <span class="cite">Chiplets p.7</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>By default, Linux keeps a process on the NUMA node where its memory lives.</p>
 <button class="opt">True</button><button class="opt">False</button>
-<p class="why">False. By default, processes are scheduled on any CPU, while memory is placed by first touch. You need <code>numactl</code> to pin them together <span class="cite">p.16</span>.</p></div>
-<div class="item quiz" data-answer="1"><p class="q"><span class="qtype tf">T / F</span>PCIe is cache-coherent, so a PCIe accelerator can share cache lines with the CPU without extra protocols.</p>
+<p class="why">False. By default, processes are scheduled on any CPU, while memory is placed by first touch; you need <code>numactl</code> to pin them together <span class="cite">Chiplets p.16</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>PCIe is cache-coherent, so a PCIe accelerator can share cache lines with the CPU without extra protocols.</p>
 <button class="opt">True</button><button class="opt">False</button>
-<p class="why">False. PCIe on its own is not coherent. CXL adds coherence, using a directory <span class="cite">p.12</span>.</p></div>
-<div class="item quiz" data-answer="1"><p class="q"><span class="qtype tf">T / F</span>On a 2-chiplet CPU sold with “64 MB shared L3”, every thread sees 64 MB at the same latency.</p>
+<p class="why">False. PCIe on its own is not coherent; CXL adds coherence, using a directory <span class="cite">Chiplets p.12</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>On a 2-chiplet CPU sold with "64 MB shared L3", every thread sees 64 MB at the same latency.</p>
 <button class="opt">True</button><button class="opt">False</button>
-<p class="why">False. It is 32 MB near plus 32 MB far, and the far part costs ~2× <span class="cite">p.21</span>.</p></div>
-<div class="item quiz" data-answer="0"><p class="q"><span class="qtype tf">T / F</span>Between chiplets, broadcast snooping is replaced by directory-based coherence with a home node per line.</p>
+<p class="why">False. It is 32 MB near plus 32 MB far, and the far part costs ~2x <span class="cite">Chiplets p.21</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Between chiplets, broadcast snooping is replaced by directory-based coherence with a home node per line.</p>
 <button class="opt">True</button><button class="opt">False</button>
-<p class="why">True. Snooping needs a fast broadcast medium on one die. Across dies, point-to-point messages go through the directory <span class="cite">p.22</span>.</p></div>
-<div class="item quiz" data-answer="1"><p class="q"><span class="qtype tf">T / F</span>3D V-Cache makes the L3 faster.</p>
+<p class="why">True. Snooping needs a fast broadcast medium on one die; across dies, point-to-point messages go through the directory <span class="cite">Chiplets p.22</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>3D V-Cache makes the L3 faster.</p>
 <button class="opt">True</button><button class="opt">False</button>
-<p class="why">False. “Stacking adds capacity, not speed” <span class="cite">p.25</span>.</p></div>
-<div class="item quiz" data-answer="0"><p class="q"><span class="qtype tf">T / F</span>Splitting a CPU into chiplets improves yield, because one defect only throws away one small die.</p>
+<p class="why">False. "Stacking adds capacity, not speed" <span class="cite">Chiplets p.25</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Splitting a CPU into chiplets improves yield, because one defect only throws away one small die.</p>
 <button class="opt">True</button><button class="opt">False</button>
-<p class="why">True <span class="cite">p.19</span>.</p></div>
-<div class="item quiz" data-answer="1"><p class="q"><span class="qtype tf">T / F</span>Directory traffic only affects remote accesses; local cache hits are just as fast as before.</p>
+<p class="why">True <span class="cite">Chiplets p.19</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Directory traffic only affects remote accesses; local cache hits are just as fast as before.</p>
 <button class="opt">True</button><button class="opt">False</button>
-<p class="why">False. “Directory traffic makes even local hits slightly slower” <span class="cite">p.22</span>.</p></div>
+<p class="why">False. "Directory traffic makes even local hits slightly slower" <span class="cite">Chiplets p.22</span>.</p></div>
 </div>
-
-<h2>7 · What is …? <span class="cite">no options: answer aloud, then reveal</span></h2>
+<h2>8 · What is …?</h2>
 <div class="qbank">
-<div class="item"><p><span class="qtype">What is</span>Dennard scaling, and why did its end lead to multicore CPUs?</p>
-<details><summary>Show answer</summary><p>As transistors shrink, power density stays constant, so smaller transistors can run faster without getting hotter. When it stopped (~2005), clock speeds could no longer rise without overheating, so the extra transistors were spent on more cores <span class="cite">pp.3–5</span>.</p></details></div>
-<div class="item"><p><span class="qtype">What is</span>the first-touch policy?</p>
-<details><summary>Show answer</summary><p>Physical memory is placed when a page is first accessed, on the NUMA node of the thread that touches it <span class="cite">p.16</span>.</p></details></div>
-<div class="item"><p><span class="qtype">What is</span>a home node in directory-based coherence?</p>
-<details><summary>Show answer</summary><p>The place where a cache line's directory entry lives. Requests go to it, and it forwards them and invalidates other copies. Latency depends on the number of hops to it <span class="cite">p.22</span>.</p></details></div>
-<div class="item"><p><span class="qtype">What is</span>an I/O die and why is it on an older process node?</p>
-<details><summary>Show answer</summary><p>The chiplet with I/O and memory controllers. Those parts gain little from the newest node, so a mature, cheaper node keeps cost down <span class="cite">pp.19, 24</span>.</p></details></div>
-<div class="item"><p><span class="qtype">What is</span>UCIe?</p>
-<details><summary>Show answer</summary><p>Universal Chiplet Interconnect Express, an open die-to-die interconnect standard (2022+), “PCIe for chiplets”. It allows mixing dies from different vendors <span class="cite">pp.20, 24</span>.</p></details></div>
-<div class="item"><p><span class="qtype">What is</span>Intel SNC?</p>
-<details><summary>Show answer</summary><p>Sub-NUMA clustering (Sapphire Rapids). Each die cluster in a socket is exposed to the OS as its own NUMA node <span class="cite">p.23</span>.</p></details></div>
-<div class="item"><p><span class="qtype">What is</span>what does <code>perf c2c</code> measure, and why is it useful on chiplet CPUs?</p>
-<details><summary>Show answer</summary><p>Cache-to-cache (coherence) traffic: which cache lines bounce between cores or dies. It shows false sharing and cross-die contention <span class="cite">p.26</span>.</p></details></div>
-<div class="item"><p><span class="qtype">What is</span>a hierarchical (combining) lock, and why prefer it over one global spinlock?</p>
-<details><summary>Show answer</summary><p>Threads first synchronise within their own chiplet, and only one representative per chiplet competes globally. This keeps most of the lock's cache-line traffic inside one die <span class="cite">p.26</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>Dennard scaling, and why its end led to multicore CPUs</p>
+<details><summary>Show answer</summary><p>As transistors shrink, power density stays constant, so smaller transistors can run faster without getting hotter. When it stopped (~2005), clock speeds could no longer rise without overheating, so the extra transistors were spent on more cores <span class="cite">Chiplets pp.3–5</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the first-touch policy</p>
+<details><summary>Show answer</summary><p>Physical memory is placed when a page is first accessed, on the NUMA node of the thread that touches it <span class="cite">Chiplets p.16</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a home node in directory-based coherence</p>
+<details><summary>Show answer</summary><p>The place where a cache line's directory entry lives. Requests go to it, and it forwards them and invalidates other copies. Latency depends on the number of hops to it <span class="cite">Chiplets p.22</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>an I/O die, and why it is on an older process node</p>
+<details><summary>Show answer</summary><p>The chiplet with I/O and memory controllers. Those parts gain little from the newest node, so a mature, cheaper node keeps cost down <span class="cite">Chiplets pp.19, 24</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>Intel SNC</p>
+<details><summary>Show answer</summary><p>Sub-NUMA clustering (Sapphire Rapids). Each die cluster in a socket is exposed to the OS as its own NUMA node <span class="cite">Chiplets p.23</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>what <code>perf c2c</code> measures, and why it is useful on chiplet CPUs</p>
+<details><summary>Show answer</summary><p>Cache-to-cache (coherence) traffic: which cache lines bounce between cores or dies. It shows false sharing and cross-die contention <span class="cite">Chiplets p.26</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a hierarchical (combining) lock, and why prefer it over one global spinlock</p>
+<details><summary>Show answer</summary><p>Threads first synchronise within their own chiplet, and only one representative per chiplet competes globally. This keeps most of the lock's cache-line traffic inside one die <span class="cite">Chiplets p.26</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>UCIe</p>
+<details><summary>Show answer</summary><p>Universal Chiplet Interconnect Express, an open die-to-die interconnect standard (2022+), "PCIe for chiplets". It allows mixing dies from different vendors <span class="cite">Chiplets pp.20, 24</span>.</p></details></div>
 </div>
-
-<h2>8 · Calculations</h2>
+<h2>9 · Calculations</h2>
 <div class="qbank">
 <div class="item"><p><span class="qtype calc">Compute</span><code>numactl -H</code> shows distances 10 (local) and 21 (remote). Local DRAM latency is 80 ns. Estimate the remote latency.</p>
-<details><summary>Show solution</summary><p>Ratio 21/10 = 2.1 ⇒ 80 × 2.1 ≈ <strong>168 ns</strong>. This agrees with the slide's ~160 ns and its 1:2 rule of thumb <span class="cite">pp.14, 16</span>.</p></details></div>
+<details><summary>Show solution</summary><p>Ratio 21/10 = 2.1, so 80 x 2.1 ≈ <strong>168 ns</strong>. This agrees with the slide's ~160 ns and its 1:2 rule of thumb <span class="cite">Chiplets pp.14, 16</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span>A thread makes 10⁸ DRAM accesses (all cache misses). Half go to local memory (80 ns), half to remote (160 ns). How long does it take, and what is the slowdown compared with all-local?</p>
-<details><summary>Show solution</summary><p>Average = 0.5·80 + 0.5·160 = 120 ns ⇒ 10⁸ × 120 ns = <strong>12 s</strong>. All-local: 10⁸ × 80 ns = 8 s ⇒ <strong>1.5× slower</strong> <span class="cite">p.14</span>.</p></details></div>
+<details><summary>Show solution</summary><p>Average = 0.5·80 + 0.5·160 = 120 ns, so 10⁸ x 120 ns = <strong>12 s</strong>. All-local: 10⁸ x 80 ns = 8 s, so <strong>1.5x slower</strong> <span class="cite">Chiplets p.14</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span>Scanning 60 GB at local bandwidth (60 GB/s) vs remote bandwidth (20–30 GB/s). How long does each take?</p>
-<details><summary>Show solution</summary><p>Local: 60 / 60 = <strong>1 s</strong>. Remote: 60 / 30 = 2 s to 60 / 20 = 3 s ⇒ <strong>2–3 s</strong>. That is the 2:1–3:1 rule <span class="cite">p.15</span>.</p></details></div>
-<div class="item"><p><span class="qtype calc">Compute</span>A simplified yield model (my illustration, not from the slides): each core-sized area is defect-free with probability 0.95. Compare an 8-core monolithic die with two 4-core chiplets.</p>
-<details><summary>Show solution</summary><p>Monolithic: all 8 must be good: 0.95⁸ ≈ <strong>0.66</strong>. Chiplet: 0.95⁴ ≈ <strong>0.81</strong> per die, and you only discard the bad 4-core dies. About 81% of the silicon is usable instead of 66%. This is the “falls exponentially with die size” argument <span class="cite">p.19</span>.</p></details></div>
-<div class="item"><p><span class="qtype calc">Compute</span>A 2-CCD CPU with 32 MB of L3 per CCD. A single thread's 48 MB working set is accessed uniformly. Assume 40 ns near-L3 hits and ~2× for far L3. Estimate the average L3 hit latency if the data fills the local L3 first.</p>
-<details><summary>Show solution</summary><p>32/48 = 2/3 of accesses are near (40 ns) and 1/3 are far (80 ns) ⇒ 2/3·40 + 1/3·80 ≈ <strong>53 ns</strong>, about 33% worse than if everything fit locally <span class="cite">p.21</span>. The 40 ns figure is an assumption for practice.</p></details></div>
+<details><summary>Show solution</summary><p>Local: 60 / 60 = <strong>1 s</strong>. Remote: 60 / 30 = 2 s to 60 / 20 = 3 s, so <strong>2–3 s</strong>, matching the 2:1–3:1 rule <span class="cite">Chiplets p.15</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A simplified yield model (illustration, not from the slides): each core-sized area is defect-free with probability 0.95. Compare an 8-core monolithic die with two 4-core chiplets.</p>
+<details><summary>Show solution</summary><p>Monolithic: all 8 must be good: 0.95⁸ ≈ <strong>0.66</strong>. Chiplet: 0.95⁴ ≈ <strong>0.81</strong> per die, and you only discard the bad 4-core dies, so about 81% of the silicon is usable instead of 66%. This is the "falls exponentially with die size" argument <span class="cite">Chiplets p.19</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A 2-CCD CPU with 32 MB of L3 per CCD. A single thread's 48 MB working set is accessed uniformly, assuming 40 ns near-L3 hits and ~2x for far L3. Estimate the average L3 hit latency if the data fills the local L3 first.</p>
+<details><summary>Show solution</summary><p>32/48 = 2/3 of accesses are near (40 ns) and 1/3 are far (80 ns), so 2/3·40 + 1/3·80 ≈ <strong>53 ns</strong>, about 33% worse than if everything fit locally <span class="cite">Chiplets p.21</span>. The 40 ns figure is an assumption for practice.</p></details></div>
 </div>
-
-<h2>9 · Exam-style questions (written) <span class="cite">p.28</span></h2>
+<h2>10 · Exam-style questions (written)</h2>
 <ol class="examq">
-<li><strong>Give reasons.</strong> Give at least two reasons, each with a short explanation, why 3D stacking is not typically used to stack compute dies on top of each other.</li>
-<li><strong>Name.</strong> Name two possible sources of NUMA effects on modern servers.</li>
-<li><strong>Argue.</strong> A large hash table (about ½ of the LLC): is it chiplet-partitionable? Why or why not?</li>
-<li><strong>Compare.</strong> Snooping vs directory-based coherence: which scales better across chiplets, and what does it cost?</li>
+<li><strong>Explain.</strong> Give at least two reasons, each with a short explanation, why 3D stacking is not typically used to stack compute dies on top of each other <span class="cite">Chiplets p.25</span>.</li>
+<li><strong>Transfer.</strong> Name two possible sources of NUMA effects on modern servers <span class="cite">Chiplets pp.10, 22</span>.</li>
+<li><strong>Argue.</strong> A large hash table (about half the LLC): is it chiplet-partitionable? Why or why not <span class="cite">Chiplets p.21</span>?</li>
+<li><strong>Compare.</strong> Compare snooping and directory-based coherence: which scales better across chiplets, and what does it cost <span class="cite">Chiplets p.22</span>?</li>
 </ol>
-<p>The answers are not given here on purpose. Bring yours to the chat and I'll grade them the way an examiner would.</p>
-
+<p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
 <h2>Read next</h2>
-<p>Primary source: the slides themselves (<code>../lectures/Lecture_03_Chiplets.pdf</code>, pp.19–26 are the core). For a practitioner's view of placement, read the <a href="https://www.open-mpi.org/projects/hwloc/">hwloc project page</a> and run <code>lstopo</code> on the lab VM. Then review with the <a href="../reference/l03-numa-chiplets.html">L03 cheat sheet</a>.</p>
-
-<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I'll explain it again, starting from what X builds on.
-Previous: <a href="0002-memory-and-caches.html">0002 · Memory &amp; caches</a>. Next: <a href="0004-exec-inside-cpu.html">0004 · Execution inside the CPU</a>.</footer>
+<p>Primary source: the slides themselves (<code>../lectures/Lecture_03_Chiplets.pdf</code>, pp.19–26 are the core). For a practitioner's view of placement, see the <a href="https://www.open-mpi.org/projects/hwloc/">hwloc project page</a> and run <code>lstopo</code> on the lab VM. Then review with the L03 cheat sheet.</p>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
+Next: <a href="0004-exec-inside-cpu.html">0004 · Execution inside the CPU</a>.</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 <script src="../assets/quiz.js"></script>
 </body>
 </html>

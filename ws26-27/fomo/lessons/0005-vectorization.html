@@ -26,6 +26,36 @@
 <div class="win"><strong>Your win today</strong>
 You can explain why a dot-product loop does not vectorize, restructure it with partial sums and a remainder loop, and judge with the memory-wall numbers on Vectorization p.52 whether SIMD will pay off. About 40 minutes.</div>
 
+<div class="mm"><strong>Mind map</strong>
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;SIMD vectorization, in 16 keywords&quot;]
+    s1[&quot;1 · Scalar vs SIMD&quot;]
+      k1_1[&quot;AVX2 / AVX-512&quot;]
+      k1_2[&quot;NEON / SVE&quot;]
+      k1_3[&quot;SIMD&quot;]
+      k1_4[&quot;SSE&quot;]
+    s2[&quot;2 · Getting SIMD into your code&quot;]
+      k2_1[&quot;auto-vectorization&quot;]
+      k2_2[&quot;intrinsics&quot;]
+      k2_3[&quot;pointer aliasing&quot;]
+      k2_4[&quot;pragma ivdep&quot;]
+      k2_5[&quot;restrict&quot;]
+    s3[&quot;3 · Dependencies decide&quot;]
+      k3_1[&quot;data dependency&quot;]
+      k3_2[&quot;loop-carried dependency&quot;]
+      k3_3[&quot;remainder loop&quot;]
+    s4[&quot;4 · Hard cases: indirect access and branches&quot;]
+      k4_1[&quot;predication&quot;]
+      k4_2[&quot;sparse SAXPY&quot;]
+    s5[&quot;5 · Where SIMD pays off&quot;]
+      k5_1[&quot;columnar scan&quot;]
+      k5_2[&quot;memory wall&quot;]
+</pre>
+</div>
+</div>
+
 <ul class="kw-strip">
 <li><a href="#k-simd">SIMD</a></li><li><a href="#k-sse">SSE</a></li><li><a href="#k-avx">AVX2 / AVX-512</a></li><li><a href="#k-arm">NEON / SVE</a></li><li><a href="#k-auto">auto-vectorization</a></li><li><a href="#k-alias">pointer aliasing</a></li><li><a href="#k-restrict">restrict</a></li><li><a href="#k-ivdep">pragma ivdep</a></li><li><a href="#k-intrin">intrinsics</a></li><li><a href="#k-dep">data dependency</a></li><li><a href="#k-lcd">loop-carried dependency</a></li><li><a href="#k-tail">remainder loop</a></li><li><a href="#k-sparse">sparse SAXPY</a></li><li><a href="#k-pred">predication</a></li><li><a href="#k-colscan">columnar scan</a></li><li><a href="#k-wall">memory wall</a></li>
 </ul>
@@ -250,6 +280,15 @@ Name the dependency → partial sums → split point and remainder → reduction
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
 Next: <a href="0006-concurrency-parallelism.html">0006 · Concurrency and parallelism</a>.</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 <script src="../assets/quiz.js"></script>
 </body>
 </html>

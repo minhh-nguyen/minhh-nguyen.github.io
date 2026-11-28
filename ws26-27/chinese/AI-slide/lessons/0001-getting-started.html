@@ -26,6 +26,36 @@
 <div class="win"><strong>Your win today</strong>
 You can tell mā / má / mǎ / mà apart, name the stroke-order rule for 十, 人, 国, 小, and count 1–10. About 30 minutes.</div>
 
+<div class="mm"><strong>Mind map</strong>
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Tones change meaning, characters follow rules&quot;]
+    s1[&quot;1 · Putonghua and pinyin&quot;]
+      k1_1[&quot;Putonghua&quot;]
+      k1_2[&quot;initial + final&quot;]
+      k1_3[&quot;pinyin&quot;]
+    s2[&quot;2 · Four tones and the neutral tone&quot;]
+      k2_1[&quot;first tone&quot;]
+      k2_2[&quot;fourth tone&quot;]
+      k2_3[&quot;neutral tone&quot;]
+      k2_4[&quot;second tone&quot;]
+      k2_5[&quot;third tone&quot;]
+      k2_6[&quot;tone&quot;]
+    s3[&quot;3 · Characters and radicals&quot;]
+      k3_1[&quot;Chinese character&quot;]
+      k3_2[&quot;pictogram&quot;]
+      k3_3[&quot;radical&quot;]
+    s4[&quot;4 · Strokes and stroke order&quot;]
+      k4_1[&quot;strokes and the 7 stroke-order rules&quot;]
+    s5[&quot;5 · Numbers and basic phrases&quot;]
+      k5_1[&quot;basic phrases&quot;]
+      k5_2[&quot;classroom expressions&quot;]
+      k5_3[&quot;numbers 1–10&quot;]
+</pre>
+</div>
+</div>
+
 <ul class="kw-strip">
 <li><a href="#k-putonghua">Putonghua</a></li><li><a href="#k-pinyin">pinyin</a></li><li><a href="#k-initial">initial + final</a></li><li><a href="#k-tone">tone</a></li><li><a href="#k-t1">first tone</a></li><li><a href="#k-t2">second tone</a></li><li><a href="#k-t3">third tone</a></li><li><a href="#k-t4">fourth tone</a></li><li><a href="#k-neutral">neutral tone</a></li><li><a href="#k-hanzi">Chinese character</a></li><li><a href="#k-picto">pictogram</a></li><li><a href="#k-radical">radical</a></li><li><a href="#k-order">strokes and the 7 stroke-order rules</a></li><li><a href="#k-numbers">numbers 1–10</a></li><li><a href="#k-phrases">basic phrases</a></li><li><a href="#k-classroom">classroom expressions</a></li>
 </ul>
@@ -244,6 +274,15 @@ Name the contour → match the mark → name the stroke rule with its exact word
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
 Next: <a href="0002-unit1-greetings.html">0002 · Unit 1 · 你好</a>.</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 <script src="../assets/quiz.js"></script>
 </body>
 </html>

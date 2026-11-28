@@ -26,6 +26,35 @@
 <div class="win"><strong>Your win today</strong>
 You can write 我爸爸和妈妈都不是医生 and explain why 不 comes after 都. About 35 minutes. About 35 minutes.</div>
 
+<div class="mm"><strong>Mind map</strong>
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Adverbials (也, 都, 不, 在医院) always come before the verb&quot;]
+    s1[&quot;1 · Family&quot;]
+      k1_1[&quot;family members&quot;]
+      k1_2[&quot;这 / 和 / 家&quot;]
+    s2[&quot;2 · Jobs and workplaces&quot;]
+      k2_1[&quot;Unit 3 jobs&quot;]
+      k2_2[&quot;做什么工作？&quot;]
+      k2_3[&quot;在 + place + 工作&quot;]
+    s3[&quot;3 · The adverbs 也 and 都&quot;]
+      k3_1[&quot;也&quot;]
+      k3_2[&quot;都&quot;]
+    s4[&quot;4 · 不 with 也/都 and word order (II)&quot;]
+      k4_1[&quot;word order (II)&quot;]
+      k4_2[&quot;也不 / 都不&quot;]
+    s5[&quot;5 · 的 and when to drop it&quot;]
+      k5_1[&quot;dropping 的 before family&quot;]
+      k5_2[&quot;的&quot;]
+    s6[&quot;6 · Form, culture, characters&quot;]
+      k6_1[&quot;iron rice bowl&quot;]
+      k6_2[&quot;radicals 宀 and 阝&quot;]
+      k6_3[&quot;学生登记表&quot;]
+</pre>
+</div>
+</div>
+
 <ul class="kw-strip">
 <li><a href="#k-family">family members</a></li><li><a href="#k-zhe">这 / 和 / 家</a></li><li><a href="#k-jobs">Unit 3 jobs</a></li><li><a href="#k-zuo">做什么工作？</a></li><li><a href="#k-zaigz">在 + place + 工作</a></li><li><a href="#k-ye">也</a></li><li><a href="#k-dou">都</a></li><li><a href="#k-budou">也不 / 都不</a></li><li><a href="#k-wo2">word order (II)</a></li><li><a href="#k-de3">的</a></li><li><a href="#k-dedrop">dropping 的 before family</a></li><li><a href="#k-form">学生登记表</a></li><li><a href="#k-culture3">iron rice bowl</a></li><li><a href="#k-rad3">radicals 宀 and 阝</a></li>
 </ul>
@@ -247,6 +276,15 @@ Find the verb → put 也/都 right before it → if there is a 不, put it afte
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
 Next: <a href="0005-unit4-describing.html">0005 · Unit 4 · Describing people</a>.</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 <script src="../assets/quiz.js"></script>
 </body>
 </html>
