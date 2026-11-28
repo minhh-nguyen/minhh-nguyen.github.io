@@ -34,7 +34,7 @@
 	You can derive the global index of any thread from <code>&lt;&lt;&lt;grid, block&gt;&gt;&gt;</code>, know when a bounds check is mandatory, and know why the fastest axis should follow <code>threadIdx.x</code>.
 </div>
 
-<div class="mm"><strong>Mind map</strong><ul><li>Which thread owns which pixel?<ul><li>Three levels, no more<ul><li>cannot see</li></ul></li><li>From local ID to global coordinate</li><li>Why threads must be blocked (bounds check)<ul><li>16 surplus thread rows</li></ul></li><li>From coordinate to memory address<ul><li>number of columns</li></ul></li></ul></li></ul></div>
+<div class="mm"><strong> </strong><ul><li>Which thread owns which pixel?<ul><li>Three levels, no more<ul><li>cannot see</li></ul></li><li>From local ID to global coordinate</li><li>Why threads must be blocked (bounds check)<ul><li>16 surplus thread rows</li></ul></li><li>From coordinate to memory address<ul><li>number of columns</li></ul></li></ul></li></ul></div>
 
 <h2>1. Three levels, no more</h2>
 

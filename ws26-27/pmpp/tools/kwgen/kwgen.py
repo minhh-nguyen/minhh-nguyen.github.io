@@ -37,7 +37,7 @@ def mindmap(title, branches):
     for label, leaves in branches:
         items = "".join(f'<li><a href="#{a}">{t}</a></li>' if a else f"<li>{t}</li>" for t, a in leaves)
         rows += f"<li>{label}<ul>{items}</ul></li>"
-    return f'<div class="mm"><strong>Mind map</strong><ul><li>{title}<ul>{rows}</ul></li></ul></div>\n\n'
+    return f'<div class="mm"><strong> </strong><ul><li>{title}<ul>{rows}</ul></li></ul></div>\n\n'
 
 
 def cite(c):

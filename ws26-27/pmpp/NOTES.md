@@ -66,4 +66,4 @@
 
 - Removed: progress bar and "complete" ticks, checklist tick column, skill map page, quotation marks in text (generators strip them via `unquote`). The site is for studying: keep it plain.
 
-- Each lesson (except 0009) has a plain nested-list "Mind map" after the intro box (`div.mm`). Keyword lessons 0012–0016: generated from sections → keywords. Lessons 0001–0011: generated from h2 headings plus bold terms.
+- Each lesson (except 0009) has a plain nested-list " " after the intro box (`div.mm`). Keyword lessons 0012–0016: generated from sections → keywords. Lessons 0001–0011: generated from h2 headings plus bold terms.

@@ -34,7 +34,7 @@
 	You can compute exactly how many updates a race destroys in a warp, explain why <code>+=</code> fails and atomics fix it, and design a shared-memory privatised histogram with the right two barriers.
 </div>
 
-<div class="mm"><strong>Mind map</strong><ul><li>Atomics &amp; histograms<ul><li>The failure, observed first</li><li>Why += loses updates<ul><li>32 increments become 1</li><li>unspecified</li></ul></li><li>The minimal fix</li><li>The fast fix: privatisation</li><li>The dispatch question: which launch?<ul><li>4,032 threads</li><li>one column</li></ul></li></ul></li></ul></div>
+<div class="mm"><strong> </strong><ul><li>Atomics &amp; histograms<ul><li>The failure, observed first</li><li>Why += loses updates<ul><li>32 increments become 1</li><li>unspecified</li></ul></li><li>The minimal fix</li><li>The fast fix: privatisation</li><li>The dispatch question: which launch?<ul><li>4,032 threads</li><li>one column</li></ul></li></ul></li></ul></div>
 
 <h2>1. The failure, observed first</h2>
 
