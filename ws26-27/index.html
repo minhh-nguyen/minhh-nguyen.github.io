@@ -19,7 +19,8 @@
                 try {
                     var t = localStorage.getItem("theme");
                     if (t !== "light" && t !== "dark") {
-                        t = window.matchMedia("(prefers-color-scheme: dark)").matches
+                        t = window.matchMedia("(prefers-color-scheme: dark)")
+                            .matches
                             ? "dark"
                             : "light";
                     }
@@ -48,19 +49,64 @@
             </header>
 
             <h1>Winter Semester 2026/27</h1>
-            <p class="lede">
-                Every course study site I'm running this term, in one place:
-                keyword lessons, worked exercises, question banks, and cheat
-                sheets.
-            </p>
 
             <div class="table-wrap">
                 <table>
-                    <tr><th>Course</th><th>Type</th><th>Content</th></tr>
-                    <tr><td><a href="/ws26-27/fomo/">Foundations of Modern Data Systems</a></td><td>TU Darmstadt</td><td>Storage latency, caches, NUMA, CPU execution, vectorization, concurrency. Lessons and exam question banks for FOMO.</td></tr>
-                    <tr><td><a href="/ws26-27/pmpp/">Programming Massively Parallel Processors</a></td><td>TU Darmstadt</td><td>CUDA programming model, memory spaces, synchronization, scans and sorting — tied to the exercise kernels.</td></tr>
-                    <tr><td><a href="/ws26-27/hcsd/">Human-Centric Synthetic Data</a></td><td>TU Darmstadt</td><td>Synthetic human data, neural network preliminaries, representation learning, and the ethics of generated data.</td></tr>
-                    <tr><td><a href="/ws26-27/chinese/">Chinese I &amp; II</a></td><td>Language</td><td>Pinyin, tones, characters, and grammar from <em>China entdecken 1</em>, with lesson notes and cheat sheets.</td></tr>
+                    <tr>
+                        <th>Course</th>
+                        <th>Type</th>
+                        <th>Content</th>
+                    </tr>
+                    <tr>
+                        <td>
+                            <a href="/ws26-27/fomo/"
+                                >Foundations of Modern Data Systems</a
+                            >
+                        </td>
+                        <td>Systems</td>
+                        <td>
+                            Storage latency, caches, NUMA, CPU execution,
+                            vectorization, concurrency. Lessons and exam
+                            question banks for FOMO.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <a href="/ws26-27/pmpp/"
+                                >Programming Massively Parallel Processors</a
+                            >
+                        </td>
+                        <td>Software</td>
+                        <td>
+                            CUDA programming model, memory spaces,
+                            synchronization, scans and sorting — tied to the
+                            exercise kernels.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <a href="/ws26-27/hcsd/"
+                                >Human-Centric Synthetic Data</a
+                            >
+                        </td>
+                        <td>AI</td>
+                        <td>
+                            Synthetic human data, neural network preliminaries,
+                            representation learning, and the ethics of generated
+                            data.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+                        </td>
+                        <td>Language</td>
+                        <td>
+                            Pinyin, tones, characters, and grammar from
+                            <em>China entdecken 1</em>, with lesson notes and
+                            cheat sheets.
+                        </td>
+                    </tr>
                 </table>
             </div>
 
