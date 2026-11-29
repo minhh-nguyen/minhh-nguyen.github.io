@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <link rel="icon" href="/assets/favicon.ico" />
+<link rel="icon" href="/assets/favicon.ico">
 <script>
 (function () {
     try {
@@ -94,6 +94,21 @@ mindmap
 <p class="q">What ended around 2005 and pushed CPUs towards multicore?</p>
 <button class="opt">Moore's law</button><button class="opt">Little's law</button><button class="opt">Dennard scaling</button>
 <p class="why">Transistor counts kept doubling; constant power density did not <span class="cite">Chiplets pp.3–5</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">What does Dennard scaling state?</p>
+<button class="opt">Transistor counts double about every two years</button><button class="opt">As transistors shrink, power density stays constant</button><button class="opt">Clock speed doubles every 18 months</button>
+<p class="why">Dennard scaling: power density stays constant as transistors shrink; the doubling of transistors is Moore's law <span class="cite">Chiplets p.4</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">What kept Moore's law alive after Dennard scaling stopped?</p>
+<button class="opt">Higher clock speeds</button><button class="opt">Switching to multicore CPUs</button><button class="opt">Larger single cores without caches</button>
+<p class="why">Around 2005 Dennard scaling stopped, and switching to multicores kept Moore's law alive <span class="cite">Chiplets p.3</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">Running one program over multiple machines is which kind of parallelism?</p>
+<button class="opt">Implicit, vertical parallelism</button><button class="opt">Explicit parallelism: distributed systems</button><button class="opt">Instruction and data parallelism</button>
+<p class="why">Distributed systems are the outermost level of explicit (horizontal) parallelism <span class="cite">Chiplets p.9</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">Which of these is implicit parallelism?</p>
 <button class="opt">Threads spread over two sockets</button><button class="opt">SMT and ILP inside one core</button><button class="opt">A job run on a cluster of nodes</button>
@@ -117,6 +132,16 @@ mindmap
 <p class="q">A thread initialises a big array on node 0 and is then moved by the scheduler to node 1. What happens?</p>
 <button class="opt">Linux migrates the array's pages to node 1 at once.</button><button class="opt">The array is duplicated in both nodes' local DRAM.</button><button class="opt">Accesses stay on node 0's DRAM and become remote.</button>
 <p class="why">With first touch, the pages were placed on node 0 when the thread first wrote them. After the move, the thread pays the remote ~160 ns and 20–30 GB/s <span class="cite">Chiplets pp.14–16</span>.</p></div>
+
+<div class="quiz" data-answer="2">
+<p class="q">Two threads on different CPU sockets communicate. Through which level does the data pass?</p>
+<button class="opt">L1 / L2</button><button class="opt">The shared L3</button><button class="opt">Main memory</button>
+<p class="why">Same core: L1/L2; same CPU: L3; different CPUs: main memory <span class="cite">Chiplets p.13</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which command pins <code>someapp</code> and its memory to NUMA node 0?</p>
+<button class="opt">numactl --cpunodebind=0 --membind=0 someapp</button><button class="opt">numactl -H someapp</button><button class="opt">perf c2c someapp</button>
+<p class="why">numactl binds the CPUs and memory of a process; -H only shows statistics <span class="cite">Chiplets p.16</span>.</p></div>
 <div class="quiz" data-answer="0">
 <p class="q">Two threads exchange data constantly. Which placement is fastest?</p>
 <button class="opt">Same core (SMT siblings)</button><button class="opt">Same socket, other core</button><button class="opt">Different sockets</button>
@@ -144,6 +169,16 @@ mindmap
 <p class="q">What is the main reason to build a CPU from chiplets?</p>
 <button class="opt">Faster cores through a new ISA</button><button class="opt">Removing the need for caches</button><button class="opt">Better yield and lower cost</button>
 <p class="why">Yield falls exponentially with die size; small dies waste less silicon <span class="cite">Chiplets p.19</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What die-area limit do the slides name for one monolithic die?</p>
+<button class="opt">~800–850 mm²</button><button class="opt">~100 mm²</button><button class="opt">~5 000 mm²</button>
+<p class="why">Moore's law slowdown and a die area limit of ~800–850 mm² motivate chiplets <span class="cite">Chiplets p.19</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">Roughly how fast is one AMD Infinity Fabric link?</p>
+<button class="opt">~1 GB/s</button><button class="opt">~100+ GB/s</button><button class="opt">~10 TB/s</button>
+<p class="why">Infinity Fabric uses custom SerDes at ~100+ GB/s per link <span class="cite">Chiplets p.20</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">Which packaging stacks dies on top of each other?</p>
 <button class="opt">2D MCM on a substrate</button><button class="opt">3D stacking like Foveros</button><button class="opt">2.5D silicon bridge (EMIB)</button>
@@ -171,6 +206,21 @@ mindmap
 <p class="q">One thread uses a 40 MB hash table on a chip with 2 x 32 MB L3. What hurts it?</p>
 <button class="opt">Part of the table sits in far L3</button><button class="opt">The TLB cannot map 40 MB at all</button><button class="opt">PCIe bandwidth to the SSD</button>
 <p class="why">Only 32 MB is near; the rest costs ~2x from the other chiplet <span class="cite">Chiplets p.21</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">How much slower is a cross-die cache-line transfer than an on-die one?</p>
+<button class="opt">About the same</button><button class="opt">More than 2x</button><button class="opt">About 100x</button>
+<p class="why">Cross-die cache-line transfer costs more than 2x the on-die latency <span class="cite">Chiplets p.22</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which tool does the slides list for reading the topology (cache IDs, NUMA nodes)?</p>
+<button class="opt">lscpu or hwloc</button><button class="opt">io_uring</button><button class="opt">numactl --membind</button>
+<p class="why">Discover details by reading the topology with lscpu, hwloc and similar tools <span class="cite">Chiplets p.26</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">A chip has one chiplet with V-Cache and one without. Why does thread placement matter again?</p>
+<button class="opt">The chiplets have different L3 capacities</button><button class="opt">The chiplet without V-Cache runs at a lower ISA level</button><button class="opt">V-Cache disables coherence</button>
+<p class="why">Asymmetric variants have one chiplet with V-Cache and one without, so placement matters again <span class="cite">Chiplets p.25</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">What does 3D V-Cache add to a chiplet?</p>
 <button class="opt">Lower L3 latency</button><button class="opt">More L3 capacity</button><button class="opt">More CPU cores</button>
@@ -244,6 +294,38 @@ Find the size of one near-L3 domain → check whether the structure fits inside 
 <p class="q"><span class="qtype tf">T / F</span>Directory traffic only affects remote accesses; local cache hits are just as fast as before.</p>
 <button class="opt">True</button><button class="opt">False</button>
 <p class="why">False. "Directory traffic makes even local hits slightly slower" <span class="cite">Chiplets p.22</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Simultaneous multithreading is implicit parallelism: the hardware does it almost for free.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">Chiplets p.7</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>PCIe is cache-coherent by itself.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. Directory-based coherence is used for CXL-based devices; PCIe itself is not cache-coherent <span class="cite">Chiplets p.12</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Directory-based coherence has both resource and latency overhead.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">Chiplets p.12</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Coordination cost grows only linearly with the number of cores and sockets.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It scales superlinearly <span class="cite">Chiplets p.13</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Communication between threads on the same core can take under 5 ns.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. Same core &lt;5 ns, local DRAM ~80 ns, remote ~160 ns <span class="cite">Chiplets p.14</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>On a 2015 Skylake die, the cores take up most of the area and the caches are small.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. The caches are a very large portion, and the MMU and TLB are significant <span class="cite">Chiplets p.17</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Chiplets let a vendor mix dies built on different process nodes in one package.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">Chiplets p.24</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Software can always assume one homogeneous x86 box.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. Asymmetric cores and accelerator chiplets break that assumption <span class="cite">Chiplets p.24</span>.</p></div>
 </div>
 <h2>8 · What is …?</h2>
 <div class="qbank">
@@ -263,6 +345,22 @@ Find the size of one near-L3 domain → check whether the structure fits inside 
 <details><summary>Show answer</summary><p>Threads first synchronise within their own chiplet, and only one representative per chiplet competes globally. This keeps most of the lock's cache-line traffic inside one die <span class="cite">Chiplets p.26</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span>UCIe</p>
 <details><summary>Show answer</summary><p>Universal Chiplet Interconnect Express, an open die-to-die interconnect standard (2022+), "PCIe for chiplets". It allows mixing dies from different vendors <span class="cite">Chiplets pp.20, 24</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>Moore's law</p>
+<details><summary>Show answer</summary><p>The observation that the number of transistors in a dense integrated circuit doubles about every two years <span class="cite">Chiplets p.4</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>an MCM</p>
+<details><summary>Show answer</summary><p>A multi-chip module: several dies in one socket that the OS sees as one CPU <span class="cite">Chiplets p.20</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>Intel EMIB</p>
+<details><summary>Show answer</summary><p>An embedded silicon bridge between dies (2.5D packaging) <span class="cite">Chiplets p.20</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>Intel Foveros</p>
+<details><summary>Show answer</summary><p>Intel's 3D stacking of dies <span class="cite">Chiplets p.20</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a CCD</p>
+<details><summary>Show answer</summary><p>A CPU complex die: the compute chiplet with cores and its own L3, e.g. 32 MB <span class="cite">Chiplets pp.19, 21</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the NUMA rule of thumb for latency and bandwidth</p>
+<details><summary>Show answer</summary><p>Latency local:remote ≈ 1:2; bandwidth local:remote ≈ 2:1 to 3:1 <span class="cite">Chiplets pp.14–15</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>NUMA effects at different scales</p>
+<details><summary>Show answer</summary><p>Core cluster → chiplet → socket; each level can behave like a NUMA node <span class="cite">Chiplets p.23</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>chiplet-aware sharding</p>
+<details><summary>Show answer</summary><p>Splitting data structures and buffer pools per chiplet, so each thread works next to its data <span class="cite">Chiplets p.26</span>.</p></details></div>
 </div>
 <h2>9 · Calculations</h2>
 <div class="qbank">
@@ -276,6 +374,21 @@ Find the size of one near-L3 domain → check whether the structure fits inside 
 <details><summary>Show solution</summary><p>Monolithic: all 8 must be good: 0.95⁸ ≈ <strong>0.66</strong>. Chiplet: 0.95⁴ ≈ <strong>0.81</strong> per die, and you only discard the bad 4-core dies, so about 81% of the silicon is usable instead of 66%. This is the "falls exponentially with die size" argument <span class="cite">Chiplets p.19</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span>A 2-CCD CPU with 32 MB of L3 per CCD. A single thread's 48 MB working set is accessed uniformly, assuming 40 ns near-L3 hits and ~2x for far L3. Estimate the average L3 hit latency if the data fills the local L3 first.</p>
 <details><summary>Show solution</summary><p>32/48 = 2/3 of accesses are near (40 ns) and 1/3 are far (80 ns), so 2/3·40 + 1/3·80 ≈ <strong>53 ns</strong>, about 33% worse than if everything fit locally <span class="cite">Chiplets p.21</span>. The 40 ns figure is an assumption for practice.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Local DRAM takes 80 ns and remote takes 160 ns. 25% of a thread's 4·10⁸ misses go remote. How long do the misses take?</p>
+<div class="calc-check" data-num="40" data-tol="0.5"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>Average 0.75·80 + 0.25·160 = 100 ns, so 4·10⁸ x 100 ns = <strong>40 s</strong> <span class="cite">Chiplets p.14</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Local bandwidth is 90 GB/s, remote is 30 GB/s. How long does a 45 GB scan take from remote memory?</p>
+<div class="calc-check" data-num="1.5" data-tol="0.05"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>45 / 30 = <strong>1.5 s</strong>, versus 0.5 s locally (3:1) <span class="cite">Chiplets p.15</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A V-Cache chiplet has 32 MB L3 plus a stacked 64 MB. What is its L3 per chiplet?</p>
+<div class="calc-check" data-num="96" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>32 + 64 = <strong>96 MB</strong> <span class="cite">Chiplets p.25</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A node has 257 685 MB of memory, 248 817 MB free (numactl -H). How much is in use, in MB?</p>
+<div class="calc-check" data-num="8868" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>257 685 − 248 817 = <strong>8 868 MB</strong> <span class="cite">Chiplets p.16</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A thread's 64 MB working set is spread evenly over two 32 MB CCD L3s. Near hits take 40 ns, far hits ~2x. What is the average L3 hit latency?</p>
+<div class="calc-check" data-num="60" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>Half near, half far: 0.5·40 + 0.5·80 = <strong>60 ns</strong> <span class="cite">Chiplets pp.21–22</span>.</p></details></div>
 </div>
 <h2>10 · Exam-style questions (written)</h2>
 <ol class="examq">
@@ -283,6 +396,10 @@ Find the size of one near-L3 domain → check whether the structure fits inside 
 <li><strong>Transfer.</strong> Name two possible sources of NUMA effects on modern servers <span class="cite">Chiplets pp.10, 22</span>.</li>
 <li><strong>Argue.</strong> A large hash table (about half the LLC): is it chiplet-partitionable? Why or why not <span class="cite">Chiplets p.21</span>?</li>
 <li><strong>Compare.</strong> Compare snooping and directory-based coherence: which scales better across chiplets, and what does it cost <span class="cite">Chiplets p.22</span>?</li>
+<li><strong>Explain.</strong> Explain why yield falls with die size, and how chiplets improve it <span class="cite">Chiplets p.19</span>.</li>
+<li><strong>Compare.</strong> Compare 2D MCM, 2.5D silicon bridges and 3D stacking as ways to connect dies <span class="cite">Chiplets p.20</span>.</li>
+<li><strong>Argue.</strong> A datasheet says "64 MB shared L3". Argue why a data system should not size its hash table to 64 MB <span class="cite">Chiplets p.21</span>.</li>
+<li><strong>Transfer.</strong> Your DBMS was NUMA-aware for two sockets. What must change to make it chiplet-aware <span class="cite">Chiplets pp.23, 26</span>?</li>
 </ol>
 <p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
 <h2>Read next</h2>

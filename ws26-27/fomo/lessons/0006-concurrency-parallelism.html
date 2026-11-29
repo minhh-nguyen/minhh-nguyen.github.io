@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <link rel="icon" href="/assets/favicon.ico" />
+<link rel="icon" href="/assets/favicon.ico">
 <script>
 (function () {
     try {
@@ -96,6 +96,21 @@ mindmap
 <p class="q">In Amdahl's law, what does p stand for?</p>
 <button class="opt">The number of processors</button><button class="opt">The fraction of the application that is parallelized</button><button class="opt">The parallel speedup achieved</button>
 <p class="why">s is the parallelism factor, p the parallelized fraction <span class="cite">Concurrency p.8</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">In the parallelism taxonomy, who extracts SIMD parallelism?</p>
+<button class="opt">The hardware, transparently</button><button class="opt">The compiler or intrinsics</button><button class="opt">The OS scheduler</button>
+<p class="why">Instruction-level parallelism is extracted by hardware; SIMD by the compiler or intrinsics <span class="cite">Concurrency p.5</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">What bounds distributed parallelism, according to the taxonomy?</p>
+<button class="opt">Register dependencies</button><button class="opt">Network bandwidth and latency, failures and consistency</button><button class="opt">The memory wall only</button>
+<p class="why">Distributed processes are bounded by network bandwidth and latency, failures and consistency <span class="cite">Concurrency p.5</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Amdahl's law says more cores alone do not help. What do the slides suggest instead?</p>
+<button class="opt">Increase the parallel portion, e.g. change the algorithm or reduce data movement</button><button class="opt">Raise the clock frequency</button><button class="opt">Use more context switches</button>
+<p class="why">Using more cores is not a solution in itself; increase the parallel portion by changing the algorithm or moving less data <span class="cite">Concurrency p.9</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">A program is 90% parallel. Roughly what speedup does it reach with thousands of cores?</p>
 <button class="opt">About 90×</button><button class="opt">About 10×</button><button class="opt">About 1 000×</button>
@@ -116,6 +131,16 @@ mindmap
 <p class="q">Which of these is NOT listed as a cost of a context switch?</p>
 <button class="opt">Flushing the CPU pipeline</button><button class="opt">Possibly flushing the TLB</button><button class="opt">Rewriting the page table to disk</button>
 <p class="why">The listed costs are pipeline flush, loading register state, possibly flushing the TLB and losing cache locality <span class="cite">Concurrency p.21</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which event forces the OS to reschedule a core?</p>
+<button class="opt">A thread blocks on I/O or a semaphore</button><button class="opt">A thread reads from L1</button><button class="opt">A SIMD instruction finishes</button>
+<p class="why">Process exit and a thread blocking on I/O or a semaphore are the two "must" cases <span class="cite">Concurrency p.21</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Why are system calls not necessarily getting faster over time?</p>
+<button class="opt">Security patches of CPUs added cost</button><button class="opt">Disks got slower</button><button class="opt">Function calls replaced them</button>
+<p class="why">System calls are orders of magnitude more expensive than function calls and are not getting faster because of CPU security patches <span class="cite">Concurrency p.23</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">What is a disadvantage of building a DBMS as one multi-threaded process?</p>
 <button class="opt">Threads cannot share memory</button><button class="opt">A single thread crash can crash the whole process</button><button class="opt">Context switches become more expensive</button>
@@ -139,6 +164,16 @@ mindmap
 <p class="q">T1 waits in <code>while (done==0)</code> while T2 does <code>sum = sum + 1; done = 1</code>. Why can T1 still read a stale sum?</p>
 <button class="opt">Stores are not atomic even within one cache line</button><button class="opt">Independent instructions may be reordered by the CPU or compiler</button><button class="opt">T1 and T2 run in different address spaces</button>
 <p class="why">Only dependent instructions keep their order; OoO execution and compiler reordering can interleave the rest <span class="cite">Concurrency pp.26–27</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">How can multiple processes (not threads) synchronize?</p>
+<button class="opt">Only through shared variables in one address space</button><button class="opt">Through messages or a shared memory region (IPC)</button><button class="opt">They cannot synchronize</button>
+<p class="why">Processes use a message protocol or a shared memory region (IPC); threads share one address space <span class="cite">Concurrency p.25</span>.</p></div>
+
+<div class="quiz" data-answer="2">
+<p class="q">Which mechanism is provided by hardware rather than by the OS?</p>
+<button class="opt">Semaphore</button><button class="opt">Mutex</button><button class="opt">Fetch-and-add</button>
+<p class="why">Semaphores and mutexes come from software/OS; compare-and-swap, fetch-and-add and atomic logical ops come from hardware <span class="cite">Concurrency p.28</span>.</p></div>
 <div class="quiz" data-answer="0">
 <p class="q">How does a thread typically wait on a hardware atomic such as compare-and-swap?</p>
 <button class="opt">It spins</button><button class="opt">It sleeps in the kernel</button><button class="opt">It is migrated to another core</button>
@@ -159,6 +194,16 @@ mindmap
 <p class="q">When does the futex fast path avoid the kernel entirely?</p>
 <button class="opt">When the lock is not contended</button><button class="opt">When the critical section is long</button><button class="opt">When the waiting queue is full</button>
 <p class="why">Test-and-set succeeds in user space; the kernel is only called on failure or to wake a waiter <span class="cite">Concurrency p.31</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">In a futex mutex, what does a thread do if its test-and-set fails?</p>
+<button class="opt">It spins forever in user space</button><button class="opt">It calls the kernel to wait in the lock's queue</button><button class="opt">It restarts the process</button>
+<p class="why">It calls the kernel to be put on the waiting queue; after unlocking, the kernel wakes a waiting thread <span class="cite">Concurrency p.31</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What throughput does a futex reach, according to the slides?</p>
+<button class="opt">Up to 100s of thousands of ops/s</button><button class="opt">About 10 ops/s</button><button class="opt">Billions of ops/s</button>
+<p class="why">Futex performance is up to 100s of thousands of ops/s <span class="cite">Concurrency p.31</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">When do the lock implementations in the benchmark perform about the same?</p>
 <button class="opt">When cores are on different sockets</button><button class="opt">When writes (contention) are very rare</button><button class="opt">When every operation is a write</button>
@@ -176,6 +221,16 @@ mindmap
 <p class="q">A three-stage pipeline processes 2 M, 0.5 M and 1 M batches/s per stage. What is its throughput?</p>
 <button class="opt">3.5 M batches/s</button><button class="opt">1 M batches/s</button><button class="opt">0.5 M batches/s</button>
 <p class="why">The pipeline speed is determined by the slowest stage <span class="cite">Concurrency p.37</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">In a bank, many queries compute balances and few perform transfers. Which pattern fits?</p>
+<button class="opt">Reader/writer locks</button><button class="opt">One global spinlock</button><button class="opt">No synchronization at all</button>
+<p class="why">Writers get exclusive access while readers share: the slides' balance vs transfer example <span class="cite">Concurrency p.33</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">How do pipeline stages pass data, according to the slides?</p>
+<button class="opt">Through FIFO (circular) buffers, usually in batches</button><button class="opt">Through system calls per item</button><button class="opt">Through the TLB</button>
+<p class="why">Stages pass data with FIFO circular buffers, usually at the granularity of batches <span class="cite">Concurrency p.35</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">Why does lock-heavy code degrade more on a NUMA machine than a batch pipeline?</p>
 <button class="opt">Locks need more memory bandwidth</button><button class="opt">Synchronization is latency-sensitive</button><button class="opt">Pipelines avoid all cache coherence</button>
@@ -250,6 +305,38 @@ Split time into serial and parallel parts → Amdahl → name the serial bottlen
 <p class="q"><span class="qtype tf">T / F</span>In vectorization, compiler hints can always express the same detail as intrinsics.</p>
 <button class="opt">True</button><button class="opt">False</button>
 <p class="why">False. Hints only tell the compiler what is safe; intrinsics choose the exact instructions <span class="cite">Concurrency p.40</span>; see lesson 0005.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Thread-level parallelism across NUMA sockets uses the same locks but adds coherence traffic.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">Concurrency p.5</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>In Amdahl's law, s is the fraction of the application that is parallelized.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. s is the parallelism factor; p is the fraction parallelized <span class="cite">Concurrency p.8</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>In the disk example, columnar projection pushdown cuts the I/O by 16x to 0.25 ms.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. Only the 4 B age is read from each 64 B tuple <span class="cite">Concurrency p.17</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Overlapping I/O with compute pays off most before the bytes are reduced.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It pays off only after bytes are reduced <span class="cite">Concurrency p.17</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>A single thread crash might crash a multi-threaded DBMS process.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">Concurrency p.20</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Code running concurrently on CPUs always runs in program order.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. OoO execution and compiler reordering interleave it in unexpected ways <span class="cite">Concurrency p.27</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>In copy-on-write, readers can read without locks.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. Writers copy, modify and atomically update the pointer <span class="cite">Concurrency p.34</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Each stage of a software pipeline needs the same amount of parallelism.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. The useful parallelism can vary a lot between stages <span class="cite">Concurrency p.37</span>.</p></div>
 </div>
 <h2>9 · What is …?</h2>
 <div class="qbank">
@@ -269,6 +356,22 @@ Split time into serial and parallel parts → Amdahl → name the serial bottlen
 <details><summary>Show answer</summary><p>An instruction that ensures a later instruction is not executed before all previous loads have completed <span class="cite">Concurrency p.28</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span>the problem with checking only the pointer in copy-on-write</p>
 <details><summary>Show answer</summary><p>After several concurrent changes the pointer can end up equal to an old value, so the reader cannot tell the data changed <span class="cite">Concurrency p.34</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the main limit of instruction-level parallelism</p>
+<details><summary>Show answer</summary><p>Data hazards and branches <span class="cite">Concurrency p.5</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>Amdahl's law used as a tool</p>
+<details><summary>Show answer</summary><p>A way to predict how much a workload can benefit from parallelism without redesign <span class="cite">Concurrency p.39</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the advantages of a multi-threaded application</p>
+<details><summary>Show answer</summary><p>The same memory address space and less overhead per context switch <span class="cite">Concurrency p.20</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the cost of a scheduling decision</p>
+<details><summary>Show answer</summary><p>Software that needs CPU time; time spent scheduling is not spent processing <span class="cite">Concurrency p.21</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the guarantees a thread can assume</p>
+<details><summary>Show answer</summary><p>Cache-line atomicity of loads and stores, and ordering of dependent instructions <span class="cite">Concurrency p.27</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a RW lock</p>
+<details><summary>Show answer</summary><p>A lock that gives writers exclusive access and lets readers access concurrently <span class="cite">Concurrency p.33</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the goal of sizing pipeline stages</p>
+<details><summary>Show answer</summary><p>Every stage reaches the same throughput, because the slowest stage sets the pipeline speed <span class="cite">Concurrency p.37</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the trade-off for compute-heavy apps on NUMA</p>
+<details><summary>Show answer</summary><p>The benefit of more parallel threads outweighs the extra cost of synchronization <span class="cite">Concurrency p.38</span>.</p></details></div>
 </div>
 <h2>10 · Calculations</h2>
 <div class="qbank">
@@ -282,6 +385,21 @@ Split time into serial and parallel parts → Amdahl → name the serial bottlen
 <details><summary>Show solution</summary><p>T = max(0.25, 0.16) = <strong>0.25 ms</strong> instead of 0.41 ms. Speedup = 4.16 / 0.25 ≈ <strong>16.6×</strong>, about the same as 32 cores without overlap <span class="cite">Concurrency pp.17–18</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span>A pipeline has stages with throughput per thread of 4 M, 1 M and 2 M items/s. How many threads does each stage need for a balanced 4 M items/s, and what is the throughput with one thread per stage?</p>
 <details><summary>Show solution</summary><p>One thread each: <strong>1 M items/s</strong> (slowest stage). Balanced: stage 1 needs 1, stage 2 needs 4, stage 3 needs 2 threads ⇒ <strong>4 M items/s</strong> with 7 threads <span class="cite">Concurrency p.37</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A program is 80% parallel. What speedup does Amdahl's law give with 4 cores?</p>
+<div class="calc-check" data-num="2.5" data-tol="0.01"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>1 / (0.2 + 0.8/4) = 1 / 0.4 = <strong>2.5x</strong> <span class="cite">Concurrency p.8</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A program is 80% parallel. What is the speedup limit with unlimited cores?</p>
+<div class="calc-check" data-num="5" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>1 / (1 − 0.8) = <strong>5x</strong> <span class="cite">Concurrency pp.8–9</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>In the disk example, how long does reading all 1 000 pages of 4 KB take at 1 GB/s (naive, row layout)?</p>
+<div class="calc-check" data-num="4" data-tol="0.05"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>4 MB / 1 GB/s = <strong>4 ms</strong> <span class="cite">Concurrency p.10</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>1 000 pages of 4 KB with 64 B tuples are scanned at 1 instruction per tuple, 2 GHz, on 1 core. How long is the scan?</p>
+<div class="calc-check" data-num="0.032" data-tol="0.001"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>64 000 tuples / 2·10⁹ per s = <strong>0.032 ms</strong>, tiny next to the 4 ms of I/O <span class="cite">Concurrency p.10</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A three-stage pipeline has per-thread throughputs of 3 M, 1 M and 1.5 M items/s. How many threads does stage 2 need to match stage 1?</p>
+<div class="calc-check" data-num="3" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>3 M / 1 M = <strong>3</strong> threads <span class="cite">Concurrency p.37</span>.</p></details></div>
 </div>
 <h2>11 · Exam-style questions (written)</h2>
 <ol class="examq">
@@ -289,6 +407,10 @@ Split time into serial and parallel parts → Amdahl → name the serial bottlen
 <li><strong>Compare.</strong> Compare an OS mutex, a spinlock on compare-and-swap and a futex: how does each wait, and when is each the right tool? <span class="cite">Concurrency pp.28–31</span></li>
 <li><strong>Argue.</strong> Can <code>for x in 0..n: for y in 0..16: sum[y] += A[x*16+y]</code> be vectorized? Why or why not? <span class="cite">Concurrency p.40</span></li>
 <li><strong>Transfer.</strong> If an application is parallelized as a software pipeline with one thread per stage, does it need no synchronization between threads? Explain why or why not <span class="cite">Concurrency p.40</span>.</li>
+<li><strong>Explain.</strong> Explain why T1 in the <code>while (done==0)</code> example may read a stale sum, and which mechanism fixes it <span class="cite">Concurrency pp.26–28</span>.</li>
+<li><strong>Compare.</strong> Compare sleeping (semaphores, mutexes) and spinning (hardware atomics) as ways to wait <span class="cite">Concurrency p.28</span>.</li>
+<li><strong>Argue.</strong> In copy-on-write, is looking at the pointer value enough to know the data is up to date? Argue with the case where the pointer returns to its old value <span class="cite">Concurrency p.34</span>.</li>
+<li><strong>Transfer.</strong> Your lock-heavy service moves to a 2-socket NUMA server. What degradation do you expect, and would a batch pipeline fare better <span class="cite">Concurrency p.38</span>?</li>
 </ol>
 <p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
 <h2>Read next</h2>

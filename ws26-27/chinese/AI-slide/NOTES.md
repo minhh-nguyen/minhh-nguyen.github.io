@@ -6,12 +6,12 @@
 - Style: both (lesson then questions; Socratic in chat).
 - Language: English prose in all generated material (learner override 2026-11-27), Chinese with pinyin; chat replies may stay Vietnamese.
 - Wants: full coverage of Units 1–4; simple HTML.
-- The lesson-format defaults below apply. "Calculations" bank = sentence transformations / numbers (no maths in this course).
+- practice: yes — exercises only, no theory questions (learner request 2026-11-29). "Exercises" bank = gap fill, word order, translation, ask about the underlined part.
 
 ## Lesson format defaults
 - Keyword strip + keyword cards (definition / why it matters / citation) + recall drill.
-- Mid-lesson MCQs: 2 per section, 3 options of similar length, vary the correct position.
-- Question bank: 8–10 True/False, 8 What-is, 5 calculations (transformations), 4 written exam questions.
+- Mid-lesson MCQs: 4 per section, usage only (what do you say, which sentence is correct), 3 options of similar length, vary the correct position.
+- Question bank: 40 exercises, 8 writing tasks; no True/False, no What-is (doubled and made exercise-only 2026-11-29).
 - Cheat sheet: one per lesson, made alongside it.
 - Written exam answers withheld; graded in chat.
 

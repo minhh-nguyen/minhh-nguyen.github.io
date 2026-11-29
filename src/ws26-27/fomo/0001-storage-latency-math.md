@@ -37,6 +37,27 @@ Q: Which data movement is managed by software rather than hardware?
 - Moving words between registers and the L1
 A: 2
 Why: Caches are hardware-managed; DRAM ↔ storage is done by the OS or the application [[p.8]].
+
+Q: What is the unit moved between DRAM and the disk?
+- A 64 B cache line
+- A 4–8 B word
+- A page of one or more disk blocks, typically 4 KB
+A: 3
+Why: Words move into registers and cache lines between caches; pages (typically 4 KB) move between memory and disk [[p.10]].
+
+Q: Which level of the hierarchy is typically 32 KB per core?
+- L1 (instruction and data each)
+- L3 / LLC
+- L2
+A: 1
+Why: L1-I and L1-D are 32 KB each; L2 is 256 KB; L3 is tens of MB [[p.7]].
+
+Q: A system writes a log to survive crashes. Which access pattern matters most for that storage purpose?
+- Random reads of small records
+- Sequential writes and write bandwidth
+- Coarse-grained data exchange between steps
+A: 2
+Why: For persistence (logging, checkpointing), access is sequential and write bandwidth is important [[p.16]].
 ```
 
 ```mcq
@@ -68,6 +89,27 @@ Q: Why is sequential access so much faster than random access on an HDD?
 - Sequential blocks are kept in the CPU's last-level cache.
 A: 1
 Why: After the first block, the head is already on the right track and the next block spins under it. Only the transfer time repeats [[p.21]].
+
+Q: What is a cylinder on an HDD?
+- The set of tracks with the same diameter on all platters
+- The smallest fixed-size unit on a track
+- The arm assembly that moves the heads
+A: 1
+Why: Tracks with the same diameter make a cylinder; tracks are made of blocks, and blocks of fixed-size sectors [[p.19]].
+
+Q: Which latency and bandwidth range fits an HDD?
+- 10–100s of µs, several GB/s
+- 2–10 ms, 100s of MB/s
+- <10 µs, ~14 GB/s
+A: 2
+Why: An HDD has 2–10 ms latency and 100s of MB/s; the SSD and NVMe figures are the others [[pp.19, 22, 30]].
+
+Q: How many IOPS does a typical HDD deliver?
+- Hundreds of thousands
+- About 100–200
+- Millions
+A: 2
+Why: An HDD does ~100–200 IOPS; a modern NVMe SSD does hundreds of thousands to millions [[p.27]].
 ```
 
 ```mcq
@@ -97,6 +139,20 @@ Q: An application logically writes 1 GB; the SSD physically writes 3 GB. What ha
 - Garbage collection relocated live data so blocks could be erased.
 A: 3
 Why: Write amplification = 3 GB ÷ 1 GB = 3. The extra writes came from GC copying still-valid pages before an erase [[p.23]].
+
+Q: Why does an SSD need many outstanding requests (10s or more) to reach its bandwidth?
+- Its flash chips must be erased before every read
+- It has internal parallelism across channels
+- Its seek time must be hidden
+A: 2
+Why: Interconnected flash chips work in parallel over channels, so several requests must be in flight [[p.22]].
+
+Q: Where would a database best push a filter predicate to avoid moving unneeded data over PCIe?
+- Into computational storage inside the device
+- Into the buffer cache
+- Into the NVMe doorbell register
+A: 1
+Why: Computational storage moves computation to the data, e.g. in-device filtering, so scans are pruned before crossing the bus [[p.39]].
 ```
 
 ```mcq
@@ -133,6 +189,20 @@ Q: You want 2 M IOPS from an SSD with 10 µs latency. Minimum queue depth?
 - 200 requests
 A: 2
 Why: 2·10⁶/s x 10·10⁻⁶ s = 20. In practice you need more, because the IOPS are spread over several channels [[p.30]].
+
+Q: How many command queues does AHCI/SATA offer, with how many outstanding commands?
+- 64 K queues of 64 K commands
+- One queue per core
+- 1 queue of 32 commands
+A: 3
+Why: AHCI was designed for slow mechanical disks: 1 queue, 32 commands; NVMe has 64 K x 64 K [[pp.27, 29]].
+
+Q: What does CXL add compared with NVMe-oF?
+- A network transport over TCP
+- A cache-coherent interconnect over the PCIe PHY, e.g. for memory expanders
+- A zoned interface for flash
+A: 2
+Why: CXL is a (cache-coherent) interconnect over PCIe PHY; Type-3 devices are memory expanders [[p.37]].
 ```
 
 ```mcq
@@ -180,8 +250,17 @@ T | For an HDD, synchronous POSIX I/O is acceptable because the disk has no real
 F | Every `read()` of a file goes to the disk. | False. The buffer cache in DRAM serves repeated reads [[p.53]].
 T | In a ZNS SSD, a zone must be written sequentially and reset before it can be rewritten. | True [[p.38]].
 F | Parquet is a text-based, row-oriented format like CSV. | False. Parquet is binary, columnar and page-based, with rich metadata [[p.57]].
-F | With NVMe SSDs, the OS software stack can become the bottleneck instead of the device. | True. The device takes ~10 µs, and a syscall plus interrupt path can cost as much or more [[pp.27, 31]].
+T | With NVMe SSDs, the OS software stack can become the bottleneck instead of the device. | True. The device takes ~10 µs, and a syscall plus interrupt path can cost as much or more [[pp.27, 31]].
 F | A bigger file-system block size is always better. | False. Too big wastes space on small files; too small means too many blocks to track. 4 KB is typical [[p.48]].
+T | Moving data between DRAM and persistent storage is typically managed by software. | True. Hardware manages registers and caches; software manages persistent storage [[p.8]].
+F | An SSD can overwrite a unit in place, just like an HDD. | False. It cannot overwrite a unit before erasing it first [[p.23]].
+T | Write amplification is always at least 1. | True. It is data physically written divided by data logically written, and it is ≥ 1 [[p.23]].
+F | Modern SSDs are usually attached over IDE or SATA. | False. HDDs use storage-specific buses like IDE/SATA; modern SSDs use PCIe [[p.9]].
+T | In NVMe, cores can submit and complete I/O without locks. | True. Each core gets its own queue pair [[p.29]].
+F | CSV files carry rich metadata about field types and value ranges. | False. CSV has no metadata; the application must know how to interpret it [[p.56]].
+T | Parsing Parquet at very high rates can use a large share of compute. | True. Newer formats like Vortex and BtrBlocks improve but do not eliminate this [[p.59]].
+F | SPDK accesses the device through the kernel file system. | False. SPDK runs in user space with no file system [[p.32]].
+T | You can emulate storage with no media cost by using a RamFS in Linux. | True. This helps find out how much storage matters [[p.17]].
 ```
 
 ## 8 · What is …?
@@ -195,6 +274,14 @@ a doorbell register in NVMe | A memory-mapped register that is written to signal
 NVMe-oF | The NVMe protocol carried over a network (RDMA, TCP) instead of PCIe. It enables disaggregated flash pools (JBOF) [[p.35]].
 wear leveling | Spreading writes over the flash cells, because cells and blocks wear out and become faulty over time [[p.23]].
 the difference between Parquet and Arrow | Both are columnar. Parquet is a storage format focused on compression; Arrow is an in-memory format focused on access speed. Loading means decoding and decompressing Parquet into Arrow [[p.58]].
+the boot block | The block that starts (boots) the OS [[p.52]].
+the buffer cache | Main memory that caches file data, so the file system does not access the disk on every read [[p.53]].
+an NVMe queue pair | A submission queue (SQ) plus a completion queue (CQ) in host memory [[p.29]].
+MSI-X in NVMe | Message Signaled Interrupts with one vector per queue, so interrupts are pinned to cores [[p.29]].
+the job of a disk controller | It maps logical to physical addresses, remaps bad blocks and caches data in internal memory [[p.24]].
+a forced write | An option that makes the disk persist data instead of keeping it only in its internal cache [[p.24]].
+a KV-SSD | An NVMe SSD that stores and gets key-value pairs instead of logical block addresses [[p.39]].
+the four jobs of a file system | Disk management, naming, security (permissions) and durability [[p.45]].
 ```
 
 ## 9 · Calculations
@@ -214,6 +301,26 @@ S: Reading: 10 000 / 150 ≈ 67 s. CSV parsing: 10 000 / 50 = **200 s** ⇒ CPU-
 
 Q: On an SSD with 10 µs latency, at queue depth 1, what bandwidth do you get with 4 KB requests?
 S: 1 / 10 µs = 100 K IOPS x 4 KB ≈ **400 MB/s**, a small fraction of the 14 GB/s PCIe 5 x4 link [[p.30]].
+
+Q: An HDD has a = 8 ms (seek + rotation) and 0.2 ms transfer per block. How long do 100 random blocks take, and 100 sequential blocks?
+S: Random: 100 x (8 + 0.2) = **820 ms**. Sequential: 8 + 100 x 0.2 = **28 ms** [[p.21]].
+N: 820 | 1
+
+Q: An NVMe SSD should deliver 1 M IOPS at 10 µs latency. What queue depth does Little's Law require?
+S: L = λ · W = 10⁶ x 10⁻⁵ = **10** outstanding requests [[p.30]].
+N: 10 | 0
+
+Q: How long does it take to read 100 MB at the PCIe 4.0 x4 bandwidth of ≈ 7 GB/s?
+S: 100 MB / 7000 MB/s ≈ **14 ms** [[p.30]].
+N: 14 | 1
+
+Q: An HDD does 150 IOPS of 4 KB random reads. What bandwidth is that?
+S: 150 x 4 KB = **600 KB/s**, far below its 100s of MB/s sequential bandwidth [[pp.19, 27]].
+N: 600 | 10
+
+Q: An app writes 1 TB logically and the SSD writes 3 TB physically. What is the write amplification?
+S: WA = physical / logical = 3 / 1 = **3** [[p.23]].
+N: 3 | 0
 ```
 
 ## 10 · Exam-style questions (written)
@@ -223,6 +330,10 @@ Explain | Explain why an NVMe SSD at queue depth 1 can deliver only a fraction o
 Compare | Compare an FTL-managed SSD and a ZNS SSD: who does garbage collection, and what happens to write amplification and to latency [[pp.23, 38]]?
 Argue | Do applications require fundamentally different interfaces for accessing local and remote storage? Why or why not [[p.61]]?
 Explain | Give two reasons a DBMS might bypass the OS file system, and one cost of doing so [[p.33]].
+Explain | Explain why the OS I/O stack, designed to hide slow disks, became expensive with NVMe SSDs, and name the two ways to make it cheaper [[pp.27, 31]].
+Compare | Compare CSV and Parquet for a dataset that is loaded once and then processed for a long time [[pp.56–57]].
+Argue | Argue whether HDDs still have a place next to SSDs, using bandwidth, latency and cost per TB [[p.25]].
+Transfer | Why is sequential access faster than random access, and where else besides HDDs does this trade-off appear [[p.21]]?
 ```
 
 ## Read next

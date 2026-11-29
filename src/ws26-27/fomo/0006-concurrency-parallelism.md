@@ -32,6 +32,27 @@ Q: In Amdahl's law, what does p stand for?
 - The parallel speedup achieved
 A: 2
 Why: s is the parallelism factor, p the parallelized fraction [[p.8]].
+
+Q: In the parallelism taxonomy, who extracts SIMD parallelism?
+- The hardware, transparently
+- The compiler or intrinsics
+- The OS scheduler
+A: 2
+Why: Instruction-level parallelism is extracted by hardware; SIMD by the compiler or intrinsics [[p.5]].
+
+Q: What bounds distributed parallelism, according to the taxonomy?
+- Register dependencies
+- Network bandwidth and latency, failures and consistency
+- The memory wall only
+A: 2
+Why: Distributed processes are bounded by network bandwidth and latency, failures and consistency [[p.5]].
+
+Q: Amdahl's law says more cores alone do not help. What do the slides suggest instead?
+- Increase the parallel portion, e.g. change the algorithm or reduce data movement
+- Raise the clock frequency
+- Use more context switches
+A: 1
+Why: Using more cores is not a solution in itself; increase the parallel portion by changing the algorithm or moving less data [[p.9]].
 ```
 
 ```mcq
@@ -58,6 +79,20 @@ Q: Which of these is NOT listed as a cost of a context switch?
 - Rewriting the page table to disk
 A: 3
 Why: The listed costs are pipeline flush, loading register state, possibly flushing the TLB and losing cache locality [[p.21]].
+
+Q: Which event forces the OS to reschedule a core?
+- A thread blocks on I/O or a semaphore
+- A thread reads from L1
+- A SIMD instruction finishes
+A: 1
+Why: Process exit and a thread blocking on I/O or a semaphore are the two "must" cases [[p.21]].
+
+Q: Why are system calls not necessarily getting faster over time?
+- Security patches of CPUs added cost
+- Disks got slower
+- Function calls replaced them
+A: 1
+Why: System calls are orders of magnitude more expensive than function calls and are not getting faster because of CPU security patches [[p.23]].
 ```
 
 ```mcq
@@ -85,6 +120,20 @@ Q: T1 waits in `while (done==0)` while T2 does `sum = sum + 1; done = 1`. Why ca
 - T1 and T2 run in different address spaces
 A: 2
 Why: Only dependent instructions keep their order; OoO execution and compiler reordering can interleave the rest [[pp.26–27]].
+
+Q: How can multiple processes (not threads) synchronize?
+- Only through shared variables in one address space
+- Through messages or a shared memory region (IPC)
+- They cannot synchronize
+A: 2
+Why: Processes use a message protocol or a shared memory region (IPC); threads share one address space [[p.25]].
+
+Q: Which mechanism is provided by hardware rather than by the OS?
+- Semaphore
+- Mutex
+- Fetch-and-add
+A: 3
+Why: Semaphores and mutexes come from software/OS; compare-and-swap, fetch-and-add and atomic logical ops come from hardware [[p.28]].
 ```
 
 ```mcq
@@ -111,6 +160,20 @@ Q: When does the futex fast path avoid the kernel entirely?
 - When the waiting queue is full
 A: 1
 Why: Test-and-set succeeds in user space; the kernel is only called on failure or to wake a waiter [[p.31]].
+
+Q: In a futex mutex, what does a thread do if its test-and-set fails?
+- It spins forever in user space
+- It calls the kernel to wait in the lock's queue
+- It restarts the process
+A: 2
+Why: It calls the kernel to be put on the waiting queue; after unlocking, the kernel wakes a waiting thread [[p.31]].
+
+Q: What throughput does a futex reach, according to the slides?
+- Up to 100s of thousands of ops/s
+- About 10 ops/s
+- Billions of ops/s
+A: 1
+Why: Futex performance is up to 100s of thousands of ops/s [[p.31]].
 ```
 
 ```mcq
@@ -136,6 +199,20 @@ Q: A three-stage pipeline processes 2 M, 0.5 M and 1 M batches/s per stage. What
 - 0.5 M batches/s
 A: 3
 Why: The pipeline speed is determined by the slowest stage [[p.37]].
+
+Q: In a bank, many queries compute balances and few perform transfers. Which pattern fits?
+- Reader/writer locks
+- One global spinlock
+- No synchronization at all
+A: 1
+Why: Writers get exclusive access while readers share: the slides' balance vs transfer example [[p.33]].
+
+Q: How do pipeline stages pass data, according to the slides?
+- Through FIFO (circular) buffers, usually in batches
+- Through system calls per item
+- Through the TLB
+A: 1
+Why: Stages pass data with FIFO circular buffers, usually at the granularity of batches [[p.35]].
 ```
 
 ```mcq
@@ -178,6 +255,14 @@ F | Semaphores and mutexes typically make waiting threads spin. | False. They ty
 T | The futex design is based on most locks being uncontended. | True [[p.31]].
 F | A software pipeline with one thread per stage needs no synchronization. | False. Stages exchange batches through shared FIFO buffers that must be synchronized [[pp.35, 40]].
 F | In vectorization, compiler hints can always express the same detail as intrinsics. | False. Hints only tell the compiler what is safe; intrinsics choose the exact instructions [[p.40]]; see lesson 0005.
+T | Thread-level parallelism across NUMA sockets uses the same locks but adds coherence traffic. | True [[p.5]].
+F | In Amdahl's law, s is the fraction of the application that is parallelized. | False. s is the parallelism factor; p is the fraction parallelized [[p.8]].
+T | In the disk example, columnar projection pushdown cuts the I/O by 16x to 0.25 ms. | True. Only the 4 B age is read from each 64 B tuple [[p.17]].
+F | Overlapping I/O with compute pays off most before the bytes are reduced. | False. It pays off only after bytes are reduced [[p.17]].
+T | A single thread crash might crash a multi-threaded DBMS process. | True [[p.20]].
+F | Code running concurrently on CPUs always runs in program order. | False. OoO execution and compiler reordering interleave it in unexpected ways [[p.27]].
+T | In copy-on-write, readers can read without locks. | True. Writers copy, modify and atomically update the pointer [[p.34]].
+F | Each stage of a software pipeline needs the same amount of parallelism. | False. The useful parallelism can vary a lot between stages [[p.37]].
 ```
 
 ## 9 · What is …?
@@ -191,6 +276,14 @@ the two Linux schedulers named on the slides | CFS and EEVDF, which balance sche
 fetch-and-add | A hardware atomic that adds to a memory value and returns the old value in one indivisible step [[p.28]].
 a memory fence | An instruction that ensures a later instruction is not executed before all previous loads have completed [[p.28]].
 the problem with checking only the pointer in copy-on-write | After several concurrent changes the pointer can end up equal to an old value, so the reader cannot tell the data changed [[p.34]].
+the main limit of instruction-level parallelism | Data hazards and branches [[p.5]].
+Amdahl's law used as a tool | A way to predict how much a workload can benefit from parallelism without redesign [[p.39]].
+the advantages of a multi-threaded application | The same memory address space and less overhead per context switch [[p.20]].
+the cost of a scheduling decision | Software that needs CPU time; time spent scheduling is not spent processing [[p.21]].
+the guarantees a thread can assume | Cache-line atomicity of loads and stores, and ordering of dependent instructions [[p.27]].
+a RW lock | A lock that gives writers exclusive access and lets readers access concurrently [[p.33]].
+the goal of sizing pipeline stages | Every stage reaches the same throughput, because the slowest stage sets the pipeline speed [[p.37]].
+the trade-off for compute-heavy apps on NUMA | The benefit of more parallel threads outweighs the extra cost of synchronization [[p.38]].
 ```
 
 ## 10 · Calculations
@@ -210,6 +303,26 @@ S: T = max(0.25, 0.16) = **0.25 ms** instead of 0.41 ms. Speedup = 4.16 / 0.25 �
 
 Q: A pipeline has stages with throughput per thread of 4 M, 1 M and 2 M items/s. How many threads does each stage need for a balanced 4 M items/s, and what is the throughput with one thread per stage?
 S: One thread each: **1 M items/s** (slowest stage). Balanced: stage 1 needs 1, stage 2 needs 4, stage 3 needs 2 threads ⇒ **4 M items/s** with 7 threads [[p.37]].
+
+Q: A program is 80% parallel. What speedup does Amdahl's law give with 4 cores?
+S: 1 / (0.2 + 0.8/4) = 1 / 0.4 = **2.5x** [[p.8]].
+N: 2.5 | 0.01
+
+Q: A program is 80% parallel. What is the speedup limit with unlimited cores?
+S: 1 / (1 − 0.8) = **5x** [[pp.8–9]].
+N: 5 | 0
+
+Q: In the disk example, how long does reading all 1 000 pages of 4 KB take at 1 GB/s (naive, row layout)?
+S: 4 MB / 1 GB/s = **4 ms** [[p.10]].
+N: 4 | 0.05
+
+Q: 1 000 pages of 4 KB with 64 B tuples are scanned at 1 instruction per tuple, 2 GHz, on 1 core. How long is the scan?
+S: 64 000 tuples / 2·10⁹ per s = **0.032 ms**, tiny next to the 4 ms of I/O [[p.10]].
+N: 0.032 | 0.001
+
+Q: A three-stage pipeline has per-thread throughputs of 3 M, 1 M and 1.5 M items/s. How many threads does stage 2 need to match stage 1?
+S: 3 M / 1 M = **3** threads [[p.37]].
+N: 3 | 0
 ```
 
 ## 11 · Exam-style questions (written)
@@ -219,6 +332,10 @@ Explain | Explain what a loop-carried dependency and a branching instruction hav
 Compare | Compare an OS mutex, a spinlock on compare-and-swap and a futex: how does each wait, and when is each the right tool? [[pp.28–31]]
 Argue | Can `for x in 0..n: for y in 0..16: sum[y] += A[x*16+y]` be vectorized? Why or why not? [[p.40]]
 Transfer | If an application is parallelized as a software pipeline with one thread per stage, does it need no synchronization between threads? Explain why or why not [[p.40]].
+Explain | Explain why T1 in the `while (done==0)` example may read a stale sum, and which mechanism fixes it [[pp.26–28]].
+Compare | Compare sleeping (semaphores, mutexes) and spinning (hardware atomics) as ways to wait [[p.28]].
+Argue | In copy-on-write, is looking at the pointer value enough to know the data is up to date? Argue with the case where the pointer returns to its old value [[p.34]].
+Transfer | Your lock-heavy service moves to a 2-socket NUMA server. What degradation do you expect, and would a batch pipeline fare better [[p.38]]?
 ```
 
 ## Read next

@@ -47,166 +47,7 @@
             </header>
             <h1>Programming Massively Parallel Processors</h1>
 
-            <h2>The five lectures</h2>
-
-            <div class="table-wrap">
-                <table>
-                    <tr>
-                        <th>Type</th>
-                        <th>Page</th>
-                        <th>Core content</th>
-                        <th>Details</th>
-                    </tr>
-                    <tr>
-                        <td>Lecture 01</td>
-                        <td>
-                            <a href="lectures/01-introduction.html"
-                                >Preliminaries &amp; Introduction</a
-                            >
-                        </td>
-                        <td>
-                            Why parallelism is forced: Moore's law, clock
-                            scaling, power. CPU latency-oriented vs GPU
-                            throughput-oriented design. Bandwidth, and the cost
-                            of moving data.
-                        </td>
-                        <td>→ hub + arithmetic exercises</td>
-                    </tr>
-                    <tr>
-                        <td>Lecture 02</td>
-                        <td>
-                            <a href="lectures/02-programming-model.html"
-                                >The CUDA Programming Model</a
-                            >
-                        </td>
-                        <td>
-                            Kernels, grid/block/thread,
-                            <code>threadIdx</code>/<code>blockIdx</code>, bounds
-                            checks. Host/device/managed memory,
-                            <code>cudaMemcpy</code>, RAII, launch configuration,
-                            OpenCL mapping.
-                        </td>
-                        <td>→ 1.1a, 1.1b, 1.2</td>
-                    </tr>
-                    <tr>
-                        <td>Lecture 03</td>
-                        <td>
-                            <a href="lectures/03-memory-spaces.html"
-                                >Memory Spaces &amp; Synchronization</a
-                            >
-                        </td>
-                        <td>
-                            Global/shared/local memory,
-                            <code>__syncthreads()</code>, barriers, tree
-                            reduction, warps and SIMT, divergence, coalescing,
-                            non-associative floating point.
-                        </td>
-                        <td>→ 1.3 convolution</td>
-                    </tr>
-                    <tr>
-                        <td>Lecture 04</td>
-                        <td>
-                            <a
-                                href="lectures/04-synchronization-across-blocks.html"
-                                >Synchronization Across Blocks</a
-                            >
-                        </td>
-                        <td>
-                            Kernel launch as a join, grid-stride loops, kernel
-                            fusion, atomics and contention, streams and events,
-                            cooperative groups, graphs.
-                        </td>
-                        <td>→ 1.4 histogram</td>
-                    </tr>
-                    <tr>
-                        <td>Lecture 05</td>
-                        <td>
-                            <a href="lectures/05-scans-sorting.html"
-                                >Scans, Sorting &amp; Synopsis</a
-                            >
-                        </td>
-                        <td>
-                            Inclusive/exclusive scan, Hillis–Steele vs Blelloch,
-                            partition, stream compaction, sorting networks,
-                            merge path, bank conflicts, terminology.
-                        </td>
-                        <td>→ exam algorithms + later exercises</td>
-                    </tr>
-                </table>
-            </div>
-
-            <h2>Where Exercise 1 fits</h2>
-
-            <div class="table-scroll">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Task</th>
-                            <th>What</th>
-                            <th>Location</th>
-                            <th>Lecture</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>1.1a</td>
-                            <td>Allocate host and device memory</td>
-                            <td>
-                                <code>src/image.cpp:13</code>, <code>:32</code>
-                            </td>
-                            <td>
-                                <a href="lectures/02-programming-model.html"
-                                    >L02</a
-                                >
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>1.1b</td>
-                            <td>Copy host ↔ device</td>
-                            <td>
-                                <code>src/image.cpp:52</code>, <code>:70</code>
-                            </td>
-                            <td>
-                                <a href="lectures/02-programming-model.html"
-                                    >L02</a
-                                >,
-                                <a href="lectures/03-memory-spaces.html">L03</a>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>1.2</td>
-                            <td>Grayscale (map)</td>
-                            <td><code>src/filtering.cu:14</code></td>
-                            <td>
-                                <a href="lectures/02-programming-model.html"
-                                    >L02</a
-                                >
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>1.3</td>
-                            <td>3×3 convolution (stencil)</td>
-                            <td><code>src/filtering.cu:48</code></td>
-                            <td>
-                                <a href="lectures/03-memory-spaces.html">L03</a>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>1.4</td>
-                            <td>32-bin histogram (atomics)</td>
-                            <td><code>src/filtering.cu:113</code></td>
-                            <td>
-                                <a
-                                    href="lectures/04-synchronization-across-blocks.html"
-                                    >L04</a
-                                >
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <h2>Keyword lessons</h2>
+            <h2>Lessons</h2>
 
             <div class="table-wrap">
                 <table>
@@ -300,7 +141,16 @@
                 </table>
             </div>
 
-            <h2>Practice lessons</h2>
+<h2>Cheat sheets</h2>
+<div class="table-wrap"><table>
+<tr><th>Type</th><th>Page</th><th>Core content</th><th>Details</th></tr>
+<tr><td>Lecture 01</td><td><a href="cheat-sheets/l01-introduction.html">L01 · Introduction</a></td><td>Numbers to memorise + every keyword in one line.</td><td></td></tr>
+<tr><td>Lecture 02</td><td><a href="cheat-sheets/l02-programming-model.html">L02 · Programming model</a></td><td>Numbers to memorise + every keyword in one line.</td><td></td></tr>
+<tr><td>Lecture 03</td><td><a href="cheat-sheets/l03-memory-sync.html">L03 · Memory spaces &amp; synchronization</a></td><td>Numbers to memorise + every keyword in one line.</td><td></td></tr>
+<tr><td>Lecture 04</td><td><a href="cheat-sheets/l04-sync-across-blocks.html">L04 · Synchronization across blocks</a></td><td>Numbers to memorise + every keyword in one line.</td><td></td></tr>
+</table></div>
+
+<h2>Practice lessons</h2>
 
             <div class="table-wrap">
                 <table>
@@ -468,7 +318,7 @@
                 </table>
             </div>
 
-            <h2>Quick reference</h2>
+<h2>Reference</h2>
 
             <div class="table-wrap">
                 <table>
@@ -477,26 +327,6 @@
                         <th>Page</th>
                         <th>Core content</th>
                         <th>Details</th>
-                    </tr>
-                    <tr>
-                        <td>Cheat sheets</td>
-                        <td>
-                            <a href="reference/l01-introduction.html"
-                                >Lecture cheat sheets</a
-                            >
-                        </td>
-                        <td>
-                            One per keyword lesson: numbers to memorise + every
-                            keyword in one line.
-                            <a href="reference/l02-programming-model.html"
-                                >L02</a
-                            >
-                            · <a href="reference/l03-memory-sync.html">L03</a> ·
-                            <a href="reference/l04-sync-across-blocks.html"
-                                >L04</a
-                            >
-                        </td>
-                        <td></td>
                     </tr>
                     <tr>
                         <td>Exam</td>
@@ -557,7 +387,166 @@
                     </tr>
                 </table>
             </div>
-            <footer class="site-footer">
+            <h2>Lectures</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Page</th>
+                        <th>Core content</th>
+                        <th>Details</th>
+                    </tr>
+                    <tr>
+                        <td>Lecture 01</td>
+                        <td>
+                            <a href="lectures/01-introduction.html"
+                                >Preliminaries &amp; Introduction</a
+                            >
+                        </td>
+                        <td>
+                            Why parallelism is forced: Moore's law, clock
+                            scaling, power. CPU latency-oriented vs GPU
+                            throughput-oriented design. Bandwidth, and the cost
+                            of moving data.
+                        </td>
+                        <td>→ hub + arithmetic exercises</td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 02</td>
+                        <td>
+                            <a href="lectures/02-programming-model.html"
+                                >The CUDA Programming Model</a
+                            >
+                        </td>
+                        <td>
+                            Kernels, grid/block/thread,
+                            <code>threadIdx</code>/<code>blockIdx</code>, bounds
+                            checks. Host/device/managed memory,
+                            <code>cudaMemcpy</code>, RAII, launch configuration,
+                            OpenCL mapping.
+                        </td>
+                        <td>→ 1.1a, 1.1b, 1.2</td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 03</td>
+                        <td>
+                            <a href="lectures/03-memory-spaces.html"
+                                >Memory Spaces &amp; Synchronization</a
+                            >
+                        </td>
+                        <td>
+                            Global/shared/local memory,
+                            <code>__syncthreads()</code>, barriers, tree
+                            reduction, warps and SIMT, divergence, coalescing,
+                            non-associative floating point.
+                        </td>
+                        <td>→ 1.3 convolution</td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 04</td>
+                        <td>
+                            <a
+                                href="lectures/04-synchronization-across-blocks.html"
+                                >Synchronization Across Blocks</a
+                            >
+                        </td>
+                        <td>
+                            Kernel launch as a join, grid-stride loops, kernel
+                            fusion, atomics and contention, streams and events,
+                            cooperative groups, graphs.
+                        </td>
+                        <td>→ 1.4 histogram</td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 05</td>
+                        <td>
+                            <a href="lectures/05-scans-sorting.html"
+                                >Scans, Sorting &amp; Synopsis</a
+                            >
+                        </td>
+                        <td>
+                            Inclusive/exclusive scan, Hillis–Steele vs Blelloch,
+                            partition, stream compaction, sorting networks,
+                            merge path, bank conflicts, terminology.
+                        </td>
+                        <td>→ exam algorithms + later exercises</td>
+                    </tr>
+                </table>
+            </div>
+
+<h2>Where Exercise 1 fits</h2>
+
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>What</th>
+                            <th>Location</th>
+                            <th>Lecture</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1.1a</td>
+                            <td>Allocate host and device memory</td>
+                            <td>
+                                <code>src/image.cpp:13</code>, <code>:32</code>
+                            </td>
+                            <td>
+                                <a href="lectures/02-programming-model.html"
+                                    >L02</a
+                                >
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>1.1b</td>
+                            <td>Copy host ↔ device</td>
+                            <td>
+                                <code>src/image.cpp:52</code>, <code>:70</code>
+                            </td>
+                            <td>
+                                <a href="lectures/02-programming-model.html"
+                                    >L02</a
+                                >,
+                                <a href="lectures/03-memory-spaces.html">L03</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>1.2</td>
+                            <td>Grayscale (map)</td>
+                            <td><code>src/filtering.cu:14</code></td>
+                            <td>
+                                <a href="lectures/02-programming-model.html"
+                                    >L02</a
+                                >
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>1.3</td>
+                            <td>3×3 convolution (stencil)</td>
+                            <td><code>src/filtering.cu:48</code></td>
+                            <td>
+                                <a href="lectures/03-memory-spaces.html">L03</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>1.4</td>
+                            <td>32-bin histogram (atomics)</td>
+                            <td><code>src/filtering.cu:113</code></td>
+                            <td>
+                                <a
+                                    href="lectures/04-synchronization-across-blocks.html"
+                                    >L04</a
+                                >
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+<footer class="site-footer">
                 <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
                 <a href="/">minhh.systems</a>
             </footer>

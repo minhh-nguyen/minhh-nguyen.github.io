@@ -32,6 +32,20 @@ Q: How many 32-bit floats fit in one AVX2 register?
 - 16
 A: 2
 Why: AVX2 registers are 256 bits; 256 / 32 = 8. Four is SSE (128 bits), sixteen is AVX-512 [[pp.14–15]].
+
+Q: How many vector registers does AVX2 have, and how wide are they?
+- 16 registers of 256 bits
+- 32 registers of 512 bits
+- 8 registers of 128 bits
+A: 1
+Why: AVX2 has 16 256-bit registers; AVX-512 has 32 512-bit registers [[p.15]].
+
+Q: Which SIMD extensions do Arm CPUs offer?
+- MMX and SSE
+- NEON and SVE
+- AVX and AVX-512
+A: 2
+Why: x86 has MMX, SSE and AVX; Arm has NEON and the Scalable Vector Extension (SVE) [[p.13]].
 ```
 
 ```mcq
@@ -60,6 +74,20 @@ Q: Why is `void add(int *X, int *Y, int *Z)` with `Z[i] = X[i] + Y[i]` not auto-
 - Integer additions have no SIMD version
 A: 2
 Why: Possible aliasing forces the compiler to treat the additions as sequential [[p.20]].
+
+Q: What does the `restrict` keyword tell the compiler?
+- That the arrays are distinct locations in memory
+- To ignore all loop dependencies
+- To use AVX-512 registers
+A: 1
+Why: restrict says the arrays do not overlap; ivdep is the pragma that ignores dependencies [[pp.22–23]].
+
+Q: According to the slides, which loops does automatic vectorization handle?
+- Almost all loops in real applications
+- Only simple loops, which are rare in most applications
+- Only loops with branches
+A: 2
+Why: The compiler works for simple loops only, which are rare in most applications [[p.19]].
 ```
 
 ```mcq
@@ -86,6 +114,20 @@ Q: What blocks direct vectorization of `sum = sum + X[i] * Y[i]`?
 - The multiplication of two floats
 A: 1
 Why: Every iteration reads the sum written by the previous one [[p.38]].
+
+Q: Which two hazards must a vectorizable step avoid?
+- RAW and WAR
+- Cache misses and TLB misses
+- Branch misses and page faults
+A: 1
+Why: A step is vectorizable only if its parts run in parallel without data hazards such as RAW and WAR [[p.30]].
+
+Q: After the vector loop, how are the 4 partial sums turned into one value?
+- They are reduced, which also fits in a single SIMD operation
+- They are discarded
+- Each is written to memory and re-read scalar
+A: 1
+Why: Step 2 reduces the partial sums to one value; this fits in a single SIMD reduce [[p.40]].
 ```
 
 ```mcq
@@ -111,6 +153,20 @@ Q: The loop `if (X[i] < 50) X[i] = 2*X[i];` does not vectorize. Why?
 - Doubling needs a shuffle instruction
 A: 1
 Why: The branching instruction prevents vectorization; the fix is predication [[p.46]].
+
+Q: Why are scatter-gather operations in sparse SAXPY slow?
+- Their memory access is not sequential
+- They need AVX-512
+- They always cause RAW hazards
+A: 1
+Why: Fetching X and Y indirectly through K and M is scatter-gather, which is much slower because access is not sequential [[p.34]].
+
+Q: After a vector comparison yields a mask, how does the explicit branching code zero the other lanes?
+- It logically ANDs xs with the mask
+- It jumps over those lanes
+- It reloads them from memory
+A: 1
+Why: AND-ing xs with the mask gives either 0 or the actual value in each element [[p.49]].
 ```
 
 ```mcq
@@ -136,6 +192,20 @@ Q: A SIMD filter is 8.4× faster on dense input, but the full TPC-H Q6 query onl
 - Q6 uses sparse input everywhere
 A: 1
 Why: End-to-end results also depend on the other operations in the query [[p.28]].
+
+Q: Which data layout matches SIMD scans and filters well?
+- Columnar data, producing a bit vector
+- Linked lists of rows
+- Hash tables with chaining
+A: 1
+Why: Scanning and filtering columnar data is a good match for SIMD: scan the column, produce a bit vector [[p.28]].
+
+Q: By how much is DRAM too slow for the peak SIMD rate of the 2026 Ryzen 9 9950X?
+- ~38x
+- ~680x
+- ~2x
+A: 2
+Why: Peak needs ~61 TB/s but DRAM gives ~90 GB/s: ~680x; the 2010 i7-960 was ~38x [[p.52]].
 ```
 
 ```mcq
@@ -178,6 +248,14 @@ T | A loop-carried dependency on an accumulator prevents direct vectorization. |
 T | Sparse SAXPY can still be vectorized if the indices are guaranteed not to collide. | True [[p.34]].
 T | Predication turns a branch into arithmetic on a 0/1 condition. | True [[p.47]].
 T | Peak SIMD utilization is only achievable when the data is in cache. | True [[p.52]].
+T | A vectorized instruction applies one operation to multiple data items at a time. | True [[p.4]].
+F | Intel introduced SSE in 2010. | False. SSE was first introduced in 1999 [[p.14]].
+T | SIMD instruction sets include comparison and shuffle instructions. | True. They compare items and move data between SIMD registers [[p.17]].
+F | Auto-vectorization can always vectorize a loop whose additions are written as sequential. | False. The slides' loop is not eligible because the addition is described as sequential [[p.20]].
+T | Plain SAXPY vectorizes only if the memory regions of X and Y do not overlap. | True. This is not always the case [[p.32]].
+F | In the dot product with split_point, the scalar remainder loop can run 4 or more times. | False. It runs fewer than 4 times [[p.43]].
+T | _mm256_blend_epi32 takes an 8-bit integer mask instead of a vector. | True [[p.50]].
+F | In 2010, the i7-960 needed about 61 TB/s to reach its peak. | False. It needed ~1.2 TB/s; 61 TB/s is for the 2026 Ryzen 9 9950X [[p.52]].
 ```
 
 ## 9 · What is …?
@@ -191,6 +269,14 @@ _mm256_blendv_epi8 | An intrinsic that combines the values of two vectors, choos
 masked load and store | _mm256_maskload_epi32 / _mm256_maskstore_epi32 load or store a SIMD block and apply a mask in the same step [[p.50]].
 the SIMD instruction classes | Data movement (load/store), arithmetic (ADD, MUL, SQRT, MIN, MAX…), bitwise, comparison and shuffle, conversion, and cache control [[pp.16–17]].
 the slides' recommended choice for most developers | Use libraries for your domain; use intrinsics only for non-trivial code when you know what you're doing; otherwise write compiler-friendly code with pragmas [[p.53]].
+SIMD | Single instruction, multiple data: instructions that perform the same operation on multiple values simultaneously [[p.5]].
+data movement instructions in SIMD | Moving data in and out of vector registers, e.g. LOAD [[p.16]].
+conversion instructions in SIMD | Instructions that transform data between x86 and SIMD registers [[p.17]].
+#pragma ivdep | A hint that tells the compiler to ignore loop dependencies; the developer must make sure this is correct [[p.23]].
+explicit vectorization | Using CPU intrinsics to load data into SIMD registers and run vectorized instructions by hand [[p.24]].
+the database operations SIMD speeds up | Table scans, joins, sorting and aggregation [[p.27]].
+SAXPY | Single-precision a·X plus Y: Z = a·X + Y with vectors X, Y and a scalar a [[p.31]].
+split_point in the dot product | n − (n % 4): the end of the clean part that vectorizes; the rest is a short scalar loop [[p.43]].
 ```
 
 ## 10 · Calculations
@@ -210,6 +296,26 @@ S: Needed intensity = peak FLOP/s ÷ bandwidth. 2010: 102 / 32 ≈ **3.2 FLOP/by
 
 Q: Single-precision SAXPY (X[i] = a·X[i] + Y[i]) reads X[i] and Y[i] and writes X[i], 4 bytes each, and does 2 FLOPs per element. What is its intensity, and is it compute-bound or memory-bound on the 2026 CPU?
 S: Bytes per element: 3 × 4 = 12. Intensity = 2 / 12 ≈ **0.17 FLOP/byte**, far below the ~57 needed [[pp.32, 52]]. It is **memory-bound**: on data from DRAM, wider SIMD barely helps [[p.53]].
+
+Q: How many 64-bit doubles fit in one AVX-512 register?
+S: 512 / 64 = **8** [[p.15]].
+N: 8 | 0
+
+Q: A dot product with 4 partial sums runs on n = 2 050. What is split_point?
+S: 2 050 − (2 050 % 4) = 2 050 − 2 = **2 048** [[p.43]].
+N: 2048 | 0
+
+Q: For n = 2 050 with 4 partial sums, how many scalar remainder iterations run?
+S: 2 050 % 4 = **2** [[p.43]].
+N: 2 | 0
+
+Q: The AVX2 demo loop handles 8 floats per iteration. How many iterations for n = 4 096?
+S: 4 096 / 8 = **512** iterations, each with 2 loads, 1 multiply, 1 store [[p.26]].
+N: 512 | 0
+
+Q: Peak 102 GFLOP/s, DRAM 32 GB/s (2010). By how much is DRAM too slow, given the slide's ~1.2 TB/s needed?
+S: 1 200 / 32 ≈ **38x** [[p.52]].
+N: 38 | 1
 ```
 
 ## 11 · Exam-style questions (written)
@@ -219,6 +325,10 @@ Explain | Explain why the compiler refuses to auto-vectorize `Z[i] = X[i] + Y[i]
 Compare | Compare auto-vectorization, compiler hints and intrinsics in terms of effort, control, correctness risk and portability [[pp.18–24]].
 Argue | Should you hand-vectorize a filter over a 100 GB column that lives in DRAM? Argue with the memory-wall numbers [[p.52]].
 Transfer | Sketch how to vectorize `if (x[i] > t) y[i] = 3*x[i]; else y[i] = x[i];` with masks, and name the instructions you would use [[pp.47–50]].
+Explain | Explain why the dot-product loop cannot be vectorized directly, and how partial sums fix it [[pp.38–40]].
+Compare | Compare a branch inside a loop with predication: what does each cost, and which vectorizes [[pp.46–47]]?
+Argue | A SIMD filter is fast, but the full query barely speeds up. Argue why end-to-end results depend on the other operations [[p.28]].
+Transfer | Sparse SAXPY indexes X through K. What must you guarantee before vectorizing, and what does it cost at run time [[p.34]]?
 ```
 
 ## Read next

@@ -28,6 +28,20 @@ Q: In the slides' 5-stage model, which stage reads inputs from memory when an in
 - decode
 A: 2
 Why: Decode only names the operation and its inputs; execute does the operation; mem accesses memory for inputs if needed [[p.4]].
+
+Q: Which stage writes the result back into registers?
+- Execute
+- Memory
+- Write
+A: 3
+Why: Write is the last stage: results go back into registers; execute does the operation itself [[p.4]].
+
+Q: Which stage specifies which operation an instruction performs and which inputs it needs?
+- Decode
+- Fetch
+- Memory
+A: 1
+Why: Fetch gets the instruction from the cache; decode determines the operation and its inputs [[p.4]].
 ```
 
 ```mcq
@@ -56,6 +70,20 @@ Q: Program: (1) r1 ← r2 / r3, (2) r4 ← r1 + r5, (3) r6 ← r7 * r8. Which in
 - Neither of them
 A: 1
 Why: (2) needs r1 from (1); (3) is independent of both, so it can run in parallel or before them [[p.9]].
+
+Q: What lets a superscalar CPU finish more than one instruction per cycle?
+- Issuing multiple instructions in the same cycle
+- A longer clock period
+- Running the stages one after another
+A: 1
+Why: A superscalar CPU issues multiple instructions in a cycle, e.g. 4 on a 4-way CPU [[p.8]].
+
+Q: Which technique does Hyper-Threading rely on to keep resources busy?
+- Branch-free code
+- Out-of-order execution and superscalar issue
+- NUMA pinning by the programmer
+A: 2
+Why: Hyper-Threading relies on superscalar issue at its core and on OoO execution to keep resources busy [[pp.8–9]].
 ```
 
 ```mcq
@@ -83,6 +111,20 @@ Q: Without branch prediction, why are instructions 2 and 3 discarded in the slid
 - The cache cannot hold three instructions
 A: 2
 Why: The jump is known only after its execute stage, so the instructions fetched after it were the wrong path [[p.11]].
+
+Q: With branch prediction in the jmp example, which instruction is fetched right after the jump?
+- Instruction 2
+- Instruction 6, at the jump target
+- Instruction 3
+A: 2
+Why: The CPU guesses that it will jump and fetches instruction 6 at the target instead of 2 and 3 [[p.12]].
+
+Q: What do branch-free rewrites trade?
+- More compute for no branches
+- More branches for less memory
+- Fewer instructions for more mispredictions
+A: 1
+Why: The slides' month example computes a delta unconditionally: more compute, no branches [[p.14]].
 ```
 
 ```mcq
@@ -107,6 +149,20 @@ Q: Which internal accelerator performs the same operation on a vector of data it
 - Vectorized instructions (SIMD)
 A: 3
 Why: SIMD instructions are data-parallel operations on vectors; NPUs target tensors and AES-NI crypto [[p.15]].
+
+Q: Which internal accelerator specializes in tensor-style operations?
+- The NPU, e.g. AMD AI engines
+- The FPU
+- AES-NI
+A: 1
+Why: NPUs specialize in tensor-style operations; AMD AI engines are in consumer CPUs [[p.15]].
+
+Q: Why do CPUs contain internal accelerators at all?
+- Computationally intensive workloads need specialized compute elements
+- To reduce the number of cores
+- To replace the caches
+A: 1
+Why: Computationally intensive workloads lead to specialized compute elements in CPUs [[p.15]].
 ```
 
 ```mcq
@@ -134,6 +190,20 @@ Q: Which ISA can anyone implement or extend without a licence?
 - Arm
 A: 1
 Why: RISC-V is open and royalty-free; x86 is Intel/AMD only and Arm is licensed [[p.18]].
+
+Q: Which RISC-V extension adds atomic instructions?
+- M
+- A
+- C
+A: 2
+Why: M = mul/div, A = atomics, F/D = floating point, C = 16-bit compressed, V = vector [[p.18]].
+
+Q: How many cores does the Grace CPU Superchip have, and how are its two chips linked?
+- 72 cores, over PCIe
+- 144 cores, coherently over NVLink-C2C at 900 GB/s
+- 144 cores, over UCIe
+A: 2
+Why: The Superchip has 2 chips with 144 cores, coherently linked via NVLink-C2C at 900 GB/s [[p.19]].
 ```
 
 ```mcq
@@ -175,6 +245,14 @@ F | Branch-free code always does less work than the branching version. | False. 
 F | The RISC-V base ISA RV32I includes multiply and divide instructions. | False. Mul/div come with the M extension; the base is integer-only [[p.18]].
 F | Because RISC-V is a simple ISA, RISC-V CPUs cannot use pipelining or speculation. | False. A simple ISA does not mean a simple CPU [[p.18]].
 F | Every CPU core has its own private floating-point unit. | False. FPUs can be shared across cores, not always 1:1 [[p.15]].
+T | Pipelining overlaps stages of different instructions. | True. It is the fundamental way to parallelize implicitly [[p.7]].
+F | A CPU's branch predictor uses the same logic for loops, jumps and IFs. | False. CPUs predict different branch types with different logic [[p.13]].
+T | Some AMD processors had neural-network-based branch predictors. | True [[p.13]].
+F | RISC instructions in modern CPUs never use speculation. | False. Modern RISC CPUs also speculate [[p.16]].
+T | CISC saves memory and is easier to compile to. | True [[p.16]].
+F | RISC-V is a licensed ISA, like Arm. | False. It is an open, royalty-free standard that anyone may implement or extend [[p.18]].
+T | NVIDIA GPUs contain 10–40 RISC-V microcontrollers per chip. | True. They manage power, clocks and security [[p.19]].
+F | Programmers control Hyper-Threading from outside, like multi-core and NUMA execution. | False. Hyper-Threading is handled internally by the CPU [[p.22]].
 ```
 
 ## 9 · What is …?
@@ -188,6 +266,14 @@ AES-NI | An Intel instruction-set extension that implements common cryptographic
 micro-code in a CISC CPU | The internal implementation of complex instructions as sequences of simpler steps, which makes their run time variable [[p.16]].
 the role of RISC-V extensions and profiles | Extensions add features to the integer base (M mul/div, A atomics, F/D floats, C compressed, V vector); profiles such as RVA23 fix standard combinations for binary compatibility [[p.18]].
 the GPU System Processor (GSP) | A RISC-V core inside NVIDIA GPUs that runs a large part of what used to be the graphics driver; 10–40 RISC-V microcontrollers manage power, clocks and security [[p.19]].
+out-of-order execution | Executing instructions based on the availability of their input data rather than strictly in program order [[p.9]].
+the two questions a Branch Prediction Unit answers | Will the branch at this address be taken, and if so, to which target address [[p.13]]?
+an FPU | A floating-point unit; several can be shared across cores, not always 1:1 [[p.15]].
+SIMD vector instructions | Data-parallel operations on vectors of data items [[p.15]].
+RV32I / RV64I | The RISC-V base ISA: integer operations only, not even mul/div [[p.18]].
+a RISC-V profile such as RVA23 | A standard combination of extensions for binary compatibility [[p.18]].
+NVIDIA Grace | NVIDIA's Arm-based server CPU (2023) with 72 Neoverse V2 cores and up to 480 GB LPDDR5X per chip [[p.19]].
+the summary condition for efficient execution on CPUs | The CPU must speculate correctly about behavior, through prefetching and branch prediction [[p.22]].
 ```
 
 ## 10 · Calculations
@@ -207,6 +293,26 @@ S: Per run it mispredicts the exit (predicts taken, sees not taken) and the firs
 
 Q: Grace C1 has 72 cores and up to 512 GB/s of memory bandwidth; the Xeon Gold 6542Y has 24 cores. Both are rated 250 W. Compute the memory bandwidth per Grace core and the cores per watt of each. Each Grace core has 4 × 128-bit SVE2 units: how many 32-bit float lanes is that per core?
 S: Bandwidth per core: 512 / 72 ≈ **7.1 GB/s**. Cores per watt: 72 / 250 ≈ **0.29** vs 24 / 250 ≈ **0.10**, about 3× [[p.17]]. Lanes: 4 × 128 / 32 = **16 float lanes** per core [[p.17]].
+
+Q: 20 instructions run on an ideal 5-stage pipeline. How many cycles?
+S: The first takes 5 cycles, then one finishes per cycle: 5 + 19 = **24 cycles** (subscalar: 100) [[p.7]].
+N: 24 | 0
+
+Q: 20 instructions run on a subscalar CPU with 5 one-cycle stages. How many cycles?
+S: 20 x 5 = **100 cycles**, one instruction at a time [[pp.5–6]].
+N: 100 | 0
+
+Q: 16 instructions on an ideal 4-way superscalar, 5-stage CPU. How many cycles until all finish?
+S: 16 / 4 = 4 issue cycles; the last group finishes 4 cycles after it enters: 4 + 4 = **8 cycles** [[p.8]].
+N: 8 | 0
+
+Q: In `for x in 0..N: if x%2==0 then A else B`, the IF branch alternates taken, not taken. What accuracy does a last-time predictor reach?
+S: It always predicts the previous outcome, which is always wrong: **0%** [[pp.13, 21]].
+N: 0 | 0
+
+Q: A Grace Superchip has 144 cores and two chips with up to 480 GB of LPDDR5X each. How much memory per core?
+S: 2 x 480 / 144 ≈ **6.7 GB** per core [[p.19]].
+N: 6.7 | 0.1
 ```
 
 ## 11 · Exam-style questions (written)
@@ -216,6 +322,10 @@ Explain | An n-way superscalar CPU can always execute n instructions in parallel
 Compare | CISC vs RISC: compare instruction timing, memory use and where each is used today, and argue why the slides call them "not so different" [[pp.16–17]].
 Argue | Arm CPUs are spreading in server workloads. Explain what limitations, if any, applications need to overcome when running on Arm instead of x86 [[p.21]].
 Transfer | A filter loop does `if (x[i] < t) count++` over random data. Explain why it runs slowly on a modern core and sketch a branch-free rewrite; what does the rewrite cost? [[pp.13–14]]
+Explain | Explain why the CPU discards instructions 2 and 3 in the jmp example without branch prediction, and what prediction saves [[pp.11–12]].
+Design | Sketch a branch predictor that learns the alternating `x%2==0` pattern, and explain how it works [[p.21]].
+Compare | Compare an ISA and a micro-architecture, using RISC-V cores from tiny controllers to wide OoO cores [[p.18]].
+Argue | "Efficient software should take advantage of all CPU features — at least, don't work against them." Argue with two examples [[p.22]].
 ```
 
 ## Read next

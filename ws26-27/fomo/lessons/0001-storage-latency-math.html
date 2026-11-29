@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <link rel="icon" href="/assets/favicon.ico" />
+<link rel="icon" href="/assets/favicon.ico">
 <script>
 (function () {
     try {
@@ -125,6 +125,21 @@ mindmap
 <p class="q">Which data movement is managed by software rather than hardware?</p>
 <button class="opt">Moving lines between the L1, L2 and L3 caches</button><button class="opt">Moving pages between DRAM and the disk</button><button class="opt">Moving words between registers and the L1</button>
 <p class="why">Caches are hardware-managed; DRAM ↔ storage is done by the OS or the application <span class="cite">Storage p.8</span>.</p></div>
+
+<div class="quiz" data-answer="2">
+<p class="q">What is the unit moved between DRAM and the disk?</p>
+<button class="opt">A 64 B cache line</button><button class="opt">A 4–8 B word</button><button class="opt">A page of one or more disk blocks, typically 4 KB</button>
+<p class="why">Words move into registers and cache lines between caches; pages (typically 4 KB) move between memory and disk <span class="cite">Storage p.10</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which level of the hierarchy is typically 32 KB per core?</p>
+<button class="opt">L1 (instruction and data each)</button><button class="opt">L3 / LLC</button><button class="opt">L2</button>
+<p class="why">L1-I and L1-D are 32 KB each; L2 is 256 KB; L3 is tens of MB <span class="cite">Storage p.7</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">A system writes a log to survive crashes. Which access pattern matters most for that storage purpose?</p>
+<button class="opt">Random reads of small records</button><button class="opt">Sequential writes and write bandwidth</button><button class="opt">Coarse-grained data exchange between steps</button>
+<p class="why">For persistence (logging, checkpointing), access is sequential and write bandwidth is important <span class="cite">Storage p.16</span>.</p></div>
 <div class="quiz" data-answer="2">
 <p class="q">Roughly how much slower is a DRAM access than an L1 hit?</p>
 <button class="opt">About 2–3 times slower</button><button class="opt">About 1000 times slower</button><button class="opt">About 25–50 times slower</button>
@@ -149,6 +164,21 @@ mindmap
 <p class="q">Why is sequential access so much faster than random access on an HDD?</p>
 <button class="opt">Seek and rotation are paid once, not for every block.</button><button class="opt">The controller compresses runs of adjacent disk blocks.</button><button class="opt">Sequential blocks are kept in the CPU's last-level cache.</button>
 <p class="why">After the first block, the head is already on the right track and the next block spins under it. Only the transfer time repeats <span class="cite">Storage p.21</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What is a cylinder on an HDD?</p>
+<button class="opt">The set of tracks with the same diameter on all platters</button><button class="opt">The smallest fixed-size unit on a track</button><button class="opt">The arm assembly that moves the heads</button>
+<p class="why">Tracks with the same diameter make a cylinder; tracks are made of blocks, and blocks of fixed-size sectors <span class="cite">Storage p.19</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">Which latency and bandwidth range fits an HDD?</p>
+<button class="opt">10–100s of µs, several GB/s</button><button class="opt">2–10 ms, 100s of MB/s</button><button class="opt">&lt;10 µs, ~14 GB/s</button>
+<p class="why">An HDD has 2–10 ms latency and 100s of MB/s; the SSD and NVMe figures are the others <span class="cite">Storage pp.19, 22, 30</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">How many IOPS does a typical HDD deliver?</p>
+<button class="opt">Hundreds of thousands</button><button class="opt">About 100–200</button><button class="opt">Millions</button>
+<p class="why">An HDD does ~100–200 IOPS; a modern NVMe SSD does hundreds of thousands to millions <span class="cite">Storage p.27</span>.</p></div>
 <div class="quiz" data-answer="0">
 <p class="q">For one random 4 KB read on an HDD, which cost dominates?</p>
 <button class="opt">Seek time plus rotational delay</button><button class="opt">Transfer time of the 4 KB block</button><button class="opt">Copying the block into the cache</button>
@@ -178,6 +208,16 @@ mindmap
 <p class="q">An application logically writes 1 GB; the SSD physically writes 3 GB. What happened?</p>
 <button class="opt">The OS buffer cache wrote each page three separate times.</button><button class="opt">NVMe split each write into three queue-pair submissions.</button><button class="opt">Garbage collection relocated live data so blocks could be erased.</button>
 <p class="why">Write amplification = 3 GB ÷ 1 GB = 3. The extra writes came from GC copying still-valid pages before an erase <span class="cite">Storage p.23</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">Why does an SSD need many outstanding requests (10s or more) to reach its bandwidth?</p>
+<button class="opt">Its flash chips must be erased before every read</button><button class="opt">It has internal parallelism across channels</button><button class="opt">Its seek time must be hidden</button>
+<p class="why">Interconnected flash chips work in parallel over channels, so several requests must be in flight <span class="cite">Storage p.22</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Where would a database best push a filter predicate to avoid moving unneeded data over PCIe?</p>
+<button class="opt">Into computational storage inside the device</button><button class="opt">Into the buffer cache</button><button class="opt">Into the NVMe doorbell register</button>
+<p class="why">Computational storage moves computation to the data, e.g. in-device filtering, so scans are pruned before crossing the bus <span class="cite">Storage p.39</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">Why can an SSD's latency spike unpredictably?</p>
 <button class="opt">The disk arm has to seek to a new track</button><button class="opt">A write triggered garbage collection</button><button class="opt">The OS buffer cache was flushed early</button>
@@ -205,6 +245,16 @@ mindmap
 <p class="q">You want 2 M IOPS from an SSD with 10 µs latency. Minimum queue depth?</p>
 <button class="opt">2 requests</button><button class="opt">20 requests</button><button class="opt">200 requests</button>
 <p class="why">2·10⁶/s x 10·10⁻⁶ s = 20. In practice you need more, because the IOPS are spread over several channels <span class="cite">Storage p.30</span>.</p></div>
+
+<div class="quiz" data-answer="2">
+<p class="q">How many command queues does AHCI/SATA offer, with how many outstanding commands?</p>
+<button class="opt">64 K queues of 64 K commands</button><button class="opt">One queue per core</button><button class="opt">1 queue of 32 commands</button>
+<p class="why">AHCI was designed for slow mechanical disks: 1 queue, 32 commands; NVMe has 64 K x 64 K <span class="cite">Storage pp.27, 29</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">What does CXL add compared with NVMe-oF?</p>
+<button class="opt">A network transport over TCP</button><button class="opt">A cache-coherent interconnect over the PCIe PHY, e.g. for memory expanders</button><button class="opt">A zoned interface for flash</button>
+<p class="why">CXL is a (cache-coherent) interconnect over PCIe PHY; Type-3 devices are memory expanders <span class="cite">Storage p.37</span>.</p></div>
 <div class="quiz" data-answer="0">
 <p class="q">Why does NVMe typically use one queue pair per core?</p>
 <button class="opt">Cores submit I/O without taking locks</button><button class="opt">Each core gets its own flash channel</button><button class="opt">Interrupts are avoided completely</button>
@@ -270,7 +320,7 @@ Formula → plug in the numbers with units → result → name the bottleneck (p
 <p class="q"><span class="qtype tf">T / F</span>Parquet is a text-based, row-oriented format like CSV.</p>
 <button class="opt">True</button><button class="opt">False</button>
 <p class="why">False. Parquet is binary, columnar and page-based, with rich metadata <span class="cite">Storage p.57</span>.</p></div>
-<div class="item quiz" data-answer="1">
+<div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span>With NVMe SSDs, the OS software stack can become the bottleneck instead of the device.</p>
 <button class="opt">True</button><button class="opt">False</button>
 <p class="why">True. The device takes ~10 µs, and a syscall plus interrupt path can cost as much or more <span class="cite">Storage pp.27, 31</span>.</p></div>
@@ -278,6 +328,42 @@ Formula → plug in the numbers with units → result → name the bottleneck (p
 <p class="q"><span class="qtype tf">T / F</span>A bigger file-system block size is always better.</p>
 <button class="opt">True</button><button class="opt">False</button>
 <p class="why">False. Too big wastes space on small files; too small means too many blocks to track. 4 KB is typical <span class="cite">Storage p.48</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Moving data between DRAM and persistent storage is typically managed by software.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. Hardware manages registers and caches; software manages persistent storage <span class="cite">Storage p.8</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>An SSD can overwrite a unit in place, just like an HDD.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It cannot overwrite a unit before erasing it first <span class="cite">Storage p.23</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Write amplification is always at least 1.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. It is data physically written divided by data logically written, and it is ≥ 1 <span class="cite">Storage p.23</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Modern SSDs are usually attached over IDE or SATA.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. HDDs use storage-specific buses like IDE/SATA; modern SSDs use PCIe <span class="cite">Storage p.9</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>In NVMe, cores can submit and complete I/O without locks.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. Each core gets its own queue pair <span class="cite">Storage p.29</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>CSV files carry rich metadata about field types and value ranges.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. CSV has no metadata; the application must know how to interpret it <span class="cite">Storage p.56</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Parsing Parquet at very high rates can use a large share of compute.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. Newer formats like Vortex and BtrBlocks improve but do not eliminate this <span class="cite">Storage p.59</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>SPDK accesses the device through the kernel file system.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. SPDK runs in user space with no file system <span class="cite">Storage p.32</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>You can emulate storage with no media cost by using a RamFS in Linux.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. This helps find out how much storage matters <span class="cite">Storage p.17</span>.</p></div>
 </div>
 <h2>8 · What is …?</h2>
 <div class="qbank">
@@ -297,6 +383,22 @@ Formula → plug in the numbers with units → result → name the bottleneck (p
 <details><summary>Show answer</summary><p>Spreading writes over the flash cells, because cells and blocks wear out and become faulty over time <span class="cite">Storage p.23</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span>the difference between Parquet and Arrow</p>
 <details><summary>Show answer</summary><p>Both are columnar. Parquet is a storage format focused on compression; Arrow is an in-memory format focused on access speed. Loading means decoding and decompressing Parquet into Arrow <span class="cite">Storage p.58</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the boot block</p>
+<details><summary>Show answer</summary><p>The block that starts (boots) the OS <span class="cite">Storage p.52</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the buffer cache</p>
+<details><summary>Show answer</summary><p>Main memory that caches file data, so the file system does not access the disk on every read <span class="cite">Storage p.53</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>an NVMe queue pair</p>
+<details><summary>Show answer</summary><p>A submission queue (SQ) plus a completion queue (CQ) in host memory <span class="cite">Storage p.29</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>MSI-X in NVMe</p>
+<details><summary>Show answer</summary><p>Message Signaled Interrupts with one vector per queue, so interrupts are pinned to cores <span class="cite">Storage p.29</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the job of a disk controller</p>
+<details><summary>Show answer</summary><p>It maps logical to physical addresses, remaps bad blocks and caches data in internal memory <span class="cite">Storage p.24</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a forced write</p>
+<details><summary>Show answer</summary><p>An option that makes the disk persist data instead of keeping it only in its internal cache <span class="cite">Storage p.24</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a KV-SSD</p>
+<details><summary>Show answer</summary><p>An NVMe SSD that stores and gets key-value pairs instead of logical block addresses <span class="cite">Storage p.39</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the four jobs of a file system</p>
+<details><summary>Show answer</summary><p>Disk management, naming, security (permissions) and durability <span class="cite">Storage p.45</span>.</p></details></div>
 </div>
 <h2>9 · Calculations</h2>
 <div class="qbank">
@@ -310,6 +412,21 @@ Formula → plug in the numbers with units → result → name the bottleneck (p
 <details><summary>Show solution</summary><p>Reading: 10 000 / 150 ≈ 67 s. CSV parsing: 10 000 / 50 = <strong>200 s</strong> ⇒ CPU-bound on parsing. Parquet: 20 s ⇒ the <strong>disk</strong> (67 s) is the bottleneck <span class="cite">Storage pp.56–57</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span>On an SSD with 10 µs latency, at queue depth 1, what bandwidth do you get with 4 KB requests?</p>
 <details><summary>Show solution</summary><p>1 / 10 µs = 100 K IOPS x 4 KB ≈ <strong>400 MB/s</strong>, a small fraction of the 14 GB/s PCIe 5 x4 link <span class="cite">Storage p.30</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>An HDD has a = 8 ms (seek + rotation) and 0.2 ms transfer per block. How long do 100 random blocks take, and 100 sequential blocks?</p>
+<div class="calc-check" data-num="820" data-tol="1"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>Random: 100 x (8 + 0.2) = <strong>820 ms</strong>. Sequential: 8 + 100 x 0.2 = <strong>28 ms</strong> <span class="cite">Storage p.21</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>An NVMe SSD should deliver 1 M IOPS at 10 µs latency. What queue depth does Little's Law require?</p>
+<div class="calc-check" data-num="10" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>L = λ · W = 10⁶ x 10⁻⁵ = <strong>10</strong> outstanding requests <span class="cite">Storage p.30</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>How long does it take to read 100 MB at the PCIe 4.0 x4 bandwidth of ≈ 7 GB/s?</p>
+<div class="calc-check" data-num="14" data-tol="1"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>100 MB / 7000 MB/s ≈ <strong>14 ms</strong> <span class="cite">Storage p.30</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>An HDD does 150 IOPS of 4 KB random reads. What bandwidth is that?</p>
+<div class="calc-check" data-num="600" data-tol="10"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>150 x 4 KB = <strong>600 KB/s</strong>, far below its 100s of MB/s sequential bandwidth <span class="cite">Storage pp.19, 27</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>An app writes 1 TB logically and the SSD writes 3 TB physically. What is the write amplification?</p>
+<div class="calc-check" data-num="3" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>WA = physical / logical = 3 / 1 = <strong>3</strong> <span class="cite">Storage p.23</span>.</p></details></div>
 </div>
 <h2>10 · Exam-style questions (written)</h2>
 <ol class="examq">
@@ -317,6 +434,10 @@ Formula → plug in the numbers with units → result → name the bottleneck (p
 <li><strong>Compare.</strong> Compare an FTL-managed SSD and a ZNS SSD: who does garbage collection, and what happens to write amplification and to latency <span class="cite">Storage pp.23, 38</span>?</li>
 <li><strong>Argue.</strong> Do applications require fundamentally different interfaces for accessing local and remote storage? Why or why not <span class="cite">Storage p.61</span>?</li>
 <li><strong>Explain.</strong> Give two reasons a DBMS might bypass the OS file system, and one cost of doing so <span class="cite">Storage p.33</span>.</li>
+<li><strong>Explain.</strong> Explain why the OS I/O stack, designed to hide slow disks, became expensive with NVMe SSDs, and name the two ways to make it cheaper <span class="cite">Storage pp.27, 31</span>.</li>
+<li><strong>Compare.</strong> Compare CSV and Parquet for a dataset that is loaded once and then processed for a long time <span class="cite">Storage pp.56–57</span>.</li>
+<li><strong>Argue.</strong> Argue whether HDDs still have a place next to SSDs, using bandwidth, latency and cost per TB <span class="cite">Storage p.25</span>.</li>
+<li><strong>Transfer.</strong> Why is sequential access faster than random access, and where else besides HDDs does this trade-off appear <span class="cite">Storage p.21</span>?</li>
 </ol>
 <p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
 <h2>Read next</h2>

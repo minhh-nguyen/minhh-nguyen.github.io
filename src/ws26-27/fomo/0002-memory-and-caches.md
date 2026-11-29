@@ -29,6 +29,27 @@ Q: Why is SRAM used for caches and DRAM for main memory?
 - SRAM needs refresh; DRAM keeps its data
 A: 1
 Why: SRAM flip-flops are fast but big; a DRAM cell is one transistor and a capacitor [[pp.8, 17]].
+
+Q: How is one bit stored in a DRAM cell?
+- In a flip-flop of several transistors
+- In a capacitor with one transistor
+- By magnetic polarization
+A: 2
+Why: DRAM uses a capacitor with one CMOS transistor; SRAM uses a flip-flop of 2, 4 or 6 transistors [[p.8]].
+
+Q: How is a DRAM bank accessed?
+- Column first, then row
+- Row first, then column
+- Sequentially from address 0
+A: 2
+Why: Data sits in rows and columns; access selects the row first and then the column [[p.12]].
+
+Q: Where is HBM typically deployed?
+- On the same package as the processing element, mostly in GPUs and accelerators
+- In DIMM slots next to DDR4
+- Inside the SSD as its internal DDR
+A: 1
+Why: HBM is 3D-stacked DRAM, tightly integrated on the package; it is mostly used in GPUs and accelerators [[p.16]].
 ```
 
 ```mcq
@@ -56,6 +77,27 @@ Q: A 64 GB hash table is probed at random keys. Which change most directly cuts 
 - Adding a stride prefetcher that fetches two lines ahead
 A: 2
 Why: With 4 KB pages, 64 GB needs about 16 M translations, far more than the TLB holds. With 1 GB pages it needs 64 [[p.21]].
+
+Q: A process allocates 8 GB but touches only 1 GB. How much physical memory is backed?
+- 8 GB, at allocation time
+- About 1 GB, the pages that were accessed
+- None until the process exits
+A: 2
+Why: Allocation touches no physical memory; an address is looked up or allocated in physical memory only when it is accessed [[p.20]].
+
+Q: Which hardware unit translates a virtual address to a physical one together with the OS?
+- The MMU
+- The LLC
+- The memory controller's refresh unit
+A: 1
+Why: The OS and the CPU hardware (MMU) work together; the page table is stored in memory [[p.19]].
+
+Q: Why can huge pages also matter for DMA?
+- They are physically contiguous memory
+- They bypass the TLB completely
+- They are never swapped to disk
+A: 1
+Why: Huge pages give physically contiguous memory, often needed for DMA to work efficiently [[p.21]].
 ```
 
 ```mcq
@@ -82,6 +124,20 @@ Q: In `for (i…) sum += a[i];`, which locality does `sum` show?
 - No locality at all
 A: 2
 Why: The same variable is reused every iteration, which is temporal; `a[i]` is the spatial part [[p.24]].
+
+Q: In `for (i…) sum += a[i];`, which locality do the loop's instructions show?
+- Only spatial locality
+- Temporal (same code looped) and spatial (instructions in sequence)
+- No locality, since code is not data
+A: 2
+Why: Looping over the same code is temporal; executing instructions in sequence is spatial [[p.24]].
+
+Q: Why do caches move whole 64 B lines instead of single bytes?
+- Lines keep the overhead of caching low and use spatial locality
+- DRAM can only store 64 B values
+- The TLB maps one line per entry
+A: 1
+Why: Block-wise transfers are well supported by DRAM and match spatial locality; the overhead of caching must stay reasonable [[p.29]].
 ```
 
 ```mcq
@@ -109,6 +165,20 @@ Q: Why doesn't the stride prefetcher rescue a linked-list traversal?
 - The next address depends on data that hasn't loaded yet.
 A: 3
 Why: A prefetcher can only guess from the pattern of past addresses. With pointer chasing, the next address is stored inside the node, so there is no pattern to find [[p.27]].
+
+Q: When is a dirty line written to DRAM in a multi-level write-back cache?
+- On every store
+- When it is evicted from the LLC
+- When the TLB misses
+A: 2
+Why: Eviction moves lines to larger levels; a dirty line is written to DRAM when evicted from the LLC [[p.31]].
+
+Q: Many memory addresses map to the same cache slot. What is the slides' name for laying out data to avoid this?
+- Cache coloring
+- Write-through
+- Snooping
+A: 1
+Why: Knowing the size and properties of the cache, data can be laid out to avoid conflicts: cache coloring [[p.30]].
 ```
 
 ```mcq
@@ -134,6 +204,20 @@ Q: Core 1 holds a line in Modified state; Core 2 reads it. What must happen?
 - Core 1 keeps the line Modified unseen
 A: 2
 Why: Coherence ensures data is never stale: intentions are broadcast and states change on both cores [[p.33]].
+
+Q: How do cores learn about each other's cache-line changes in a snooping protocol?
+- The OS sends a signal on every write
+- Each core broadcasts its intention on the interconnect before a read or write
+- The TLB is flushed
+A: 2
+Why: Before a read or write the intention is broadcast; the state changes locally and remotely [[p.33]].
+
+Q: Range queries on a large hash table cause many TLB misses. Which change do the slides suggest?
+- A sorted array instead of the hash table
+- More DIMMs
+- A write-through cache
+A: 1
+Why: Organize data differently, e.g. a sorted array instead of a hash table for ranges, or use huge pages [[p.34]].
 ```
 
 ```mcq
@@ -175,6 +259,14 @@ T | Caches load and evict whole 64 B lines, never single bytes. | True [[p.29]].
 F | HBM gives more capacity than DDR DIMMs. | False. HBM has high bandwidth but modest capacity [[p.16]].
 F | Transparent prefetching from SSDs is very effective, so storage systems should rely on it. | False. The cost of a wrong guess is too high; it is better to prefetch from the application (async I/O, pipelining) [[p.28]].
 T | Adding chips in a rank (accessed at the same addresses) increases bandwidth, not latency. | True. A rank is several chips read at the same address in parallel [[p.12]].
+T | Static memories keep their data as long as power is supplied. | True. Dynamic memories lose content over time even when powered [[p.6]].
+F | A TCAM finds a location by its address. | False. It is associative: a location is found by a tag (content) [[p.7]].
+T | A DIMM holds multiple ranks that can be accessed separately. | True [[p.12]].
+F | DDR4 DIMMs give a nominal bandwidth of about 100 GB/s each. | False. DDR4 gives 12–25 GB/s per DIMM [[p.12]].
+T | HBM uses access granularities larger than 512-bit cache lines. | True [[p.16]].
+F | Real hardware prefetchers are complex, to be as accurate as possible. | False. They are kept simple; better accuracy needs more complexity [[p.27]].
+T | Software prefetching from the application, like overlapping compute with I/O, is a good idea for storage. | True [[p.28]].
+F | Caches only help to avoid accessing main memory. | False. Caching also avoids re-computing responses, accessing the storage medium and going through I/O drivers [[p.26]].
 ```
 
 ## 9 · What is …?
@@ -188,6 +280,14 @@ cache coloring | Laying out data, using knowledge of the cache's geometry, so th
 the page table, and who uses it | The virtual-to-physical mapping per process. It is stored in memory, managed by the OS and walked by the MMU [[p.19]].
 stream prefetching | After misses on a and a+1, the hardware fetches a+2 and a+3 [[p.27]].
 the meaning of each MESI letter | Modified (dirty, only copy), Exclusive (clean, only copy), Shared (clean, possibly other copies), Invalid [[p.33]].
+a memory cell | The smallest storing unit; it holds one bit and is usually not directly accessible [[p.8]].
+a rank | Several DRAM chips accessed at the same addresses, which increases bandwidth [[p.12]].
+a bank in DRAM | Data organized in rows and columns inside a chip; a chip holds several banks for capacity [[p.12]].
+next-line prefetching | After a miss on address a, the hardware fetches a+1 [[p.27]].
+stride prefetching | After misses on a and a+20, the hardware fetches a+40 and a+60 [[p.27]].
+virtual memory, from a program's view | The illusion of a continuous address space owned only by the process, which can grow without limit [[p.19]].
+the four classic challenges of any cache | Low management overhead (invalidation), choosing its size, predictable data structures, and coherence when several caches hold the same data [[p.26]].
+how to find memory-hierarchy problems in practice | Use perf tools that expose CPU performance counters [[p.34]].
 ```
 
 ## 10 · Calculations
@@ -207,6 +307,26 @@ S: 0.9·4 + 0.07·10 + 0.02·40 + 0.01·200 = 3.6 + 0.7 + 0.8 + 2 = **7.1 cy**. 
 
 Q: Traversing a linked list of 10⁶ nodes of 64 B each, where every hop is a DRAM miss (80 ns), vs scanning the same 64 MB array at 20 GB/s. How long does each take?
 S: List: 10⁶ x 80 ns = **80 ms**. Array: 64 MB / 20 GB/s ≈ **3.2 ms**, about 25x faster. Pointer chasing pays latency; a scan pays only bandwidth [[pp.12, 27, 34]].
+
+Q: How many 2 MB huge pages does a 64 GB table need?
+S: 64 GB / 2 MB = 2³⁶ / 2²¹ = 2¹⁵ = **32 768** pages, versus 16.8 M with 4 KB pages [[p.21]].
+N: 32768 | 0
+
+Q: A server has 16 DDR4 DIMMs at 25 GB/s each. What is the nominal total bandwidth?
+S: 16 x 25 = **400 GB/s** [[p.12]].
+N: 400 | 0
+
+Q: An array of 10⁶ `int32` values is scanned once. How many 64 B cache lines are loaded?
+S: 4 MB / 64 B = **62 500** lines; 16 values per line [[p.29]].
+N: 62500 | 0
+
+Q: Average access time: 95% L1 (4 cy), 3% L2 (10 cy), 1% L3 (40 cy), 1% DRAM (200 cy). What is it?
+S: 3.8 + 0.3 + 0.4 + 2 = **6.5 cy**; the 1% DRAM share is almost a third of it; latencies from [[L01 p.6]].
+N: 6.5 | 0.05
+
+Q: A TLB with 1 536 entries (assumed for practice) maps 1 GB pages. How much memory can it cover?
+S: 1 536 x 1 GB = **1 536 GB** = 1.5 TB, enough for any table on one server [[pp.20–21]].
+N: 1536 | 0
 ```
 
 ## 11 · Exam-style questions (written)
@@ -216,6 +336,10 @@ Transfer | Name an application or data structure that suffers from excessive TLB
 Transfer | Name an application or data structure that benefits from prefetching in main memory [[p.36]].
 Explain | Explain what issue or issues huge pages solve, and what new issue they can cause [[p.36]].
 Argue | True or false, with justification: in directory-based cache coherence, a write to a cache line in Exclusive state incurs no coherence messaging overhead [[p.36]].
+Explain | Explain why the storage hierarchy is designed the way it is, using temporal and spatial locality [[p.23]].
+Compare | Compare write-through and write-back caches: when does data reach DRAM, and what does each cost [[p.25]]?
+Argue | Is transparent prefetching from SSDs a good idea? Argue with the cost of a wrong guess [[p.28]].
+Transfer | Your working set is larger than the LLC. Describe how processing in batches and combining the results can be worth the extra work [[p.34]].
 ```
 
 ## Read next

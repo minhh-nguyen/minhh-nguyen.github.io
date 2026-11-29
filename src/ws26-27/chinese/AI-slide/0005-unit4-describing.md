@@ -10,6 +10,7 @@ subtitle: Ask who (谁), ask age (多大), count to 99, describe people, say "fa
 win: You can answer every question on Wang Yu's Sina profile and say 他真高！也很帅，很酷！ correctly. About 35 minutes.
 minutes: 35
 cheat: l04-unit4-describing.html
+practice: yes
 ---
 
 ## 1 · Adjectives for people
@@ -21,21 +22,33 @@ hair | 头发 / 个子 | tóufa / gèzi | Long/short hair: 头发长, 头发短;
 ```
 
 ```mcq
-Q: Which word means "short (height)"?
+Q: Which word describes a person who is short in height?
 - 短
 - 矮
 - 老
 A: 2
 Why: 矮 = short (height); 短 = short (length) [[p.56]].
-```
 
-```mcq
 Q: What does 她很可爱 mean?
 - She is cute.
 - She is cool.
 - She is young.
 A: 1
 Why: 可爱 = cute; cool is 酷, young is 年轻 [[p.49]].
+
+Q: Your friend has long hair. How do you say it?
+- 她头发长。
+- 她头发高。
+- 她个子长。
+A: 1
+Why: 头发长 = long hair; 个子 is for height [[p.56]].
+
+Q: You describe Yao Ming's height. Which word do you use?
+- 高
+- 长
+- 老
+A: 1
+Why: 高 = tall: 他真高！ [[p.48]].
 ```
 
 ## 2 · 真 / 很 + adjective
@@ -52,15 +65,27 @@ Q: Which sentence is correct?
 - 姚明帅很。
 A: 2
 Why: Subject + 很 + adjective, without 是 [[p.53]].
-```
 
-```mcq
 Q: Translate 爸爸真高！
 - Dad is really tall!
 - Dad is not tall.
 - Is Dad tall?
 A: 1
 Why: 真 = really, so; an exclamation [[p.53]].
+
+Q: "Your mother is very young." Which sentence is correct?
+- 你妈妈是很年轻。
+- 你妈妈很年轻。
+- 你妈妈年轻很。
+A: 2
+Why: S + 很 + adjective: 你妈妈很年轻 [[p.53]].
+
+Q: "He is my favourite basketball player."
+- 他是我最喜欢的篮球运动员。
+- 他是我喜欢最的篮球运动员。
+- 他最是我喜欢的篮球运动员。
+A: 1
+Why: 最 before 喜欢: 我最喜欢的篮球运动员 [[p.48]].
 ```
 
 ## 3 · The question word 谁
@@ -76,15 +101,27 @@ Q: Ask about the underlined part: _王玉_ 是我妹妹。
 - 你妹妹是谁吗？
 A: 2
 Why: The underlined part is the subject, so 谁 goes first [[p.52]].
-```
 
-```mcq
-Q: Which statement is correct?
-- 谁 is only used in sentences with 是.
-- 谁 only appears at the start of a question.
-- 谁 can appear at the beginning or the end of a question.
-A: 3
-Why: 王玉认识谁 / 谁认识马克 show both positions and a verb other than 是 [[p.52]].
+Q: Ask about the underlined part: 王玉认识 _马克_。
+- 王玉认识谁？
+- 谁王玉认识？
+- 王玉认识谁吗？
+A: 1
+Why: The object is asked about, so 谁 stays at the end; no 吗 with a question word [[pp.32, 52]].
+
+Q: You point at a man in a photo and ask who he is.
+- 他是谁？
+- 他是什么？
+- 他是哪里？
+A: 1
+Why: 谁 asks about a person: 他是谁？ [[pp.48, 52]].
+
+Q: Ask about the underlined part: _马克_ 认识王玉。
+- 马克认识谁？
+- 谁认识王玉？
+- 王玉认识谁？
+A: 2
+Why: The subject is asked about, so 谁 comes first: 谁认识王玉？ [[p.52]].
 ```
 
 ## 4 · Numbers 11–99 and age
@@ -101,15 +138,27 @@ Q: How do you write 58?
 - 五八十
 A: 2
 Why: 5 + 十 + 8 [[p.53]].
-```
 
-```mcq
 Q: Which answers 她多大？
 - 她四岁。
 - 她多大岁。
 - 她是岁四。
 A: 1
 Why: Number + 岁 as the predicate: 她四岁 [[p.53]].
+
+Q: How do you write 15?
+- 十五
+- 五十
+- 一十五
+A: 1
+Why: 11–19 = 十 + 1–9: 十五 [[p.53]].
+
+Q: Ask how old Mark is.
+- 马克几岁大？
+- 马克多大？
+- 马克是多大岁？
+A: 2
+Why: The book asks age with 多大 after the subject: 马克多大？ [[p.53]].
 ```
 
 ## 5 · Profiles and favourites
@@ -127,15 +176,27 @@ Q: Ask for Wang Yu's favourite animal.
 - 王玉喜欢最的动物是什么？
 A: 2
 Why: A thing → 什么; 最 before 喜欢 [[p.51]].
-```
 
-```mcq
-Q: What is 出生地?
-- Place of birth
-- Nationality
-- Age
+Q: Ask for Wang Yu's favourite athlete.
+- 王玉最喜欢的运动员是谁？
+- 王玉最喜欢的运动员是什么？
+- 王玉最喜欢的运动员是哪里？
 A: 1
-Why: 出生地 = place of birth; 国籍 nationality; 年龄 age [[p.51]].
+Why: A person → 谁 [[p.51]].
+
+Q: A profile says 出生地：北京. Which sentence reports it?
+- 她是北京人。
+- 她住在北京。
+- 她的国籍是北京。
+A: 1
+Why: 出生地 = place of birth, so she is from Beijing; 国籍 is nationality [[p.51]].
+
+Q: Yao Ming is from Shanghai but lives in the US now. Which sentence says it?
+- 上海人，但是现在住在美国。
+- 美国人，但是现在住在上海。
+- 上海人，也住在美国。
+A: 1
+Why: Wang Yu's answer in the dialogue [[p.48]].
 ```
 
 ## 6 · Culture and characters
@@ -152,15 +213,27 @@ Q: Someone born in 1990 is born in which year, according to the book?
 - The Year of the Tiger
 A: 2
 Why: Horse years: 1966, 1978, 1990, 2002 [[p.54]].
-```
 
-```mcq
 Q: Which character has the radical 氵?
 - 地
 - 在
 - 演
 A: 3
 Why: 演 has the water radical 氵; 地 and 在 have 土 [[p.55]].
+
+Q: Which character has the radical 土?
+- 江
+- 地
+- 演
+A: 2
+Why: 土 is in 在 and 地; 江 and 演 have 氵 [[p.55]].
+
+Q: Someone was born in 2002. Which zodiac animal is it?
+- Horse
+- Rat
+- Pig
+A: 1
+Why: 2002 is one of the book's Horse years [[p.54]].
 ```
 
 ## 7 · Use the keywords: the exam question
@@ -180,59 +253,141 @@ Key: Repeat the question frame and replace the question word (多大/什么/谁)
 ```recall
 ```
 
-## 9 · True / False
-
-```tf
-F | 他是很高 is correct. | False: 他很高; an adjective needs no 是 [[p.53]].
-T | 谁 can stand at the beginning of a question. | True: 谁认识马克？ [[p.52]].
-T | 二十 is 20. | True [[p.53]].
-F | 十二 is 20. | False: 十二 = 12 [[p.53]].
-T | In an age question, 多大 follows the subject. | True: 马克多大？ [[p.53]].
-F | 短 describes a short person. | False: that is 矮; 短 is short in length [[p.56]].
-T | Yao Ming is from Shanghai but now lives in the US. | True [[p.48]].
-T | 熊猫 is panda. | True [[p.51]].
-F | 一会儿见 means "please come in". | False: see you later; please come in is 请进 [[p.50]].
-```
-
-## 10 · What is …?
-
-```whatis
-the age question in the book? | 你多大？ / 他多大？ answered with number + 岁 [[p.53]].
-现在? | Now: 但是现在住在美国 [[p.48]].
-知道 and 我不知道? | Know; I don't know [[pp.48–49]].
-最喜欢的人和动物? | Favourite person and animal (profile item) [[p.52]].
-慢走? | Goodbye, literally "walk slowly" — said when seeing guests off [[p.50]].
-演员? | Actor, actress: 李小龙是最酷的演员 [[pp.51, 54]].
-the original meaning of 老? | Old; its ancient shape is an old man with a crutch; 老人 old man, 老师 teacher, 老板 boss [[p.60]].
-运动员? | Athlete: 篮球运动员 [[p.49]].
-```
-
-## 11 · Calculations
+## 9 · Exercises
 
 ```calc
 Q: Write in characters: 50, 70, 12, 33.
 S: 五十 · 七十 · 十二 · 三十三 [[p.53]].
 
+Q: Write in characters: 11, 19, 20, 22.
+S: 十一 · 十九 · 二十 · 二十二 [[p.53]].
+
+Q: Write in characters: 45, 68, 99.
+S: 四十五 · 六十八 · 九十九 [[p.53]].
+
+Q: Write in Arabic numerals: 三十五, 八十一, 十七.
+S: 35 · 81 · 17 [[p.53]].
+
+Q: Write in Arabic numerals: 二十, 十二.
+S: 20 · 12 — the order of 十 decides it [[p.53]].
+
 Q: Write 多大 questions for the answers: 我二十岁。 我妈妈五十一岁。 永民十八岁。
 S: 你多大？ · 你妈妈多大？ · 永民多大？ [[p.53]].
+
+Q: Answer with the age: 马克多大？ (19)
+S: 他十九岁。 [[p.53]].
+
+Q: Answer with the age: 你妹妹多大？ (5)
+S: 她五岁。 [[pp.53, 58]].
 
 Q: Ask about the underlined parts with 谁: 她是 _我妈妈_。 · _王玉_ 是我妹妹。 · 这是 _他_ 爸爸。
 S: 她是谁？ · 谁是你妹妹？ · 这是谁爸爸？ [[p.52]].
 
+Q: Ask about the underlined part with 谁: _安娜_ 认识马克。
+S: 谁认识马克？ [[p.52]].
+
+Q: Ask about the underlined part with 谁: 马克认识 _王玉_。
+S: 马克认识谁？ [[p.52]].
+
 Q: Put in order: 这 / 妹妹 / 我 / 是 · 漂亮 / 也 / 很 / 她 / 很 / 高 · 运动员 / 是 / 她 / 篮球 · 十八 / 岁 / 她
 S: 这是我妹妹 · 她很高，也很漂亮 · 她是篮球运动员 · 她十八岁 [[p.55]].
 
+Q: Put in order: 最 / 动物 / 喜欢 / 的 / 我 / 熊猫 / 是
+S: 我最喜欢的动物是熊猫。 [[p.51]].
+
+Q: Put in order: 酷 / 李小龙 / 真
+S: 李小龙真酷！ [[p.51]].
+
+Q: Make two sentences with 真 and 很 about 姚明 (高, 帅).
+S: 姚明真高！ · 姚明很帅。 [[pp.48, 55]].
+
+Q: Correct the mistake: 我是很高兴。
+S: 我很高兴。 — no 是 before 很 + adjective [[p.53]].
+
+Q: Correct the mistake: 他头发矮。
+S: 他头发短。 — 短 for length, 矮 for height [[p.56]].
+
+Q: Correct the mistake: 王玉喜欢最的演员是李小龙。
+S: 王玉最喜欢的演员是李小龙。 [[p.51]].
+
+Q: Correct the mistake: 王玉最喜欢的运动员是什么？
+S: 王玉最喜欢的运动员是谁？ — a person → 谁 [[p.51]].
+
+Q: Correct the mistake: 谁是你妹妹吗？
+S: 谁是你妹妹？ — no 吗 with 谁 [[pp.32, 52]].
+
+Q: Answer from the profile: 王玉多大？
+S: 王玉二十岁。 [[p.51]].
+
+Q: Answer from the profile: 王玉的出生地是哪里？
+S: 北京。 [[p.51]].
+
+Q: Answer from the profile: 王玉最喜欢的动物是什么？
+S: 熊猫——可爱！ [[p.51]].
+
+Q: Answer from the profile: 王玉最喜欢的演员是谁？
+S: 李小龙。 [[p.51]].
+
+Q: Answer from the dialogue: 姚明是哪里人？
+S: 上海人，但是现在住在美国。 [[p.48]].
+
+Q: Match the answer: 王玉的哥哥在哪里工作？
+S: 他在学校工作。 [[p.58]].
+
+Q: Match the answer: 你姓李吗？ (No, Wang.)
+S: 我不姓李，我姓王。 [[p.58]].
+
 Q: Translate into English: 姚明很帅。 爸爸真高！ 我的老师真年轻！
 S: Yao Ming is very handsome. · Dad is really tall! · My teacher is really young! [[p.53]].
+
+Q: Translate: Who is he? Is he Yao Ming?
+S: 他是谁？他是姚明，是吗？ [[p.48]].
+
+Q: Translate: How old is he? Thirty-five?
+S: 他多大？三十五岁？ [[p.48]].
+
+Q: Translate: My favourite animal is the panda — cute!
+S: 我最喜欢的动物是熊猫——可爱！ [[p.51]].
+
+Q: Translate: She is very tall and also very pretty.
+S: 她很高，也很漂亮。 [[p.55]].
+
+Q: Translate: My mother is very pretty, and my younger sister is really cute!
+S: 我妈妈很漂亮，我妹妹真可爱！ [[pp.53, 56]].
+
+Q: Translate: Please come in. — Goodbye (to a guest). — See you soon.
+S: 请进 · 慢走 · 一会儿见 [[p.50]].
+
+Q: Translate the profile fields: full name, age, place of birth, nationality, email.
+S: 姓名 · 年龄 · 出生地 · 国籍 · 电子邮箱 [[p.51]].
+
+Q: Write the pinyin with tones: 谁, 多大, 岁.
+S: shéi, duō dà, suì [[p.56]].
+
+Q: Write the pinyin with tones: 喜欢, 篮球, 运动员.
+S: xǐhuan, lánqiú, yùndòngyuán [[p.56]].
+
+Q: Write the pinyin with tones: 帅, 酷, 可爱.
+S: shuài, kù, kě'ài [[p.56]].
+
+Q: Sort into radical 土 and radical 氵: 江, 在, 演, 地.
+S: 土: 在, 地 · 氵: 江, 演 [[p.55]].
+
+Q: Which words with 老 does the book give, and what do they mean?
+S: 老人 old man · 老师 teacher · 老板 boss [[p.60]].
 ```
 
-## 12 · Exam-style questions (written)
+## 10 · Writing tasks
 
 ```exam
-Explain why | Why does Chinese say 我很高兴 without a verb "to be" as in English?
-Compare | Compare the position of 谁 in 她是谁？ and 谁是你妹妹？ — when does it come first, when last?
-Design | Write your own Sina profile (姓名, 年龄, 出生地, 国籍, 最喜欢的动物/运动员/演员) and three questions about it.
-Argue | Pick "the coolest person of all time" and argue with 是最酷的… and …很棒.
+Write | your own Sina profile (姓名, 年龄, 出生地, 国籍, 最喜欢的动物/运动员/演员) and three questions about it.
+Write | the Anna–Wang Yu dialogue about Yao Ming from memory.
+Write | a description of a family member with 个子, 头发 and two adjectives with 真 or 很.
+Write | five questions with 谁, 多大, 什么, 哪里 and 吗, each with an answer.
+Translate | Who is your favourite actor? — Bruce Lee, he is really cool!
+Write | the ages of four family members in characters, with 多大 questions.
+Write | "the coolest person of all time" with 是最酷的… and two sentences with 很.
+Translate | She is from Shanghai, but now she lives in the US. She is twenty years old.
 ```
 
 ## Read next

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <link rel="icon" href="/assets/favicon.ico" />
+<link rel="icon" href="/assets/favicon.ico">
 <script>
 (function () {
     try {
@@ -92,6 +92,21 @@ mindmap
 <p class="q">Why is SRAM used for caches and DRAM for main memory?</p>
 <button class="opt">SRAM is faster; DRAM is denser and cheaper</button><button class="opt">SRAM is non-volatile; DRAM loses its data</button><button class="opt">SRAM needs refresh; DRAM keeps its data</button>
 <p class="why">SRAM flip-flops are fast but big; a DRAM cell is one transistor and a capacitor <span class="cite">MemoryAndCache pp.8, 17</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">How is one bit stored in a DRAM cell?</p>
+<button class="opt">In a flip-flop of several transistors</button><button class="opt">In a capacitor with one transistor</button><button class="opt">By magnetic polarization</button>
+<p class="why">DRAM uses a capacitor with one CMOS transistor; SRAM uses a flip-flop of 2, 4 or 6 transistors <span class="cite">MemoryAndCache p.8</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">How is a DRAM bank accessed?</p>
+<button class="opt">Column first, then row</button><button class="opt">Row first, then column</button><button class="opt">Sequentially from address 0</button>
+<p class="why">Data sits in rows and columns; access selects the row first and then the column <span class="cite">MemoryAndCache p.12</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Where is HBM typically deployed?</p>
+<button class="opt">On the same package as the processing element, mostly in GPUs and accelerators</button><button class="opt">In DIMM slots next to DDR4</button><button class="opt">Inside the SSD as its internal DDR</button>
+<p class="why">HBM is 3D-stacked DRAM, tightly integrated on the package; it is mostly used in GPUs and accelerators <span class="cite">MemoryAndCache p.16</span>.</p></div>
 <div class="quiz" data-answer="2">
 <p class="q">What raises bandwidth in a DRAM module?</p>
 <button class="opt">Adding refresh cycles to every bank</button><button class="opt">Putting more banks inside one chip</button><button class="opt">Reading several chips of a rank at once</button>
@@ -115,6 +130,21 @@ mindmap
 <p class="q">A 64 GB hash table is probed at random keys. Which change most directly cuts TLB misses?</p>
 <button class="opt">Switching the cache policy from write-through to write-back</button><button class="opt">Backing the table with 1 GB huge pages instead of 4 KB pages</button><button class="opt">Adding a stride prefetcher that fetches two lines ahead</button>
 <p class="why">With 4 KB pages, 64 GB needs about 16 M translations, far more than the TLB holds. With 1 GB pages it needs 64 <span class="cite">MemoryAndCache p.21</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">A process allocates 8 GB but touches only 1 GB. How much physical memory is backed?</p>
+<button class="opt">8 GB, at allocation time</button><button class="opt">About 1 GB, the pages that were accessed</button><button class="opt">None until the process exits</button>
+<p class="why">Allocation touches no physical memory; an address is looked up or allocated in physical memory only when it is accessed <span class="cite">MemoryAndCache p.20</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which hardware unit translates a virtual address to a physical one together with the OS?</p>
+<button class="opt">The MMU</button><button class="opt">The LLC</button><button class="opt">The memory controller's refresh unit</button>
+<p class="why">The OS and the CPU hardware (MMU) work together; the page table is stored in memory <span class="cite">MemoryAndCache p.19</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Why can huge pages also matter for DMA?</p>
+<button class="opt">They are physically contiguous memory</button><button class="opt">They bypass the TLB completely</button><button class="opt">They are never swapped to disk</button>
+<p class="why">Huge pages give physically contiguous memory, often needed for DMA to work efficiently <span class="cite">MemoryAndCache p.21</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">What happens on a TLB miss?</p>
 <button class="opt">The cache line is marked as dirty</button><button class="opt">The CPU walks the page table in memory</button><button class="opt">The process is moved to another core</button>
@@ -135,6 +165,16 @@ mindmap
 <p class="q">In <code>for (i…) sum += a[i];</code>, which locality does <code>sum</code> show?</p>
 <button class="opt">Spatial locality</button><button class="opt">Temporal locality</button><button class="opt">No locality at all</button>
 <p class="why">The same variable is reused every iteration, which is temporal; <code>a[i]</code> is the spatial part <span class="cite">MemoryAndCache p.24</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">In <code>for (i…) sum += a[i];</code>, which locality do the loop's instructions show?</p>
+<button class="opt">Only spatial locality</button><button class="opt">Temporal (same code looped) and spatial (instructions in sequence)</button><button class="opt">No locality, since code is not data</button>
+<p class="why">Looping over the same code is temporal; executing instructions in sequence is spatial <span class="cite">MemoryAndCache p.24</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Why do caches move whole 64 B lines instead of single bytes?</p>
+<button class="opt">Lines keep the overhead of caching low and use spatial locality</button><button class="opt">DRAM can only store 64 B values</button><button class="opt">The TLB maps one line per entry</button>
+<p class="why">Block-wise transfers are well supported by DRAM and match spatial locality; the overhead of caching must stay reasonable <span class="cite">MemoryAndCache p.29</span>.</p></div>
 <div class="quiz" data-answer="2">
 <p class="q">You read one 8 B value that misses all caches. How much data enters the cache?</p>
 <button class="opt">4 kilobytes</button><button class="opt">8 bytes</button><button class="opt">64 bytes</button>
@@ -158,6 +198,16 @@ mindmap
 <p class="q">Why doesn't the stride prefetcher rescue a linked-list traversal?</p>
 <button class="opt">Linked-list nodes are always larger than one cache line.</button><button class="opt">The TLB disables prefetching once a page boundary is hit.</button><button class="opt">The next address depends on data that hasn't loaded yet.</button>
 <p class="why">A prefetcher can only guess from the pattern of past addresses. With pointer chasing, the next address is stored inside the node, so there is no pattern to find <span class="cite">MemoryAndCache p.27</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">When is a dirty line written to DRAM in a multi-level write-back cache?</p>
+<button class="opt">On every store</button><button class="opt">When it is evicted from the LLC</button><button class="opt">When the TLB misses</button>
+<p class="why">Eviction moves lines to larger levels; a dirty line is written to DRAM when evicted from the LLC <span class="cite">MemoryAndCache p.31</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Many memory addresses map to the same cache slot. What is the slides' name for laying out data to avoid this?</p>
+<button class="opt">Cache coloring</button><button class="opt">Write-through</button><button class="opt">Snooping</button>
+<p class="why">Knowing the size and properties of the cache, data can be laid out to avoid conflicts: cache coloring <span class="cite">MemoryAndCache p.30</span>.</p></div>
 <div class="quiz" data-answer="0">
 <p class="q">Accesses go to a, a+20, a+40, … Which prefetcher helps?</p>
 <button class="opt">Stride prefetcher</button><button class="opt">Next-line prefetcher</button><button class="opt">No prefetcher helps</button>
@@ -175,6 +225,16 @@ mindmap
 <p class="q">Core 1 holds a line in Modified state; Core 2 reads it. What must happen?</p>
 <button class="opt">Core 2 reads the old value from DRAM</button><button class="opt">The cores coordinate; Core 2 gets the new value</button><button class="opt">Core 1 keeps the line Modified unseen</button>
 <p class="why">Coherence ensures data is never stale: intentions are broadcast and states change on both cores <span class="cite">MemoryAndCache p.33</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">How do cores learn about each other's cache-line changes in a snooping protocol?</p>
+<button class="opt">The OS sends a signal on every write</button><button class="opt">Each core broadcasts its intention on the interconnect before a read or write</button><button class="opt">The TLB is flushed</button>
+<p class="why">Before a read or write the intention is broadcast; the state changes locally and remotely <span class="cite">MemoryAndCache p.33</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Range queries on a large hash table cause many TLB misses. Which change do the slides suggest?</p>
+<button class="opt">A sorted array instead of the hash table</button><button class="opt">More DIMMs</button><button class="opt">A write-through cache</button>
+<p class="why">Organize data differently, e.g. a sorted array instead of a hash table for ranges, or use huge pages <span class="cite">MemoryAndCache p.34</span>.</p></div>
 <div class="quiz" data-answer="2">
 <p class="q">Your working set is 200 MB and the LLC is 32 MB. Which fix do the slides suggest?</p>
 <button class="opt">Switch the caches to write-through</button><button class="opt">Turn off the hardware prefetcher</button><button class="opt">Process in batches that fit the LLC</button>
@@ -248,6 +308,38 @@ Name the mechanism (TLB, prefetch, or capacity) that breaks down → say the rul
 <p class="q"><span class="qtype tf">T / F</span>Adding chips in a rank (accessed at the same addresses) increases bandwidth, not latency.</p>
 <button class="opt">True</button><button class="opt">False</button>
 <p class="why">True. A rank is several chips read at the same address in parallel <span class="cite">MemoryAndCache p.12</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Static memories keep their data as long as power is supplied.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. Dynamic memories lose content over time even when powered <span class="cite">MemoryAndCache p.6</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>A TCAM finds a location by its address.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It is associative: a location is found by a tag (content) <span class="cite">MemoryAndCache p.7</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>A DIMM holds multiple ranks that can be accessed separately.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">MemoryAndCache p.12</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>DDR4 DIMMs give a nominal bandwidth of about 100 GB/s each.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. DDR4 gives 12–25 GB/s per DIMM <span class="cite">MemoryAndCache p.12</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>HBM uses access granularities larger than 512-bit cache lines.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">MemoryAndCache p.16</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Real hardware prefetchers are complex, to be as accurate as possible.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. They are kept simple; better accuracy needs more complexity <span class="cite">MemoryAndCache p.27</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Software prefetching from the application, like overlapping compute with I/O, is a good idea for storage.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">MemoryAndCache p.28</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Caches only help to avoid accessing main memory.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. Caching also avoids re-computing responses, accessing the storage medium and going through I/O drivers <span class="cite">MemoryAndCache p.26</span>.</p></div>
 </div>
 <h2>9 · What is …?</h2>
 <div class="qbank">
@@ -267,6 +359,22 @@ Name the mechanism (TLB, prefetch, or capacity) that breaks down → say the rul
 <details><summary>Show answer</summary><p>After misses on a and a+1, the hardware fetches a+2 and a+3 <span class="cite">MemoryAndCache p.27</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span>the meaning of each MESI letter</p>
 <details><summary>Show answer</summary><p>Modified (dirty, only copy), Exclusive (clean, only copy), Shared (clean, possibly other copies), Invalid <span class="cite">MemoryAndCache p.33</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a memory cell</p>
+<details><summary>Show answer</summary><p>The smallest storing unit; it holds one bit and is usually not directly accessible <span class="cite">MemoryAndCache p.8</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a rank</p>
+<details><summary>Show answer</summary><p>Several DRAM chips accessed at the same addresses, which increases bandwidth <span class="cite">MemoryAndCache p.12</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a bank in DRAM</p>
+<details><summary>Show answer</summary><p>Data organized in rows and columns inside a chip; a chip holds several banks for capacity <span class="cite">MemoryAndCache p.12</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>next-line prefetching</p>
+<details><summary>Show answer</summary><p>After a miss on address a, the hardware fetches a+1 <span class="cite">MemoryAndCache p.27</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>stride prefetching</p>
+<details><summary>Show answer</summary><p>After misses on a and a+20, the hardware fetches a+40 and a+60 <span class="cite">MemoryAndCache p.27</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>virtual memory, from a program's view</p>
+<details><summary>Show answer</summary><p>The illusion of a continuous address space owned only by the process, which can grow without limit <span class="cite">MemoryAndCache p.19</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the four classic challenges of any cache</p>
+<details><summary>Show answer</summary><p>Low management overhead (invalidation), choosing its size, predictable data structures, and coherence when several caches hold the same data <span class="cite">MemoryAndCache p.26</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>how to find memory-hierarchy problems in practice</p>
+<details><summary>Show answer</summary><p>Use perf tools that expose CPU performance counters <span class="cite">MemoryAndCache p.34</span>.</p></details></div>
 </div>
 <h2>10 · Calculations</h2>
 <div class="qbank">
@@ -280,6 +388,21 @@ Name the mechanism (TLB, prefetch, or capacity) that breaks down → say the rul
 <details><summary>Show solution</summary><p>0.9·4 + 0.07·10 + 0.02·40 + 0.01·200 = 3.6 + 0.7 + 0.8 + 2 = <strong>7.1 cy</strong>. With 86/7/2/5%: 3.44 + 0.7 + 0.8 + 10 = <strong>14.9 cy</strong>, about 2x slower from 4% more misses <span class="cite">MemoryAndCache p.6</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span>Traversing a linked list of 10⁶ nodes of 64 B each, where every hop is a DRAM miss (80 ns), vs scanning the same 64 MB array at 20 GB/s. How long does each take?</p>
 <details><summary>Show solution</summary><p>List: 10⁶ x 80 ns = <strong>80 ms</strong>. Array: 64 MB / 20 GB/s ≈ <strong>3.2 ms</strong>, about 25x faster. Pointer chasing pays latency; a scan pays only bandwidth <span class="cite">MemoryAndCache pp.12, 27, 34</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>How many 2 MB huge pages does a 64 GB table need?</p>
+<div class="calc-check" data-num="32768" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>64 GB / 2 MB = 2³⁶ / 2²¹ = 2¹⁵ = <strong>32 768</strong> pages, versus 16.8 M with 4 KB pages <span class="cite">MemoryAndCache p.21</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A server has 16 DDR4 DIMMs at 25 GB/s each. What is the nominal total bandwidth?</p>
+<div class="calc-check" data-num="400" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>16 x 25 = <strong>400 GB/s</strong> <span class="cite">MemoryAndCache p.12</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>An array of 10⁶ <code>int32</code> values is scanned once. How many 64 B cache lines are loaded?</p>
+<div class="calc-check" data-num="62500" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>4 MB / 64 B = <strong>62 500</strong> lines; 16 values per line <span class="cite">MemoryAndCache p.29</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Average access time: 95% L1 (4 cy), 3% L2 (10 cy), 1% L3 (40 cy), 1% DRAM (200 cy). What is it?</p>
+<div class="calc-check" data-num="6.5" data-tol="0.05"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>3.8 + 0.3 + 0.4 + 2 = <strong>6.5 cy</strong>; the 1% DRAM share is almost a third of it; latencies from [[L01 p.6]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A TLB with 1 536 entries (assumed for practice) maps 1 GB pages. How much memory can it cover?</p>
+<div class="calc-check" data-num="1536" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>1 536 x 1 GB = <strong>1 536 GB</strong> = 1.5 TB, enough for any table on one server <span class="cite">MemoryAndCache pp.20–21</span>.</p></details></div>
 </div>
 <h2>11 · Exam-style questions (written)</h2>
 <ol class="examq">
@@ -287,6 +410,10 @@ Name the mechanism (TLB, prefetch, or capacity) that breaks down → say the rul
 <li><strong>Transfer.</strong> Name an application or data structure that benefits from prefetching in main memory <span class="cite">MemoryAndCache p.36</span>.</li>
 <li><strong>Explain.</strong> Explain what issue or issues huge pages solve, and what new issue they can cause <span class="cite">MemoryAndCache p.36</span>.</li>
 <li><strong>Argue.</strong> True or false, with justification: in directory-based cache coherence, a write to a cache line in Exclusive state incurs no coherence messaging overhead <span class="cite">MemoryAndCache p.36</span>.</li>
+<li><strong>Explain.</strong> Explain why the storage hierarchy is designed the way it is, using temporal and spatial locality <span class="cite">MemoryAndCache p.23</span>.</li>
+<li><strong>Compare.</strong> Compare write-through and write-back caches: when does data reach DRAM, and what does each cost <span class="cite">MemoryAndCache p.25</span>?</li>
+<li><strong>Argue.</strong> Is transparent prefetching from SSDs a good idea? Argue with the cost of a wrong guess <span class="cite">MemoryAndCache p.28</span>.</li>
+<li><strong>Transfer.</strong> Your working set is larger than the LLC. Describe how processing in batches and combining the results can be worth the extra work <span class="cite">MemoryAndCache p.34</span>.</li>
 </ol>
 <p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
 <h2>Read next</h2>

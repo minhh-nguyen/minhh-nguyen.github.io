@@ -30,6 +30,27 @@ Q: What ended around 2005 and pushed CPUs towards multicore?
 - Dennard scaling
 A: 3
 Why: Transistor counts kept doubling; constant power density did not [[pp.3–5]].
+
+Q: What does Dennard scaling state?
+- Transistor counts double about every two years
+- As transistors shrink, power density stays constant
+- Clock speed doubles every 18 months
+A: 2
+Why: Dennard scaling: power density stays constant as transistors shrink; the doubling of transistors is Moore's law [[p.4]].
+
+Q: What kept Moore's law alive after Dennard scaling stopped?
+- Higher clock speeds
+- Switching to multicore CPUs
+- Larger single cores without caches
+A: 2
+Why: Around 2005 Dennard scaling stopped, and switching to multicores kept Moore's law alive [[p.3]].
+
+Q: Running one program over multiple machines is which kind of parallelism?
+- Implicit, vertical parallelism
+- Explicit parallelism: distributed systems
+- Instruction and data parallelism
+A: 2
+Why: Distributed systems are the outermost level of explicit (horizontal) parallelism [[p.9]].
 ```
 
 ```mcq
@@ -57,6 +78,20 @@ Q: A thread initialises a big array on node 0 and is then moved by the scheduler
 - Accesses stay on node 0's DRAM and become remote.
 A: 3
 Why: With first touch, the pages were placed on node 0 when the thread first wrote them. After the move, the thread pays the remote ~160 ns and 20–30 GB/s [[pp.14–16]].
+
+Q: Two threads on different CPU sockets communicate. Through which level does the data pass?
+- L1 / L2
+- The shared L3
+- Main memory
+A: 3
+Why: Same core: L1/L2; same CPU: L3; different CPUs: main memory [[p.13]].
+
+Q: Which command pins `someapp` and its memory to NUMA node 0?
+- numactl --cpunodebind=0 --membind=0 someapp
+- numactl -H someapp
+- perf c2c someapp
+A: 1
+Why: numactl binds the CPUs and memory of a process; -H only shows statistics [[p.16]].
 ```
 
 ```mcq
@@ -93,6 +128,20 @@ Q: What is the main reason to build a CPU from chiplets?
 - Better yield and lower cost
 A: 3
 Why: Yield falls exponentially with die size; small dies waste less silicon [[p.19]].
+
+Q: What die-area limit do the slides name for one monolithic die?
+- ~800–850 mm²
+- ~100 mm²
+- ~5 000 mm²
+A: 1
+Why: Moore's law slowdown and a die area limit of ~800–850 mm² motivate chiplets [[p.19]].
+
+Q: Roughly how fast is one AMD Infinity Fabric link?
+- ~1 GB/s
+- ~100+ GB/s
+- ~10 TB/s
+A: 2
+Why: Infinity Fabric uses custom SerDes at ~100+ GB/s per link [[p.20]].
 ```
 
 ```mcq
@@ -129,6 +178,27 @@ Q: One thread uses a 40 MB hash table on a chip with 2 x 32 MB L3. What hurts it
 - PCIe bandwidth to the SSD
 A: 1
 Why: Only 32 MB is near; the rest costs ~2x from the other chiplet [[p.21]].
+
+Q: How much slower is a cross-die cache-line transfer than an on-die one?
+- About the same
+- More than 2x
+- About 100x
+A: 2
+Why: Cross-die cache-line transfer costs more than 2x the on-die latency [[p.22]].
+
+Q: Which tool does the slides list for reading the topology (cache IDs, NUMA nodes)?
+- lscpu or hwloc
+- io_uring
+- numactl --membind
+A: 1
+Why: Discover details by reading the topology with lscpu, hwloc and similar tools [[p.26]].
+
+Q: A chip has one chiplet with V-Cache and one without. Why does thread placement matter again?
+- The chiplets have different L3 capacities
+- The chiplet without V-Cache runs at a lower ISA level
+- V-Cache disables coherence
+A: 1
+Why: Asymmetric variants have one chiplet with V-Cache and one without, so placement matters again [[p.25]].
 ```
 
 ```mcq
@@ -170,6 +240,14 @@ T | Between chiplets, broadcast snooping is replaced by directory-based coherenc
 F | 3D V-Cache makes the L3 faster. | False. "Stacking adds capacity, not speed" [[p.25]].
 T | Splitting a CPU into chiplets improves yield, because one defect only throws away one small die. | True [[p.19]].
 F | Directory traffic only affects remote accesses; local cache hits are just as fast as before. | False. "Directory traffic makes even local hits slightly slower" [[p.22]].
+T | Simultaneous multithreading is implicit parallelism: the hardware does it almost for free. | True [[p.7]].
+F | PCIe is cache-coherent by itself. | False. Directory-based coherence is used for CXL-based devices; PCIe itself is not cache-coherent [[p.12]].
+T | Directory-based coherence has both resource and latency overhead. | True [[p.12]].
+F | Coordination cost grows only linearly with the number of cores and sockets. | False. It scales superlinearly [[p.13]].
+T | Communication between threads on the same core can take under 5 ns. | True. Same core <5 ns, local DRAM ~80 ns, remote ~160 ns [[p.14]].
+F | On a 2015 Skylake die, the cores take up most of the area and the caches are small. | False. The caches are a very large portion, and the MMU and TLB are significant [[p.17]].
+T | Chiplets let a vendor mix dies built on different process nodes in one package. | True [[p.24]].
+F | Software can always assume one homogeneous x86 box. | False. Asymmetric cores and accelerator chiplets break that assumption [[p.24]].
 ```
 
 ## 8 · What is …?
@@ -183,6 +261,14 @@ Intel SNC | Sub-NUMA clustering (Sapphire Rapids). Each die cluster in a socket 
 what `perf c2c` measures, and why it is useful on chiplet CPUs | Cache-to-cache (coherence) traffic: which cache lines bounce between cores or dies. It shows false sharing and cross-die contention [[p.26]].
 a hierarchical (combining) lock, and why prefer it over one global spinlock | Threads first synchronise within their own chiplet, and only one representative per chiplet competes globally. This keeps most of the lock's cache-line traffic inside one die [[p.26]].
 UCIe | Universal Chiplet Interconnect Express, an open die-to-die interconnect standard (2022+), "PCIe for chiplets". It allows mixing dies from different vendors [[pp.20, 24]].
+Moore's law | The observation that the number of transistors in a dense integrated circuit doubles about every two years [[p.4]].
+an MCM | A multi-chip module: several dies in one socket that the OS sees as one CPU [[p.20]].
+Intel EMIB | An embedded silicon bridge between dies (2.5D packaging) [[p.20]].
+Intel Foveros | Intel's 3D stacking of dies [[p.20]].
+a CCD | A CPU complex die: the compute chiplet with cores and its own L3, e.g. 32 MB [[pp.19, 21]].
+the NUMA rule of thumb for latency and bandwidth | Latency local:remote ≈ 1:2; bandwidth local:remote ≈ 2:1 to 3:1 [[pp.14–15]].
+NUMA effects at different scales | Core cluster → chiplet → socket; each level can behave like a NUMA node [[p.23]].
+chiplet-aware sharding | Splitting data structures and buffer pools per chiplet, so each thread works next to its data [[p.26]].
 ```
 
 ## 9 · Calculations
@@ -202,6 +288,26 @@ S: Monolithic: all 8 must be good: 0.95⁸ ≈ **0.66**. Chiplet: 0.95⁴ ≈ **
 
 Q: A 2-CCD CPU with 32 MB of L3 per CCD. A single thread's 48 MB working set is accessed uniformly, assuming 40 ns near-L3 hits and ~2x for far L3. Estimate the average L3 hit latency if the data fills the local L3 first.
 S: 32/48 = 2/3 of accesses are near (40 ns) and 1/3 are far (80 ns), so 2/3·40 + 1/3·80 ≈ **53 ns**, about 33% worse than if everything fit locally [[p.21]]. The 40 ns figure is an assumption for practice.
+
+Q: Local DRAM takes 80 ns and remote takes 160 ns. 25% of a thread's 4·10⁸ misses go remote. How long do the misses take?
+S: Average 0.75·80 + 0.25·160 = 100 ns, so 4·10⁸ x 100 ns = **40 s** [[p.14]].
+N: 40 | 0.5
+
+Q: Local bandwidth is 90 GB/s, remote is 30 GB/s. How long does a 45 GB scan take from remote memory?
+S: 45 / 30 = **1.5 s**, versus 0.5 s locally (3:1) [[p.15]].
+N: 1.5 | 0.05
+
+Q: A V-Cache chiplet has 32 MB L3 plus a stacked 64 MB. What is its L3 per chiplet?
+S: 32 + 64 = **96 MB** [[p.25]].
+N: 96 | 0
+
+Q: A node has 257 685 MB of memory, 248 817 MB free (numactl -H). How much is in use, in MB?
+S: 257 685 − 248 817 = **8 868 MB** [[p.16]].
+N: 8868 | 0
+
+Q: A thread's 64 MB working set is spread evenly over two 32 MB CCD L3s. Near hits take 40 ns, far hits ~2x. What is the average L3 hit latency?
+S: Half near, half far: 0.5·40 + 0.5·80 = **60 ns** [[pp.21–22]].
+N: 60 | 0
 ```
 
 ## 10 · Exam-style questions (written)
@@ -211,6 +317,10 @@ Explain | Give at least two reasons, each with a short explanation, why 3D stack
 Transfer | Name two possible sources of NUMA effects on modern servers [[pp.10, 22]].
 Argue | A large hash table (about half the LLC): is it chiplet-partitionable? Why or why not [[p.21]]?
 Compare | Compare snooping and directory-based coherence: which scales better across chiplets, and what does it cost [[p.22]]?
+Explain | Explain why yield falls with die size, and how chiplets improve it [[p.19]].
+Compare | Compare 2D MCM, 2.5D silicon bridges and 3D stacking as ways to connect dies [[p.20]].
+Argue | A datasheet says "64 MB shared L3". Argue why a data system should not size its hash table to 64 MB [[p.21]].
+Transfer | Your DBMS was NUMA-aware for two sockets. What must change to make it chiplet-aware [[pp.23, 26]]?
 ```
 
 ## Read next

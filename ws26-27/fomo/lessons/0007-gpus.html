@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <link rel="icon" href="/assets/favicon.ico" />
+<link rel="icon" href="/assets/favicon.ico">
 <script>
 (function () {
     try {
@@ -92,6 +92,21 @@ mindmap
 <p class="q">Why are datacenters adding GPUs/TPUs/FPGAs instead of just scaling CPU core counts further?</p>
 <button class="opt">GPUs are cheaper per chip to manufacture</button><button class="opt">Multi-core CPU scaling is slowing, so accelerators trade latency for throughput instead</button><button class="opt">CPUs cannot execute floating-point instructions</button>
 <p class="why">the deck frames accelerators as the answer to multi-core scaling slowing down, not cost or missing FP support <span class="cite">GPUs p.2</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What two features were GPUs missing that once limited them for Big Data?</p>
+<button class="opt">Plenty of on-device memory (HBM) and fast interconnects</button><button class="opt">Branch prediction and caches</button><button class="opt">A file system and an OS</button>
+<p class="why">Modern GPUs have plenty of HBM and fast interconnects; the lack of these two limited them for Big Data <span class="cite">GPUs p.3</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">How many SMs and CUDA cores does an H100 have?</p>
+<button class="opt">80 SMs, 5,120 cores</button><button class="opt">132 SMs, 16,896 cores</button><button class="opt">108 SMs, 6,912 cores</button>
+<p class="why">V100: 80 / 5,120; A100: 108 / 6,912; H100: 132 / 16,896 <span class="cite">GPUs p.8</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">What NVLink bandwidth per GPU does Hopper reach with its 18 links?</p>
+<button class="opt">50 GB/s</button><button class="opt">900 GB/s</button><button class="opt">3.6 TB/s</button>
+<p class="why">One NVLink 4 link gives 50 GB/s; 18 links give 900 GB/s per GPU; 3.6 TB/s is NVLink 6 (Rubin) <span class="cite">GPUs p.9</span>.</p></div>
 <div class="quiz" data-answer="2">
 <p class="q">Roughly how does GPU memory bandwidth compare to CPU memory bandwidth today?</p>
 <button class="opt">About the same, ≈0.5 TB/s on both</button><button class="opt">GPUs are about 2× higher</button><button class="opt">GPUs are roughly 7–40× higher</button>
@@ -112,6 +127,21 @@ mindmap
 <p class="q">What does "all threads in a batch run the same code" describe?</p>
 <button class="opt">Branch divergence</button><button class="opt">The SIMT / lockstep execution model</button><button class="opt">Memory coalescing</button>
 <p class="why">that is the definition of SIMT given on the slide, in contrast to CPU threads that can each run different code <span class="cite">GPUs p.11</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">How many warp schedulers does an SM have from Volta through Blackwell?</p>
+<button class="opt">1</button><button class="opt">4</button><button class="opt">32</button>
+<p class="why">Each SM has 4 warp schedulers, each issuing one warp instruction per cycle <span class="cite">GPUs p.16</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">How long does scheduling a GPU thread take, compared with a CPU thread?</p>
+<button class="opt">Under 20 ns, vs 1–5 µs on a CPU</button><button class="opt">1–5 µs on both</button><button class="opt">Under 20 ns on both</button>
+<p class="why">GPU threads are lightweight (scheduling &lt;20 ns, no OS); CPU threads take 1–5 µs <span class="cite">GPUs p.11</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What is the precision ladder of modern Tensor Cores?</p>
+<button class="opt">FP64 → FP32/TF32 → BF16/FP16 → FP8 → FP4</button><button class="opt">INT8 only</button><button class="opt">FP64 only</button>
+<p class="why">The ladder goes from FP64 down to FP4 (NVFP4/MXFP4) <span class="cite">GPUs p.16</span>.</p></div>
 <div class="quiz" data-answer="2">
 <p class="q">Which of these is fixed by GPU hardware and never chosen by the programmer?</p>
 <button class="opt">blockDim</button><button class="opt">Grid size</button><button class="opt">Warp size (32 threads)</button>
@@ -132,6 +162,16 @@ mindmap
 <p class="q">Why are more custom GPU kernels now written in Triton rather than hand-written CUDA C++?</p>
 <button class="opt">Triton is a Python DSL that can target NVIDIA, AMD, and TPU backends</button><button class="opt">CUDA no longer compiles on recent GPUs</button><button class="opt">Triton is required by every deep-learning framework</button>
 <p class="why">Triton is a tile-level DSL and the default backend of <code>torch.compile</code>, portable across vendors, which CUDA C++ is not <span class="cite">GPUs p.18</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">What is the default GPU backend of torch.compile?</p>
+<button class="opt">OpenCL</button><button class="opt">Triton</button><button class="opt">SYCL</button>
+<p class="why">Triton, a Python-embedded tile-level DSL, is the default GPU backend of torch.compile <span class="cite">GPUs p.18</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">A kernel launch has two configuration parameters. What are they?</p>
+<button class="opt">Number of blocks in the grid and threads per block</button><button class="opt">Number of SMs and warps per SM</button><button class="opt">Stride and alignment</button>
+<p class="why">First the number of blocks (e.g. 4), then the number of threads per block (e.g. 256) <span class="cite">GPUs p.20</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">A kernel launches with blockDim = 256 and this thread's blockIdx = 2. What does threadIdx identify?</p>
 <button class="opt">Which block this thread belongs to</button><button class="opt">This thread's index inside its own block (0–255)</button><button class="opt">This thread's position in the whole grid</button>
@@ -152,6 +192,21 @@ mindmap
 <p class="q">A memory access takes ≈400 cycles and issuing one warp instruction costs 4 cycles. About how many concurrent warps are needed to fully hide that memory latency?</p>
 <button class="opt">6</button><button class="opt">24</button><button class="opt">100</button>
 <p class="why">400 cycles ÷ 4 cycles per issued instruction ≈ 100 warps <span class="cite">GPUs p.28</span>.</p></div>
+
+<div class="quiz" data-answer="2">
+<p class="q">How many warps per cycle can a Blackwell SM advance?</p>
+<button class="opt">1</button><button class="opt">2</button><button class="opt">4</button>
+<p class="why">A Volta SM advances 2 warps per cycle; Blackwell advances 4 <span class="cite">GPUs p.22</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">How does a programmer influence the number of warps?</p>
+<button class="opt">Only implicitly, through the number of threads per block</button><button class="opt">By declaring warps explicitly</button><button class="opt">Through the OS scheduler</button>
+<p class="why">Warps are not explicitly declared; the number of warps follows from threads per block <span class="cite">GPUs pp.19, 28</span>.</p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q">Every 8th instruction is a memory access (≈400 cycles), with 4 cycles per warp instruction. How many warps suffice?</p>
+<button class="opt">About 100</button><button class="opt">About 12.5</button><button class="opt">About 6</button>
+<p class="why">400/4 = 100 warps if every instruction stalls; with 1 in 8, 100/8 ≈ 12.5 warps <span class="cite">GPUs p.28</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">32 threads in a warp each read 4 aligned bytes, sequentially (stride 1). What happens?</p>
 <button class="opt">32 separate 4-byte memory transactions</button><button class="opt">The accesses coalesce into one 128-byte read</button><button class="opt">The warp must diverge</button>
@@ -172,6 +227,16 @@ mindmap
 <p class="q">Why can a coherent CPU+GPU superchip (e.g. Grace Hopper) still suffer from "NUMA on steroids"?</p>
 <button class="opt">PCIe is still required for every memory access</button><button class="opt">One shared address space removes explicit copies, but HBM vs DDR bandwidth is still asymmetric, so locality still matters</button><button class="opt">The GPU has no local memory of its own</button>
 <p class="why">coherence removes explicit copies, not the bandwidth asymmetry between HBM and DDR <span class="cite">GPUs p.37</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">How fast is PCIe 6 x16, compared with HBM?</p>
+<button class="opt">256 GB/s, much slower than TB/s of HBM</button><button class="opt">8 TB/s, faster than HBM</button><button class="opt">900 GB/s, equal to HBM</button>
+<p class="why">PCIe 6 x16 gives 256 GB/s versus TB/s for HBM <span class="cite">GPUs p.36</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">When is there nothing to gain from offloading to the GPU?</p>
+<button class="opt">When CPU work does not take much longer than the copy, kernel and sync overhead</button><button class="opt">When the workload is compute-bound and SIMD-friendly</button><button class="opt">When data fits in GPU memory</button>
+<p class="why">If CPU work is not much longer than copy/kernel/synchronization overhead (10s of µs), offloading gains nothing <span class="cite">GPUs p.41</span>.</p></div>
 <div class="quiz" data-answer="1">
 <p class="q">The input data is larger than GPU memory. Which execution model applies?</p>
 <button class="opt">Run-to-finish</button><button class="opt">Batching, with transfer overlapped against compute</button><button class="opt">SIMT</button>
@@ -244,6 +309,38 @@ Count the cycles of the stall → divide by cycles per issued instruction → sc
 <p class="q"><span class="qtype tf">T / F</span>On a coherent CPU+GPU superchip, CPU and GPU can access the same address space without explicit copies.</p>
 <button class="opt">True</button><button class="opt">False</button>
 <p class="why">True <span class="cite">GPUs p.37</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>GPGPUs are inspired by CPUs but focus on throughput, not latency.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">GPUs p.6</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>GPU local memory (scratchpad) is shared and coherent across SMs.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It is a private, non-coherent scratchpad of a few KBs <span class="cite">GPUs p.7</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>The GB300 GPU has 20,480 cores.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">GPUs p.10</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>CUDA runs on CPUs, GPUs, DSPs and FPGAs alike.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. That is OpenCL; CUDA is for NVIDIA devices <span class="cite">GPUs p.17</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>Before Volta, the threads of a warp ran in lock-step.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True <span class="cite">GPUs p.24</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>Launching one thread per element is always best, however large the problem.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. Too many threads can reduce occupancy or exceed hardware limits, so threads often loop over elements <span class="cite">GPUs p.30</span>.</p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>GB300 offers up to 1 TB of unified memory.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. 288 GB HBM plus DDR <span class="cite">GPUs p.37</span>.</p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span>The CPU-GPU C2C link of GH200 is slower than PCIe Gen5.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. 900 GB/s is 7–14x PCIe Gen5/6 <span class="cite">GPUs p.37</span>.</p></div>
 </div>
 <h2>9 · What is …?</h2>
 <div class="qbank">
@@ -263,6 +360,22 @@ Count the cycles of the stall → divide by cycles per issued instruction → sc
 <details><summary>Show answer</summary><p>Combining the sequential memory accesses of the threads in a warp into one wide transaction (e.g. 128 bytes), instead of one transaction per thread <span class="cite">GPUs p.34</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span>the "run-to-finish" execution model</p>
 <details><summary>Show answer</summary><p>Copying the whole input to the GPU once, if it fits in GPU memory, running all kernels, then copying the result back <span class="cite">GPUs p.38</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a streaming multiprocessor (SM)</p>
+<details><summary>Show answer</summary><p>One of the many GPU processors; e.g. a V100 SM has 64 scalar cores and 8 Tensor Cores <span class="cite">GPUs pp.7, 15</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a Tensor Core</p>
+<details><summary>Show answer</summary><p>A matrix engine inside the SM; Tensor Cores now provide the majority of FLOPs <span class="cite">GPUs pp.15–16</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a kernel in CUDA</p>
+<details><summary>Show answer</summary><p>A function executed by parallel threads in a grid <span class="cite">GPUs p.20</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>a warp</p>
+<details><summary>Show answer</summary><p>The smallest physically scheduled unit of threads, always 32 and never declared explicitly <span class="cite">GPUs p.19</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>blockIdx</p>
+<details><summary>Show answer</summary><p>The index of the block in the grid, e.g. 0–3 for 4 blocks <span class="cite">GPUs p.20</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>ROCm/HIP</p>
+<details><summary>Show answer</summary><p>AMD's open GPU software stack; PyTorch, vLLM and SGLang support it officially <span class="cite">GPUs p.18</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>the batching execution model</p>
+<details><summary>Show answer</summary><p>Splitting data larger than GPU memory into batches, copying each batch and running the kernel on it; transfer and compute must overlap <span class="cite">GPUs p.38</span>.</p></details></div>
+<div class="item"><p><span class="qtype">What is</span>UALink 1.0</p>
+<details><summary>Show answer</summary><p>An open alternative to NVLink (2025): 200 Gbit/s per lane, up to 1,024 accelerators per pod <span class="cite">GPUs p.9</span>.</p></details></div>
 </div>
 <h2>10 · Calculations</h2>
 <div class="qbank">
@@ -276,6 +389,21 @@ Count the cycles of the stall → divide by cycles per issued instruction → sc
 <details><summary>Show solution</summary><p>24 / 4 = <strong>6 warps</strong> <span class="cite">GPUs p.28</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span>A kernel uses a stride loop with 1,024 threads total and N = 1,000,000 elements, each thread handling elements i, i + 1024, i + 2048, … How many elements does each thread process?</p>
 <details><summary>Show solution</summary><p>1,000,000 / 1,024 ≈ <strong>977</strong> elements per thread <span class="cite">GPUs p.30</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Using the scheduling numbers, how many warps are needed to hide global memory latency (≈400 cycles, 4 cycles per warp instruction)?</p>
+<div class="calc-check" data-num="100" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>400 / 4 = <strong>100 warps</strong> <span class="cite">GPUs p.28</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Per-GPU power grew from 300 W (V100) to 1,400 W (GB300). What is the factor?</p>
+<div class="calc-check" data-num="4.7" data-tol="0.1"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>1 400 / 300 ≈ <strong>4.7x</strong> <span class="cite">GPUs p.8</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>256 threads per block launch over N = 10 000 elements, one element per thread. How many blocks are needed?</p>
+<div class="calc-check" data-num="40" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>ceil(10 000 / 256) = <strong>40</strong> blocks, so blocks x threads ≥ N <span class="cite">GPUs p.19</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>A block has 200 threads. How many warps does it get?</p>
+<div class="calc-check" data-num="7" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>ceil(200 / 32) = <strong>7</strong> warps; the last warp has only 8 active threads <span class="cite">GPUs p.27</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Copying 64 GB over PCIe 5 (63 GB/s) vs GH200's C2C (900 GB/s). How long does each take, in seconds?</p>
+<div class="calc-check" data-num="1.0" data-tol="0.05"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>PCIe 5: 64 / 63 ≈ <strong>1.0 s</strong>; C2C: 64 / 900 ≈ 0.07 s <span class="cite">GPUs pp.37, 41</span>.</p></details></div>
 </div>
 <h2>11 · Exam-style questions (written)</h2>
 <ol class="examq">
@@ -283,6 +411,10 @@ Count the cycles of the stall → divide by cycles per issued instruction → sc
 <li><strong>Compare.</strong> Compare the CPU and GPU execution models: how do they differ in thread weight, who schedules them, and whether threads in a group must run the same code <span class="cite">GPUs p.11</span>?</li>
 <li><strong>Argue.</strong> A workload has large, non-partitionable intermediate data and is not SIMD-friendly. Argue whether GPU acceleration is a good fit, using the lecture's rules of thumb <span class="cite">GPUs p.42</span>.</li>
 <li><strong>Design.</strong> Design the data-transfer strategy for a workload whose input is larger than GPU memory: which execution model do you pick, and what do you overlap <span class="cite">GPUs p.38</span>?</li>
+<li><strong>Explain.</strong> Explain why stride 1 beats stride = grid size for a warp's memory accesses <span class="cite">GPUs pp.31–34</span>.</li>
+<li><strong>Compare.</strong> Compare discrete GPUs and coherent CPU+GPU superchips as memory models: what moves, and why locality still matters <span class="cite">GPUs p.37</span>.</li>
+<li><strong>Argue.</strong> "Get the data onto the GPU, keep it there." Argue why, using the CPU, interconnect and GPU bandwidth numbers <span class="cite">GPUs p.41</span>.</li>
+<li><strong>Transfer.</strong> What benefits could fine-grained warp scheduling (Volta onward) bring compared with lock-step execution <span class="cite">GPUs pp.24–25</span>?</li>
 </ol>
 <p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
 <h2>Read next</h2>
