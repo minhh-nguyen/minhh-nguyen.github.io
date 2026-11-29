@@ -231,7 +231,7 @@ Why: Batch, then combine; the extra work can pay off [[p.34]].
 
 ## 6 · Use the keywords: the exam question
 
-*Best-practice checklist* [[p.34]]. Try to derive each line from the keywords above before opening it.
+_Best-practice checklist_ [[p.34]]. Try to derive each line from the keywords above before opening it.
 
 ```steps
 Step 1: random access across many pages | TLB bottleneck → use a sorted array (range scan) or huge pages instead of random probes over many 4 KB pages [[p.21]].
@@ -244,6 +244,7 @@ Key: Name the mechanism (TLB, prefetch, or capacity) that breaks down → say th
 ## 7 · Keyword recall drill
 
 ```recall
+
 ```
 
 ## 8 · True / False
@@ -344,4 +345,4 @@ Transfer | Your working set is larger than the LLC. Describe how processing in b
 
 ## Read next
 
-Primary source: Ulrich Drepper, [*What Every Programmer Should Know About Memory*](https://people.freebsd.org/~lstewart/articles/cpumemory.pdf). Read §2.1 (DRAM), §3.1–3.3 (caches) and §4.3 (TLB). It's long, so only skim those sections. Then review with the L02 cheat sheet.
+Primary source: Ulrich Drepper, [_What Every Programmer Should Know About Memory_](https://people.freebsd.org/~lstewart/articles/cpumemory.pdf). Read §2.1 (DRAM), §3.1–3.3 (caches) and §4.3 (TLB). It's long, so only skim those sections. Then review with the L02 cheat sheet.

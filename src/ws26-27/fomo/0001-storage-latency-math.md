@@ -21,12 +21,12 @@ hier | memory hierarchy | Registers → L1/L2/L3 → DRAM → SSD/HDD | Each lev
 sw | software-managed | DRAM ↔ storage | Hardware moves data into the caches for you. Moving data between DRAM and storage is done by software: the OS or your program [[p.8]]. | Because software does this step, a data system can be designed to do it well or badly.
 ```
 
-| Level | Latency | Capacity | Unit moved |
-| --- | --- | --- | --- |
-| Registers | 1 cycle | 16 x 8 B | 4–8 B word |
+| Level        | Latency              | Capacity                | Unit moved      |
+| ------------ | -------------------- | ----------------------- | --------------- |
+| Registers    | 1 cycle              | 16 x 8 B                | 4–8 B word      |
 | L1 / L2 / L3 | ~4 / ~10 / ~30–60 cy | 32 KB / 256 KB / 10s MB | 64 B cache line |
-| DRAM | ~100–200 cy (~60 ns) | GB–TB | 4 KB page |
-| SSD / HDD | µs – ms | TBs | disk block(s) |
+| DRAM         | ~100–200 cy (~60 ns) | GB–TB                   | 4 KB page       |
+| SSD / HDD    | µs – ms              | TBs                     | disk block(s)   |
 
 [[pp.6, 7, 10]]
 
@@ -225,7 +225,7 @@ Why: At QD 1 you get 1/latency IOPS; the channels sit idle. Little's Law says yo
 
 ## 5 · Use the keywords: the exam question
 
-*Read 100 MB in 4 KB sequential pages: SATA-II HDD vs. PCIe 5 x4 SSD* [[p.61]]. Try it on paper first, then open each step to check.
+_Read 100 MB in 4 KB sequential pages: SATA-II HDD vs. PCIe 5 x4 SSD_ [[p.61]]. Try it on paper first, then open each step to check.
 
 ```steps
 Step 1: number of pages | 100 MB ÷ 4 KB = **25 600 pages**.
@@ -238,6 +238,7 @@ Key: Formula → plug in the numbers with units → result → name the bottlene
 ## 6 · Keyword recall drill
 
 ```recall
+
 ```
 
 ## 7 · True / False

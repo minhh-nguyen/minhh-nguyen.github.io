@@ -219,7 +219,7 @@ Why: "Usefulness of SIMD limited on CPUs if data doesn't fit in cache or computa
 
 ## 6 · Use the keywords: the exam question
 
-*Vectorize `for (i=0; i<n; i++) sum = sum + X[i] * Y[i];` for AVX2 (8 floats per register) with n = 1 003. Why doesn't it vectorize as written, and how do you restructure it?* [[pp.37–43]] Try it on paper first, then open each step.
+_Vectorize `for (i=0; i<n; i++) sum = sum + X[i] * Y[i];` for AVX2 (8 floats per register) with n = 1 003. Why doesn't it vectorize as written, and how do you restructure it?_ [[pp.37–43]] Try it on paper first, then open each step.
 
 ```steps
 Step 1: Find the blocker | sum is read and written every iteration: a loop-carried dependency [[p.38]].
@@ -233,6 +233,7 @@ Key: Name the dependency → partial sums → split point and remainder → redu
 ## 7 · Keyword recall drill
 
 ```recall
+
 ```
 
 ## 8 · True / False

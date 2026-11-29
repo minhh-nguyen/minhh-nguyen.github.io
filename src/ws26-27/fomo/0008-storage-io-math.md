@@ -49,11 +49,11 @@ Key: An SSD needs many requests in flight; one synchronous read() at a time wast
 
 ## 3. Where the time goes
 
-| Path | Typical cost |
-| --- | --- |
-| NVMe device | ~10 µs |
+| Path                            | Typical cost    |
+| ------------------------------- | --------------- |
+| NVMe device                     | ~10 µs          |
 | syscall + interrupt kernel path | as much or more |
-| HDD access | 2–10 ms |
+| HDD access                      | 2–10 ms         |
 
 [[L01 pp.19, 31]]
 
