@@ -134,6 +134,8 @@ mindmap
 <p><strong>Vision Transformer (ViT)</strong> (CNN vs ViT): 2020: “An image is worth 16 × 16 words”: the same encoder, with image patches as words. CNN: built-in bias locality and translation; local view that grows with depth; moderate data need; used for FR backbones. ViT: few assumptions; <strong>global from layer 1</strong>; large data need; used in DINO and CLIP. Four steps: ① cut into patches → ② embed as tokens → ③ Transformer encoder blocks → ④ &#91;CLS&#93; token → prediction or embedding. <span class="cite">L03a pp.15, 17</span></p>
 <p><em>Why it matters:</em> The trade-off is bias versus data: fewer assumptions need more data.</p>
 <h3>2.2 Step 1: image tokenisation (L03a p.18)</h3>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  I["image H × W"] --&gt; P["P × P patches, N = HW / P²"] --&gt; E["linear patch embedding + position embedding + class token"] --&gt; T["12 × encoder block (ViT-Base/16, D = 768)"] --&gt; C["class token → head"]</pre><figcaption>Vision Transformer: from image to tokens to the encoder <span class="cite">L03a pp.18–20</span></figcaption></figure>
 <p><strong>image tokenisation</strong> (N = HW / P²): Cut the image into non-overlapping <code>P × P</code> patches and flatten each. Tokens <code>N = HW / P²</code>, numbers per patch <code>P·P·C</code>. 224 × 224, P = 16: 196 tokens, 768 numbers. 112 × 112 face, P = 16: 49 tokens, 768. 112 × 112, P = 8: 196 tokens, 192. “Smaller patches give more detail but more tokens (cost ∝ N²).” <span class="cite">L03a p.18</span></p>
 <p><em>Why it matters:</em> The token count drives the cost of attention (see below).</p>
 <p><strong>quadratic cost of attention</strong> (N²): Attention weights grow with the square of the token count: 197 × 197 ≈ 39 k per head and layer in ViT-Base. “Doubling the resolution quadruples the tokens.” Smaller patches give more detail but more tokens (cost ∝ N²). <span class="cite">L03a pp.18, 20</span> Cost “grows with the square of the number of tokens” <span class="cite">p.21</span>.</p>
@@ -142,9 +144,15 @@ mindmap
 <p><strong>patch embeddings, positions, &#91;CLS&#93;</strong> (z₀): <code>z₀ = &#91;x<sub>cls</sub>; x₁E; …; x<sub>N</sub>E&#93; + E<sub>pos</sub></code>. One shared projection <code>E ∈ ℝ<sup>768×D</sup></code> (D = 768 in ViT-Base). 196 patches + 1 &#91;CLS&#93; = 197 tokens × 768; a batch is B × 197 × 768. “Why positions? Attention ignores order; without E<sub>pos</sub> the model would not know where a patch came from.” In code, steps 1 + 2 are one convolution: <code>Conv2d(3, 768, kernel&#95;size=16, stride=16)</code>. The &#91;CLS&#93; token is a learned token that collects the whole image. <span class="cite">L03a p.19</span></p>
 <p><em>Why it matters:</em> The &#91;CLS&#93; output is what DINO, CLIP and face models use as the image embedding.</p>
 <h3>2.4 Step 3: the transformer encoder block (L03a p.20)</h3>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  Z["z"] --&gt; LN1["LN"] --&gt; MSA["multi-head self-attention"] --&gt; A1(("+")) --&gt; LN2["LN"] --&gt; MLP["MLP (GELU)"] --&gt; A2(("+")) --&gt; O["z_out"]
+  Z --&gt; A1
+  A1 --&gt; A2</pre><figcaption>One Transformer encoder block <span class="cite">L03a p.20</span></figcaption></figure>
 <p><strong>Transformer encoder block</strong> (MSA + MLP): Two sub-layers, each with a residual: <code>z′ = z + MSA(LN(z))</code>, <code>z<sub>out</sub> = z′ + MLP(LN(z′))</code>. MSA = multi-head self-attention, LN = layer norm, MLP uses GELU. ViT-Base/16: 12 blocks × 12 heads, D = 768, ≈ 86 M parameters. “Repeat 12×; the shape stays 197 × 768.” <span class="cite">L03a p.20</span></p>
 <p><em>Why it matters:</em> Residual connections again, as in the ResNet block of part 1 <span class="cite">p.12</span>.</p>
 <h3>2.5 Step 4: self-attention (L03a p.21)</h3>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  X["X: n × d_model"] --&gt; QKV["Q, K, V = XW: n × d_k"] --&gt; S["S = QKᵀ: n × n"] --&gt; SC["scale by √d_k"] --&gt; A["softmax row by row"] --&gt; Z["Z = AV"]</pre><figcaption>Self-attention step by step <span class="cite">L03a p.21</span></figcaption></figure>
 <p><strong>self-attention</strong> (softmax(QKᵀ/√d&#95;k) V): <code>Attention(Q, K, V) = softmax(QKᵀ / √d<sub>k</sub>) V</code>. Global: every token attends to every other token in one layer. Multi-head: several attention patterns in parallel. Seven steps: input X (n × d<sub>model</sub>) · Q, K, V = XW (n × d<sub>k</sub>) · S = QKᵀ (n × n) · scale by √d<sub>k</sub> · A = softmax row by row (rows sum to 1) · Z = AV (n × d<sub>v</sub>) · Y = ZW<sub>O</sub> (n × d<sub>model</sub>). <span class="cite">L03a pp.21, 23</span></p>
 <p><em>Why it matters:</em> Two stages: first decide which tokens are relevant (query–key), then retrieve and combine their values.</p>
 <h3>2.6 Query, key and value: the intuition (L03a p.22)</h3>
@@ -205,6 +213,8 @@ mindmap
 <p><strong>step 4: scale by s</strong> (cosine softmax): <code>z<sub>j</sub> = s·cos θ<sub>j</sub>, s = 64</code>: features live on a hypersphere of radius s. The softmax can now become confident. This is the normalised (cosine) softmax loss. Problem: “a sample counts as solved as soon as its class wins, even if it is still far from its class centre.” <span class="cite">L03b p.11</span></p>
 <p><em>Why it matters:</em> Loose samples get no pressure; this is what the margin fixes.</p>
 <h3>4.7 Margin loss step 5: add a margin (L03b p.12)</h3>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  F["feature x, class weights W"] --&gt; N["normalise both: logit = cos θ"] --&gt; M["true class: s·(cos(m₁θ_y + m₂) − m₃); others: s·cos θ_j"] --&gt; CE["cross-entropy"]</pre><figcaption>Margin-based softmax: penalise only the true class <span class="cite">L03b p.12</span></figcaption></figure>
 <p><strong>step 5: add a margin</strong> (m₁, m₂, m₃): <code>z<sub>y</sub> = s(cos(m₁θ<sub>y</sub> + m₂) − m₃)</code>, <code>z<sub>j</sub> = s·cos θ<sub>j</sub></code> for <code>j ≠ y</code>. Penalise only the true class: its logit is made smaller, so it must win by a gap. SphereFace: m₁ multiplies the angle. ArcFace: <code>cos(θ<sub>y</sub> + m)</code>, <code>m = 0.5</code>. CosFace: <code>cos θ<sub>y</sub> − m</code>, <code>m = 0.35</code>. Result: compact identities, gaps between them. <span class="cite">L03b p.12</span></p>
 <p><em>Why it matters:</em> “The true class must win by a gap, which pulls each identity together.” <span class="cite">p.12</span> This single formula covers all three losses.</p>
 <h3>4.8 What the margin does to the embedding (L03b p.13)</h3>
@@ -221,6 +231,12 @@ mindmap
 <p><strong>MoCo and DINO</strong> (momentum encoder): <strong>MoCo</strong>: negatives from a queue of past batches, encoded by a slowly updated momentum encoder: many negatives without huge batches. <strong>DINO</strong>: self-distillation; a student matches the teacher’s output on other crops; centering and sharpening prevent collapse. “Momentum (EMA) encoders are the shared trick: they give stable targets, with (MoCo) or without (DINO) negatives.” <span class="cite">L03b p.17</span></p>
 <p><em>Why it matters:</em> The only difference to remember: MoCo uses negatives, DINO does not.</p>
 <h3>5.4 CLIP: language–image pretraining (L03b p.18)</h3>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  I["image"] --&gt; IE["image encoder (ResNet or ViT)"] --&gt; PI["projected, L2-normalised"]
+  T["text"] --&gt; TE["text encoder (Transformer)"] --&gt; PT["projected, L2-normalised"]
+  PI --&gt; S["N × N cosine similarities, true pairs on the diagonal"]
+  PT --&gt; S
+  S --&gt; L["symmetric InfoNCE loss"]</pre><figcaption>CLIP: contrastive language–image pretraining <span class="cite">L03b p.18</span></figcaption></figure>
 <p><strong>CLIP</strong> (language–image pretraining): 400 M image–text pairs from the web. Image encoder: ResNet or ViT (best ViT-L/14); text encoder: Transformer. Both projected and L2-normalised to one shared space. Batch of <code>N = 32,768</code> pairs: <code>N × N</code> cosine similarities; the diagonal holds the true pairs. Loss: symmetric InfoNCE (image → text and text → image), learned temperature. “Versus SimCLR: the positive is the caption, not an augmented copy.” <span class="cite">L03b p.18</span></p>
 <p><em>Why it matters:</em> “CLIP = contrastive learning between images and their captions.” <span class="cite">p.18</span></p>
 <h3>5.5 CLIP in practice: zero- shot and uses (L03b p.19)</h3>

@@ -95,6 +95,8 @@ mindmap
 </tbody>
 </table></div>
 <h2>2. A taxonomy of parallelism</h2>
+<p>The previous lectures built up the storage and memory hierarchy, locality, caches and the TLB, NUMA and chiplets, and CPU internals: superscalar and OoO execution, speculation, branch prediction, multicores and vector units <span class="cite">p.3</span>.
+This lecture covers the parallelism taxonomy, Amdahl's law, OS concepts, synchronization, and parallel processing patterns <span class="cite">p.4</span>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -180,6 +182,8 @@ mindmap
 </table></div>
 <p class="cite">p.6</p>
 <p>The cost of coordination grows like the memory/storage pyramid <span class="cite">p.6</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart TB
+  A["ILP (reorder buffer), SIMD (same register): 0 cycles"] --&gt; B["uncontended lock, futex in user space: ~20 ns"] --&gt; C["cross-socket cache line (NUMA): ~100–300 ns"] --&gt; D["contended lock / context switch: ~1–10 µs"] --&gt; E["network RPC (distributed): ~50–1000 µs"]</pre><figcaption>Cost of coordination grows like the memory/storage pyramid <span class="cite">p.6</span></figcaption></figure>
 <h2>3. Amdahl's law</h2>
 <span class="math">T_new = T·(1 − p) + T·p/s        Speedup = 1 / ((1 − p) + p/s)</span>
 <p>s = parallelism factor; p = fraction of the application parallelized <span class="cite">p.8</span>.
@@ -220,6 +224,10 @@ More cores are not a solution in themselves: increase the parallel portion by ch
 <p class="cite">p.18</p>
 <p>Read less (columnar layout, projection pushdown: 4 B of each 64 B tuple, I/O drops 16x), overlap I/O with compute (pays off only after bytes are reduced), and keep the 4 MB cached <span class="cite">p.17</span>.
 Amdahl tells you that you are stuck; workload analysis tells you why; the fix is architectural — move fewer bytes, not more cores <span class="cite">p.18</span>.</p>
+<figure class="fig"><pre class="mermaid">xychart-beta
+  x-axis ["naive 1 core", "naive 32 cores", "columnar 1 core", "columnar 32 cores"]
+  y-axis "runtime (ms)" 0 --&gt; 4.5
+  bar [4.16, 4.0, 0.41, 0.25]</pre><figcaption>Runtime of the disk example, I/O + scan in ms <span class="cite">p.18</span></figcaption></figure>
 <h2>4. OS concepts</h2>
 <p>Processes have one or more threads; applications can add user-space threads (co-routines) mapped onto OS threads <span class="cite">p.20</span>.
 Multi-threading shares one address space and costs less per context switch, but one thread crash can crash the whole process, and the design cannot scale across machines <span class="cite">p.20</span>.
@@ -229,8 +237,16 @@ Scheduling decisions take CPU time; a context switch flushes the pipeline, loads
 System calls are orders of magnitude more expensive than function calls and are not getting faster, partly because of CPU security patches <span class="cite">pp.22–23</span>.</p>
 <h2>5. Synchronization</h2>
 <p>Processes synchronize by messages or shared memory regions (IPC); threads share one address space <span class="cite">p.25</span>.
-In the example, T1 spins on <code>done</code> while T2 updates <code>sum</code> then sets <code>done</code>; T1 can still read a stale <code>sum</code> <span class="cite">p.26</span>.
-A thread can assume cache-line atomicity of loads and stores and ordering of dependent instructions; concurrent code may otherwise be interleaved in unexpected ways by OoO execution and the compiler <span class="cite">p.27</span>.</p>
+In the example, T1 spins on <code>done</code> while T2 updates <code>sum</code> then sets <code>done</code>; T1 can still read a stale <code>sum</code> <span class="cite">p.26</span>.</p>
+<figure class="fig"><pre class="mermaid">sequenceDiagram
+  participant T1
+  participant M as shared memory
+  participant T2
+  T1-&gt;&gt;M: while (done == 0) do nothing
+  T2-&gt;&gt;M: sum = sum + 1
+  T2-&gt;&gt;M: done = 1
+  T1-&gt;&gt;M: read(sum): reordering can make it stale</pre><figcaption>Why synchronization is needed: T1 may see done = 1 before the new sum <span class="cite">p.26</span></figcaption></figure>
+<p>A thread can assume cache-line atomicity of loads and stores and ordering of dependent instructions; concurrent code may otherwise be interleaved in unexpected ways by OoO execution and the compiler <span class="cite">p.27</span>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -261,15 +277,23 @@ A thread can assume cache-line atomicity of loads and stores and ordering of dep
 <h3>5.1 Choosing a lock</h3>
 <p>Under contention, simple test-and-set spinning degrades most as threads increase, while the OS <code>std::mutex</code> and ParkingLot stay lowest <span class="cite">p.29</span>.
 On TPC-C (OLTP) the lock choice matters; on TPC-H (OLAP), where writes are very rare, all methods perform the same <span class="cite">p.30</span>.
-The futex is built on the observation that most locks are uncontended: try test-and-set in user space, call the kernel only to wait or to wake a waiter; it reaches up to 100s of thousands of ops/s <span class="cite">p.31</span>.</p>
+The futex is built on the observation that most locks are uncontended: try test-and-set in user space, call the kernel only to wait or to wake a waiter; it reaches up to 100s of thousands of ops/s <span class="cite">p.31</span>.
+It can implement semaphores, mutexes and reader-writer locks <span class="cite">p.31</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  L["lock: test-and-set on a variable (0 free, 1 set)"] --&gt; Q{"got it?"}
+  Q --&gt;|yes| CS["critical section, no syscall"]
+  Q --&gt;|no| K["kernel puts the thread on the lock's wait queue"]
+  CS --&gt; U["unlock"] --&gt; W["kernel wakes a waiting thread"]</pre><figcaption>Futex mutex: user space first, kernel only on contention <span class="cite">p.31</span></figcaption></figure>
 <h2>6. Parallel processing patterns</h2>
 <ul>
 <li><strong>Reader/writer</strong>: writers get exclusive access, readers share — e.g. many balance queries, few transfers <span class="cite">p.33</span>.</li>
 <li><strong>Copy-on-write</strong>: readers read without locks; writers copy, modify and atomically swap the pointer — but a reader cannot tell freshness from the pointer alone if it ends up equal to an old one <span class="cite">p.34</span>.</li>
 <li><strong>Dataflow / pipeline</strong>: stages connected by FIFO circular buffers, usually in batches; code locality per stage; also used for PCIe devices, disks and networking <span class="cite">p.35</span>.</li>
 </ul>
-<p>Pipeline stages should be sized for equal throughput, because the slowest stage sets the speed; the useful parallelism can vary a lot per stage <span class="cite">p.37</span>.
-On NUMA, lock-heavy code suffers because synchronization is latency-sensitive; pipelines send batches, which is bandwidth-sensitive; for compute-heavy apps, more threads outweigh the sync cost <span class="cite">p.38</span>.</p>
+<p>Pipeline stages should be sized for equal throughput, because the slowest stage sets the speed; the useful parallelism can vary a lot per stage <span class="cite">p.37</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  N1["networking: unmarshal"] --&gt; C1["crypto: hash &amp; verify"] --&gt; P["protocol core: decide, log"] --&gt; C2["crypto: sign/auth, hash"] --&gt; N2["networking: marshal"]</pre><figcaption>A software pipeline (ModuBFT): stages sized for equal throughput <span class="cite">pp.35–37</span></figcaption></figure>
+<p>On NUMA, lock-heavy code suffers because synchronization is latency-sensitive; pipelines send batches, which is bandwidth-sensitive; for compute-heavy apps, more threads outweigh the sync cost <span class="cite">p.38</span>.</p>
 <h2>7. Exercises</h2>
 <p>The deck's exam-style questions <span class="cite">p.40</span>:</p>
 <ol class="examq">
@@ -295,6 +319,31 @@ On NUMA, lock-heavy code suffers because synchronization is latency-sensitive; p
 <p class="q">Which mechanism typically spins instead of sleeping?</p>
 <button class="opt">Compare-and-swap</button><button class="opt">Semaphore</button><button class="opt">Mutex</button>
 <p class="why">Hardware atomics spin; OS semaphores and mutexes sleep <span class="cite">p.28</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">p = 0.5 of a program is parallelized on s = 32 cores. What is the speedup?</p>
+<button class="opt">about 1.94</button><button class="opt">32</button><button class="opt">16</button>
+<p class="why">1 / ((1 − 0.5) + 0.5/32) = 1 / 0.5156 ≈ 1.94 <span class="cite">p.8</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which coordination is cheapest?</p>
+<button class="opt">An uncontended futex lock in user space</button><button class="opt">A contended lock with a context switch</button><button class="opt">A network RPC</button>
+<p class="why">~20 ns, against ~1–10 µs and ~50–1000 µs <span class="cite">p.6</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Why does a futex avoid the kernel most of the time?</p>
+<button class="opt">Most locks are uncontended, so test-and-set in user space usually succeeds</button><button class="opt">It never blocks</button><button class="opt">It disables interrupts</button>
+<p class="why">The futex design is based on the observation that most locks are not contended <span class="cite">p.31</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What sets the speed of a software pipeline?</p>
+<button class="opt">The slowest stage</button><button class="opt">The fastest stage</button><button class="opt">The number of stages</button>
+<p class="why">The pipeline speed is determined by the slowest stage, so stages are sized for equal throughput <span class="cite">p.37</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">In the disk example, what made the biggest difference?</p>
+<button class="opt">Reading only the age column (columnar layout)</button><button class="opt">Going from 1 to 32 cores</button><button class="opt">A faster CPU clock</button>
+<p class="why">32 cores give 1.04x; columnar reading gives 10.1x on one core <span class="cite">p.18</span>.</p></div>
 <h2>9. Further reading</h2>
 <p>Slides: Lecture 06 Concurrency and Parallelism, printed pp.1–40. Practice: lesson 0006 and practice lesson 0010. Reference: numbers to know, glossary, slide checklist.</p>
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>

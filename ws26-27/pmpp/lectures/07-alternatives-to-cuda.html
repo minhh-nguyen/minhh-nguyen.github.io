@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/assets/favicon.ico">
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 07 — Alternatives to CUDA</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js?v=2" defer></script>
+</head>
+<body>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">PMPP</a> · Lectures</nav>
+<h1>Lecture 07 — Alternatives to CUDA</h1>
+<p class="subtitle">Four families of compute programming models beyond CUDA (language extensions, abstraction libraries, directives, compute shaders), and how to judge their performance portability.</p>
+
+<div class="win"><strong>After this page</strong>
+You can put any GPU programming model into one of the four categories, say what each costs and buys, and judge (dis)advantages with performance portability in mind.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Lecture 07 — Alternatives to CUDA&quot;]
+    s1[&quot;1. Learning goals&quot;]
+    s2[&quot;2. Why look beyond CUDA&quot;]
+      k2_1[&quot;2.1 Performance portability&quot;]
+    s3[&quot;3. Language extensions&quot;]
+      k3_1[&quot;3.1 OpenCL&quot;]
+      k3_2[&quot;3.2 HIP&quot;]
+      k3_3[&quot;3.3 Libraries: CUDA, ROCm, HIP&quot;]
+      k3_4[&quot;3.4 SYCL&quot;]
+    s4[&quot;4. Abstraction libraries&quot;]
+    s5[&quot;5. Directive-based models&quot;]
+    s6[&quot;6. Compute shaders&quot;]
+      k6_1[&quot;6.1 Shader languages and Slang&quot;]
+    s7[&quot;7. Exercises&quot;]
+    s8[&quot;8. Quick check&quot;]
+    s9[&quot;9. Further reading&quot;]
+</pre>
+</div>
+</div>
+
+<h2>1. Learning goals</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Where it is tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Categorize the alternatives to CUDA</td>
+<td>sections 3–6; quick check</td>
+</tr>
+<tr>
+<td>Gain an overview of each model</td>
+<td>the tables per section</td>
+</tr>
+<tr>
+<td>Judge the (dis)advantages of each</td>
+<td>exercises</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">pp.2, 40</p>
+<h2>2. Why look beyond CUDA</h2>
+<p>CUDA is for NVIDIA GPUs only; NVIDIA is not the only GPU vendor, and not all manycore processors are GPUs <span class="cite">p.4</span>.
+The deck shows vendors such as Intel, AMD, Apple, Graphcore and PEZY, and the Khronos and OpenMP standards bodies <span class="cite">p.4</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart TB
+  C["compute programming models"] --&gt; L["language extensions: OpenCL, HIP, SYCL"]
+  C --&gt; A["abstraction libraries: Kokkos, RAJA, alpaka"]
+  C --&gt; D["directive-based models: OpenMP, OpenACC"]
+  S["compute shaders: Vulkan, DirectX, Metal, WebGPU, Slang"]</pre><figcaption>Categories of compute programming models <span class="cite">p.5</span></figcaption></figure>
+<h3>2.1 Performance portability</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Portability</td>
+<td>the code runs on multiple platforms</td>
+</tr>
+<tr>
+<td>Performance portability</td>
+<td>the code performs well on them without changes, i.e., no platform-specific tuning</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.6</p>
+<p>Native code allows the newest features and the best tuning; higher abstraction levels give the runtime flexibility to adapt to the hardware <span class="cite">p.6</span>.
+In practice performance portability is frequently far from ideal <span class="cite">p.7</span>.</p>
+<p>The slide compares speedups of five kernels (CG, EP, FT, IS, MG) written in OpenCL, OpenACC and CUDA: CUDA is highest on every kernel (up to 175.1), OpenCL comes close on most (up to 159.2), and OpenACC is far lower on several (values such as 1.1, 5.1 and 9.5) <span class="cite">p.7</span>.</p>
+<h2>3. Language extensions</h2>
+<h3>3.1 OpenCL</h3>
+<p>OpenCL is very similar to the CUDA programming model, with different naming, types and keywords <span class="cite">p.9</span>.
+Its kernel language is C-based, not C++-based: OpenCL 2.2 introduced OpenCL C++, and OpenCL 3.0 replaced it with the community-developed "C++ for OpenCL" <span class="cite">p.9</span>.
+Kernels compile with a separate compiler (clang) to the SPIR-V intermediate language; OpenCL 2.1/2.2 require SPIR-V, 3.0 removed that requirement, and NVIDIA supports only OpenCL C, no ILs <span class="cite">p.9</span>.
+There is no single-source compilation model <span class="cite">p.9</span>.</p>
+<pre><code>kernel void saxpy(float a, global float const * x, global float * y, ulong n) {
+    size_t idx = get_global_id(0);
+    if (idx &lt; n) y[idx] += a * x[idx];
+}</code></pre>
+
+<p class="cite">p.9</p>
+<p>The kernel launch is similar to the CUDA Driver API; even the C++ API needs a long host program, and the official C API is longer still <span class="cite">p.10</span>.
+The global work size is given in number of items, not work groups, and must be a multiple of the work-group size <span class="cite">p.10</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Should you use OpenCL?</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>For</td>
+<td>mature; no specialized compiler; most support for exotic platforms such as FPGAs</td>
+</tr>
+<tr>
+<td>Against</td>
+<td>started by Apple, then deprecated by Apple; NVIDIA supports only the required features, and OpenCL 3.0 makes many optional</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.10</p>
+<h3>3.2 HIP</h3>
+<p>HIP is an open-source, C++-based language by AMD that targets NVIDIA (nvcc) and AMD GPUs/APUs (hipcc) <span class="cite">p.11</span>.
+It is very similar to CUDA and its runtime API: <code>cudaMalloc</code> → <code>hipMalloc</code>, <code>cudaMemcpy</code> → <code>hipMemcpy</code>, and <code>hipify</code> translates CUDA to HIP <span class="cite">p.11</span>.
+Some features are unavailable, e.g., dynamic parallelism and some intrinsics; official ROCm support varies by GPU, ROCm version and OS, and unsupported setups may still work <span class="cite">p.11</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>AMD hardware</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Architectures</td>
+<td>RDNA (graphics), CDNA (compute), UDNA (unreleased unified architecture)</td>
+</tr>
+<tr>
+<td>Wavefronts</td>
+<td>64 wide (vs 32-thread warps on NVIDIA)</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>additional L3 (Infinity Cache)</td>
+</tr>
+<tr>
+<td>Consequence</td>
+<td>optimal block and grid sizes differ; code optimal on AMD may be worse on NVIDIA, and vice versa</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.12</p>
+<h3>3.3 Libraries: CUDA, ROCm, HIP</h3>
+<p>CUDA and ROCm are platforms with compilers, tools and libraries; HIP libraries wrap the corresponding cuX/rocX libraries and are limited to their common functionality <span class="cite">p.13</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>CUDA / ROCm / HIP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parallel primitives</td>
+<td>CUB / hipCUB; thrust / rocThrust</td>
+</tr>
+<tr>
+<td>Linear algebra</td>
+<td>cuBLAS / rocBLAS / hipBLAS; cuSPARSE / rocSPARSE / hipSPARSE; cuSOLVER / rocSOLVER / hipSOLVER; cuTENSOR / hipTensor</td>
+</tr>
+<tr>
+<td>Other math</td>
+<td>cuRAND / rocRAND / hipRAND; cuFFT / rocFFT / hipFFT</td>
+</tr>
+<tr>
+<td>Multi-GPU / multi-node</td>
+<td>NCCL / RCCL; NVSHMEM / rocSHMEM</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.13</p>
+<p>For CPUs there are vendor math libraries (Intel MKL, AOCL, Arm Performance Libraries) and FFTW; for SYCL, UXL generic SYCL and Codeplay portFFT; UXL oneMath wraps vendor and SYCL libraries portably <span class="cite">p.14</span>.</p>
+<h3>3.4 SYCL</h3>
+<p>SYCL has a single-source compilation model in "pure" C++17 with no special keywords, but it needs a specialized compiler that compiles lambdas and functors to GPU code, so it cannot be a pure C++ library <span class="cite">p.15</span>.
+Implementations: Intel oneAPI DPC++/C++ (<code>icpx -fsycl</code>), AdaptiveCpp (<code>acpp</code>), and specialized ones such as triSYCL (FPGA, manycore DSP, MLIR), neoSYCL (vector processor) and SimSYCL (simulated hardware) <span class="cite">p.15</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Intel oneAPI DPC++/C++</th>
+<th>AdaptiveCpp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maturity</td>
+<td>most mature implementation</td>
+<td>community-driven</td>
+</tr>
+<tr>
+<td>Backends</td>
+<td>CPU, GPU; plugins for AMD, NVIDIA, Altera FPGAs</td>
+<td>CPU (OpenMP), CUDA (nvcc, nvc++), HIP, OpenCL, generic JIT</td>
+</tr>
+<tr>
+<td>Binaries</td>
+<td>one binary per platform: portable code, not portable binaries</td>
+<td>portable binaries; also SYCL and C++17 parallel algorithms; generic backend supports a portable CUDA dialect (PCUDA)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.16</p>
+<h2>4. Abstraction libraries</h2>
+<p>Abstraction libraries such as Kokkos and RAJA support several backends, e.g., CUDA, HIP and OpenMP <span class="cite">p.18</span>.
+They use templates and macros that may expand to CUDA/HIP keywords, so they are not pure C++ libraries and must be compiled with a CUDA or HIP compiler <span class="cite">p.18</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Key points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kokkos</td>
+<td>Linux Foundation project, part of the High-Performance Software Foundation; math kernels, debugging and profiling tools; <code>parallel_for</code> policies for dimensions, team size (block size) and scratch (shared) memory; <code>View</code> layouts (C or Fortran, padding)</td>
+</tr>
+<tr>
+<td>RAJA</td>
+<td>by the LLNL ASC program, usually with CHAI (data movement) and Umpire (memory allocation); focus on loop transformations: change iteration patterns, permute loop nests, without changing loop code</td>
+</tr>
+<tr>
+<td>alpaka</td>
+<td>relatively new, closer to CUDA than the others; one binary with several backends possible</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.19</p>
+<h2>5. Directive-based models</h2>
+<p>Directive-based code starts as regular serial code, then optional pragma directives are added; it stays compilable without support <span class="cite">p.21</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>OpenMP</th>
+<th>OpenACC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Since</td>
+<td>CPU parallelization since 1997 (Fortran) / 1998 (C++); target offloading since OpenMP 4.0 (2013)</td>
+<td>announced in 2011</td>
+</tr>
+<tr>
+<td>Style</td>
+<td>explicit transformations; the user stays responsible for correctness</td>
+<td>describes what is parallelizable; less verbose; needs a more sophisticated compiler</td>
+</tr>
+<tr>
+<td>SAXPY directive</td>
+<td><code>#pragma omp target teams distribute parallel for map(x[0:n], y[0:n])</code></td>
+<td><code>#pragma acc parallel loop copyin(x[0:n]) copy(y[0:n])</code></td>
+</tr>
+<tr>
+<td>Compilers</td>
+<td>oneAPI (icpx, ifx), NVIDIA HPC SDK (nvc++, nvfortran), ROCm LLVM (clang, flang), GNU</td>
+<td>NVIDIA HPC SDK, GNU</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">pp.21–22</p>
+<h2>6. Compute shaders</h2>
+<p>Compute programming models focus on compute only; compute shaders extend graphics APIs with compute, which integrates compute into graphics pipelines <span class="cite">p.26</span>.
+Uses: compute-based culling and LOD, custom microtriangle rasterization (UE5 Nanite), ray tracing without hardware or driver support, non-gameplay physics (leaves, grass, particles) <span class="cite">p.26</span>.
+Using them for non-graphics compute resembles using vertex and pixel shaders for compute in 2003 (lecture 02) <span class="cite">p.26</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Compute shaders for pure compute</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Advantages</td>
+<td>one binary for GPUs of all vendors; no vendor-specific debuggers or profilers needed; vendor tools still available for tuning</td>
+</tr>
+<tr>
+<td>Disadvantages</td>
+<td>no non-GPU accelerators; complex setup; APIs and tools often OS-specific; advanced vendor tool features behind NDAs; no ecosystem of compute libraries; graphics paradigms (buffers, surfaces, textures instead of pointers; uniforms and binding locations instead of kernel arguments)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.27</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>API</th>
+<th>What it is</th>
+<th>For</th>
+<th>Against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vulkan</td>
+<td>explicit, low-level, cross-platform; Khronos royalty-free standard; native Android API since 2025; shaders as SPIR-V</td>
+<td>one SPIR-V binary on NVIDIA, AMD, Intel and mobile; fine control of allocation, queues, sync; headless use; extensions for pointers and double precision</td>
+<td>not on Apple; huge boilerplate; steep learning curve; varying extensions need fallbacks</td>
+</tr>
+<tr>
+<td>DirectX (Direct3D 12)</td>
+<td>Microsoft's proprietary low-level API for Windows and Xbox; HLSL → DXIL, SPIR-V from Shader Model 7</td>
+<td>mature drivers; GPU work graphs; fine control; good Windows tooling (PIX)</td>
+<td>boilerplate; complexity; Windows and Xbox only, little use in HPC or servers</td>
+</tr>
+<tr>
+<td>Metal</td>
+<td>Apple's proprietary API on all Apple OSes; Metal Shading Language (C++-like); Metal Performance Shaders</td>
+<td>first-class access on Apple; unified memory; Xcode tools</td>
+<td>Apple-only; needs MSL or a transpiler</td>
+</tr>
+<tr>
+<td>WebGPU</td>
+<td>cross-platform, web-first, with native implementations (wgpu, webgpu.h); W3C candidate recommendation draft; WGSL only</td>
+<td>runs in browsers everywhere; validation and sandboxing; good for teaching and prototyping</td>
+<td>young ecosystem; less low-level tuning; lowest-common-denominator features; 77% availability (January 2026)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">pp.28–36</p>
+<p>DirectX GPU work graphs are a GPU-driven dataflow model: nodes enqueue other nodes, so irregular, data-dependent work needs no CPU dispatch loop; SpMV with work graphs is up to 7x faster than rocSPARSE <span class="cite">p.31</span>.
+Work graphs give on-GPU dataflow like dynamic parallelism, which HIP and SYCL lack <span class="cite">p.32</span>.</p>
+<h3>6.1 Shader languages and Slang</h3>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  HLSL --&gt;|DXC| DXIL
+  HLSL --&gt;|"DXC, glslang"| SPIRV["SPIR-V"]
+  GLSL --&gt;|glslang| SPIRV
+  WGSL --&gt;|Naga| SPIRV
+  WGSL --&gt;|Naga| HLSL
+  HLSL --&gt;|"DXC + Metal Shader Converter"| MSL
+  WGSL --&gt;|Naga| MSL
+  SPIRV --&gt;|Naga| WGSL
+  SPIRV --&gt;|"SPIRV-Cross"| MSL</pre><figcaption>Shader languages and their compilers <span class="cite">p.37</span></figcaption></figure>
+<p>Vulkan and DirectX accept binary SPIR-V and/or DXIL; Metal and WebGPU accept only text MSL or WGSL <span class="cite">p.37</span>.
+Most shading languages allow very little abstraction or modularization; one language and toolchain would be better than separate HLSL/MSL/WGSL variants <span class="cite">p.37</span>.</p>
+<p>Slang is an HLSL-compatible Khronos-standard shading language with modules, generics, interfaces, reflection, specialization and capabilities; it cross-compiles to SPIR-V or DXIL, MSL or WGSL, and C++ or CUDA host code <span class="cite">p.38</span>.
+Slang supports automatic differentiation: forward mode for few inputs and many outputs, backward mode for many inputs and few outputs, plus user-defined derivatives <span class="cite">p.39</span>.
+SlangPy (<code>pip install slangpy</code>) gets started in under 10 lines instead of 1000 or more, with NumPy and PyTorch integration <span class="cite">p.39</span>.</p>
+<h2>7. Exercises</h2>
+<ol class="examq">
+<li><strong>Compare.</strong> Place OpenCL, HIP, SYCL, Kokkos, OpenMP and Vulkan in the four categories, and name one advantage of each <span class="cite">pp.5–36</span>.</li>
+<li><strong>Explain.</strong> Why is portable code not the same as performance-portable code? Use the speedup table <span class="cite">pp.6–7</span>.</li>
+<li><strong>Argue.</strong> Should a team porting a CUDA code base to AMD GPUs choose HIP or SYCL <span class="cite">pp.11–16</span>?</li>
+<li><strong>Argue.</strong> When would you use a compute shader API instead of a compute programming model <span class="cite">pp.26–27</span>?</li>
+</ol>
+<p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
+<h2>8. Quick check</h2>
+<div class="quiz" data-answer="0">
+<p class="q">Which category does OpenACC belong to?</p>
+<button class="opt">Directive-based models</button><button class="opt">Language extensions</button><button class="opt">Compute shaders</button>
+<p class="why">OpenMP and OpenACC add pragma directives to serial code <span class="cite">pp.21–22</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What does performance portability require?</p>
+<button class="opt">Good performance on several platforms without platform-specific changes</button><button class="opt">That the code compiles on several platforms</button><button class="opt">The newest vendor features</button>
+<p class="why">Code should perform well without changes, i.e., no platform-specific tuning <span class="cite">p.6</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">How wide is an AMD wavefront?</p>
+<button class="opt">64</button><button class="opt">32</button><button class="opt">16</button>
+<p class="why">Wavefronts are 64 wide, so optimal block and grid sizes differ from NVIDIA <span class="cite">p.12</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which tool translates CUDA code to HIP?</p>
+<button class="opt">hipify</button><button class="opt">hipcc</button><button class="opt">Naga</button>
+<p class="why">hipify can translate CUDA → HIP <span class="cite">p.11</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Why can SYCL not be a pure C++ library?</p>
+<button class="opt">Its lambdas and functors must be compiled to GPU code by a specialized compiler</button><button class="opt">It uses special keywords</button><button class="opt">It has no C++17 support</button>
+<p class="why">SYCL is pure C++17 without keywords, but needs a compiler that turns lambdas into GPU code <span class="cite">p.15</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which API is unavailable on Apple devices?</p>
+<button class="opt">Vulkan</button><button class="opt">Metal</button><button class="opt">WebGPU</button>
+<p class="why">Vulkan's disadvantages include that it is unavailable on Apple devices <span class="cite">p.29</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which shader input does WebGPU accept?</p>
+<button class="opt">Text WGSL only</button><button class="opt">Binary SPIR-V</button><button class="opt">DXIL</button>
+<p class="why">WebGPU uses WGSL and supports no SPIR-V or other intermediate representations <span class="cite">p.35</span>.</p></div>
+<h2>9. Further reading</h2>
+<p>Slides: Lecture 07 Alternatives to CUDA, pp.1–41.</p>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
+</body>
+</html>

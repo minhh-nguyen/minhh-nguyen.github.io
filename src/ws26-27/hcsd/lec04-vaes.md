@@ -20,6 +20,13 @@ out: lectures/04-vaes.html
 
 ### 1.2 The autoencoder (L04 p.7)
 
+```figure
+Autoencoder: a bottleneck code z, trained to reconstruct x [[p.7]]
+flowchart LR
+  X["x, e.g. D = 12,288"] --> E["encoder g_φ"] --> Z["z, e.g. J = 128"] --> Dd["decoder f_θ"] --> XP["x′"]
+  XP -.->|"loss ‖x − x′‖²"| X
+```
+
 **autoencoder** (bottleneck): <code>z = g<sub>φ</sub>(x)</code>, <code>x′ = f<sub>θ</sub>(z)</code>, loss <code>L<sub>AE</sub> = (1/N) Σ<sub>i</sub> ‖x<sub>i</sub> − f<sub>θ</sub>(g<sub>φ</sub>(x<sub>i</sub>))‖²</code>. Bottleneck: <code>z</code> is much smaller than <code>x</code>, e.g. <code>D = 12,288 → J = 128</code> for a face. Encoder and decoder are trained jointly to reconstruct the input. Use: compression, features, denoising. “Autoencoder = compress, then reconstruct: the bottleneck keeps only what is needed to rebuild the image.” <span class="cite">L04 p.7</span>
 
 *Why it matters:* It is term 1 of the VAE loss later: the ELBO's reconstruction term is the autoencoder loss <span class="cite">p.32</span>.
@@ -45,6 +52,12 @@ out: lectures/04-vaes.html
 *Why it matters:* Memorise the pairing: likelihood ↔ decoder, posterior ↔ encoder. It is the key to reading the network off the maths.
 
 ### 2.2 How the model generates data (L04 p.12)
+
+```figure
+How the latent variable model generates data (ancestral sampling) [[p.12]]
+flowchart LR
+  P["prior p(z)"] -->|"1: z_i ~ p(z)"| Z["code z_i"] -->|"2: x_i ~ p_θ*(x | z = z_i)"| X["image x_i"]
+```
 
 **latent variable model and generation** (ancestral sampling): Two steps, with the true parameters <code>θ&#42;</code>: 1 <code>z<sub>i</sub> ~ p(z)</code>, 2 <code>x<sub>i</sub> ~ p<sub>θ&#42;</sub>(x &#124; z = z<sub>i</sub>)</code>. Latent variable: an unobserved <code>z</code> with a simple prior. Latent variable model: <code>p<sub>θ</sub>(x, z) = p<sub>θ</sub>(x &#124; z) p(z)</code>, “first the code, then the image”. Why it helps: few factors (pose, identity, expression, light) give a short code; a Gaussian <code>z</code> through a deep decoder gives a complex <code>p<sub>θ</sub>(x)</code>; generating is easy: sample <code>z</code>, decode. <span class="cite">L04 p.12</span>
 
@@ -87,6 +100,13 @@ out: lectures/04-vaes.html
 *Why it matters:* “The autoencoder returns, now probabilistic.”
 
 ### 2.9 The VAE as a graphical model (L04 p.19)
+
+```figure
+The VAE as a graphical model: solid = generative model, dashed = inference model [[p.19]]
+flowchart LR
+  Z(("z")) -->|"p_θ(x | z): decoder"| X(("x"))
+  X -.->|"q_φ(z | x): encoder"| Z
+```
 
 **the VAE as a graphical model** (auto-encoding variational Bayes): Solid arrows: the generative model <code>p(z) p<sub>θ</sub>(x &#124; z)</code> (parameters θ, decoder). Dashed arrows: the inference model <code>q<sub>φ</sub>(z &#124; x)</code> (parameters φ, encoder) approximating the intractable posterior. The objective is a lower bound of <code>log p<sub>θ</sub>(x)</code>, optimised jointly w.r.t. φ and θ: approximately maximum likelihood. Simple SGD on mini-batches with samples from the approximate posterior. Bonus: it minimises <code>D<sub>KL</sub>(q<sub>φ</sub>(z &#124; x) ‖ p<sub>θ</sub>(z &#124; x))</code>, cheap approximate inference for new data. Plate: variables in the box repeat for <code>N</code> i.i.d. data points. <span class="cite">L04 p.19</span>
 
@@ -152,6 +172,16 @@ out: lectures/04-vaes.html
 
 ### 4.4 The VAE with a gaussian assumption (L04 p.37)
 
+```figure
+One forward pass of the Gaussian VAE with the reparameterisation trick [[pp.36–37]]
+flowchart LR
+  X["x"] --> ENC["encoder q_φ"] --> MU["μ, σ"]
+  EPS["ε ~ N(0, I): an extra input"] --> REP
+  MU --> REP["z = μ + σ ⊙ ε"] --> DEC["decoder f_θ"] --> XP["x′"]
+  XP --> L["loss = reconstruction + KL(q_φ(z | x) ‖ N(0, I))"]
+  MU --> L
+```
+
 **the Gaussian VAE** (diagonal Gaussian encoder): Encoder: <code>q<sub>φ</sub>(z &#124; x) = N(z; μ, σ²I)</code>, with <code>μ</code> and <code>σ</code> from a network. Sample: <code>z = μ + σ ⊙ ε</code>, <code>ε ~ N(0, I)</code>. Decoder: <code>p<sub>θ</sub>(x &#124; z)</code> with mean <code>f<sub>θ</sub>(z)</code> → <code>x′</code>. Loss: reconstruction of <code>x</code> + <code>D<sub>KL</sub></code> to <code>N(0, I)</code>. “Gaussian VAE: encode to (μ, σ), sample z = μ + σ ⊙ ε, decode; loss = reconstruction + KL.” <span class="cite">L04 p.37</span>
 
 *Why it matters:* One forward pass: encode, sample, decode.
@@ -165,6 +195,12 @@ out: lectures/04-vaes.html
 *Why it matters:* The encoder predicts log σ² so that σ = exp(½ log σ²) is always positive.
 
 ### 5.2 Training a VAE: the loop (L04 p.41)
+
+```figure
+Training a VAE: one mini-batch [[p.41]]
+flowchart LR
+  A["mu, logvar = encoder(x)"] --> B["eps = randn_like(mu)"] --> C["z = mu + exp(0.5·logvar)·eps"] --> D["x_hat = decoder(z)"] --> E["rec + β·kl, gradient step"]
+```
 
 **training loop (AEVB)** (mini-batch, one ε per image): Per mini-batch: <code>mu, logvar = encoder(x)</code>; <code>eps = torch.randn&#95;like(mu)</code>; <code>z = mu + torch.exp(0.5&#42;logvar)&#42;eps</code>; <code>x&#95;hat = decoder(z)</code>; <code>rec</code> = squared error summed over pixels, mean over the batch; <code>kl = 0.5&#42;(mu&#42;&#42;2 + logvar.exp() - logvar - 1).sum(1).mean()</code>; <code>loss = rec + beta&#42;kl</code>; <code>zero&#95;grad, backward, step</code>. AEVB: mini-batch of <code>M</code> images, e.g. <code>M = 100</code>; one sample ε per image (<code>L = 1</code>) is enough for large M. Doubly stochastic: random mini-batch and random ε, still unbiased. One objective, encoder and decoder trained jointly by SGD / Adam. <span class="cite">L04 p.41</span>
 

@@ -103,6 +103,11 @@ mindmap
 <p><strong>the learning problem</strong> (min L(y, x, W, b)): “Machine learning: algorithms infer from data how to perform a task, without being explicitly programmed for it (A. Samuel, 1959).” Minimise a loss <code>L</code> over the weights <code>W</code> and biases <code>b</code> subject to <code>y = F(x, W, b)</code>. <strong>Supervised</strong>: data with labels (classification, regression, structured output). <strong>Unsupervised</strong>: only data (clustering, dimensionality reduction, generative modelling). <span class="cite">L02 p.6</span></p>
 <p><em>Why it matters:</em> Generative modelling is the unsupervised case: learn <code>p(x)</code> itself (lectures 4–6).</p>
 <h3>1.2 The artificial neuron (L02 p.7)</h3>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  X1["x₁"] --&gt;|w₁| S["Σ wᵢxᵢ + b"]
+  X2["x₂"] --&gt;|w₂| S
+  XN["xₙ"] --&gt;|wₙ| S
+  S --&gt; A["activation σ"] --&gt; Y["y"]</pre><figcaption>The artificial neuron: y = σ(wᵀx + b) <span class="cite">p.7</span></figcaption></figure>
 <p><strong>artificial neuron</strong> (perceptron): <code>y = σ(wᵀx + b)</code>: weighted sum, plus bias, then an activation. Perceptron (Rosenblatt, 1958): step activation, linear decision boundary. One neuron = one straight line (hyperplane), a linear classifier. It solves OR (<code>w₁ = w₂ = 1, b = −0.5</code>) and AND (<code>b = −1.5</code>). <span class="cite">L02 pp.7–8</span></p>
 <p><em>Why it matters:</em> Every layer in every network of this course is built from this unit.</p>
 <h3>1.3 Xor: why a linear model cannot solve it (L02 p.9)</h3>
@@ -112,6 +117,8 @@ mindmap
 <p><strong>activation functions</strong>: Sigmoid (0, 1): binary output, gates. tanh (−1, 1): RNNs, GAN generator. ReLU <code>max(0, z)</code>: CNNs, ResNets. Leaky ReLU: GAN discriminators. ELU: deep CNNs. GELU: Transformers (ViT, BERT). SiLU / Swish <code>z·σ(z)</code>: diffusion U-Nets. Softmax: a whole vector, sums to 1; classification output, attention. <span class="cite">L02 p.11</span></p>
 <p><em>Why it matters:</em> Know range and typical use. Later lectures reuse them: ReLU variants in GANs, SiLU in diffusion.</p>
 <h3>1.5 Multilayer perceptrons (L02 p.12)</h3>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  X["x"] --&gt; H1["h₁ = σ(W₁x + b₁)"] --&gt; H2["h₂ = σ(W₂h₁ + b₂)"] --&gt; Y["ŷ = W₃h₂ + b₃"]</pre><figcaption>A multilayer perceptron <span class="cite">p.12</span></figcaption></figure>
 <p><strong>multilayer perceptron</strong> (universal approximation): Fully connected layers: <code>h₁ = σ(W₁x + b₁)</code>, <code>h₂ = σ(W₂h₁ + b₂)</code>, <code>ŷ = W₃h₂ + b₃</code>. Universal approximation: one hidden layer can approximate any continuous function given enough units. In practice deeper networks reach the same accuracy with far fewer parameters. “Universal approximation guarantees existence, not trainability.” <span class="cite">L02 pp.12–13</span></p>
 <p><em>Why it matters:</em> The last layer is often linear, only to reach the output dimension. Depth <code>L</code> counts layers with weights; deep = at least two hidden layers.</p>
 <h3>1.6 Notation: a network as a composition of layers (L02 p.13)</h3>
@@ -149,6 +156,9 @@ mindmap
 <p><strong>mini-batch SGD</strong> (epoch): Use <code>B</code> random examples per step: <code>g<sub>B</sub> = 1/B Σ ∇ℓ<sub>i</sub></code>. Right on average but noisy; the smaller <code>B</code>, the noisier. Batch GD: cost per step <code>N</code>, no noise, rarely used. SGD <code>B = 1</code>: poor GPU parallelism. Mini-batch: moderate cost, standard. <strong>1 epoch = N/B iterations</strong>; <code>N ≈ 500,000, B = 512</code> → ≈ 977 updates. <span class="cite">L02 p.28</span></p>
 <p><em>Why it matters:</em> Mini-batch SGD is “the standard way to train networks”.</p>
 <h3>2.8 One training iteration, end to end (L02 p.29)</h3>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  A["1: sample a mini-batch"] --&gt; B["2: forward ŷ = f_θ(x)"] --&gt; C["3: loss"] --&gt; D["4: zero_grad()"] --&gt; E["5: backward(): fills p.grad"] --&gt; F["6: step(): θ ← θ − η∇L"]
+  F --&gt; A</pre><figcaption>One training iteration, end to end <span class="cite">p.29</span></figcaption></figure>
 <p><strong>one training iteration</strong> (6 steps): 1 sample a mini-batch · 2 forward <code>ŷ = f<sub>θ</sub>(x)</code> · 3 loss · 4 <code>zero&#95;grad()</code> · 5 <code>backward()</code> (fills <code>p.grad</code>) · 6 <code>step()</code> (<code>θ ← θ − η∇L</code>). Backprop computes the direction; the optimiser decides the step. SGD → Adam changes only step 6. <span class="cite">L02 p.29</span></p>
 <p><em>Why it matters:</em> Pitfalls: gradients accumulate, so call <code>zero&#95;grad()</code> every step; wrap evaluation in <code>torch.no&#95;grad()</code> <span class="cite">p.24</span>.</p>
 <h3>2.9 Momentum (L02 p.30)</h3>
@@ -179,12 +189,20 @@ mindmap
 <p><strong>from AlexNet to ResNet</strong> (ILSVRC): Top-5 error: AlexNet 15.3 % (2012), VGG-16/19 7.3 % and GoogLeNet 6.7 % (2014), ResNet 3.6 % (2015). Trends: deeper (8 → 16–19 → 152 layers), smaller filters (11×11 → stacks of 3×3), easier to optimise (ReLU, batch norm, skip connections). <span class="cite">L02 p.48</span></p>
 <p><em>Why it matters:</em> A short history for dates and trends. AlexNet’s first layer learns edges, colours and frequencies <span class="cite">p.44</span>.</p>
 <h3>3.5 Residual networks (L02 p.49)</h3>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  X["x"] --&gt; F["weight layers F(x)"] --&gt; P(("+")) --&gt; Y["y"]
+  X --&gt;|"identity shortcut"| P</pre><figcaption>Residual block: y = F(x) + x <span class="cite">p.49</span></figcaption></figure>
 <p><strong>residual network</strong> (skip connection): Residual block <code>y = F(x) + x</code>. Plain deeper networks have higher training and test error: <strong>degradation, not overfitting</strong>, because they are harder to optimise. Fix: learn a residual <code>F(x)</code>; the identity shortcut makes the identity easy and lets gradients flow. Gradient: <code>∂y/∂x = ∂F/∂x + 1</code>, so each factor is <code>I + ∂a/∂y</code>, near 1: no vanishing gradient; exploding is still possible. <span class="cite">L02 pp.49–50, 55</span></p>
 <p><em>Why it matters:</em> Used in Transformers, diffusion U-Nets and face-recognition backbones.</p>
 <h3>3.6 Resnet in detail: depth and bottlenecks (L02 p.51)</h3>
 <p><strong>bottleneck block</strong> (ResNet depth): 1×1 reduce → 3×3 → 1×1 expand keeps deep networks affordable. Parameters: ResNet-18 11.7 M, ResNet-34 21.8 M, ResNet-50 25.6 M, ResNet-101 44.5 M, ResNet-152 60.2 M. ResNet-50/100 variants are common face-recognition backbones. <span class="cite">L02 p.51</span></p>
 <p><em>Why it matters:</em> These backbones come back in lecture 3.</p>
 <h3>3.7 U-NET: encoder–decoder with skip connections (L02 p.52)</h3>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  E1["enc: 64 ch"] --&gt;|pool| E2["enc: 128"] --&gt;|pool| E3["… 1024 ch, lowest resolution"]
+  E3 --&gt;|"up-conv"| D2["dec: 128"] --&gt;|"up-conv"| D1["dec: 64"] --&gt; O["1×1 conv: one prediction per pixel"]
+  E2 -.-&gt;|"skip: concatenate"| D2
+  E1 -.-&gt;|"skip: concatenate"| D1</pre><figcaption>U-Net: encoder–decoder with skip connections <span class="cite">p.52</span></figcaption></figure>
 <p><strong>U-Net</strong> (encoder–decoder + skips): Encoder (contracting): conv, conv, pool; channels double (64 → 1024), resolution halves, captures context. Decoder (expanding): up-convolutions halve channels and double resolution. <strong>Skip connections</strong> concatenate encoder features with the decoder, restoring detail lost by pooling. Output: a 1×1 conv gives one prediction per pixel: segmentation, or the noise in a diffusion model. <span class="cite">L02 p.52</span></p>
 <p><em>Why it matters:</em> Backbone of image-to-image and diffusion models; Stable Diffusion uses a latent-space U-Net with cross-attention to text <span class="cite">p.53</span>.</p>
 <h3>3.8 Upsampling, and U-NETS in this course (L02 p.53)</h3>

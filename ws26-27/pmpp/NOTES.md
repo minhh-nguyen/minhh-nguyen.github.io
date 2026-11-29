@@ -75,3 +75,8 @@
 - Header/footer: `template/header.html`; hand-written pages get it from the skill's `scripts/chrome.py`.
 - `assets/style.css` and `assets/quiz.js` are copies of the skill's files. Answer options are shuffled on every load.
 - Keyword lessons use `bank: 20` (20 per format, 10 easy + 10 hard). Lesson 0016 keeps its four-format practice set, so the renderer prints count warnings for it.
+
+## 2026-11-29 — lecture pages from raw Markdown
+
+- New lecture page 07 (Alternatives to CUDA) from `raw/pmpp/07-…md`, source `src/ws26-27/pmpp/lec07-alternatives-to-cuda.md`, with 2 figures (categories, shader compilers) also appended to the raw file.
+- Lecture 06 stays removed (not examined, see 2026-11-24). Hand-written lecture hubs 01–05 were left untouched.

@@ -20,6 +20,15 @@ out: lectures/05-gans.html
 
 ### 1.2 The GAN at a glance (L05 p.8)
 
+```figure
+The GAN at a glance: D learns on both paths, G only on the generated one [[p.8]]
+flowchart LR
+  Z["z ~ N(0, I)"] --> G["generator G"] --> F["generated face G(z)"] --> D["discriminator D"]
+  R["real face x ~ p_data"] --> D
+  D --> O["real or fake?"]
+  O -.->|"gradient flows back through D into G"| G
+```
+
 **two players, two paths** (differentiable players): G and D are neural networks, so the gradient of D’s output flows back through D into G. <strong>D is trained on both paths</strong> (real and generated); <strong>G only on the generated path</strong>. D update: maximise the probability of correctly classifying real and fake images. G update: maximise the probability that generated images are classified as real. D is not updated with G’s objective, and G is not updated with real-image samples directly. <span class="cite">L05 pp.8–9</span>
 
 *Why it matters:* Memory line: “G generates, D judges.” G never sees a real image; it learns only through D’s gradient <span class="cite">p.11</span>.
@@ -47,6 +56,13 @@ out: lectures/05-gans.html
 *Why it matters:* “The result describes the theoretical global optimum, not a guarantee of convergence during practical training.” Takeaway 1 <span class="cite">p.62</span>: with an optimal D, G minimises the JSD to the data.
 
 ### 1.6 Training: alternate two updates (L05 p.13)
+
+```figure
+One training iteration: alternate the two updates [[p.13]]
+flowchart LR
+  S["1: sample M real faces and M codes"] --> UD["2: update D, k steps (often k = 1), gradient ascent"] --> S2["3: sample new codes"] --> UG["4: update G with D frozen"] --> R["5: repeat"]
+  R --> S
+```
 
 **alternating updates** (one training iteration): 1 sample <code>M</code> real faces and <code>M</code> codes <code>z ~ N(0, I)</code> · 2 update D (<code>k</code> steps, often <code>k = 1</code>): gradient <em>ascent</em> on <code>(1/M) Σ &#91;log D(x<sub>i</sub>) + log(1 − D(G(z<sub>i</sub>)))&#93;</code> · 3 sample new codes · 4 update G with D frozen: descent on <code>(1/M) Σ log(1 − D(G(z<sub>i</sub>)))</code>; in practice the non-saturating variant · 5 repeat. <code>φ ← φ + η∇<sub>φ</sub>V</code>, then <code>θ ← θ − η∇<sub>θ</sub>V</code>, each with the other network fixed. Two optimisers (often Adam), learning rates tuned separately. <span class="cite">L05 p.13</span>
 
@@ -126,6 +142,17 @@ out: lectures/05-gans.html
 
 ### 3.4 STYLEGAN: a style-based generator (L05 p.23)
 
+```figure
+StyleGAN: a style-based generator [[p.23]]
+flowchart LR
+  Z["z ∈ Z, 512-d"] --> M["mapping network f: 8 MLP layers"] --> W["w ∈ W, 512-d"]
+  W --> A["A: per-channel scale and bias"] --> AD["AdaIN in each synthesis layer"]
+  C["learned constant input"] --> SY["synthesis network"]
+  AD --> SY
+  B["B: per-pixel noise, stochastic detail"] --> SY
+  SY --> I["image"]
+```
+
 **StyleGAN** (style-based generator): Three changes. <strong>Mapping network</strong> <code>f</code>: 8 MLP layers map <code>z ∈ 𝒵</code> to <code>w ∈ 𝒲</code> (512-d); it learns a more suitable, less entangled intermediate latent. <strong>Styles</strong>: <code>A</code> turns <code>w</code> into a per-channel scale and bias; AdaIN applies them. <strong>Noise inputs</strong> <code>B</code>: per-pixel noise for stochastic details (hair strands, freckles). The synthesis network starts from a <strong>learned constant 4 × 4 × 512</strong>, not from <code>z</code>. <span class="cite">L05 p.23</span>
 
 *Why it matters:* “StyleGAN controls each layer with a style derived from w, instead of feeding z only at the input.”
@@ -186,6 +213,14 @@ out: lectures/05-gans.html
 
 ### 4.6 Idnet: a third player for identity (L05 p.39)
 
+```figure
+IDnet: a third player for identity [[p.39]]
+flowchart LR
+  G["G: conditional generator"] --> F["generated face"]
+  F --> D["D: real or fake?"]
+  F --> ID["ID-3: which identity? (FR net, margin loss)"]
+```
+
 **IDnet** (third player for identity): Conditional GAN as in SFace plus a <strong>third player ID-3</strong>: an FR network with a margin-based loss (angular margin such as ArcFace or CosFace). G, D (real or fake?) and ID-3 (which identity?) are trained together. G must make faces that ID-3 assigns to the right identity. Result: more separable identities, realistic variation, very low similarity to training identities. <span class="cite">L05 p.39</span>
 
 *Why it matters:* “IDnet adds an identity judge to the game: the generator learns identity-separable faces.”
@@ -217,6 +252,12 @@ out: lectures/05-gans.html
 *Why it matters:* “Directions in latent space are attributes: the basis of all GAN editing.”
 
 ### 5.3 Editing a real image in three steps (L05 p.44)
+
+```figure
+Editing a real image in three steps [[p.44]]
+flowchart LR
+  X["real image x"] -->|"1: invert: optimise w* or encoder E (pSp, e4e)"| W["code w*"] -->|"2: edit: move along a direction"| W2["w* + αn"] -->|"3: generate"| Y["edited image G(w* + αn)"]
+```
 
 **GAN inversion** (find the code of a real face): Finding a latent code <code>w&#42;</code> with <code>G(w&#42;) ≈ x</code> for a given real image <code>x</code>. Why: G maps codes to images only; a real photo has no code yet. <strong>Optimisation</strong>: <code>w&#42; = argmin<sub>w</sub> ‖x − G(w)‖² + λ·LPIPS(x, G(w))</code>, gradient descent on <code>w</code> per image: accurate, but slow (minutes). <strong>Encoder</strong> <code>E: x ↦ w</code> (pSp, e4e): trained once, one forward pass, fast, less exact. <strong>Hybrid</strong>: encoder plus a few optimisation steps. LPIPS: a perceptual distance, the difference of deep-network features. <span class="cite">L05 pp.44–45</span>
 

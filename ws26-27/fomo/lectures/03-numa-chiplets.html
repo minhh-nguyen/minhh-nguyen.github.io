@@ -100,8 +100,10 @@ mindmap
 <h2>2. Why CPUs went parallel</h2>
 <p>Moore's law: transistor counts double about every two years; Dennard scaling: as transistors shrink, power density stays constant <span class="cite">p.4</span>.
 Moore's law needs Dennard scaling to be practical <span class="cite">p.4</span>.
-Around 2005 Dennard scaling stopped; switching to multicore kept Moore's law alive <span class="cite">p.3</span>.
-In 42 years of trend data, transistor counts keep rising while single-thread performance, frequency and power flatten after 2005 and the number of cores rises <span class="cite">p.5</span>.</p>
+Around 2005 Dennard scaling stopped; switching to multicore kept Moore's law alive <span class="cite">p.3</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  A["single-core CPUs"] --&gt;|2005| B["multicore CPUs"] --&gt; C["multi-socket multicore CPUs"]</pre><figcaption>CPU evolution: around 2005 Dennard scaling stopped <span class="cite">p.3</span></figcaption></figure>
+<p>In 42 years of trend data, transistor counts keep rising while single-thread performance, frequency and power flatten after 2005 and the number of cores rises <span class="cite">p.5</span>.</p>
 <h3>2.1 Levels of hardware parallelism</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -140,12 +142,25 @@ In 42 years of trend data, transistor counts keep rising while single-thread per
 </tbody>
 </table></div>
 <p class="cite">pp.6–9</p>
+<p>Multithreading lets threads share execution cycles on the same core; instruction and data parallelism is done by the hardware automatically <span class="cite">p.6</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  subgraph V["vertical, implicit: (almost) free lunch"]
+    direction TB
+    I["instruction &amp; data parallelism"] --- SMT["simultaneous multithreading"]
+  end
+  subgraph H["horizontal, explicit: must work hard to exploit it"]
+    direction TB
+    MC["multicores"] --- MS["multi-socket multicores"] --- DS["distributed systems"]
+  end
+  V --&gt; H</pre><figcaption>Types of hardware parallelism <span class="cite">pp.6–9</span></figcaption></figure>
 <h2>3. NUMA: non-uniform memory access</h2>
 <p>In a multi-socket machine each CPU has its own memory; local access is faster than remote <span class="cite">p.10</span>.
 Coherence across cores uses snooping on one chip; across NUMA regions and with CXL devices it uses directory-based coherence, which costs resources and latency <span class="cite">pp.11–12</span>.
-PCIe by itself is not cache-coherent <span class="cite">p.12</span>.</p>
+PCIe by itself is not cache-coherent <span class="cite">p.12</span>.
+A directory can be centralized or distributed; it is used across NUMA regions and between CPU caches and some accelerators such as CXL devices <span class="cite">p.12</span>.</p>
 <p>Threads communicate through memory: on the same core via L1/L2, on the same CPU via L3, on different CPUs via main memory <span class="cite">p.13</span>.
-Coordination cost scales superlinearly with the number of cores and sockets <span class="cite">p.13</span>.</p>
+Coordination cost scales superlinearly with the number of cores and sockets <span class="cite">p.13</span>.
+The coherence protocol guarantees that data is never corrupted on writes and never stale when read, in the physical view <span class="cite">p.13</span>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -178,15 +193,32 @@ Coordination cost scales superlinearly with the number of cores and sockets <spa
 </tbody>
 </table></div>
 <p class="cite">pp.14–15</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  C1["core"] --&gt;|"&lt; 5 ns"| C2["core, same CPU"]
+  C1 --&gt;|"~80 ns, 60–90 GB/s"| LM["local main memory"]
+  C1 --&gt;|"~160 ns, 20–30 GB/s"| RM["remote main memory, other socket"]</pre><figcaption>Communication across cores and sockets <span class="cite">pp.14–15</span></figcaption></figure>
 <h3>3.1 Linux and NUMA</h3>
 <p>By default processes are scheduled randomly across CPUs, and physical memory is allocated on first touch — a problem if the process moves <span class="cite">p.16</span>.
 <code>numactl -H</code> shows nodes, their CPUs, size, free memory and distances (10 local, 21 remote in the example); <code>numactl --cpunodebind=0 --membind=0 someapp</code> pins a process <span class="cite">p.16</span>.</p>
 <h2>4. Chiplets</h2>
 <p>Caches take a very large part of a 2015 die; the MMU and TLB are also significant <span class="cite">p.17</span>.
+Branch prediction and vector execution units are also recognizable; both come in later lectures <span class="cite">p.17</span>.
 Today's packages combine several dies: AMD's MI300 joins an I/O die, accelerator dies, CPU dies and 8 HBM3 stacks with 3D hybrid bonding and a 2.5D silicon interposer <span class="cite">p.18</span>.</p>
 <h3>4.1 Why chiplets</h3>
 <p>Moore's law slows and die area is limited to ~800–850 mm²; yield falls exponentially with die size, because one defect can lose the whole die <span class="cite">p.19</span>.
-Chiplets build the CPU from several small dies in one package: one defect discards one small die, so yield improves; AMD Zen (2017) popularized this, now also Intel, Apple, Arm vendors and RISC-V startups <span class="cite">p.19</span>.</p>
+Chiplets build the CPU from several small dies in one package: one defect discards one small die, so yield improves; AMD Zen (2017) popularized this, now also Intel, Apple, Arm vendors and RISC-V startups <span class="cite">p.19</span>.
+A large monolithic CPU is expensive to make and to design and iterate; a chiplet, die or tile is a modular silicon block with a defined interface <span class="cite">p.19</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  subgraph MONO["monolithic: one large die"]
+    M1["1 defect: whole die lost"]
+  end
+  subgraph CHIP["chiplets: several small dies, one package"]
+    direction TB
+    CCD1["CPU complex die, newer expensive node"] --- IOD["I/O die, older cheaper node"]
+    CCD2["CPU complex die, newer expensive node"] --- IOD
+    IOD --- INT["silicon interposer"]
+  end
+  MONO --&gt;|"1 defect: discard one small die"| CHIP</pre><figcaption>Monolithic die vs chiplets <span class="cite">p.19</span></figcaption></figure>
 <h3>4.2 Packaging and interconnects</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -212,19 +244,43 @@ Chiplets build the CPU from several small dies in one package: one defect discar
 </table></div>
 <p class="cite">p.20</p>
 <p>Die-to-die links include AMD Infinity Fabric (~100+ GB/s per link) and the open UCIe standard, "PCIe for chiplets" <span class="cite">p.20</span>.
-To software it looks like one CPU, but underneath it is a micro-network <span class="cite">p.20</span>.</p>
+To software it looks like one CPU, but underneath it is a micro-network <span class="cite">p.20</span>.
+3D stacking (V-Cache: L3 on top of the compute die) grows memory density per package <span class="cite">p.20</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  D2["2D: MCM on substrate, dies linked by SerDes"] --&gt; D25["2.5D: embedded silicon bridge (EMIB)"] --&gt; D3["3D: stacked dies (Foveros, V-Cache)"]</pre><figcaption>Packaging: 2D, 2.5D, 3D <span class="cite">p.20</span></figcaption></figure>
 <h3>4.3 Caches and coherence</h3>
 <p>A "shared LLC" on a datasheet is the sum of per-chiplet LLCs: a "64 MB L3" can be 2 x 32 MB, so a thread has 32 MB near and 32 MB far (~2x) <span class="cite">p.21</span>.
 Across chiplets snooping is too expensive, so coherence is directory-based: a home node per line, point-to-point messages, latency by hop count <span class="cite">p.22</span>.
-Cross-die line transfer costs more than 2x on-die latency, and directory traffic slows even local hits slightly <span class="cite">p.22</span>.</p>
+Cross-die line transfer costs more than 2x on-die latency, and directory traffic slows even local hits slightly <span class="cite">p.22</span>.
+Snooping assumes cores on one die with a fast broadcast medium; cache coloring and placement gain a new dimension, chiplet affinity <span class="cite">p.22</span>.</p>
+<figure class="fig"><pre class="mermaid">sequenceDiagram
+  participant A as Core A (CCD 1)
+  participant D as Directory (home node of the line)
+  participant B as Core B (CCD 2)
+  A-&gt;&gt;D: 1 request
+  D-&gt;&gt;B: 2 forward
+  B-&gt;&gt;A: 3 line transfer + invalidate</pre><figcaption>Directory-based coherence across chiplets: point-to-point hops, no broadcast <span class="cite">p.22</span></figcaption></figure>
 <h3>4.4 Sub-NUMA inside one socket</h3>
 <p>Distant-chiplet memory or LLC access behaves like NUMA-far; interleaved vs localized placement changes effective bandwidth <span class="cite">p.23</span>.
 Vendors expose this: AMD L3 domains as NUMA nodes, Intel sub-NUMA clustering (SNC) on Sapphire Rapids <span class="cite">p.23</span>.
-NUMA now exists at several scales — core cluster → chiplet → socket — so DBMS and runtimes must become chiplet-aware <span class="cite">p.23</span>.</p>
+NUMA now exists at several scales — core cluster → chiplet → socket — so DBMS and runtimes must become chiplet-aware <span class="cite">p.23</span>.
+Chiplet-aware means task placement, buffer pools and lock placement <span class="cite">p.23</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart TB
+  subgraph S0["socket 0"]
+    A["chiplet A = NUMA node 0, own L3"] --- IO["I/O die + memory controllers"]
+    B["chiplet B = NUMA node 1, own L3"] --- IO
+  end
+  S0 --- S1["socket 1"]</pre><figcaption>Sub-NUMA: each chiplet of a socket as its own NUMA node <span class="cite">p.23</span></figcaption></figure>
 <h3>4.5 Heterogeneity and 3D stacking</h3>
 <p>Chiplets mix dies from different process nodes: compute on the newest node, I/O and memory controllers on cheaper mature nodes; UCIe even mixes vendors <span class="cite">p.24</span>.
 The "one homogeneous x86 box" assumption no longer holds: asymmetric cores and accelerator chiplets appear in one part <span class="cite">p.24</span>.
-AMD 3D V-Cache bonds an SRAM die on the compute chiplet: L3 grows from 32 to 96 MB per chiplet — stacking adds capacity, not speed <span class="cite">p.25</span>.</p>
+Asymmetric cores pair big/fast with small/efficient ones; accelerator chiplets (DPU-like) can sit next to the CPU cores, cache-coherent via CXL <span class="cite">p.24</span>.
+AMD 3D V-Cache bonds an SRAM die on top of the compute chiplet; L3 per chiplet grows 32 → 64 → 128 MB across generations, and the slide's example has 32 MB without and 96 MB with V-Cache <span class="cite">p.25</span>.
+It is the same trick as HBM: stack for capacity, not for speed <span class="cite">p.25</span>.
+A larger effective LLC fits bigger working sets (good for column scans and hash joins); asymmetric parts with V-Cache on only one chiplet make placement matter again <span class="cite">p.25</span>.
+Stacking cache, HBM and compute in one package makes the memory hierarchy increasingly complex <span class="cite">p.25</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart TB
+  SR["stacked SRAM die: +64 MB L3"] --&gt; CD["compute die: 8 cores + 32 MB L3"] --&gt; PS["package substrate"]</pre><figcaption>3D V-Cache cross-section <span class="cite">p.25</span></figcaption></figure>
 <h2>5. What software should do</h2>
 <ul>
 <li>Discover the topology: lscpu, hwloc <span class="cite">p.26</span>.</li>
@@ -232,6 +288,14 @@ AMD 3D V-Cache bonds an SRAM die on the compute chiplet: L3 grows from 32 to 96 
 <li>Avoid cross-die locks: use hierarchical or combining locks instead of one global spinlock <span class="cite">p.26</span>.</li>
 <li>Measure with topology in mind: perf c2c for coherence traffic, per-CCD IPC variance <span class="cite">p.26</span>.</li>
 </ul>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  subgraph DO["do"]
+    T1["CCD 1: thread + data"]
+    T2["CCD 2: thread + data"]
+  end
+  subgraph AVOID["avoid"]
+    X1["CCD 1: thread"] -.-&gt;|cross-die| X2["CCD 2: data"]
+  end</pre><figcaption>Placement: keep each thread next to its data <span class="cite">p.26</span></figcaption></figure>
 <p>Chiplets bring yield, efficiency and specialization, but complicate the memory hierarchy <span class="cite">p.27</span>.</p>
 <h2>6. Exercises</h2>
 <p>The deck's exam-style questions <span class="cite">p.28</span>:</p>
@@ -257,6 +321,31 @@ AMD 3D V-Cache bonds an SRAM die on the compute chiplet: L3 grows from 32 to 96 
 <p class="q">What does 3D V-Cache add?</p>
 <button class="opt">L3 capacity</button><button class="opt">L3 speed</button><button class="opt">More cores</button>
 <p class="why">Stacking adds capacity, not speed <span class="cite">p.25</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What stopped around 2005 and pushed CPUs to multicore?</p>
+<button class="opt">Dennard scaling</button><button class="opt">Moore's law</button><button class="opt">Amdahl's law</button>
+<p class="why">Around 2005 Dennard scaling stopped; switching to multicores kept Moore's law alive <span class="cite">p.3</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Remote DRAM vs local DRAM latency: what is the rule of thumb?</p>
+<button class="opt">1:2, about 80 ns vs 160 ns</button><button class="opt">1:10</button><button class="opt">They are equal</button>
+<p class="why">Local ~80 ns vs remote ~160 ns, a 1:2 ratio <span class="cite">p.14</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Why do chiplets improve yield?</p>
+<button class="opt">One defect discards one small die instead of the whole large die</button><button class="opt">Small dies never have defects</button><button class="opt">Chiplets run at lower frequency</button>
+<p class="why">Yield falls exponentially with die size; with chiplets one defect loses only one small die <span class="cite">p.19</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">A datasheet says "64 MB shared L3" on a two-chiplet CPU. What does a thread see?</p>
+<button class="opt">32 MB near and 32 MB far cache</button><button class="opt">64 MB at uniform latency</button><button class="opt">Only 32 MB in total</button>
+<p class="why">The shared LLC is the sum of per-chiplet LLCs, so half is far, at ~2x the latency <span class="cite">p.21</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">How is coherence kept across chiplets?</p>
+<button class="opt">Directory-based, with a home node per line and point-to-point messages</button><button class="opt">Broadcast snooping over the fabric</button><button class="opt">PCIe guarantees it</button>
+<p class="why">Snooping is too expensive across chiplets, so coherence is directory-based <span class="cite">p.22</span>.</p></div>
 <h2>8. Further reading</h2>
 <p>Slides: Lecture 03 NUMA and Chiplets, pp.1–28. Practice: lesson 0003 and practice lesson 0009. Reference: numbers to know, glossary, slide checklist.</p>
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>

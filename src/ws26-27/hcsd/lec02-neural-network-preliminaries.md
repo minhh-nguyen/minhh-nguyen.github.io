@@ -20,6 +20,15 @@ out: lectures/02-neural-network-preliminaries.html
 
 ### 1.2 The artificial neuron (L02 p.7)
 
+```figure
+The artificial neuron: y = σ(wᵀx + b) [[p.7]]
+flowchart LR
+  X1["x₁"] -->|w₁| S["Σ wᵢxᵢ + b"]
+  X2["x₂"] -->|w₂| S
+  XN["xₙ"] -->|wₙ| S
+  S --> A["activation σ"] --> Y["y"]
+```
+
 **artificial neuron** (perceptron): <code>y = σ(wᵀx + b)</code>: weighted sum, plus bias, then an activation. Perceptron (Rosenblatt, 1958): step activation, linear decision boundary. One neuron = one straight line (hyperplane), a linear classifier. It solves OR (<code>w₁ = w₂ = 1, b = −0.5</code>) and AND (<code>b = −1.5</code>). <span class="cite">L02 pp.7–8</span>
 
 *Why it matters:* Every layer in every network of this course is built from this unit.
@@ -37,6 +46,12 @@ out: lectures/02-neural-network-preliminaries.html
 *Why it matters:* Know range and typical use. Later lectures reuse them: ReLU variants in GANs, SiLU in diffusion.
 
 ### 1.5 Multilayer perceptrons (L02 p.12)
+
+```figure
+A multilayer perceptron [[p.12]]
+flowchart LR
+  X["x"] --> H1["h₁ = σ(W₁x + b₁)"] --> H2["h₂ = σ(W₂h₁ + b₂)"] --> Y["ŷ = W₃h₂ + b₃"]
+```
 
 **multilayer perceptron** (universal approximation): Fully connected layers: <code>h₁ = σ(W₁x + b₁)</code>, <code>h₂ = σ(W₂h₁ + b₂)</code>, <code>ŷ = W₃h₂ + b₃</code>. Universal approximation: one hidden layer can approximate any continuous function given enough units. In practice deeper networks reach the same accuracy with far fewer parameters. “Universal approximation guarantees existence, not trainability.” <span class="cite">L02 pp.12–13</span>
 
@@ -112,6 +127,13 @@ out: lectures/02-neural-network-preliminaries.html
 
 ### 2.8 One training iteration, end to end (L02 p.29)
 
+```figure
+One training iteration, end to end [[p.29]]
+flowchart LR
+  A["1: sample a mini-batch"] --> B["2: forward ŷ = f_θ(x)"] --> C["3: loss"] --> D["4: zero_grad()"] --> E["5: backward(): fills p.grad"] --> F["6: step(): θ ← θ − η∇L"]
+  F --> A
+```
+
 **one training iteration** (6 steps): 1 sample a mini-batch · 2 forward <code>ŷ = f<sub>θ</sub>(x)</code> · 3 loss · 4 <code>zero&#95;grad()</code> · 5 <code>backward()</code> (fills <code>p.grad</code>) · 6 <code>step()</code> (<code>θ ← θ − η∇L</code>). Backprop computes the direction; the optimiser decides the step. SGD → Adam changes only step 6. <span class="cite">L02 p.29</span>
 
 *Why it matters:* Pitfalls: gradients accumulate, so call <code>zero&#95;grad()</code> every step; wrap evaluation in <code>torch.no&#95;grad()</code> <span class="cite">p.24</span>.
@@ -172,6 +194,13 @@ out: lectures/02-neural-network-preliminaries.html
 
 ### 3.5 Residual networks (L02 p.49)
 
+```figure
+Residual block: y = F(x) + x [[p.49]]
+flowchart LR
+  X["x"] --> F["weight layers F(x)"] --> P(("+")) --> Y["y"]
+  X -->|"identity shortcut"| P
+```
+
 **residual network** (skip connection): Residual block <code>y = F(x) + x</code>. Plain deeper networks have higher training and test error: <strong>degradation, not overfitting</strong>, because they are harder to optimise. Fix: learn a residual <code>F(x)</code>; the identity shortcut makes the identity easy and lets gradients flow. Gradient: <code>∂y/∂x = ∂F/∂x + 1</code>, so each factor is <code>I + ∂a/∂y</code>, near 1: no vanishing gradient; exploding is still possible. <span class="cite">L02 pp.49–50, 55</span>
 
 *Why it matters:* Used in Transformers, diffusion U-Nets and face-recognition backbones.
@@ -183,6 +212,15 @@ out: lectures/02-neural-network-preliminaries.html
 *Why it matters:* These backbones come back in lecture 3.
 
 ### 3.7 U-NET: encoder–decoder with skip connections (L02 p.52)
+
+```figure
+U-Net: encoder–decoder with skip connections [[p.52]]
+flowchart LR
+  E1["enc: 64 ch"] -->|pool| E2["enc: 128"] -->|pool| E3["… 1024 ch, lowest resolution"]
+  E3 -->|"up-conv"| D2["dec: 128"] -->|"up-conv"| D1["dec: 64"] --> O["1×1 conv: one prediction per pixel"]
+  E2 -.->|"skip: concatenate"| D2
+  E1 -.->|"skip: concatenate"| D1
+```
 
 **U-Net** (encoder–decoder + skips): Encoder (contracting): conv, conv, pool; channels double (64 → 1024), resolution halves, captures context. Decoder (expanding): up-convolutions halve channels and double resolution. <strong>Skip connections</strong> concatenate encoder features with the decoder, restoring detail lost by pooling. Output: a 1×1 conv gives one prediction per pixel: segmentation, or the noise in a diffusion model. <span class="cite">L02 p.52</span>
 

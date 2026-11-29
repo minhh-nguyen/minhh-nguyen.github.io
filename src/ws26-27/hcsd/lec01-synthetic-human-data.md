@@ -26,6 +26,12 @@ out: lectures/01-synthetic-human-data.html
 
 ### 1.3 Real, semi-synthetic, synthetic (L01 p.11)
 
+```figure
+The spectrum from real to synthetic: moving right adds control and potentially privacy [[p.11]]
+flowchart LR
+  R["Real: captured or scraped"] --> A["Augmented: flips, crops, jitter, occlusions"] --> E["Edited: real people, changed age, pose, light"] --> C["Conditioned: new images from a real reference identity"] --> F["Fully synthetic"]
+```
+
 **spectrum** (real → synthetic): Five stages: <strong>Real</strong> (captured or scraped images of subjects), <strong>Augmented</strong> (flips, crops, colour jitter, synthetic occlusions), <strong>Edited</strong> (real people with changed age, pose, expression or lighting), <strong>Conditioned</strong> (new images generated from a real reference identity), <strong>Fully synthetic</strong> (identities that, ideally, match no real person). <span class="cite">L01 p.11</span>
 
 *Why it matters:* “Moving right induces control and potentially privacy.” Exam question: place an example on the spectrum.
@@ -35,6 +41,14 @@ out: lectures/01-synthetic-human-data.html
 *Why it matters:* Not fully synthetic, so privacy questions remain. Conditioned generation “starts from real faces or their embeddings” <span class="cite">p.33</span>.
 
 ### 1.4 Three routes to synthetic humans (L01 p.12)
+
+```figure
+Three routes to synthetic humans [[p.12]]
+flowchart TB
+  G["synthetic humans"] --> R1["1: graphics and simulation: parametric 3D models, perfect labels, domain gap"]
+  G --> R2["2: learned generative models: VAEs, GANs, diffusion"]
+  G --> R3["3: hybrid 3D + neural: 3D control with learned realism"]
+```
 
 **route 1: graphics and simulation**: Parametric 3D face and body models, rendered with controlled pose, light and camera. Pro: perfect labels, full control. Con: visible domain gap, costly assets. Example: Varol et al., <em>Learning from Synthetic Humans</em>, CVPR 2017. <span class="cite">L01 p.12</span>
 
@@ -59,6 +73,13 @@ out: lectures/01-synthetic-human-data.html
 *Why it matters:* One sentence each is enough for a first exam answer. Details follow in lectures 4–6.
 
 ### 1.6 Learning a generative model (L01 p.15)
+
+```figure
+Learning a generative model: min over θ of d(p_data, p_θ) [[p.15]]
+flowchart LR
+  D["data D: samples from p_data"] --> M["model family M, parameters θ"] --> P["p_θ close to p_data under a distance d"]
+  Q["three questions: representation, objective, optimisation"] -.-> M
+```
 
 **learning a generative model** (min<sub>θ</sub> d(p<sub>data</sub>, p<sub>θ</sub>)): Data <code>D</code> is a finite set of samples from <code>p<sub>data</sub></code>. Pick parameters <code>θ</code> in a model family <code>M</code> so that <code>p<sub>θ</sub></code> is close to <code>p<sub>data</sub></code>, where <code>d(·,·)</code> is a distance between distributions. Three questions: <strong>representation</strong> (how is <code>M</code> parameterised?), <strong>objective</strong> (which <code>d</code>?), <strong>optimisation</strong> (how to minimise it?). <span class="cite">L01 p.15</span>
 

@@ -95,7 +95,8 @@ mindmap
 </tbody>
 </table></div>
 <h2>2. Instruction stages</h2>
-<p>The deck uses a RISC-like CPU as its example <span class="cite">p.3</span>.</p>
+<p>The previous lectures covered the storage-memory hierarchy, flash and NVMe internals, cache and memory internals, NUMA, and chiplets <span class="cite">p.2</span>.
+The deck uses a RISC-like CPU as its example <span class="cite">p.3</span>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -127,18 +128,44 @@ mindmap
 </tbody>
 </table></div>
 <p class="cite">p.4</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  F["fetch: instruction from the cache"] --&gt; D["decode: operation and inputs"] --&gt; E["execute: the operation"] --&gt; M["memory: read inputs if needed"] --&gt; W["write: results back to registers"]</pre><figcaption>The five instruction stages of a RISC-like CPU <span class="cite">p.4</span></figcaption></figure>
 <h2>3. Implicit parallelism inside one core</h2>
 <p>A subscalar CPU runs one instruction at a time through all stages <span class="cite">pp.5–6</span>.
 Pipelining overlaps the stages of different instructions; it is the fundamental way to parallelize implicitly <span class="cite">p.7</span>.
-A superscalar CPU issues multiple instructions per cycle, e.g. 4 on a 4-way CPU; Hyper-Threading relies on this <span class="cite">p.8</span>.</p>
+A superscalar CPU issues multiple instructions per cycle, e.g. 4 on a 4-way CPU; Hyper-Threading relies on this <span class="cite">p.8</span>.
+Without pipelining, completing even two instructions takes several cycles, assuming no long-latency memory accesses <span class="cite">p.5</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart TB
+  subgraph SUB["subscalar: one instruction at a time"]
+    direction LR
+    s1["instr1: F D E M W"] --&gt; s2["instr2: F D E M W"] --&gt; s3["instr3 …"]
+  end
+  subgraph PIPE["pipelined: stages of different instructions overlap"]
+    direction LR
+    p1["cycle 1: F1"] --&gt; p2["cycle 2: D1 F2"] --&gt; p3["cycle 3: E1 D2 F3"] --&gt; p4["cycle 4: M1 E2 D3 F4"]
+  end
+  subgraph SUP["4-way superscalar: 4 instructions issued per cycle"]
+    direction LR
+    q1["cycle 1: F1–4"] --&gt; q2["cycle 2: D1–4 F5–8"] --&gt; q3["cycle 3: E1–4 D5–8 F9–12"]
+  end</pre><figcaption>Subscalar vs pipelined vs 4-way superscalar, cycle by cycle <span class="cite">pp.6–8</span></figcaption></figure>
 <p>Out-of-order execution runs instructions when their input data is available rather than strictly in program order <span class="cite">p.9</span>.
 In the example, <code>r6 ← r7 * r8</code> is independent of <code>r1 ← r2 / r3</code> and <code>r4 ← r1 + r5</code>, so it can run in parallel or before them <span class="cite">p.9</span>.
 Hyper-Threading relies on OoO execution to keep resources busy <span class="cite">p.9</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  I1["(1) r1 ← r2 / r3"] --&gt; I2["(2) r4 ← r1 + r5"]
+  I3["(3) r6 ← r7 * r8: independent"]</pre><figcaption>Out-of-order execution: (3) does not wait for (1) and (2) <span class="cite">p.9</span></figcaption></figure>
 <h2>4. Branches</h2>
 <p>In the program <code>(1) jmp HERE; (2) …; (3) …; HERE: (6) …</code>, a CPU without prediction has already fetched instructions 2 and 3 and must discard them <span class="cite">pp.10–11</span>.
 With prediction, the CPU guesses the jump and fetches instruction 6 next <span class="cite">p.12</span>.</p>
 <p>A branch prediction unit answers: will the branch at this address be taken, and if so, to which target <span class="cite">p.13</span>?
-CPUs predict loops, jumps and IFs with different logic; the 1-bit last-time predictor is a toy example, modern CPUs use much execution history, and some AMD CPUs even had neural-network-based predictors <span class="cite">p.13</span>.</p>
+CPUs predict loops, jumps and IFs with different logic; the 1-bit last-time predictor is a toy example, modern CPUs use much execution history, and some AMD CPUs even had neural-network-based predictors <span class="cite">p.13</span>.
+Branch prediction is implemented in hardware and is complex <span class="cite">p.13</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  PC["branch at source address"] --&gt; Q1{"taken?"}
+  Q1 --&gt;|yes| Q2["predict the target address, fetch from there"]
+  Q1 --&gt;|no| N["fetch the next instruction"]
+  Q2 --&gt; X{"guess right?"}
+  X --&gt;|no| FL["discard the fetched instructions"]</pre><figcaption>Branch prediction unit <span class="cite">pp.12–13</span></figcaption></figure>
 <h3>4.1 Removing branches</h3>
 <p>Branching code can be rewritten to compute unconditionally: the month example adds <code>mdelta = cur.month - prev.month</code> instead of testing <code>prev.month &lt; cur.month</code> <span class="cite">p.14</span>.
 This trades more compute for no branches, and works because months are known to increase monotonically without holes <span class="cite">p.14</span>.</p>
@@ -208,7 +235,44 @@ This trades more compute for no branches, and works because months are known to 
 <p>RISC-V is a fifth-generation open, royalty-free RISC ISA (UC Berkeley, ~2010) that anyone may implement or extend — unlike x86 (Intel/AMD only) and Arm (licensed) <span class="cite">p.18</span>.
 Its base RV32I/RV64I has integer operations only, not even mul/div; extensions add M (mul/div), A (atomics), F/D (floating point), C (16-bit compressed) and V (vector, 2021); profiles such as RVA23 fix combinations <span class="cite">p.18</span>.
 A simple ISA does not mean a simple CPU: pipelining and speculation apply too <span class="cite">p.18</span>.
-NVIDIA GPUs hide 10–40 RISC-V microcontrollers per chip; the GPU System Processor runs much of what used to be the driver <span class="cite">p.19</span>.</p>
+Implementations range from tiny embedded controllers to wide superscalar out-of-order cores <span class="cite">p.18</span>.
+It matters because accelerators, NICs and storage controllers increasingly ship RISC-V cores, even NVIDIA GPUs <span class="cite">p.18</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>NVIDIA and CPUs</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RISC-V inside every GPU</td>
+<td>10–40 RISC-V microcontrollers per chip manage power, clocks and security; the GPU System Processor (GSP) runs much of what used to be the graphics driver; they replaced the proprietary "Falcon" MCUs from 2016 on</td>
+</tr>
+<tr>
+<td>Grace (2023)</td>
+<td>Arm-based server CPU: 72 Arm Neoverse V2 cores, up to 480 GB LPDDR5X per chip</td>
+</tr>
+<tr>
+<td>Grace CPU Superchip</td>
+<td>2 chips, 144 cores, coherently linked via NVLink-C2C at 900 GB/s</td>
+</tr>
+<tr>
+<td>Grace Hopper / Blackwell Superchip</td>
+<td>CPU + GPU with cache-coherent unified memory</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.19</p>
+<p>Multi-socket CPUs and chiplets join dies through an interconnect <span class="cite">p.20</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  subgraph D1["die 1: mesh of cores"]
+    a["core + L2 1 MB + L3 slice 1.375 MB"]
+  end
+  subgraph D2["die 2: mesh of cores"]
+    b["core + L2 1 MB + L3 slice 1.375 MB"]
+  end
+  D1 &lt;--&gt;|interconnect| D2</pre><figcaption>Multi-socket or chiplet: two dies joined by an interconnect <span class="cite">p.20</span></figcaption></figure>
 <h2>7. Summary</h2>
 <p>Servers have multiple CPUs, each multicore and hyper-threaded; multicore and NUMA execution can be controlled from outside, hyper-threading is handled inside the CPU <span class="cite">p.22</span>.
 Execution is efficient when the CPU speculates correctly through prefetching and branch prediction; efficient software uses these features, or at least does not work against them <span class="cite">p.22</span>.</p>
@@ -235,6 +299,31 @@ Execution is efficient when the CPU speculates correctly through prefetching and
 <p class="q">Which RISC-V extension adds atomics?</p>
 <button class="opt">A</button><button class="opt">M</button><button class="opt">V</button>
 <p class="why">M = mul/div, A = atomics, V = vector <span class="cite">p.18</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which stage determines the operation and the inputs it needs?</p>
+<button class="opt">Decode</button><button class="opt">Fetch</button><button class="opt">Write</button>
+<p class="why">Decode specifies which operation the instruction performs and the inputs it needs <span class="cite">p.4</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What does out-of-order execution use to decide what runs next?</p>
+<button class="opt">The availability of input data</button><button class="opt">The program order only</button><button class="opt">The branch predictor's history</button>
+<p class="why">OoO executes instructions based on the availability of input data rather than strictly in program order <span class="cite">p.9</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What does the branch prediction unit predict?</p>
+<button class="opt">Whether a branch is taken and its target address</button><button class="opt">The value a load returns</button><button class="opt">Which core runs the next thread</button>
+<p class="why">The BPU predicts whether the branch at a source address is taken and, if yes, to which target <span class="cite">p.13</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which RISC-V extension adds multiplication and division?</p>
+<button class="opt">M</button><button class="opt">A</button><button class="opt">V</button>
+<p class="why">The base ISA has no mul/div; extension M adds them <span class="cite">p.18</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">How are the two chips of a Grace CPU Superchip linked?</p>
+<button class="opt">Coherently via NVLink-C2C at 900 GB/s</button><button class="opt">Over PCIe Gen5 without coherence</button><button class="opt">Through CXL Type 3</button>
+<p class="why">The Grace CPU Superchip links 2 chips coherently via NVLink-C2C at 900 GB/s <span class="cite">p.19</span>.</p></div>
 <h2>10. Further reading</h2>
 <p>Slides: Lecture 04 Code Execution on a CPU, pp.1–22. Practice: lesson 0004 and practice lesson 0010. Reference: numbers to know, glossary, slide checklist.</p>
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>

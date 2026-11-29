@@ -80,6 +80,12 @@ out: lectures/03-representation-learning.html
 
 ### 2.2 Step 1: image tokenisation (L03a p.18)
 
+```figure
+Vision Transformer: from image to tokens to the encoder <span class="cite">L03a pp.18–20</span>
+flowchart LR
+  I["image H × W"] --> P["P × P patches, N = HW / P²"] --> E["linear patch embedding + position embedding + class token"] --> T["12 × encoder block (ViT-Base/16, D = 768)"] --> C["class token → head"]
+```
+
 **image tokenisation** (N = HW / P²): Cut the image into non-overlapping <code>P × P</code> patches and flatten each. Tokens <code>N = HW / P²</code>, numbers per patch <code>P·P·C</code>. 224 × 224, P = 16: 196 tokens, 768 numbers. 112 × 112 face, P = 16: 49 tokens, 768. 112 × 112, P = 8: 196 tokens, 192. “Smaller patches give more detail but more tokens (cost ∝ N²).” <span class="cite">L03a p.18</span>
 
 *Why it matters:* The token count drives the cost of attention (see below).
@@ -96,11 +102,25 @@ out: lectures/03-representation-learning.html
 
 ### 2.4 Step 3: the transformer encoder block (L03a p.20)
 
+```figure
+One Transformer encoder block <span class="cite">L03a p.20</span>
+flowchart LR
+  Z["z"] --> LN1["LN"] --> MSA["multi-head self-attention"] --> A1(("+")) --> LN2["LN"] --> MLP["MLP (GELU)"] --> A2(("+")) --> O["z_out"]
+  Z --> A1
+  A1 --> A2
+```
+
 **Transformer encoder block** (MSA + MLP): Two sub-layers, each with a residual: <code>z′ = z + MSA(LN(z))</code>, <code>z<sub>out</sub> = z′ + MLP(LN(z′))</code>. MSA = multi-head self-attention, LN = layer norm, MLP uses GELU. ViT-Base/16: 12 blocks × 12 heads, D = 768, ≈ 86 M parameters. “Repeat 12×; the shape stays 197 × 768.” <span class="cite">L03a p.20</span>
 
 *Why it matters:* Residual connections again, as in the ResNet block of part 1 <span class="cite">p.12</span>.
 
 ### 2.5 Step 4: self-attention (L03a p.21)
+
+```figure
+Self-attention step by step <span class="cite">L03a p.21</span>
+flowchart LR
+  X["X: n × d_model"] --> QKV["Q, K, V = XW: n × d_k"] --> S["S = QKᵀ: n × n"] --> SC["scale by √d_k"] --> A["softmax row by row"] --> Z["Z = AV"]
+```
 
 **self-attention** (softmax(QKᵀ/√d&#95;k) V): <code>Attention(Q, K, V) = softmax(QKᵀ / √d<sub>k</sub>) V</code>. Global: every token attends to every other token in one layer. Multi-head: several attention patterns in parallel. Seven steps: input X (n × d<sub>model</sub>) · Q, K, V = XW (n × d<sub>k</sub>) · S = QKᵀ (n × n) · scale by √d<sub>k</sub> · A = softmax row by row (rows sum to 1) · Z = AV (n × d<sub>v</sub>) · Y = ZW<sub>O</sub> (n × d<sub>model</sub>). <span class="cite">L03a pp.21, 23</span>
 
@@ -222,6 +242,12 @@ out: lectures/03-representation-learning.html
 
 ### 4.7 Margin loss step 5: add a margin (L03b p.12)
 
+```figure
+Margin-based softmax: penalise only the true class <span class="cite">L03b p.12</span>
+flowchart LR
+  F["feature x, class weights W"] --> N["normalise both: logit = cos θ"] --> M["true class: s·(cos(m₁θ_y + m₂) − m₃); others: s·cos θ_j"] --> CE["cross-entropy"]
+```
+
 **step 5: add a margin** (m₁, m₂, m₃): <code>z<sub>y</sub> = s(cos(m₁θ<sub>y</sub> + m₂) − m₃)</code>, <code>z<sub>j</sub> = s·cos θ<sub>j</sub></code> for <code>j ≠ y</code>. Penalise only the true class: its logit is made smaller, so it must win by a gap. SphereFace: m₁ multiplies the angle. ArcFace: <code>cos(θ<sub>y</sub> + m)</code>, <code>m = 0.5</code>. CosFace: <code>cos θ<sub>y</sub> − m</code>, <code>m = 0.35</code>. Result: compact identities, gaps between them. <span class="cite">L03b p.12</span>
 
 *Why it matters:* “The true class must win by a gap, which pulls each identity together.” <span class="cite">p.12</span> This single formula covers all three losses.
@@ -253,6 +279,16 @@ out: lectures/03-representation-learning.html
 *Why it matters:* The only difference to remember: MoCo uses negatives, DINO does not.
 
 ### 5.4 CLIP: language–image pretraining (L03b p.18)
+
+```figure
+CLIP: contrastive language–image pretraining <span class="cite">L03b p.18</span>
+flowchart LR
+  I["image"] --> IE["image encoder (ResNet or ViT)"] --> PI["projected, L2-normalised"]
+  T["text"] --> TE["text encoder (Transformer)"] --> PT["projected, L2-normalised"]
+  PI --> S["N × N cosine similarities, true pairs on the diagonal"]
+  PT --> S
+  S --> L["symmetric InfoNCE loss"]
+```
 
 **CLIP** (language–image pretraining): 400 M image–text pairs from the web. Image encoder: ResNet or ViT (best ViT-L/14); text encoder: Transformer. Both projected and L2-normalised to one shared space. Batch of <code>N = 32,768</code> pairs: <code>N × N</code> cosine similarities; the diagonal holds the true pairs. Loss: symmetric InfoNCE (image → text and text → image), learned temperature. “Versus SimCLR: the positive is the caption, not an augmented copy.” <span class="cite">L03b p.18</span>
 

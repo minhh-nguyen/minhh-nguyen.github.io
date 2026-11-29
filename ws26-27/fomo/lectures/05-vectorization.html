@@ -101,6 +101,15 @@ mindmap
 A scalar instruction processes one operation at a time; a vectorized instruction applies one operation to a vector of elements <span class="cite">p.4</span>.
 SIMD (single instruction, multiple data) instructions perform the same operation on multiple values simultaneously; SISD handles one item per instruction <span class="cite">p.5</span>.
 SISD loads each item into a register and adds; SIMD loads several items into wider registers and adds them all <span class="cite">pp.6–12</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  subgraph SISD["SISD: one item per register, one add each"]
+    direction TB
+    a1["a0 + b0"] --&gt; a2["a1 + b1"] --&gt; a3["a2 + b2"] --&gt; a4["a3 + b3"]
+  end
+  subgraph SIMD["SIMD: wide registers, one add for all lanes"]
+    direction TB
+    v["[a0 a1 a2 a3] + [b0 b1 b2 b3] = [c0 c1 c2 c3]"]
+  end</pre><figcaption>SISD vs SIMD addition <span class="cite">pp.6–12</span></figcaption></figure>
 <p>x86 offers MMX, SSE and AVX; Arm offers NEON and SVE <span class="cite">p.13</span>.
 SSE (1999) uses 128-bit registers holding four 32-bit values <span class="cite">p.14</span>.</p>
 <div class="table-wrap"><table>
@@ -214,7 +223,21 @@ SSE (1999) uses 128-bit registers holding four 32-bit values <span class="cite">
 <p class="cite">pp.18–24</p>
 <p>A loop written so that the addition is described as sequential is not eligible for auto-vectorization <span class="cite">p.20</span>.
 <code>restrict</code> is not standard C++ but works in most compilers <span class="cite">p.22</span>.
-The demo multiplies two float arrays with <code>_mm256_load_ps</code>, <code>_mm256_mul_ps</code> and <code>_mm256_store_ps</code>, 8 elements per iteration <span class="cite">p.26</span>.</p>
+The demo multiplies two float arrays, scalar and with AVX intrinsics, 8 elements per iteration <span class="cite">p.26</span>:</p>
+<pre><code>void sisd(int n, float* a, float* b, float* c) {
+    for (int i = 0; i &lt; n; i++) c[i] = a[i] * b[i];
+}
+void simd(int n, float* a, float* b, float* c) {
+    for (int i = 0; i &lt; n; i += 8) {
+        __m256 as = _mm256_load_ps(a + i);
+        __m256 bs = _mm256_load_ps(b + i);
+        __m256 cs = _mm256_mul_ps(as, bs);
+        _mm256_store_ps(c + i, cs);
+    }
+}</code></pre>
+
+<p class="cite">p.26</p>
+<p>The deck compares the generated assembly on Compiler Explorer (godbolt.org) <span class="cite">p.26</span>.</p>
 <h2>4. Where SIMD helps databases</h2>
 <p>SIMD speeds up table scans, joins, sorting and aggregation <span class="cite">p.27</span>.
 Scanning columnar data and producing a bit vector is a good match; efficiency drops if data is not dense, and end-to-end time also depends on the other operations in the query <span class="cite">p.28</span>.</p>
@@ -224,15 +247,33 @@ Scanning columnar data and producing a bit vector is a good match; efficiency dr
 SAXPY (<code>X[i] = a*X[i] + Y[i]</code>) vectorizes if X and Y do not overlap, which is not always the case <span class="cite">pp.31–32</span>.
 Sparse SAXPY (<code>X[K[i]] = a*X[K[i]] + Y[M[i]]</code>) still vectorizes if indices never collide, but scatter-gather access is much slower because it is not sequential <span class="cite">p.34</span>.
 The explicit SAXPY broadcasts a into all 8 lanes, loads 8 floats of X and Y, multiplies and adds, and stores X back <span class="cite">pp.35–36</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  B["broadcast a into all 8 lanes (_mm256_set1_ps)"] --&gt; L["load 8 floats of X and Y (_mm256_loadu_ps)"] --&gt; F["a·xs + ys (_mm256_fmadd_ps)"] --&gt; S["store back into X (_mm256_storeu_ps)"]</pre><figcaption>Explicit SIMD SAXPY, 8 floats per iteration <span class="cite">pp.35–36</span></figcaption></figure>
 <h3>5.2 Reductions</h3>
 <p><code>sum = sum + X[i] * Y[i]</code> has a loop-carried dependency that prevents vectorization <span class="cite">p.38</span>.
 Fix: compute 4 independent partial sums in an inner loop, then reduce them — the reduction fits in one SIMD operation <span class="cite">pp.39–40</span>.
 If n is not divisible by 4, split the loop at <code>split_point = n - (n%4)</code>: the clean part vectorizes, the rest runs fewer than 4 times <span class="cite">p.43</span>.</p>
+<pre><code>partial_sums[4] = {0, 0, 0, 0};
+int split_point = n - (n % 4);
+for (i = 0; i &lt; split_point; i += 4)          // vectorizes
+    for (j = 0; j &lt; 4; j++)
+        partial_sums[j] += X[i+j] * Y[i+j];
+for (i = split_point; i &lt; n; i++)             // runs fewer than 4 times
+    partial_sums[i % 4] += X[i] * Y[i];
+for (j = 0; j &lt; 4; j++) sum += partial_sums[j];</code></pre>
+
+<p class="cite">p.43</p>
+<p>The explicit SIMD dot product sets 8 products to 0, loads 8 floats of X and Y per step, accumulates with <code>_mm256_fmadd_ps</code>, then sums the 8 lanes <span class="cite">p.44</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  D["sum += X[i]*Y[i]: each step needs the previous sum"] --&gt; P["4 independent partial sums: vectorizable inner loop"] --&gt; R["reduce the 4 partial sums: one SIMD reduce"]
+  P --&gt; T["n % 4 leftover elements: scalar loop, fewer than 4 runs"] --&gt; R</pre><figcaption>Breaking the loop-carried dependency of the dot product <span class="cite">pp.38–43</span></figcaption></figure>
 <h3>5.3 Branches</h3>
 <p><code>if (X[i] &lt; 50) X[i] = 2*X[i];</code> does not vectorize because of the branch <span class="cite">p.46</span>.
 Predication removes it: <code>X[i] = ((X[i] &lt; 50) + 1) * X[i];</code> <span class="cite">p.47</span>.
-In explicit SIMD, a vector comparison produces a mask of 1s and 0s, and AND-ing the data with the mask keeps or zeroes each lane <span class="cite">p.49</span>.
-Related intrinsics: <code>_mm256_blendv_epi8</code>, <code>_mm256_blend_epi32</code>, <code>_mm256_maskload_epi32</code>, <code>_mm256_maskstore_epi32</code> <span class="cite">p.50</span>.</p>
+In explicit SIMD, a vector comparison produces a mask of 1s and 0s, and AND-ing the data with the mask keeps or zeroes each lane <span class="cite">p.49</span>.</p>
+<figure class="fig"><pre class="mermaid">flowchart LR
+  X["xs = load 8 ints"] --&gt; C["mask = xs &gt; condition (_mm256_cmpgt_epi32): 1s and 0s"] --&gt; A["xs AND mask: value or 0 per lane"] --&gt; S["partial_sums += xs"]</pre><figcaption>Removing a branch with a mask <span class="cite">p.49</span></figcaption></figure>
+<p>Related intrinsics: <code>_mm256_blendv_epi8</code>, <code>_mm256_blend_epi32</code>, <code>_mm256_maskload_epi32</code>, <code>_mm256_maskstore_epi32</code> <span class="cite">p.50</span>.</p>
 <h2>6. The memory wall</h2>
 <p>Peak SIMD utilization is only achievable if data is in cache; otherwise the computational intensity (FLOP/byte) must exceed what DRAM bandwidth allows <span class="cite">p.52</span>.</p>
 <div class="table-wrap"><table>
@@ -267,6 +308,11 @@ Related intrinsics: <code>_mm256_blendv_epi8</code>, <code>_mm256_blend_epi32</c
 </tbody>
 </table></div>
 <p class="cite">p.52</p>
+<figure class="fig"><pre class="mermaid">xychart-beta
+  x-axis ["2010 i7-960", "2026 Ryzen 9 9950X"]
+  y-axis "DRAM too slow by (x)" 0 --&gt; 700
+  bar [38, 680]</pre><figcaption>The memory wall: how much faster DRAM would need to be for peak SIMD <span class="cite">p.52</span></figcaption></figure>
+<p>GPUs improve on this memory bottleneck by using HBM, in a later lecture <span class="cite">p.52</span>.</p>
 <h2>7. Summary</h2>
 <p>SIMD can boost performance but is hard to use; use intrinsics only if you know what you are doing and the code is highly non-trivial; otherwise write code the compiler can reason about and help it with pragmas <span class="cite">p.53</span>.
 The best choice for most: libraries for your domain; SIMD is of limited use if data does not fit in cache or computational intensity is very low <span class="cite">p.53</span>.</p>
@@ -294,6 +340,31 @@ The best choice for most: libraries for your domain; SIMD is of limited use if d
 <p class="q">Which rewrite removes the branch in <code>if (X[i] &lt; 50) X[i] = 2*X[i];</code>?</p>
 <button class="opt">X[i] = ((X[i] &lt; 50) + 1) * X[i];</button><button class="opt">X[i] = 2*X[i] &lt; 50;</button><button class="opt">if (X[i] &gt;= 50) continue;</button>
 <p class="why">Predication multiplies by 1 or 2 from the 0/1 condition <span class="cite">p.47</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">How many 32-bit floats does one AVX2 256-bit register hold?</p>
+<button class="opt">8</button><button class="opt">4</button><button class="opt">16</button>
+<p class="why">256 bits / 32 bits = 8; the demo processes 8 elements per iteration <span class="cite">pp.15, 26</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What does #pragma ivdep tell the compiler?</p>
+<button class="opt">To ignore loop dependencies for the vectors in the loop</button><button class="opt">That two arrays never overlap</button><button class="opt">To unroll the loop 4 times</button>
+<p class="why">ivdep tells the compiler to ignore loop dependencies; correctness is up to the developer <span class="cite">p.23</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which hazard types make a step non-vectorizable?</p>
+<button class="opt">RAW and WAR data hazards</button><button class="opt">Cache misses</button><button class="opt">Branch mispredictions only</button>
+<p class="why">A step is vectorizable only if its parts run in parallel without RAW or WAR hazards <span class="cite">p.30</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">n = 10 with 4 partial sums. How many iterations does the leftover scalar loop run?</p>
+<button class="opt">2</button><button class="opt">4</button><button class="opt">0</button>
+<p class="why">split_point = 10 − 10 % 4 = 8, so the leftover loop runs for i = 8, 9 <span class="cite">p.43</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Why does the memory wall limit SIMD?</p>
+<button class="opt">DRAM bandwidth is far below what peak SIMD throughput needs</button><button class="opt">SIMD registers are too small</button><button class="opt">Compilers cannot emit SIMD code</button>
+<p class="why">In 2026 peak needs ~61 TB/s but DRAM gives ~90 GB/s, ~680x too slow <span class="cite">p.52</span>.</p></div>
 <h2>10. Further reading</h2>
 <p>Slides: Lecture 05 Vectorized Execution on CPUs, printed pp.1–53. Practice: lesson 0005 and practice lesson 0010. Reference: numbers to know, glossary, slide checklist.</p>
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>

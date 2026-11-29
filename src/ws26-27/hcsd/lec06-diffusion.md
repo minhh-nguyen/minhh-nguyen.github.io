@@ -32,6 +32,13 @@ out: lectures/06-diffusion.html
 
 ### 1.4 The forward process, defined (L06 p.10)
 
+```figure
+Forward (fixed) and reverse (learned) processes [[pp.10, 17]]
+flowchart LR
+  X0["x₀: real face"] -->|"q: add noise"| X1["x₁"] -->|q| XD["…"] -->|q| XT["x_T ≈ N(0, I)"]
+  XT -.->|"p_θ: remove noise"| XD2["…"] -.->|p_θ| X0b["x₀"]
+```
+
 **forward process q (noising)** (diffusion process): Take a real image <code>x₀ ~ q(x)</code> and add a small amount of Gaussian noise <code>T</code> times: <code>x₀ → x₁ → … → x<sub>T</sub></code>. One step: <code>q(x<sub>t</sub> &#124; x<sub>t−1</sub>) = N(√(1 − β<sub>t</sub>) x<sub>t−1</sub>, β<sub>t</sub> I)</code>. DDPM: <code>T = 1000</code>. “The process is fixed: nothing is learned.” For <code>T → ∞</code>, <code>x<sub>T</sub></code> becomes isotropic Gaussian noise <code>N(0, I)</code>. <span class="cite">L06 pp.10, 12</span>
 
 *Why it matters:* Also called the noising process. It is used for training: it makes noisy examples with known noise <span class="cite">p.18</span>.
@@ -53,6 +60,13 @@ out: lectures/06-diffusion.html
 *Why it matters:* After <code>T = 1000</code> steps scaling-then-adding leaves <code>√ᾱ<sub>T</sub> · x₀ ≈ 0.006 · x₀</code>.
 
 ### 1.7 From many steps to one: two steps (L06 p.15)
+
+```figure
+Jump to any step in one go [[p.15]]
+flowchart LR
+  X0["x₀"] --> M["x_t = √ᾱ_t · x₀ + √(1 − ᾱ_t) · ε"]
+  E["ε ~ N(0, I)"] --> M
+```
 
 **closed form (jump to any step)** (q(x<sub>t</sub> &#124; x₀)): Two steps equal one bigger step: scales multiply and independent Gaussian noises add their variances. Example <code>β₁ = 0.1, β₂ = 0.2</code>: <code>ᾱ₂ = 0.9·0.8 = 0.72</code>, image weight <code>√0.72 ≈ 0.85</code>, noise variance <code>0.8·0.1 + 0.2 = 0.28 = 1 − 0.72</code>. For any <code>t</code>: <code>x<sub>t</sub> = √ᾱ<sub>t</sub> x₀ + √(1 − ᾱ<sub>t</sub>) ε</code>, i.e. <code>q(x<sub>t</sub> &#124; x₀) = N(√ᾱ<sub>t</sub> x₀, (1 − ᾱ<sub>t</sub>) I)</code>. Like a mixer with an image slider and a noise slider; at <code>t = 300</code>: <code>0.63·x₀ + 0.78·ε</code>. <span class="cite">L06 pp.15–16, 25</span>
 
@@ -80,11 +94,25 @@ out: lectures/06-diffusion.html
 
 ### 2.4 The denoiser: a U-NET that predicts noise (L06 p.19)
 
+```figure
+The denoiser: a U-Net that predicts the noise [[p.19]]
+flowchart LR
+  XT["noisy image x_t"] --> U["U-Net: ResNet blocks, self-attention, skip connections"]
+  T["step t → time embedding"] --> U
+  U --> E["ε̂: image-sized noise prediction"]
+```
+
 **denoiser: a U-Net that predicts noise** (time embedding): The network <code>ε<sub>θ</sub></code> gets the noisy image <code>x<sub>t</sub></code> and the step number <code>t</code> and outputs an image-sized prediction <code>ε̂</code> of the noise. It is the U-Net of Lecture 2 plus attention layers: ResNet blocks, self-attention, skip connections. <code>t</code> enters as a <strong>time embedding</strong> (sinusoidal features, as Transformer positions) added in every residual block, so <strong>one network handles all <code>t = 1 … T</code></strong>. <span class="cite">L06 p.19</span>
 
 *Why it matters:* Reuses the U-Net, skip connections and ResNet blocks from lecture 2.
 
 ### 2.5 Training: predict the noise (L06 p.20)
+
+```figure
+One training step: the label ε is generated during training [[p.20]]
+flowchart LR
+  A["1: real image x₀"] --> B["2: t ~ U{1..T}, ε ~ N(0, I)"] --> C["3: x_t = √ᾱ_t x₀ + √(1 − ᾱ_t) ε"] --> D["4: gradient step on ‖ε − ε_θ(x_t, t)‖²"]
+```
 
 **one training step** (4 steps): <strong>1</strong> take a real image <code>x₀</code>. <strong>2</strong> pick <code>t ~ U{1, …, T}</code> and <code>ε ~ N(0, I)</code>. <strong>3</strong> build <code>x<sub>t</sub> = √ᾱ<sub>t</sub> x₀ + √(1 − ᾱ<sub>t</sub>) ε</code>. <strong>4</strong> gradient step on <code>‖ε − ε<sub>θ</sub>(x<sub>t</sub>, t)‖²</code>. No annotation: “the label ε is generated during training”; one image, one random <code>t</code> and one <code>ε</code> give one training example. <span class="cite">L06 pp.20–21</span>
 
@@ -112,6 +140,15 @@ out: lectures/06-diffusion.html
 
 ### 3.2 Classifier-free guidance (L06 p.29)
 
+```figure
+Classifier-free guidance: two predictions per step [[p.29]]
+flowchart LR
+  XT["x_t, t"] --> U1["ε_θ(x_t, t, ∅)"]
+  XT --> U2["ε_θ(x_t, t, c)"]
+  U1 --> G["ε̃ = ε_∅ + w · (ε_c − ε_∅), Stable Diffusion w ≈ 7.5"]
+  U2 --> G
+```
+
 **classifier-free guidance (CFG)** (scale w): <code>ε̃ = ε<sub>θ</sub>(x<sub>t</sub>, t, ∅) + w · (ε<sub>θ</sub>(x<sub>t</sub>, t, c) − ε<sub>θ</sub>(x<sub>t</sub>, t, ∅))</code>. Compute both predictions and move further in the direction from “without c” to “with c”, by the factor <code>w</code>. <strong><code>w = 1</code> is ordinary conditioning (no guidance)</strong>; larger <code>w</code> follows <code>c</code> more strongly. Stable Diffusion: <code>w ≈ 7.5</code>. Paper notation (Ho &amp; Salimans): <code>ε̃ = (1 + w′) ε<sub>θ</sub>(x<sub>t</sub>, c) − w′ ε<sub>θ</sub>(x<sub>t</sub>, ∅)</code>, the same with <code>w = 1 + w′</code>. <span class="cite">L06 p.29</span>
 
 *Why it matters:* “CFG gives the same trade-off as classifier guidance, without a classifier” <span class="cite">p.30</span>. Highest exam value.
@@ -135,6 +172,16 @@ out: lectures/06-diffusion.html
 *Why it matters:* “Cross-attention lets the image listen to the text.” Queries are compared with keys, and the values are mixed with the resulting weights.
 
 ### 4.2 Text conditioning: cross- attention (L06 p.33)
+
+```figure
+Text conditioning with cross-attention [[p.33]]
+flowchart LR
+  P["prompt"] --> TE["text encoder (CLIP)"] --> TAU["token embeddings τ"]
+  TAU --> KV["K = W_K τ, V = W_V τ (M tokens)"]
+  F["U-Net features φ(x_t)"] --> Q["Q = W_Q φ(x_t) (N positions)"]
+  Q --> A["softmax(QKᵀ / √d_k) V: N × d"]
+  KV --> A
+```
 
 **cross-attention in the U-Net** (text encoder (CLIP)): A text encoder (CLIP) turns the prompt into token embeddings <code>τ</code>; <code>K = W<sub>K</sub> τ</code>, <code>V = W<sub>V</sub> τ</code>, and <code>Q = W<sub>Q</sub> φ(x<sub>t</sub>)</code> from the U-Net features. <code>Attention(Q, K, V) = softmax(QKᵀ / √d<sub>k</sub>) V</code>. Shapes: <code>Q</code>: <code>N</code> image positions × <code>d<sub>k</sub></code>; <code>K, V</code>: <code>M</code> text tokens × <code>d<sub>k</sub></code>; <code>QKᵀ</code>: <code>N × M</code>; output <code>N × d</code>: the image positions are kept, now with text information. CLIP: a Transformer trained contrastively on image–text pairs. <span class="cite">L06 p.33</span>
 

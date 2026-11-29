@@ -40,3 +40,7 @@
 - Header/footer: `template/header.html`; hand-written pages get it from the skill's `scripts/chrome.py`.
 - `assets/style.css` and `assets/quiz.js` are copies of the skill's files. Answer options are shuffled on every load.
 - Keyword lessons use `bank: 20` (20 per format, 10 easy + 10 hard).
+
+## 2026-11-29 — lecture pages from raw Markdown
+
+- Lecture pages 01–06 already followed the slides; added redrawn diagrams as ```` ```figure ```` blocks (Mermaid): L01 3, L02 5, L03 5, L04 5, L05 5, L06 6. The same blocks are appended to `raw/hcsd/*.md` under "Figures (redrawn from the slides)".
