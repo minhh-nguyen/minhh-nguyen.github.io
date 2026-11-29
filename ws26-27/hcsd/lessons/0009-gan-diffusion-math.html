@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/assets/favicon.ico">
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAN and diffusion math by hand</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js?v=2" defer></script>
+</head>
+<body>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">HCSD</a> · Practice lessons</nav>
+<h1>GAN and diffusion math by hand</h1>
+<p class="subtitle">One win: compute the key numbers of GANs and diffusion — the optimal discriminator, the value at equilibrium, noise schedules, the closed-form forward step and guidance.</p>
+
+<div class="win"><strong>After this page</strong>
+You can evaluate D*, the GAN value at the optimum, ᾱ_t of a schedule, the signal and noise in x_t, a guided noise prediction and the sampling cost.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;GAN and diffusion math by hand&quot;]
+    s1[&quot;1. GAN: optimal discriminator and value&quot;]
+    s2[&quot;2. Diffusion: the noise schedule&quot;]
+    s3[&quot;3. Guidance and cost&quot;]
+    s4[&quot;4. Exercises&quot;]
+    s5[&quot;5. Quick check&quot;]
+</pre>
+</div>
+</div>
+
+<h2>1. GAN: optimal discriminator and value</h2>
+<span class="math">D*(x) = p_data(x) / (p_data(x) + p_g(x))        V(D*, G) = −log 4 + 2·JSD(p_data ‖ p_g)</span>
+<p>[[L05 p.12]]</p>
+<details><summary>Step 1: At some x, p_data = 0.3 and p_g = 0.1. D*(x)?</summary><p>0.3 / 0.4 = 0.75 [[L05 p.12]].</p></details>
+<details><summary>Step 2: Where p_data = p_g?</summary><p>D* = ½ [[L05 p.12]].</p></details>
+<details><summary>Step 3: Value when p_g = p_data?</summary><p>JSD = 0, so V = −log 4 ≈ −1.386 [[L05 p.12]].</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+Disjoint supports give JSD = log 2 however far apart — the gradient saturates [[L05 p.30]].</div>
+<p>The generator is trained with the non-saturating loss L_G = −E_z[log D(G(z))] [[L05 p.16]].</p>
+<h2>2. Diffusion: the noise schedule</h2>
+<span class="math">α_t = 1 − β_t        ᾱ_t = α₁ ⋯ α_t        x_t = √ᾱ_t · x₀ + √(1 − ᾱ_t) · ε</span>
+<p>[[L06 pp.15–16]]</p>
+<details><summary>Step 1: β₁ = 0.1, β₂ = 0.2. ᾱ₂?</summary><p>0.9 · 0.8 = 0.72 [[L06 p.15]].</p></details>
+<details><summary>Step 2: Image weight and noise variance at t = 2?</summary><p>√0.72 ≈ 0.85; 1 − 0.72 = 0.28 [[L06 p.15]].</p></details>
+<details><summary>Step 3: DDPM at t = 300: mixer?</summary><p>0.63·x₀ + 0.78·ε [[L06 pp.16, 21]].</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+The variance stays 1: (1 − β_t)·1 + β_t·1 = 1 [[L06 p.13]].</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>t (DDPM)</th>
+<th>signal √ᾱ_t</th>
+<th>pixel x₀ = 0.8: mean / spread</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100</td>
+<td>0.947</td>
+<td>0.76 / 0.32</td>
+</tr>
+<tr>
+<td>300</td>
+<td>0.630</td>
+<td>0.50 / 0.78</td>
+</tr>
+<tr>
+<td>500</td>
+<td>0.280</td>
+<td>0.22 / 0.96</td>
+</tr>
+<tr>
+<td>1000</td>
+<td>0.006</td>
+<td>0.00 / 1.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>[[L06 p.14]]</p>
+<h2>3. Guidance and cost</h2>
+<span class="math">ε̃ = ε_θ(x_t, t, ∅) + w · (ε_θ(x_t, t, c) − ε_θ(x_t, t, ∅))</span>
+<p>[[L06 p.29]]</p>
+<details><summary>Step 1: Unconditional prediction 0.2, conditional 0.5, w = 3?</summary><p>0.2 + 3·0.3 = 1.1 [[L06 p.29]].</p></details>
+<details><summary>Step 2: Network passes for 50 guided steps?</summary><p>2 per step → 100 [[L06 pp.29, 40]].</p></details>
+<details><summary>Step 3: Latent of a 512² × 3 image with f = 8?</summary><p>64² × 4, ≈48x fewer values [[L06 pp.38, 40]].</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+cost = steps × cost per step; DDIM/ODE solvers cut 1000 steps to 20–50 [[L06 p.40]].</div>
+<h2>4. Exercises</h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype calc">Compute</span>D*(x) where p_data = 0.2 and p_g = 0.6?</p>
+<div class="calc-check" data-num="0.25" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>0.2 / 0.8 = <strong>0.25</strong> [[L05 p.12]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Upper bound of JSD (natural log)?</p>
+<div class="calc-check" data-num="0.693" data-tol="0.001"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>log 2 ≈ <strong>0.693</strong> [[L05 p.12]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>ᾱ₃ for β = 0.1, 0.2, 0.5?</p>
+<div class="calc-check" data-num="0.36" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>0.9 · 0.8 · 0.5 = <strong>0.36</strong> [[L06 p.15]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>With ᾱ_t = 0.36, the image weight √ᾱ_t?</p>
+<div class="calc-check" data-num="0.6" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><strong>0.6</strong> [[L06 p.16]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>With ᾱ_t = 0.36, the noise weight √(1 − ᾱ_t)?</p>
+<div class="calc-check" data-num="0.8" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>√0.64 = <strong>0.8</strong> [[L06 p.16]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>x₀ = 0.5, ᾱ_t = 0.36, ε = 1: x_t?</p>
+<div class="calc-check" data-num="1.1" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>0.6·0.5 + 0.8·1 = <strong>1.1</strong> [[L06 p.16]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Clean-image guess from x_t = 1.1, ᾱ_t = 0.36, ε̂ = 1.</p>
+<div class="calc-check" data-num="0.5" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>(1.1 − 0.8) / 0.6 = <strong>0.5</strong> [[L06 p.24]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Guided prediction: unconditional 0.1, conditional 0.4, w = 7.5?</p>
+<div class="calc-check" data-num="2.35" data-tol="0.01"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>0.1 + 7.5·0.3 = <strong>2.35</strong> [[L06 p.29]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Network passes for a DDPM image with T = 1000, no guidance?</p>
+<div class="calc-check" data-num="1000" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><strong>1000</strong>; a GAN needs 1 [[L06 p.22]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Resolution growth from 48² (2014) to 1024² (ProGAN): factor in pixels?</p>
+<div class="calc-check" data-num="455" data-tol="1"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>1024² / 48² ≈ <strong>455</strong> ("over 400x") [[L05 p.20]].</p></details></div>
+</div>
+<h2>5. Quick check</h2>
+<div class="quiz" data-answer="0">
+<p class="q">What does the diffusion network predict in the simple loss?</p>
+<button class="opt">The noise ε that was added</button><button class="opt">The clean image directly</button><button class="opt">The time step t</button>
+<p class="why">L_simple = E‖ε − ε_θ(x_t, t)‖² [[L06 p.20]].</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which GAN penalty does StyleGAN use on real images?</p>
+<button class="opt">R1 with γ = 10</button><button class="opt">A KL term</button><button class="opt">Dropout</button>
+<p class="why">R1 = (γ/2)E‖∇_x D(x)‖² on real images, γ = 10 [[L05 p.31]].</p></div>
+<p>Next: practice lesson 0010 · Lectures 05 and 06 notes · lessons 0005 and 0006.</p>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
+</body>
+</html>

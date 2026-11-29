@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/assets/favicon.ico">
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 06 — Concurrency and Parallelism on CPUs</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js?v=2" defer></script>
+</head>
+<body>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/" aria-current="page">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">FOMO</a> · Lectures</nav>
+<h1>Lecture 06 — Concurrency and Parallelism on CPUs</h1>
+<p class="subtitle">The parallelism taxonomy, Amdahl's law, OS costs, synchronization and locks, and the patterns data systems use.</p>
+
+<div class="win"><strong>After this page</strong>
+You can place a mechanism in the taxonomy with its cost, compute Amdahl speedups, explain why moving fewer bytes beats adding cores, choose a lock, and size a pipeline. This is the base of lessons 0006 and 0010.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Lecture 06 — Concurrency and Parallelism on CPUs&quot;]
+    s1[&quot;1. Learning goals&quot;]
+    s2[&quot;2. A taxonomy of parallelism&quot;]
+    s3[&quot;3. Amdahl&#x27;s law&quot;]
+      k3_1[&quot;3.1 The disk example&quot;]
+    s4[&quot;4. OS concepts&quot;]
+    s5[&quot;5. Synchronization&quot;]
+      k5_1[&quot;5.1 Choosing a lock&quot;]
+    s6[&quot;6. Parallel processing patterns&quot;]
+    s7[&quot;7. Exercises&quot;]
+    s8[&quot;8. Quick check&quot;]
+    s9[&quot;9. Further reading&quot;]
+</pre>
+</div>
+</div>
+
+<h2>1. Learning goals</h2>
+<p>The week covers the parallelism taxonomy, Amdahl's law, OS concepts, synchronization of threads and processes, and parallel processing patterns <span class="cite">p.4</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Where it is tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Place a mechanism in the taxonomy</td>
+<td>lesson 0006, section 1</td>
+</tr>
+<tr>
+<td>Compute Amdahl speedups</td>
+<td>exam question 5 <span class="cite">p.40</span></td>
+</tr>
+<tr>
+<td>Explain the cost of syscalls and context switches</td>
+<td>lesson 0006, section 2</td>
+</tr>
+<tr>
+<td>Choose a synchronization mechanism</td>
+<td>lesson 0006, sections 3–4</td>
+</tr>
+<tr>
+<td>Size a software pipeline</td>
+<td>exam question 4 <span class="cite">p.40</span></td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. A taxonomy of parallelism</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Mechanism</th>
+<th>Extracted by</th>
+<th>Coordinated via</th>
+<th>Bounded by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-level</td>
+<td>pipelining, superscalar, OoO</td>
+<td>hardware</td>
+<td>register dependencies</td>
+<td>data hazards, branches</td>
+</tr>
+<tr>
+<td>SIMD</td>
+<td>AVX/SSE</td>
+<td>compiler, intrinsics</td>
+<td>predication, masks</td>
+<td>dependencies, memory wall</td>
+</tr>
+<tr>
+<td>Thread-level</td>
+<td>threads on 10s of cores</td>
+<td>programmer</td>
+<td>locks, atomics, messages</td>
+<td>Amdahl's law, sync overhead</td>
+</tr>
+<tr>
+<td>Thread-level across NUMA</td>
+<td>threads across sockets</td>
+<td>programmer + OS topology</td>
+<td>same locks + coherence traffic</td>
+<td>remote memory latency</td>
+</tr>
+<tr>
+<td>Distributed</td>
+<td>processes on many machines</td>
+<td>programmer + frameworks</td>
+<td>message passing</td>
+<td>network, failures, consistency</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.5</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Coordination</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ILP, reorder buffer</td>
+<td>0 cycles</td>
+</tr>
+<tr>
+<td>SIMD, same register</td>
+<td>0 cycles</td>
+</tr>
+<tr>
+<td>Uncontended lock (futex, user space)</td>
+<td>~20 ns</td>
+</tr>
+<tr>
+<td>Cross-socket cache line (NUMA)</td>
+<td>~100–300 ns</td>
+</tr>
+<tr>
+<td>Contended lock / context switch</td>
+<td>~1–10 µs</td>
+</tr>
+<tr>
+<td>Network RPC</td>
+<td>~50–1000 µs</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.6</p>
+<p>The cost of coordination grows like the memory/storage pyramid <span class="cite">p.6</span>.</p>
+<h2>3. Amdahl's law</h2>
+<span class="math">T_new = T·(1 − p) + T·p/s        Speedup = 1 / ((1 − p) + p/s)</span>
+<p>s = parallelism factor; p = fraction of the application parallelized <span class="cite">p.8</span>.
+More cores are not a solution in themselves: increase the parallel portion by changing the algorithm or reducing data movement <span class="cite">p.9</span>.</p>
+<h3>3.1 The disk example</h3>
+<p>Read 1 000 pages of 4 KB from an SSD at 1 GB/s, then find the maximum age over 64 B tuples, on 32 cores at 2 GHz <span class="cite">p.10</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Runtime</th>
+<th>Speedup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Naive, 1 core</td>
+<td>I/O 4.00 ms + scan 0.16 ms</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Naive, 32 cores</td>
+<td>I/O 4.00 ms</td>
+<td>1.04</td>
+</tr>
+<tr>
+<td>Columnar, 1 core</td>
+<td>I/O 0.25 ms + scan 0.16 ms</td>
+<td>10.1</td>
+</tr>
+<tr>
+<td>Columnar, 32 cores</td>
+<td>I/O 0.25 ms</td>
+<td>16.3</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.18</p>
+<p>Read less (columnar layout, projection pushdown: 4 B of each 64 B tuple, I/O drops 16x), overlap I/O with compute (pays off only after bytes are reduced), and keep the 4 MB cached <span class="cite">p.17</span>.
+Amdahl tells you that you are stuck; workload analysis tells you why; the fix is architectural — move fewer bytes, not more cores <span class="cite">p.18</span>.</p>
+<h2>4. OS concepts</h2>
+<p>Processes have one or more threads; applications can add user-space threads (co-routines) mapped onto OS threads <span class="cite">p.20</span>.
+Multi-threading shares one address space and costs less per context switch, but one thread crash can crash the whole process, and the design cannot scale across machines <span class="cite">p.20</span>.
+A multi-threaded application is not necessarily parallel, and a single thread can have parallelism inside <span class="cite">p.20</span>.</p>
+<p>The OS may switch a core on process exit, on blocking I/O or semaphores, on thread creation, and on I/O or clock interrupts <span class="cite">p.21</span>.
+Scheduling decisions take CPU time; a context switch flushes the pipeline, loads registers, may flush the TLB and loses cache locality; Linux balances this with CFS and EEVDF <span class="cite">p.21</span>.
+System calls are orders of magnitude more expensive than function calls and are not getting faster, partly because of CPU security patches <span class="cite">pp.22–23</span>.</p>
+<h2>5. Synchronization</h2>
+<p>Processes synchronize by messages or shared memory regions (IPC); threads share one address space <span class="cite">p.25</span>.
+In the example, T1 spins on <code>done</code> while T2 updates <code>sum</code> then sets <code>done</code>; T1 can still read a stale <code>sum</code> <span class="cite">p.26</span>.
+A thread can assume cache-line atomicity of loads and stores and ordering of dependent instructions; concurrent code may otherwise be interleaved in unexpected ways by OoO execution and the compiler <span class="cite">p.27</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Provided by</th>
+<th>Mechanisms</th>
+<th>Waiting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Software / OS</td>
+<td>semaphores, mutexes</td>
+<td>sleeping</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>compare-and-swap, fetch-and-add, atomic logical ops</td>
+<td>spinning</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>fences</td>
+<td>order loads before later instructions</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.28</p>
+<h3>5.1 Choosing a lock</h3>
+<p>Under contention, simple test-and-set spinning degrades most as threads increase, while the OS <code>std::mutex</code> and ParkingLot stay lowest <span class="cite">p.29</span>.
+On TPC-C (OLTP) the lock choice matters; on TPC-H (OLAP), where writes are very rare, all methods perform the same <span class="cite">p.30</span>.
+The futex is built on the observation that most locks are uncontended: try test-and-set in user space, call the kernel only to wait or to wake a waiter; it reaches up to 100s of thousands of ops/s <span class="cite">p.31</span>.</p>
+<h2>6. Parallel processing patterns</h2>
+<ul>
+<li><strong>Reader/writer</strong>: writers get exclusive access, readers share — e.g. many balance queries, few transfers <span class="cite">p.33</span>.</li>
+<li><strong>Copy-on-write</strong>: readers read without locks; writers copy, modify and atomically swap the pointer — but a reader cannot tell freshness from the pointer alone if it ends up equal to an old one <span class="cite">p.34</span>.</li>
+<li><strong>Dataflow / pipeline</strong>: stages connected by FIFO circular buffers, usually in batches; code locality per stage; also used for PCIe devices, disks and networking <span class="cite">p.35</span>.</li>
+</ul>
+<p>Pipeline stages should be sized for equal throughput, because the slowest stage sets the speed; the useful parallelism can vary a lot per stage <span class="cite">p.37</span>.
+On NUMA, lock-heavy code suffers because synchronization is latency-sensitive; pipelines send batches, which is bandwidth-sensitive; for compute-heavy apps, more threads outweigh the sync cost <span class="cite">p.38</span>.</p>
+<h2>7. Exercises</h2>
+<p>The deck's exam-style questions <span class="cite">p.40</span>:</p>
+<ol class="examq">
+<li><strong>Explain.</strong> What do a loop-carried dependency and a branching instruction have in common, from the view of a superscalar, pipelined processor?</li>
+<li><strong>Argue.</strong> True or false: compiler hints, used correctly, express the same level of detail as intrinsics.</li>
+<li><strong>Argue.</strong> Can <code>for x in 0..n: for y in 0..16: sum[y] += A[x*16+y]</code> be vectorized? Why or why not?</li>
+<li><strong>Argue.</strong> A software pipeline with one thread per stage needs no synchronization between threads. Why or why not?</li>
+<li><strong>Transfer.</strong> Redo the disk + parallel compute example with your own numbers.</li>
+</ol>
+<p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
+<h2>8. Quick check</h2>
+<div class="quiz" data-answer="0">
+<p class="q">A program is 90% parallel. What is the speedup limit with unlimited cores?</p>
+<button class="opt">10x</button><button class="opt">90x</button><button class="opt">9x</button>
+<p class="why">1 / (1 − 0.9) = 10 <span class="cite">p.8</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Why does 32-core parallelism barely help the naive disk example?</p>
+<button class="opt">The 4 ms of I/O is serial and dominates</button><button class="opt">The scan has a branch</button><button class="opt">The SSD has no queues</button>
+<p class="why">Naive 32 cores give a speedup of only 1.04 <span class="cite">p.18</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which mechanism typically spins instead of sleeping?</p>
+<button class="opt">Compare-and-swap</button><button class="opt">Semaphore</button><button class="opt">Mutex</button>
+<p class="why">Hardware atomics spin; OS semaphores and mutexes sleep <span class="cite">p.28</span>.</p></div>
+<h2>9. Further reading</h2>
+<p>Slides: Lecture 06 Concurrency and Parallelism, printed pp.1–40. Practice: lesson 0006 and practice lesson 0010. Reference: numbers to know, glossary, slide checklist.</p>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
+</body>
+</html>

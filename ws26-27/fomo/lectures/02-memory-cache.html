@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/assets/favicon.ico">
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 02 — Main Memory and Caching</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js?v=2" defer></script>
+</head>
+<body>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/" aria-current="page">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">FOMO</a> · Lectures</nav>
+<h1>Lecture 02 — Main Memory and Caching</h1>
+<p class="subtitle">SRAM and DRAM, virtual memory and the TLB, locality, cache internals, prefetching and coherence — and the best practices that follow.</p>
+
+<div class="win"><strong>After this page</strong>
+You can explain why a DRAM access costs ~60 ns while an L1 hit costs ~4 cycles, predict TLB and cache behavior of a data structure, and name the fix. This is the base of lessons 0002 and 0009.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Lecture 02 — Main Memory and Caching&quot;]
+    s1[&quot;1. Learning goals&quot;]
+    s2[&quot;2. Memory technologies&quot;]
+      k2_1[&quot;2.1 DRAM organization&quot;]
+      k2_2[&quot;2.2 Why DRAM latency varies&quot;]
+      k2_3[&quot;2.3 HBM&quot;]
+    s3[&quot;3. Virtual memory&quot;]
+    s4[&quot;4. Caches&quot;]
+      k4_1[&quot;4.1 Locality&quot;]
+      k4_2[&quot;4.2 Managing a cache&quot;]
+      k4_3[&quot;4.3 Cache internals&quot;]
+      k4_4[&quot;4.4 Prefetching&quot;]
+    s5[&quot;5. Coherence across cores&quot;]
+    s6[&quot;6. Best practices&quot;]
+    s7[&quot;7. Exercises&quot;]
+    s8[&quot;8. Quick check&quot;]
+    s9[&quot;9. Further reading&quot;]
+</pre>
+</div>
+</div>
+
+<h2>1. Learning goals</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Where it is tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compare SRAM and DRAM, and the DIMM → rank → chip → bank structure</td>
+<td>lesson 0002, section 1</td>
+</tr>
+<tr>
+<td>Explain virtual memory, the TLB and huge pages</td>
+<td>exam questions 3 and 5 <span class="cite">p.36</span></td>
+</tr>
+<tr>
+<td>Use temporal and spatial locality to predict cache behavior</td>
+<td>lesson 0002, section 3</td>
+</tr>
+<tr>
+<td>Know when prefetching helps and when it cannot</td>
+<td>exam question 4 <span class="cite">p.36</span></td>
+</tr>
+<tr>
+<td>Explain MESI-style coherence</td>
+<td>exam question 2 <span class="cite">p.36</span></td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Memory technologies</h2>
+<p>Memory stores instruction codes and data; registers take ≤1 cycle, main memory tens of cycles over the system bus, external memory hundreds of cycles or more <span class="cite">p.4</span>.
+ROM-type memories are non-volatile; RAM is volatile and comes as SRAM or DRAM <span class="cite">p.5</span>.
+Static memories keep data while powered; dynamic memories lose content over time and need periodic refresh <span class="cite">p.6</span>.
+Access can be random, sequential, associative (by tag, as in TCAMs) or stack-based; organization can be uniform or NUMA <span class="cite">p.7</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>SRAM</th>
+<th>DRAM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cell</td>
+<td>flip-flop, 2/4/6 transistors</td>
+<td>capacitor + 1 transistor</td>
+</tr>
+<tr>
+<td>Refresh</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Use</td>
+<td>caches (on chip, 10s of MB)</td>
+<td>main memory (10s of GB–TB)</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">pp.8, 12, 17</p>
+<h3>2.1 DRAM organization</h3>
+<p>A bank holds data in rows and columns and is read row first, then column; a chip has several banks for capacity <span class="cite">p.12</span>.
+A rank is several chips accessed at the same addresses, which increases bandwidth; a DIMM holds ranks that can be accessed separately; servers have up to 16 DIMMs per CPU <span class="cite">p.12</span>.
+Nominal bandwidth per DIMM: DDR3 12–15 GB/s, DDR4 12–25 GB/s <span class="cite">p.12</span>.
+The row address drives a DRAM page onto the sense amplifiers; the column address selects a part of it onto the bus <span class="cite">p.15</span>.</p>
+<h3>2.2 Why DRAM latency varies</h3>
+<p>A DRAM read passes several stages, and each can stall: queueing (A), the request to the memory controller (B), conversion to commands (C), the command to the DRAM (D), the access itself (E), and the transfer back (F) <span class="cite">p.14</span>.
+The access needs only a CAS if the row is open, RAS + CAS otherwise, or PRE + RAS + CAS if another row must be closed first <span class="cite">p.14</span>.</p>
+<span class="math">DRAM latency = A + B + C + D + E + F</span>
+<p class="cite">p.14</p>
+<h3>2.3 HBM</h3>
+<p>HBM is DRAM in a 3D-stacked package with modest capacity; wider buses give high bandwidth; access granularity exceeds 512-bit cache lines; it sits on the same package as GPUs and accelerators <span class="cite">p.16</span>.</p>
+<h2>3. Virtual memory</h2>
+<p>Each application sees a continuous address space owned only by it, which eases programming and improves security <span class="cite">p.19</span>.
+The cost: every access maps a process-specific virtual address to a physical one, done by the OS and the MMU, at page granularity, with the page table itself in memory <span class="cite">p.19</span>.
+Allocating memory touches no physical memory; a physical page is looked up or allocated when the address is first accessed <span class="cite">p.20</span>.
+The TLB, a content-addressable memory of 1000s of entries, caches parts of the page table; a TLB miss means extra memory reads <span class="cite">p.20</span>.</p>
+<p>Most OSes use 4 KB pages by default; huge pages (MBs or 1 GB) need fewer TLB entries and give physically contiguous memory (useful for DMA), but may fragment memory <span class="cite">p.21</span>.</p>
+<h2>4. Caches</h2>
+<h3>4.1 Locality</h3>
+<p>Temporal locality: recently used items are likely to be used again soon; spatial locality: items with nearby addresses are used close together in time <span class="cite">p.23</span>.
+In <code>for (i…) sum += array[i];</code>, <code>sum</code> shows temporal locality and the array spatial locality; the loop's code is temporal and its sequence of instructions spatial <span class="cite">p.24</span>.</p>
+<h3>4.2 Managing a cache</h3>
+<p>Inclusivity: lower levels usually also hold the data of higher levels <span class="cite">p.25</span>.
+The replacement policy decides what to evict and can be a crucial optimization <span class="cite">p.25</span>.
+Modified data is written through immediately, or written back at replacement time <span class="cite">p.25</span>.
+Caching exists at every scale — responses, storage media, I/O drivers, CPU caches — with the same challenges: overhead, size, predictable structures and coherence <span class="cite">p.26</span>.</p>
+<h3>4.3 Cache internals</h3>
+<p>Caches load and evict whole 64 B lines; write-back is not immediate, so lines become dirty <span class="cite">p.29</span>.
+Many memory addresses map to one or a few cache slots, which causes conflicts; cache coloring lays data out to avoid them <span class="cite">p.30</span>.
+Reads bring lines into L1; eviction moves them to larger levels; a dirty line evicted from the LLC is written to DRAM <span class="cite">p.31</span>.
+A non-allocating load reads without caching the line <span class="cite">p.31</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Data size (2015 example)</th>
+<th>Latency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>≤ 32 KB (L1)</td>
+<td>~5 cycles</td>
+</tr>
+<tr>
+<td>≤ 1 MB (L2)</td>
+<td>~10–19 cycles</td>
+</tr>
+<tr>
+<td>≤ 14 MB (L3)</td>
+<td>~40–95 cycles</td>
+</tr>
+<tr>
+<td>beyond L3 (DRAM)</td>
+<td>~210–500 cycles</td>
+</tr>
+<tr>
+<td>~7 GB+, page table beyond L3</td>
+<td>~600–740 cycles</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.32</p>
+<h3>4.4 Prefetching</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Prefetcher</th>
+<th>Pattern</th>
+<th>Fetches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>next-line</td>
+<td>miss a</td>
+<td>a+1</td>
+</tr>
+<tr>
+<td>stream</td>
+<td>miss a, a+1</td>
+<td>a+2, a+3</td>
+</tr>
+<tr>
+<td>stride</td>
+<td>miss a, a+20</td>
+<td>a+40, a+60</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.27</p>
+<p>Prefetching favors sequential access; pointer chasing defeats it, and real prefetchers stay simple because accuracy costs complexity <span class="cite">p.27</span>.
+For storage, transparent prefetching is not that useful because a wrong guess costs too much; prefetching by the application (overlapping compute and I/O) is a good idea <span class="cite">p.28</span>.</p>
+<h2>5. Coherence across cores</h2>
+<p>If Core 1 has a dirty line and Core 2 wants it, the cores must coordinate on every memory access, e.g. with a snooping protocol over the interconnect <span class="cite">p.33</span>.
+Lines are tagged Modified, Exclusive, Shared or Invalid; before a read or write the intention is broadcast and states change locally and remotely <span class="cite">p.33</span>.</p>
+<h2>6. Best practices</h2>
+<ul>
+<li>Avoid random access across many pages (TLB bottleneck): reorganize data, e.g. a sorted array instead of a hash table for ranges, or use huge pages <span class="cite">p.34</span>.</li>
+<li>Avoid pointer chasing, which cannot be prefetched: move parts of the pointed-to data up into the parent structure <span class="cite">p.34</span>.</li>
+<li>Avoid working sets larger than the LLC: process in batches and combine <span class="cite">p.34</span>.</li>
+<li>Use perf tools with CPU performance counters to find memory-hierarchy issues <span class="cite">p.34</span>.</li>
+</ul>
+<h2>7. Exercises</h2>
+<p>The deck's exam-style questions <span class="cite">p.36</span>:</p>
+<ol class="examq">
+<li><strong>Argue.</strong> True or false: even though we can add transistors to a CPU, if they are not used directly as part of a core, they are not very useful.</li>
+<li><strong>Argue.</strong> True or false: in directory-based cache coherence, writes to a cache line in Exclusive state incur no coherence messaging overhead.</li>
+<li><strong>Transfer.</strong> Give an application or data structure that might suffer from excessive TLB misses.</li>
+<li><strong>Transfer.</strong> Give an application or data structure that benefits from prefetching in main memory.</li>
+<li><strong>Explain.</strong> What issue or issues do huge pages solve?</li>
+</ol>
+<p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
+<h2>8. Quick check</h2>
+<div class="quiz" data-answer="0">
+<p class="q">Why does a DRAM read sometimes need PRE + RAS + CAS?</p>
+<button class="opt">Another row is open in the bank and must be closed first</button><button class="opt">The TLB missed</button><button class="opt">The cache line is dirty</button>
+<p class="why">E1 needs only CAS, E2 RAS + CAS, E3 PRE + RAS + CAS <span class="cite">p.14</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which access pattern can a stride prefetcher help?</p>
+<button class="opt">a, a+20, a+40, …</button><button class="opt">Following next-pointers in a linked list</button><button class="opt">Random keys in a hash table</button>
+<p class="why">Stride prefetching detects constant gaps; pointer chasing has none <span class="cite">p.27</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Latency jumps to ~600–740 cycles for data sets of several GB. Why?</p>
+<button class="opt">The page-table entries no longer fit in the L3</button><button class="opt">The L1 is too small</button><button class="opt">The data is on SSD</button>
+<p class="why">The 2015 latency curve marks the step "PT &gt; L3" around 7 GB <span class="cite">p.32</span>.</p></div>
+<h2>9. Further reading</h2>
+<p>Slides: Lecture 02 Main Memory and Caching, pp.1–36. Practice: lesson 0002 and practice lesson 0009. Reference: numbers to know, glossary, slide checklist.</p>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
+</body>
+</html>

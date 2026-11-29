@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/assets/favicon.ico">
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interleaved review, lectures 01–06</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js?v=2" defer></script>
+</head>
+<body>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">HCSD</a> · Practice lessons</nav>
+<h1>Interleaved review, lectures 01–06</h1>
+<p class="subtitle">One win: retrieve each lecture's core idea when the questions arrive mixed. Answer before you look.</p>
+
+<div class="win"><strong>After this page</strong>
+You can answer mixed questions from all six lectures without knowing which lecture they come from.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Interleaved review, lectures 01–06&quot;]
+    s1[&quot;1. Mixed questions&quot;]
+    s2[&quot;2. Mixed calculations&quot;]
+    s3[&quot;3. Explain in one minute&quot;]
+</pre>
+</div>
+</div>
+
+<h2>1. Mixed questions</h2>
+<div class="quiz" data-answer="0">
+<p class="q">A dataset edits real people's age and pose. Where is it on the spectrum?</p>
+<button class="opt">Edited: semi-synthetic, still tied to real people</button><button class="opt">Fully synthetic</button><button class="opt">Real</button>
+<p class="why">Real · Augmented · Edited · Conditioned · Fully synthetic [[L01 p.11]].</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which model family has no density, but fast sampling?</p>
+<button class="opt">GAN</button><button class="opt">VAE</button><button class="opt">Diffusion</button>
+<p class="why">VAE: bound / fast; GAN: none / fast; diffusion: bound or exact / slow [[L01 p.16]].</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Why divide QKᵀ by √d_k?</p>
+<button class="opt">Unscaled scores make softmax too sharp</button><button class="opt">To make the rows sum to 1</button><button class="opt">To remove the value matrix</button>
+<p class="why">Without scaling the "cat" row is (0.04, 0.71, 0.26) instead of (0.07, 0.62, 0.31) [[L03a p.30]].</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which margin loss adds m to the angle?</p>
+<button class="opt">ArcFace</button><button class="opt">CosFace</button><button class="opt">Softmax</button>
+<p class="why">ArcFace s·cos(θ + m); CosFace s·(cos θ − m) [[L03b p.7]].</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What makes the VAE sample differentiable?</p>
+<button class="opt">z = μ + σ ⊙ ε with ε ~ N(0, I)</button><button class="opt">A discriminator</button><button class="opt">A fixed z for each image</button>
+<p class="why">The reparameterisation trick [[L04 p.36]].</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">At the GAN equilibrium, what does D output?</p>
+<button class="opt">½ everywhere</button><button class="opt">1 on real images</button><button class="opt">0 on fakes</button>
+<p class="why">p_g = p_data and D(x) = ½ [[L05 p.10]].</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">What does classifier-free guidance cost at sampling time?</p>
+<button class="opt">Two network evaluations per step</button><button class="opt">A separate classifier network</button><button class="opt">Retraining for every prompt</button>
+<p class="why">One conditional and one unconditional pass per step [[L06 p.29]].</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">A synthetic face set reproduces near-copies of training faces. Which risk is this?</p>
+<button class="opt">Memorisation</button><button class="opt">Domain gap</button><button class="opt">Model collapse</button>
+<p class="why">The generator outputs near-copies of training data [[L01 p.33]].</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Train RMSE 0.00, test RMSE 0.57 for a degree-9 polynomial. What happened?</p>
+<button class="opt">Overfitting</button><button class="opt">Underfitting</button><button class="opt">A good fit</button>
+<p class="why">r = 9 fits the training data exactly but generalises worse than r = 3 [[L02 p.58]].</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">In StyleGAN, which layers control coarse styles such as pose?</p>
+<button class="opt">The 4²–8² resolutions</button><button class="opt">The 64²–1024² resolutions</button><button class="opt">The mapping network only</button>
+<p class="why">Coarse 4²–8², middle 16²–32², fine 64²–1024² [[L05 p.25]].</p></div>
+<h2>2. Mixed calculations</h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype calc">Compute</span>Conv output: W = 28, K = 3, P = 1, S = 1?</p>
+<div class="calc-check" data-num="28" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>(28 − 3 + 2)/1 + 1 = <strong>28</strong> [[L02 p.44]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Softmax CE when the true class has probability 0.659?</p>
+<div class="calc-check" data-num="0.417" data-tol="0.001"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>−ln 0.659 ≈ <strong>0.417</strong> [[L02 p.18]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>D_KL(N(1, 1) ‖ N(0, 1))?</p>
+<div class="calc-check" data-num="0.5" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>½(1 + 1 − 0 − 1) = <strong>0.5</strong> [[L04 p.22]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>D*(x) with p_data = 0.5, p_g = 0.5?</p>
+<div class="calc-check" data-num="0.5" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><strong>0.5</strong> [[L05 p.12]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>ᾱ₂ with β₁ = 0.1, β₂ = 0.2?</p>
+<div class="calc-check" data-num="0.72" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>0.9 · 0.8 = <strong>0.72</strong> [[L06 p.15]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Tokens of a 224² image with P = 16?</p>
+<div class="calc-check" data-num="196" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><strong>196</strong> [[L03a p.18]].</p></details></div>
+</div>
+<h2>3. Explain in one minute</h2>
+<ol class="examq">
+<li><strong>Explain.</strong> Why is synthetic data not automatically private [[L01 p.33]]?</li>
+<li><strong>Explain.</strong> What the KL term does to the VAE's latent space [[L04 p.43]].</li>
+<li><strong>Explain.</strong> Why GANs can collapse onto one mode [[L05 p.17]].</li>
+<li><strong>Explain.</strong> Why diffusion sampling is slow, and two ways to speed it up [[L06 pp.22, 40]].</li>
+</ol>
+<p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
+<p>Back to the HCSD course page for the lessons, lectures and references.</p>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
+</body>
+</html>

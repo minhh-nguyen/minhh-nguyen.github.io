@@ -1,0 +1,1880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/assets/favicon.ico">
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide checklist</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js?v=2" defer></script>
+</head>
+<body>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">HCSD</a> · Reference</nav>
+<h1>Slide checklist</h1>
+<p class="subtitle">Every slide of lectures 01–06 and the lesson section that covers it. Tick a slide off when you can explain it without notes.</p>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Slide checklist&quot;]
+    s1[&quot;1. Lecture 01 · Why synthetic human data&quot;]
+    s2[&quot;2. Lecture 02 · Neural network preliminaries&quot;]
+    s3[&quot;3. Lecture 03 · Visual representation learning&quot;]
+    s4[&quot;4. Lecture 04 · Probabilistic models and VAEs&quot;]
+    s5[&quot;5. Lecture 05 · Generative adversarial networks&quot;]
+    s6[&quot;6. Lecture 06 · Diffusion models I: idea and applications&quot;]
+</pre>
+</div>
+</div>
+
+<h2>1. Lecture 01 · Why synthetic human data</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Slide</th>
+<th>Title</th>
+<th>Covered in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L01 p.1</td>
+<td>Human centric synthetic data introduction to synthetic human data and generative AI · lecture 1</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L01 p.2</td>
+<td>What is the course about?</td>
+<td>lesson 0001 §4</td>
+</tr>
+<tr>
+<td>L01 p.3</td>
+<td>What you'll learn</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L01 p.4</td>
+<td>Course roadmap</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L01 p.5</td>
+<td>Today: learning objectives</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L01 p.6</td>
+<td>Course logistics</td>
+<td>lesson 0001 §4</td>
+</tr>
+<tr>
+<td>L01 p.7</td>
+<td>What is synthetic human data? definitions · real, semi-synthetic and synthetic · historical evolution ·</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L01 p.8</td>
+<td>Working definition</td>
+<td>lesson 0001 §1</td>
+</tr>
+<tr>
+<td>L01 p.9</td>
+<td>Milestone research papers in generative AI</td>
+<td>lesson 0001 §1</td>
+</tr>
+<tr>
+<td>L01 p.10</td>
+<td>Milestone research papers in generative AI</td>
+<td>lesson 0001 §1</td>
+</tr>
+<tr>
+<td>L01 p.11</td>
+<td>Real, semi-synthetic, synthetic</td>
+<td>lesson 0001 §1</td>
+</tr>
+<tr>
+<td>L01 p.12</td>
+<td>Three routes to synthetic humans</td>
+<td>lesson 0001 §1</td>
+</tr>
+<tr>
+<td>L01 p.13</td>
+<td>Three routes to synthetic humans</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L01 p.14</td>
+<td>Generative AI in nutshell</td>
+<td>lesson 0001 §1</td>
+</tr>
+<tr>
+<td>L01 p.15</td>
+<td>Learning a generative model</td>
+<td>lesson 0001 §1</td>
+</tr>
+<tr>
+<td>L01 p.16</td>
+<td>What can a generative model do?</td>
+<td>lesson 0001 §1</td>
+</tr>
+<tr>
+<td>L01 p.17</td>
+<td>Motivation a model of humans is only as good as the human data it learned from.</td>
+<td>lesson 0001 §4</td>
+</tr>
+<tr>
+<td>L01 p.18</td>
+<td>The life cycle of a real human dataset</td>
+<td>lesson 0001 §2</td>
+</tr>
+<tr>
+<td>L01 p.19</td>
+<td>What makes human data different</td>
+<td>lesson 0001 §2</td>
+</tr>
+<tr>
+<td>L01 p.20</td>
+<td>Privacy: example face datasets have been withdrawn</td>
+<td>lesson 0001 §2</td>
+</tr>
+<tr>
+<td>L01 p.21</td>
+<td>Imbalance: skewed data, unequal models</td>
+<td>lesson 0001 §2</td>
+</tr>
+<tr>
+<td>L01 p.22</td>
+<td>Annotation: richer labels cost more</td>
+<td>lesson 0001 §2</td>
+</tr>
+<tr>
+<td>L01 p.23</td>
+<td>Scarcity: the long tail is missing</td>
+<td>lesson 0001 §2</td>
+</tr>
+<tr>
+<td>L01 p.24</td>
+<td>Applications faces · bodies and pose · action, gesture and gait · driving and</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L01 p.25</td>
+<td>Where synthetic human data is used</td>
+<td>lesson 0001 §3</td>
+</tr>
+<tr>
+<td>L01 p.26</td>
+<td>Case study 1: synthetic face recognition</td>
+<td>lesson 0001 §3</td>
+</tr>
+<tr>
+<td>L01 p.27</td>
+<td>Case study 1: synthetic face recognition</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L01 p.28</td>
+<td>Case study 2: dense labels</td>
+<td>lesson 0001 §3</td>
+</tr>
+<tr>
+<td>L01 p.29</td>
+<td>Opportunities controllable, densely labelled data at scale · bias mitigation · rare</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L01 p.30</td>
+<td>What synthetic data makes possible</td>
+<td>lesson 0001 §2</td>
+</tr>
+<tr>
+<td>L01 p.31</td>
+<td>Challenges domain gap · identity leakage · bias · evaluation · misuse ·</td>
+<td>lesson 0001 §4</td>
+</tr>
+<tr>
+<td>L01 p.32</td>
+<td>Challenge 1: the domain gap</td>
+<td>lesson 0001 §1</td>
+</tr>
+<tr>
+<td>L01 p.33</td>
+<td>Challenge 2: synthetic not 100% necessarily = private</td>
+<td>lesson 0001 §1</td>
+</tr>
+<tr>
+<td>L01 p.34</td>
+<td>Challenge 3: bias in, bias out</td>
+<td>lesson 0001 §1</td>
+</tr>
+<tr>
+<td>L01 p.35</td>
+<td>Challenge 4: is the data good?</td>
+<td>lesson 0001 §4</td>
+</tr>
+<tr>
+<td>L01 p.36</td>
+<td>Challenge 5: misuse and dual use</td>
+<td>lesson 0001 §4</td>
+</tr>
+<tr>
+<td>L01 p.37</td>
+<td>Challenge 6: regulatory grey areas</td>
+<td>lesson 0001 §2</td>
+</tr>
+<tr>
+<td>L01 p.38</td>
+<td>Five takeaways</td>
+<td>lesson 0001 §4</td>
+</tr>
+<tr>
+<td>L01 p.39</td>
+<td>Reading list</td>
+<td>lesson 0001 §4</td>
+</tr>
+<tr>
+<td>L01 p.40</td>
+<td>Next time: lecture 2</td>
+<td>lesson 0001 §4</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Lecture 02 · Neural network preliminaries</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Slide</th>
+<th>Title</th>
+<th>Covered in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L02 p.1</td>
+<td>Preliminaries of neural networks</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.2</td>
+<td>Recap of lecture 1</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.3</td>
+<td>From previous lecture: three routes to synthetic humans</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.4</td>
+<td>Learning objectives</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.5</td>
+<td>Neural network fundamentals the learning problem · the artificial neuron · activation functions ·</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.6</td>
+<td>The learning problem</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.7</td>
+<td>The artificial neuron</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.8</td>
+<td>A single neuron solves or</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.9</td>
+<td>Xor: why a linear model cannot solve it</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.10</td>
+<td>Solving xor with one hidden layer</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.11</td>
+<td>Activation functions</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.12</td>
+<td>Multilayer perceptrons</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.13</td>
+<td>Notation: a network as a composition of layers</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.14</td>
+<td>Worked example: a forward pass</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.15</td>
+<td>Worked example: a forward pass</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.16</td>
+<td>Forward pass and loss functions</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.17</td>
+<td>Softmax and cross- entropy</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.18</td>
+<td>Worked example: softmax and cross-entropy</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.19</td>
+<td>Backpropagation and optimisation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.20</td>
+<td>The problem we are trying to solve</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.21</td>
+<td>The chain rule, step by step</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.22</td>
+<td>Backpropagation</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.23</td>
+<td>Worked example: backpropagation by hand</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.24</td>
+<td>Backpropagation in pytorch: autograd</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.25</td>
+<td>Vanishing and exploding gradients</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.26</td>
+<td>Gradient descent: the idea</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.27</td>
+<td>Gradient descent by hand</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.28</td>
+<td>Stochastic and mini- batch gradient descent</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.29</td>
+<td>One training iteration, end to end</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.30</td>
+<td>Momentum</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.31</td>
+<td>Gradient descent vs. momentum in a ravine</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.32</td>
+<td>Adaptive optimisers: rmsprop and ADAM</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.33</td>
+<td>ADAM, step by step</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.34</td>
+<td>Optimisers by hand: SGD and momentum – home exercises</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.35</td>
+<td>Optimisers by hand: rmsprop and ADAM – home exercises</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.36</td>
+<td>Optimisers at a glance</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.37</td>
+<td>Choosing an optimiser</td>
+<td>lesson 0002 §5</td>
+</tr>
+<tr>
+<td>L02 p.38</td>
+<td>Choosing the learning rate</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.39</td>
+<td>Learning-rate schedules and warmup</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.40</td>
+<td>Quiz: backpropagation and optimisation (1/2)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.41</td>
+<td>Quiz: backpropagation and optimisation (1/2)</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.42</td>
+<td>Quiz: backpropagation and optimisation (2/2)</td>
+<td>lesson 0002 §2</td>
+</tr>
+<tr>
+<td>L02 p.43</td>
+<td>Core architectures for vision convolutional networks · residual networks · U-NET</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.44</td>
+<td>Convolution</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.45</td>
+<td>Padding, stride and channels</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.46</td>
+<td>Worked example: an edge- detecting filter</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.47</td>
+<td>Pooling</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.48</td>
+<td>From alexnet to resnet</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.49</td>
+<td>Residual networks</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.50</td>
+<td>Why skip connections help: the gradient</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.51</td>
+<td>Resnet in detail: depth and bottlenecks</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.52</td>
+<td>U-NET: encoder–decoder with skip connections</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.53</td>
+<td>Upsampling, and U-NETS in this course</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.54</td>
+<td>Quiz: core architectures (1/2)</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.55</td>
+<td>Quiz: core architectures (2/2)</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.56</td>
+<td>Regularisation and generalisation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.57</td>
+<td>Over- and underfitting</td>
+<td>lesson 0002 §3</td>
+</tr>
+<tr>
+<td>L02 p.58</td>
+<td>Example: polynomial fitting</td>
+<td>lesson 0002 §4</td>
+</tr>
+<tr>
+<td>L02 p.59</td>
+<td>Data splits and leakage</td>
+<td>lesson 0002 §4</td>
+</tr>
+<tr>
+<td>L02 p.60</td>
+<td>Dropout</td>
+<td>lesson 0002 §4</td>
+</tr>
+<tr>
+<td>L02 p.61</td>
+<td>Augmentation and label tricks for human data</td>
+<td>lesson 0002 §4</td>
+</tr>
+<tr>
+<td>L02 p.62</td>
+<td>Quiz: regularisation and generalisation (1/2)</td>
+<td>lesson 0002 §4</td>
+</tr>
+<tr>
+<td>L02 p.63</td>
+<td>Training practicalities weight initialisation · normalisation layers · mixed precision ·</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.64</td>
+<td>Weight initialisation</td>
+<td>lesson 0002 §5</td>
+</tr>
+<tr>
+<td>L02 p.65</td>
+<td>Batch normalisation</td>
+<td>lesson 0002 §5</td>
+</tr>
+<tr>
+<td>L02 p.66</td>
+<td>Normalisation layers</td>
+<td>lesson 0002 §5</td>
+</tr>
+<tr>
+<td>L02 p.67</td>
+<td>Reading loss curves</td>
+<td>lesson 0002 §5</td>
+</tr>
+<tr>
+<td>L02 p.68</td>
+<td>A practical training recipe</td>
+<td>lesson 0002 §5</td>
+</tr>
+<tr>
+<td>L02 p.69</td>
+<td>Activity: regularisation in practice</td>
+<td>lesson 0002 §5</td>
+</tr>
+<tr>
+<td>L02 p.70</td>
+<td>Quiz: training practicalities (1/2)</td>
+<td>lesson 0002 §5</td>
+</tr>
+<tr>
+<td>L02 p.71</td>
+<td>Looking ahead: the same toolbox everywhere</td>
+<td>lesson 0002 §1</td>
+</tr>
+<tr>
+<td>L02 p.72</td>
+<td>Key concepts</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L02 p.73</td>
+<td>Five takeaways</td>
+<td>lesson 0002 §5</td>
+</tr>
+<tr>
+<td>L02 p.74</td>
+<td>Reading list</td>
+<td>lesson 0002 §5</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. Lecture 03 · Visual representation learning</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Slide</th>
+<th>Title</th>
+<th>Covered in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L03a p.1</td>
+<td>Visual representation learning for human data</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L03a p.2</td>
+<td>Today's question</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L03a p.3</td>
+<td>Recap of lecture 2</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L03a p.4</td>
+<td>Learning objectives</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L03a p.5</td>
+<td>Core architectures for vision convolutional networks · residual networks · transformers · U-NET</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L03a p.6</td>
+<td>Why CNNS for images?</td>
+<td>lesson 0003 §1</td>
+</tr>
+<tr>
+<td>L03a p.7</td>
+<td>Convolution</td>
+<td>lesson 0003 §1</td>
+</tr>
+<tr>
+<td>L03a p.8</td>
+<td>Padding, stride and channels</td>
+<td>lesson 0003 §1</td>
+</tr>
+<tr>
+<td>L03a p.9</td>
+<td>Worked example: an edge- detecting filter</td>
+<td>lesson 0003 §1</td>
+</tr>
+<tr>
+<td>L03a p.10</td>
+<td>Pooling</td>
+<td>lesson 0003 §1</td>
+</tr>
+<tr>
+<td>L03a p.11</td>
+<td>From alexnet to resnet</td>
+<td>lesson 0003 §1</td>
+</tr>
+<tr>
+<td>L03a p.12</td>
+<td>Residual networks</td>
+<td>lesson 0003 §1</td>
+</tr>
+<tr>
+<td>L03a p.13</td>
+<td>Why skip connections help: the gradient</td>
+<td>lesson 0003 §1</td>
+</tr>
+<tr>
+<td>L03a p.14</td>
+<td>Resnet in detail: depth and bottlenecks</td>
+<td>lesson 0003 §1</td>
+</tr>
+<tr>
+<td>L03a p.15</td>
+<td>Vision transformers: an idea from nlp</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.16</td>
+<td>From words to image patches</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03a p.17</td>
+<td>Vision transformer: the big picture</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.18</td>
+<td>Step 1: image tokenisation</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.19</td>
+<td>Step 2: patch embeddings and positions</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.20</td>
+<td>Step 3: the transformer encoder block</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.21</td>
+<td>Step 4: self-attention</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.22</td>
+<td>Query, key and value: the intuition</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.23</td>
+<td>The self-attention algorithm</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03a p.24</td>
+<td>Self-attention by hand: what is given</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03a p.25</td>
+<td>Self-attention step 1: token embeddings</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03a p.26</td>
+<td>Self-attention step 2: queries</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03a p.27</td>
+<td>Self-attention step 3: keys</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.28</td>
+<td>Self-attention step 4: values</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03a p.29</td>
+<td>Self-attention step 5: attention scores</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03a p.30</td>
+<td>Self-attention step 6: scale the scores</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.31</td>
+<td>Self-attention step 7: softmax</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.32</td>
+<td>Self-attention step 8: weighted sum of values</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.33</td>
+<td>Self-attention: the complete picture</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.34</td>
+<td>Self-attention on image patches</td>
+<td>lesson 0003 §2</td>
+</tr>
+<tr>
+<td>L03a p.35</td>
+<td>U-NET: encoder–decoder with skip connections</td>
+<td>lesson 0003 §1</td>
+</tr>
+<tr>
+<td>L03a p.36</td>
+<td>Upsampling, and U-NETS in this course</td>
+<td>lesson 0003 §3</td>
+</tr>
+<tr>
+<td>L03a p.37</td>
+<td>U-NETS and diffusion</td>
+<td>lesson 0003 §3</td>
+</tr>
+<tr>
+<td>L03a p.38</td>
+<td>Quiz: core architectures (1/2)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L03a p.39</td>
+<td>Quiz: core architectures (2/2)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L03a p.40</td>
+<td>From architectures to representations</td>
+<td>lesson 0003 §3</td>
+</tr>
+<tr>
+<td>L03b p.1</td>
+<td>Foundations of representation learning</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L03b p.2</td>
+<td>From classification to recognition</td>
+<td>lesson 0003 §3</td>
+</tr>
+<tr>
+<td>L03b p.3</td>
+<td>Embedding spaces and feature geometry</td>
+<td>lesson 0003 §3</td>
+</tr>
+<tr>
+<td>L03b p.4</td>
+<td>Backbones for faces and bodies</td>
+<td>lesson 0003 §3</td>
+</tr>
+<tr>
+<td>L03b p.5</td>
+<td>Metric learning contrastive and triplet loss · margin-based softmax: sphereface,</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L03b p.6</td>
+<td>Contrastive and triplet loss</td>
+<td>lesson 0003 §4</td>
+</tr>
+<tr>
+<td>L03b p.7</td>
+<td>Margin-based softmax losses</td>
+<td>lesson 0003 §4</td>
+</tr>
+<tr>
+<td>L03b p.8</td>
+<td>Margin loss step 1: cross-entropy</td>
+<td>lesson 0003 §4</td>
+</tr>
+<tr>
+<td>L03b p.9</td>
+<td>Margin loss step 2: the logit as an angle</td>
+<td>lesson 0003 §4</td>
+</tr>
+<tr>
+<td>L03b p.10</td>
+<td>Margin loss step 3: normalise</td>
+<td>lesson 0003 §4</td>
+</tr>
+<tr>
+<td>L03b p.11</td>
+<td>Margin loss step 4: scale by s</td>
+<td>lesson 0003 §4</td>
+</tr>
+<tr>
+<td>L03b p.12</td>
+<td>Margin loss step 5: add a margin</td>
+<td>lesson 0003 §4</td>
+</tr>
+<tr>
+<td>L03b p.13</td>
+<td>What the margin does to the embedding</td>
+<td>lesson 0003 §4</td>
+</tr>
+<tr>
+<td>L03b p.14</td>
+<td>Self-supervised and contrastive pretraining</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L03b p.15</td>
+<td>SIMCLR: learning by comparing views</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03b p.16</td>
+<td>Augmentations decide what "the same" means</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03b p.17</td>
+<td>MOCO and DINO</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03b p.18</td>
+<td>CLIP: language–image pretraining</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03b p.19</td>
+<td>CLIP in practice: zero- shot and uses</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03b p.20</td>
+<td>What emerges, and why it matters for human data</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03b p.21</td>
+<td>Key concepts</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L03b p.22</td>
+<td>Five takeaways</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03b p.23</td>
+<td>Reading list</td>
+<td>lesson 0003 §5</td>
+</tr>
+<tr>
+<td>L03b p.24</td>
+<td>Next time: lecture 4</td>
+<td>lesson 0003 §5</td>
+</tr>
+</tbody>
+</table></div>
+<h2>4. Lecture 04 · Probabilistic models and VAEs</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Slide</th>
+<th>Title</th>
+<th>Covered in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L04 p.1</td>
+<td>Probabilistic models and variational autoencoders</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L04 p.2</td>
+<td>Today's question</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L04 p.3</td>
+<td>Recap of lecture 3</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L04 p.4</td>
+<td>Learning objectives</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L04 p.5</td>
+<td>Autoencoders autoencoder · denoising autoencoder · why autoencoders cannot</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L04 p.6</td>
+<td>Notation</td>
+<td>lesson 0004 §1</td>
+</tr>
+<tr>
+<td>L04 p.7</td>
+<td>The autoencoder</td>
+<td>lesson 0004 §1</td>
+</tr>
+<tr>
+<td>L04 p.8</td>
+<td>Denoising autoencoder</td>
+<td>lesson 0004 §1</td>
+</tr>
+<tr>
+<td>L04 p.9</td>
+<td>Why an autoencoder cannot generate</td>
+<td>lesson 0004 §1</td>
+</tr>
+<tr>
+<td>L04 p.10</td>
+<td>VAE: variational autoencoder a distribution per face · generation · maximum likelihood · the</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L04 p.11</td>
+<td>From a fixed code to a distribution: bayes' rule</td>
+<td>lesson 0004 §2</td>
+</tr>
+<tr>
+<td>L04 p.12</td>
+<td>How the model generates data</td>
+<td>lesson 0004 §2</td>
+</tr>
+<tr>
+<td>L04 p.13</td>
+<td>Likelihood: how well does θ explain the data?</td>
+<td>lesson 0004 §2</td>
+</tr>
+<tr>
+<td>L04 p.14</td>
+<td>From product to sum: maximum log-likelihood</td>
+<td>lesson 0004 §2</td>
+</tr>
+<tr>
+<td>L04 p.15</td>
+<td>Product rule and sum rule</td>
+<td>lesson 0004 §2</td>
+</tr>
+<tr>
+<td>L04 p.16</td>
+<td>The likelihood of a face is an integral</td>
+<td>lesson 0004 §2</td>
+</tr>
+<tr>
+<td>L04 p.17</td>
+<td>Which codes explain this face? the posterior</td>
+<td>lesson 0004 §2</td>
+</tr>
+<tr>
+<td>L04 p.18</td>
+<td>The way out: an encoder guesses the posterior</td>
+<td>lesson 0004 §2</td>
+</tr>
+<tr>
+<td>L04 p.19</td>
+<td>The VAE as a graphical model</td>
+<td>lesson 0004 §2</td>
+</tr>
+<tr>
+<td>L04 p.20</td>
+<td>Loss function: ELBO the chain · KL divergence · definition · derivation · loss and lower</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L04 p.21</td>
+<td>How the pieces connect</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.22</td>
+<td>Kullback-leibler (KL) divergence: how far is a guess from the truth?</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.23</td>
+<td>Definition: KL divergence</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.24</td>
+<td>Deriving the ELBO, step by step</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.25</td>
+<td>Deriving the ELBO, step by step</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.26</td>
+<td>Deriving the ELBO, step by step</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.27</td>
+<td>Deriving the ELBO, step by step</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.28</td>
+<td>Deriving the ELBO, step by step</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.29</td>
+<td>Deriving the ELBO, step by step</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.30</td>
+<td>Deriving the ELBO, step by step</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.31</td>
+<td>The VAE loss and the lower bound</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.32</td>
+<td>From the ELBO to the VAE, term by term</td>
+<td>lesson 0004 §1</td>
+</tr>
+<tr>
+<td>L04 p.33</td>
+<td>Maximising the ELBO</td>
+<td>lesson 0004 §3</td>
+</tr>
+<tr>
+<td>L04 p.34</td>
+<td>Reparameterization trick why sampling blocks gradients · the trick · the gaussian VAE · KL</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L04 p.35</td>
+<td>Analysing the ELBO gradient</td>
+<td>lesson 0004 §4</td>
+</tr>
+<tr>
+<td>L04 p.36</td>
+<td>The reparameterization trick</td>
+<td>lesson 0004 §4</td>
+</tr>
+<tr>
+<td>L04 p.37</td>
+<td>The VAE with a gaussian assumption</td>
+<td>lesson 0004 §4</td>
+</tr>
+<tr>
+<td>L04 p.38</td>
+<td>The KL term in closed form: how KL is implemented?</td>
+<td>lesson 0004 §5</td>
+</tr>
+<tr>
+<td>L04 p.39</td>
+<td>The VAE in practice architecture · training loop · generation · the latent space · balance</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L04 p.40</td>
+<td>VAE architecture</td>
+<td>lesson 0004 §5</td>
+</tr>
+<tr>
+<td>L04 p.41</td>
+<td>Training a VAE: the loop</td>
+<td>lesson 0004 §5</td>
+</tr>
+<tr>
+<td>L04 p.42</td>
+<td>Generation after training</td>
+<td>lesson 0004 §2</td>
+</tr>
+<tr>
+<td>L04 p.43</td>
+<td>What the KL does to the latent space</td>
+<td>lesson 0004 §5</td>
+</tr>
+<tr>
+<td>L04 p.44</td>
+<td>Autoencoder vs. VAE</td>
+<td>lesson 0004 §1</td>
+</tr>
+<tr>
+<td>L04 p.45</td>
+<td>Balance of losses</td>
+<td>lesson 0004 §5</td>
+</tr>
+<tr>
+<td>L04 p.46</td>
+<td>Quiz: variational autoencoders (1/2)</td>
+<td>lesson 0004 §1</td>
+</tr>
+<tr>
+<td>L04 p.47</td>
+<td>Quiz: variational autoencoders (2/2)</td>
+<td>lesson 0004 §4</td>
+</tr>
+<tr>
+<td>L04 p.48</td>
+<td>Exploring the latent space latent space interpolation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L04 p.49</td>
+<td>Latent space interpolation</td>
+<td>lesson 0004 §5</td>
+</tr>
+<tr>
+<td>L04 p.50</td>
+<td>VAES today</td>
+<td>lesson 0004 §5</td>
+</tr>
+<tr>
+<td>L04 p.51</td>
+<td>Putting it all together</td>
+<td>lesson 0004 §5</td>
+</tr>
+<tr>
+<td>L04 p.52</td>
+<td>Key concepts</td>
+<td>lesson 0004 §5</td>
+</tr>
+<tr>
+<td>L04 p.53</td>
+<td>Five takeaways</td>
+<td>lesson 0004 §1</td>
+</tr>
+<tr>
+<td>L04 p.54</td>
+<td>Reading list</td>
+<td>lesson 0004 §5</td>
+</tr>
+<tr>
+<td>L04 p.55</td>
+<td>Next time: lecture 5</td>
+<td>lesson 0004 §5</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. Lecture 05 · Generative adversarial networks</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Slide</th>
+<th>Title</th>
+<th>Covered in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L05 p.1</td>
+<td>Generative adversarial networks</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.2</td>
+<td>Today's question</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.3</td>
+<td>Recap of lecture 4</td>
+<td>lesson 0005 §1</td>
+</tr>
+<tr>
+<td>L05 p.4</td>
+<td>Learning objectives</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.5</td>
+<td>Notation</td>
+<td>lesson 0005 §1</td>
+</tr>
+<tr>
+<td>L05 p.6</td>
+<td>The adversarial game from VAE to GAN · the GAN at a glance · minimax objective ·</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.7</td>
+<td>From VAE to GAN: learn the loss</td>
+<td>lesson 0005 §1</td>
+</tr>
+<tr>
+<td>L05 p.8</td>
+<td>The GAN at a glance</td>
+<td>lesson 0005 §1</td>
+</tr>
+<tr>
+<td>L05 p.9</td>
+<td>The GAN at a glance</td>
+<td>lesson 0005 §1</td>
+</tr>
+<tr>
+<td>L05 p.10</td>
+<td>The counterfeiter and the police</td>
+<td>lesson 0005 §1</td>
+</tr>
+<tr>
+<td>L05 p.11</td>
+<td>The minimax objective</td>
+<td>lesson 0005 §1</td>
+</tr>
+<tr>
+<td>L05 p.12</td>
+<td>What the game optimises</td>
+<td>lesson 0005 §1</td>
+</tr>
+<tr>
+<td>L05 p.13</td>
+<td>Training: alternate two updates</td>
+<td>lesson 0005 §1</td>
+</tr>
+<tr>
+<td>L05 p.14</td>
+<td>Watching a GAN learn: a 1-d example</td>
+<td>lesson 0005 §2</td>
+</tr>
+<tr>
+<td>L05 p.15</td>
+<td>Watching a GAN learn: a 1-d example</td>
+<td>lesson 0005 §2</td>
+</tr>
+<tr>
+<td>L05 p.16</td>
+<td>The non-saturating generator loss</td>
+<td>lesson 0005 §2</td>
+</tr>
+<tr>
+<td>L05 p.17</td>
+<td>Training dynamics: mode collapse and instability</td>
+<td>lesson 0005 §2</td>
+</tr>
+<tr>
+<td>L05 p.18</td>
+<td>Quiz: the adversarial game</td>
+<td>lesson 0005 §2</td>
+</tr>
+<tr>
+<td>L05 p.19</td>
+<td>Evolution of GAN architectures timeline · dcgan · progressive GAN · STYLEGAN · w and w+ ·</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.20</td>
+<td>From 2014 to 2021: GAN faces at a glance</td>
+<td>lesson 0005 §3</td>
+</tr>
+<tr>
+<td>L05 p.21</td>
+<td>Dcgan: convolutional GANS that train</td>
+<td>lesson 0005 §3</td>
+</tr>
+<tr>
+<td>L05 p.22</td>
+<td>Progressive GAN: grow the resolution</td>
+<td>lesson 0005 §2</td>
+</tr>
+<tr>
+<td>L05 p.23</td>
+<td>STYLEGAN: a style-based generator</td>
+<td>lesson 0005 §3</td>
+</tr>
+<tr>
+<td>L05 p.24</td>
+<td>Adain: how a style enters a layer</td>
+<td>lesson 0005 §3</td>
+</tr>
+<tr>
+<td>L05 p.25</td>
+<td>Style mixing: coarse, middle and fine styles</td>
+<td>lesson 0005 §3</td>
+</tr>
+<tr>
+<td>L05 p.26</td>
+<td>Style mixing: coarse, middle and fine styles</td>
+<td>lesson 0005 §5</td>
+</tr>
+<tr>
+<td>L05 p.27</td>
+<td>The latent spaces z, w and w+</td>
+<td>lesson 0005 §3</td>
+</tr>
+<tr>
+<td>L05 p.28</td>
+<td>Stylegan2: removing the artifacts</td>
+<td>lesson 0005 §3</td>
+</tr>
+<tr>
+<td>L05 p.29</td>
+<td>Stabilizing GAN training why it is unstable · the xy game · three concepts: gradients,</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.30</td>
+<td>Why GAN training is unstable</td>
+<td>lesson 0005 §2</td>
+</tr>
+<tr>
+<td>L05 p.31</td>
+<td>The practitioner's toolbox</td>
+<td>lesson 0005 §2</td>
+</tr>
+<tr>
+<td>L05 p.32</td>
+<td>Human-centric GAN applications high-fidelity faces · controllable faces · synthetic data for face</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.33</td>
+<td>High-fidelity face generation</td>
+<td>lesson 0005 §4</td>
+</tr>
+<tr>
+<td>L05 p.34</td>
+<td>Example: discofacegan: faces guided by a 3D model</td>
+<td>lesson 0005 §4</td>
+</tr>
+<tr>
+<td>L05 p.35</td>
+<td>Example: gan-control: explicit face control</td>
+<td>lesson 0005 §4</td>
+</tr>
+<tr>
+<td>L05 p.36</td>
+<td>Example: synthetic faces for face recognition</td>
+<td>lesson 0005 §4</td>
+</tr>
+<tr>
+<td>L05 p.37</td>
+<td>Example: learning from GAN faces: synface and usynthface</td>
+<td>lesson 0005 §4</td>
+</tr>
+<tr>
+<td>L05 p.38</td>
+<td>SFACE: a class- conditional GAN</td>
+<td>lesson 0005 §3</td>
+</tr>
+<tr>
+<td>L05 p.39</td>
+<td>Idnet: a third player for identity</td>
+<td>lesson 0005 §3</td>
+</tr>
+<tr>
+<td>L05 p.40</td>
+<td>Gan-based synthetic face data at a glance</td>
+<td>lesson 0005 §4</td>
+</tr>
+<tr>
+<td>L05 p.41</td>
+<td>GAN humans: opportunities and risks</td>
+<td>lesson 0005 §4</td>
+</tr>
+<tr>
+<td>L05 p.42</td>
+<td>Latent space manipulation latent arithmetic · GAN inversion · interfacegan · the pipeline</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.43</td>
+<td>Latent arithmetic: a first hint</td>
+<td>lesson 0005 §5</td>
+</tr>
+<tr>
+<td>L05 p.44</td>
+<td>Editing a real image in three steps</td>
+<td>lesson 0005 §5</td>
+</tr>
+<tr>
+<td>L05 p.45</td>
+<td>GAN inversion: find the code of a real face</td>
+<td>lesson 0005 §5</td>
+</tr>
+<tr>
+<td>L05 p.46</td>
+<td>Semantic editing directions: interfacegan</td>
+<td>lesson 0005 §5</td>
+</tr>
+<tr>
+<td>L05 p.47</td>
+<td>The editing pipeline: invert, move, generate</td>
+<td>lesson 0005 §5</td>
+</tr>
+<tr>
+<td>L05 p.48</td>
+<td>Exfacegan: identity directions in a GAN</td>
+<td>lesson 0005 §5</td>
+</tr>
+<tr>
+<td>L05 p.49</td>
+<td>GAN latent space manipulation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.50</td>
+<td>GAN latent space manipulation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.51</td>
+<td>GAN latent space manipulation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.52</td>
+<td>GAN latent space manipulation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.53</td>
+<td>GAN latent space manipulation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.54</td>
+<td>GAN latent space manipulation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.55</td>
+<td>GAN latent space manipulation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.56</td>
+<td>GAN latent space manipulation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.57</td>
+<td>GAN latent space manipulation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.58</td>
+<td>GAN latent space manipulation</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L05 p.59</td>
+<td>VAE vs. GAN</td>
+<td>lesson 0005 §1</td>
+</tr>
+<tr>
+<td>L05 p.60</td>
+<td>Putting it all together</td>
+<td>lesson 0005 §2</td>
+</tr>
+<tr>
+<td>L05 p.61</td>
+<td>Key concepts</td>
+<td>lesson 0005 §2</td>
+</tr>
+<tr>
+<td>L05 p.62</td>
+<td>Five takeaways</td>
+<td>lesson 0005 §1</td>
+</tr>
+<tr>
+<td>L05 p.63</td>
+<td>Reading list</td>
+<td>lesson 0005 §5</td>
+</tr>
+<tr>
+<td>L05 p.64</td>
+<td>Next time: lecture 6</td>
+<td>lesson 0005 §5</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Lecture 06 · Diffusion models I: idea and applications</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Slide</th>
+<th>Title</th>
+<th>Covered in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L06 p.1</td>
+<td>Diffusion models I: idea and applications</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L06 p.2</td>
+<td>Today's question</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L06 p.3</td>
+<td>Recap of lecture 5</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.4</td>
+<td>Learning objectives</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L06 p.5</td>
+<td>Notation</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.6</td>
+<td>The idea of diffusion models the big picture · noising step by step · closed form · reverse process</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L06 p.7</td>
+<td>Diffusion models: the big picture</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.8</td>
+<td>Three ways to turn noise into data</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.9</td>
+<td>The idea: destroy, then learn to repair</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.10</td>
+<td>The forward process, defined</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.11</td>
+<td>The diffusion process is a markov chain</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.12</td>
+<td>Forward process: a little noise per step</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.13</td>
+<td>Why scale, then add noise?</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.14</td>
+<td>Noising step by step</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.15</td>
+<td>From many steps to one: two steps</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.16</td>
+<td>Jump to any step in one go</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.17</td>
+<td>Reverse process: learn to remove noise</td>
+<td>lesson 0006 §2</td>
+</tr>
+<tr>
+<td>L06 p.18</td>
+<td>Noising and denoising, side by side</td>
+<td>lesson 0006 §1</td>
+</tr>
+<tr>
+<td>L06 p.19</td>
+<td>The denoiser: a U-NET that predicts noise</td>
+<td>lesson 0006 §2</td>
+</tr>
+<tr>
+<td>L06 p.20</td>
+<td>Training: predict the noise</td>
+<td>lesson 0006 §2</td>
+</tr>
+<tr>
+<td>L06 p.21</td>
+<td>Training step by step</td>
+<td>lesson 0006 §2</td>
+</tr>
+<tr>
+<td>L06 p.22</td>
+<td>Sampling: from noise to a face</td>
+<td>lesson 0006 §2</td>
+</tr>
+<tr>
+<td>L06 p.23</td>
+<td>Sampling: coarse to fine</td>
+<td>lesson 0006 §2</td>
+</tr>
+<tr>
+<td>L06 p.24</td>
+<td>Denoising step by step</td>
+<td>lesson 0006 §2</td>
+</tr>
+<tr>
+<td>L06 p.25</td>
+<td>Watching diffusion work: a 2-d example</td>
+<td>lesson 0006 §2</td>
+</tr>
+<tr>
+<td>L06 p.26</td>
+<td>Quiz: diffusion basics</td>
+<td>lesson 0006 §2</td>
+</tr>
+<tr>
+<td>L06 p.27</td>
+<td>Text-to-image generation conditioning the denoiser · classifier-free guidance · diversity vs.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L06 p.28</td>
+<td>Conditioning the denoiser</td>
+<td>lesson 0006 §3</td>
+</tr>
+<tr>
+<td>L06 p.29</td>
+<td>Classifier-free guidance</td>
+<td>lesson 0006 §3</td>
+</tr>
+<tr>
+<td>L06 p.30</td>
+<td>Classifier-free guidance: the malamute example</td>
+<td>lesson 0006 §3</td>
+</tr>
+<tr>
+<td>L06 p.31</td>
+<td>Guidance trades diversity for fidelity</td>
+<td>lesson 0006 §3</td>
+</tr>
+<tr>
+<td>L06 p.32</td>
+<td>Cross-attention: the idea</td>
+<td>lesson 0006 §4</td>
+</tr>
+<tr>
+<td>L06 p.33</td>
+<td>Text conditioning: cross- attention</td>
+<td>lesson 0006 §4</td>
+</tr>
+<tr>
+<td>L06 p.34</td>
+<td>Cross-attention step by step</td>
+<td>lesson 0006 §4</td>
+</tr>
+<tr>
+<td>L06 p.35</td>
+<td>Text-to-image samples</td>
+<td>lesson 0006 §3</td>
+</tr>
+<tr>
+<td>L06 p.36</td>
+<td>Quiz: guidance</td>
+<td>lesson 0006 §3</td>
+</tr>
+<tr>
+<td>L06 p.37</td>
+<td>Latent diffusion diffuse in a compressed latent · the architecture · perceptual vs.</td>
+<td>lesson 0006 §5</td>
+</tr>
+<tr>
+<td>L06 p.38</td>
+<td>Latent diffusion: diffuse in a compressed latent</td>
+<td>lesson 0006 §5</td>
+</tr>
+<tr>
+<td>L06 p.39</td>
+<td>Latent diffusion: the architecture</td>
+<td>lesson 0006 §5</td>
+</tr>
+<tr>
+<td>L06 p.40</td>
+<td>Why latent: perceptual vs. semantic compression</td>
+<td>lesson 0006 §2</td>
+</tr>
+<tr>
+<td>L06 p.41</td>
+<td>Identity-conditioned diffusion for face recognition</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L06 p.42</td>
+<td>Why text is not enough for identity</td>
+<td>lesson 0006 §5</td>
+</tr>
+<tr>
+<td>L06 p.43</td>
+<td>Idiff-face: synthetic identities for fr</td>
+<td>lesson 0006 §5</td>
+</tr>
+<tr>
+<td>L06 p.44</td>
+<td>Idiff-face: pipeline and samples</td>
+<td>lesson 0006 §5</td>
+</tr>
+<tr>
+<td>L06 p.45</td>
+<td>Quiz: identity control</td>
+<td>lesson 0006 §5</td>
+</tr>
+<tr>
+<td>L06 p.46</td>
+<td>Putting it all together</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L06 p.47</td>
+<td>Key concepts</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L06 p.48</td>
+<td>Five takeaways</td>
+<td>lesson 0006 §5</td>
+</tr>
+<tr>
+<td>L06 p.49</td>
+<td>Reading list</td>
+<td>lesson 0006 §5</td>
+</tr>
+<tr>
+<td>L06 p.50</td>
+<td>Next time: lecture 7</td>
+<td>lesson 0006 §5</td>
+</tr>
+</tbody>
+</table></div>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
+</body>
+</html>

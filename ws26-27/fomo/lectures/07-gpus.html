@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/assets/favicon.ico">
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 07 — GPUs</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js?v=2" defer></script>
+</head>
+<body>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/" aria-current="page">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">FOMO</a> · Lectures</nav>
+<h1>Lecture 07 — GPUs</h1>
+<p class="subtitle">GPGPU architecture, the SIMT execution model, warps and latency hiding, memory access patterns, and getting data to the GPU.</p>
+
+<div class="win"><strong>After this page</strong>
+You can compare CPU and GPU execution, compute how many warps hide a latency, pick the stride that coalesces, and decide whether a workload is worth offloading. This is the base of lessons 0007 and 0010.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Lecture 07 — GPUs&quot;]
+    s1[&quot;1. Learning goals&quot;]
+    s2[&quot;2. Why GPUs&quot;]
+    s3[&quot;3. Execution in a GPU&quot;]
+      k3_1[&quot;3.1 Grid, block, warp&quot;]
+    s4[&quot;4. Latency hiding and memory access&quot;]
+    s5[&quot;5. Getting data to the GPU&quot;]
+      k5_1[&quot;5.1 When to use a GPU&quot;]
+    s6[&quot;6. Exercises&quot;]
+    s7[&quot;7. Quick check&quot;]
+    s8[&quot;8. Further reading&quot;]
+</pre>
+</div>
+</div>
+
+<h2>1. Learning goals</h2>
+<p>The lecture has four parts: GPGPU architectures, execution in a GPU, memory access in GPUs, and data transfer to the GPU <span class="cite">p.4</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Where it is tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Explain why accelerators enter datacenters</td>
+<td>lesson 0007, section 1</td>
+</tr>
+<tr>
+<td>Map grid, block, warp and thread</td>
+<td>lesson 0007, sections 2–3</td>
+</tr>
+<tr>
+<td>Compute warps needed for latency hiding</td>
+<td>lesson 0007, calculations</td>
+</tr>
+<tr>
+<td>Choose access patterns that coalesce</td>
+<td>lesson 0007, section 4</td>
+</tr>
+<tr>
+<td>Decide run-to-finish vs batching, and when to offload</td>
+<td>lesson 0007, section 5</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Why GPUs</h2>
+<p>Multi-core scaling may be at its end; accelerators (GPUs, TPUs, FPGAs) are the alternative, and GPUs turned from discrete accelerators into rack-scale systems <span class="cite">p.2</span>.
+Beyond AI, modern GPUs have plenty of HBM and fast interconnects — the two things that used to limit them for Big Data <span class="cite">p.3</span>.
+GPGPUs moved from a fixed graphics pipeline to a unified execution model for general workloads: inspired by CPUs, but focused on throughput, not latency <span class="cite">p.6</span>.</p>
+<p>A GPU has many SMs with small private local memory (scratchpad, a few KBs, not coherent), a shared GPU memory with less capacity than the CPU's but high bandwidth, and limited bandwidth to CPU memory <span class="cite">p.7</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>GPU</th>
+<th>SMs</th>
+<th>CUDA cores</th>
+<th>Memory</th>
+<th>Bandwidth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V100 (2017, Volta)</td>
+<td>80</td>
+<td>5 120</td>
+<td>16/32 GB HBM2</td>
+<td>0.9 TB/s</td>
+</tr>
+<tr>
+<td>A100 (2020, Ampere)</td>
+<td>108</td>
+<td>6 912</td>
+<td>40/80 GB HBM2e</td>
+<td>~2 TB/s</td>
+</tr>
+<tr>
+<td>H100 (2022, Hopper)</td>
+<td>132</td>
+<td>16 896</td>
+<td>80 GB HBM3</td>
+<td>3.35 TB/s</td>
+</tr>
+<tr>
+<td>B200/GB300 (2024–, Blackwell)</td>
+<td>144–160</td>
+<td>18 432–20 480</td>
+<td>192–288 GB HBM3e</td>
+<td>8 TB/s</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.8</p>
+<p>Per-GPU power grew from 300 W (V100) to 1 400 W (GB300) and ~2 500 W (AMD MI450X) <span class="cite">p.8</span>.
+Hopper has 18 NVLink links of 50 GB/s for 900 GB/s per GPU; NVLink 6 (Rubin) gives 3.6 TB/s per GPU and 72 GPUs in one rack fabric; UALink 1.0 is the open alternative <span class="cite">p.9</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>CPU</th>
+<th>GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cores</td>
+<td>10–100s</td>
+<td>10 000–30 000s</td>
+</tr>
+<tr>
+<td>Memory bandwidth</td>
+<td>≈0.5 TB/s DDR per socket</td>
+<td>≈3.35–20 TB/s HBM</td>
+</tr>
+<tr>
+<td>Memory capacity</td>
+<td>0.5–8 TB</td>
+<td>0.1–0.4 TB per GPU</td>
+</tr>
+<tr>
+<td>Threads</td>
+<td>heavyweight, OS-managed, 1–5 µs to schedule, each its own code</td>
+<td>lightweight, no OS, &lt;20 ns, scheduled in batches running the same code</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">pp.10–11</p>
+<p>The memory bandwidth gap is now ≈7–40x in favor of the GPU <span class="cite">p.10</span>.</p>
+<h2>3. Execution in a GPU</h2>
+<p>A V100 SM has 64 scalar cores (each FP64, FP32 and INT32 at once) and 8 Tensor Cores; 80 SMs give 5 120 cores <span class="cite">p.15</span>.
+From Volta to Blackwell each SM has 4 warp schedulers issuing one warp instruction per cycle; Tensor Cores now provide the majority of FLOPs, with a precision ladder from FP64 down to FP4 <span class="cite">p.16</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>API</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CUDA</td>
+<td>NVIDIA, de-facto standard, tuned to NVIDIA internals</td>
+</tr>
+<tr>
+<td>ROCm/HIP</td>
+<td>AMD's open stack; PyTorch, vLLM, SGLang supported</td>
+</tr>
+<tr>
+<td>Triton</td>
+<td>Python DSL, tile-level; default backend of torch.compile</td>
+</tr>
+<tr>
+<td>SYCL/oneAPI, OpenCL</td>
+<td>heterogeneous C++; OpenCL largely stagnant for GPGPU</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">pp.17–18</p>
+<h3>3.1 Grid, block, warp</h3>
+<p>A grid is the bulk of threads a kernel launches; a block is a group of threads executed together on one SM; a warp is the smallest physically scheduled unit, always 32 threads, never declared <span class="cite">p.19</span>.
+Ideally <code>#blocks x #threads per block ≥ problem size</code> <span class="cite">p.19</span>.
+A kernel launch takes the number of blocks and the threads per block; inside, <code>blockDim</code>, <code>blockIdx</code> and <code>threadIdx</code> give each thread its position <span class="cite">p.20</span>.</p>
+<p>All threads of a block run on one SM; several blocks can share an SM; each cycle one or more warps advance — 2 per cycle on Volta, 4 on Blackwell <span class="cite">p.22</span>.
+Within a warp all threads execute the same instructions; if one thread takes a branch, all go through it — branch divergence serializes the paths <span class="cite">p.23</span>.
+Before Volta warps ran in lock-step; from Volta on, the scheduler can interleave subsets of a warp's threads <span class="cite">pp.24–25</span>.</p>
+<h2>4. Latency hiding and memory access</h2>
+<p>Global memory latency stalls warps; the GPU keeps many warps in flight and runs another while one waits; warps per block = ceil(threads per block / 32) <span class="cite">p.27</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Issue one warp instruction</td>
+<td>4 cycles</td>
+</tr>
+<tr>
+<td>Register read-write latency</td>
+<td>24 cycles → 24/4 = 6 warps</td>
+</tr>
+<tr>
+<td>Global memory access</td>
+<td>≈400 cycles → 400/4 = 100 warps</td>
+</tr>
+<tr>
+<td>Memory access every 8th instruction</td>
+<td>100/8 ≈ 12.5 warps</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.28</p>
+<p>The number of warps can only be influenced implicitly through threads per block <span class="cite">p.28</span>.
+On a V100, a compute-intensive kernel reaches maximum throughput with more than 16 warps per block; too few warps cannot hide memory latency <span class="cite">p.29</span>.</p>
+<p>When the problem is larger than the grid, each thread loops over several elements; the stride is the gap between consecutive elements one thread touches <span class="cite">p.30</span>.
+Best performance comes when the in-flight accesses of a warp are sequential: they coalesce into one 128-byte read, e.g. 32 threads x 4 bytes <span class="cite">p.34</span>.</p>
+<h2>5. Getting data to the GPU</h2>
+<p>GPU memory is smaller than CPU memory, and ad-hoc transfers are expensive: PCIe 6 x16 gives 256 GB/s against TB/s of HBM; so cache input data in GPU memory and process locally <span class="cite">p.36</span>.
+Coherent superchips (Grace Hopper, Vera Rubin) link CPU and GPU by NVLink-C2C at 900 GB/s to 1.8 TB/s, 7–14x PCIe Gen5/6, with one address space; locality still matters, "like NUMA on steroids" <span class="cite">p.37</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Data size</th>
+<th>Model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fits in GPU memory</td>
+<td>run-to-finish: copy input, run all kernels, copy output</td>
+</tr>
+<tr>
+<td>larger than GPU memory</td>
+<td>batching: copy and process batches; overlap transfer and compute</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.38</p>
+<p>In the SAXPY benchmark, CPU SIMD is ~5x faster than scalar CPU at small sizes and ~2.5x at large ones; the GPU kernel alone is fastest, but end-to-end with copies and no overlap it is about as slow as the scalar CPU <span class="cite">p.40</span>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Number to keep in mind</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU memory / interconnect / GPU memory bandwidth</td>
+<td>0.5 / 0.9–1.8 / 3.35–20 TB/s</td>
+</tr>
+<tr>
+<td>PCIe 5 / PCIe 6</td>
+<td>63 GB/s / 256 GB/s</td>
+</tr>
+<tr>
+<td>Kernel call or PCIe transfer latency</td>
+<td>≅ 10s of µs</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.41</p>
+<p>Get the data onto the GPU efficiently and keep it there <span class="cite">p.41</span>.</p>
+<h3>5.1 When to use a GPU</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Consider a GPU when</th>
+<th>Avoid it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>compute-heavy, bandwidth-sensitive, data fits in GPU memory</td>
+<td>data is small and work is light</td>
+</tr>
+<tr>
+<td>already compute-bound on CPU and SIMD-friendly</td>
+<td>intermediate data is huge and not partitionable</td>
+</tr>
+<tr>
+<td>part of the work can be offloaded while the CPU continues</td>
+<td>compute is not SIMD-friendly (heterogeneous ops, fine-grained sync)</td>
+</tr>
+<tr>
+<td></td>
+<td>the workload is highly latency-sensitive</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.42</p>
+<h2>6. Exercises</h2>
+<p>The deck has no exam slide; these questions follow its discussion points.</p>
+<ol class="examq">
+<li><strong>Explain.</strong> What was the idea of SIMD, and how does SIMT extend it <span class="cite">pp.11–12</span>?</li>
+<li><strong>Explain.</strong> What are the benefits of fine-grained warp scheduling over lock-step execution <span class="cite">p.25</span>?</li>
+<li><strong>Compare.</strong> Which stride is better, 1 or the grid size, and why <span class="cite">pp.31–34</span>?</li>
+<li><strong>Argue.</strong> Why does the end-to-end GPU SAXPY barely beat the CPU, and what would fix it <span class="cite">pp.38, 40</span>?</li>
+</ol>
+<p>Bring your answers to the chat and I'll grade them the way an examiner would.</p>
+<h2>7. Quick check</h2>
+<div class="quiz" data-answer="0">
+<p class="q">How many warps hide a 400-cycle memory latency if one warp instruction takes 4 cycles?</p>
+<button class="opt">100</button><button class="opt">6</button><button class="opt">32</button>
+<p class="why">400 / 4 = 100 <span class="cite">p.28</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which access pattern coalesces?</p>
+<button class="opt">Consecutive threads read consecutive 4-byte elements</button><button class="opt">Each thread reads 4 consecutive elements</button><button class="opt">Threads read random addresses</button>
+<p class="why">Sequential in-flight accesses of a warp form one 128-byte read <span class="cite">p.34</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">The input is larger than GPU memory. Which model applies?</p>
+<button class="opt">Batching, overlapping transfer and compute</button><button class="opt">Run-to-finish</button><button class="opt">No GPU can be used</button>
+<p class="why">Data larger than GPU memory is processed in batches <span class="cite">p.38</span>.</p></div>
+<h2>8. Further reading</h2>
+<p>Slides: Lecture 07 GPUs, pp.1–43. Practice: lesson 0007 and practice lesson 0010. Reference: numbers to know, glossary, slide checklist.</p>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
+</body>
+</html>

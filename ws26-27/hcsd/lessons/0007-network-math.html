@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/assets/favicon.ico">
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network math by hand</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js?v=2" defer></script>
+</head>
+<body>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">HCSD</a> · Practice lessons</nav>
+<h1>Network math by hand</h1>
+<p class="subtitle">One win: compute what a network does — parameters, output sizes, softmax, cross-entropy, one backprop step, attention — without a framework.</p>
+
+<div class="win"><strong>After this page</strong>
+You can count parameters and feature-map sizes, run softmax and cross-entropy, do one gradient step by hand, and compute one row of self-attention.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Network math by hand&quot;]
+    s1[&quot;1. Counting parameters&quot;]
+    s2[&quot;2. Output sizes&quot;]
+    s3[&quot;3. Softmax and cross-entropy&quot;]
+    s4[&quot;4. One backprop step&quot;]
+    s5[&quot;5. One row of attention&quot;]
+    s6[&quot;6. Exercises&quot;]
+    s7[&quot;7. Quick check&quot;]
+</pre>
+</div>
+</div>
+
+<h2>1. Counting parameters</h2>
+<p>A dense net with layer sizes n₀ … n_L has n₀n₁ + … + n_{L−1}n_L weights plus n₁ + … + n_L biases [[L02 p.13]].</p>
+<details><summary>Step 1: 784–256–10: weights?</summary><p>784·256 + 256·10 = 200 704 + 2 560 = 203 264 [[L02 p.13]].</p></details>
+<details><summary>Step 2: Biases?</summary><p>256 + 10 = 266 [[L02 p.13]].</p></details>
+<details><summary>Step 3: Total?</summary><p>203 530 parameters, as on the slide [[L02 p.13]].</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+Weights between consecutive layers, one bias per non-input neuron.</div>
+<p>A convolution shares weights: 64 filters of 3×3×3 have 1 728 weights, while a dense layer from a 224×224×3 image to 1 000 neurons has ≈150 M [[L03a pp.6–7]].</p>
+<h2>2. Output sizes</h2>
+<span class="math">conv:            (W − K + 2P) / S + 1      transposed conv: (n − 1)·s − 2p + m</span>
+<p>[[L02 pp.44, 53]]</p>
+<details><summary>Step 1: 7×7 input, 3×3 kernel, stride 2, no padding?</summary><p>(7 − 3)/2 + 1 = 3 → 3×3 [[L03a p.8]].</p></details>
+<details><summary>Step 2: ViT patches of a 224² image with P = 16?</summary><p>N = 224²/16² = 196 tokens of 16·16·3 = 768 numbers [[L03a p.18]].</p></details>
+<details><summary>Step 3: Transposed conv, n = 2, s = 2, p = 0, m = 2?</summary><p>(2 − 1)·2 + 2 = 4 [[L03a p.36]].</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+Sizes first, then parameters; most exam slips are off-by-one in the size formula.</div>
+<h2>3. Softmax and cross-entropy</h2>
+<span class="math">ŷ_k = exp(z_k) / Σ_j exp(z_j)        L = −log ŷ_c        ∂L/∂z = ŷ − y</span>
+<p>[[L02 pp.16–18]]</p>
+<details><summary>Step 1: z = (2.0, 1.0, 0.1): probabilities?</summary><p>(0.659, 0.242, 0.099) [[L02 p.18]].</p></details>
+<details><summary>Step 2: Loss if the true class is 1?</summary><p>−log 0.659 = 0.417 [[L02 p.18]].</p></details>
+<details><summary>Step 3: Loss if the true class is 3?</summary><p>−log 0.099 = 2.317 [[L02 p.18]].</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+Confident and wrong is expensive.</div>
+<h2>4. One backprop step</h2>
+<p>The slide's neuron: x = 2, w = 0.5, b = −1, target y = 1 [[L02 p.23]].</p>
+<details><summary>Step 1: Forward: a?</summary><p>a = 0.5, loss L = 0.125 [[L02 p.23]].</p></details>
+<details><summary>Step 2: Gradients?</summary><p>∂L/∂w = −0.25, ∂L/∂b = −0.125 [[L02 p.23]].</p></details>
+<details><summary>Step 3: Update with η = 0.1?</summary><p>w = 0.5 + 0.025 = 0.525; b = −1 + 0.0125 = −0.9875 [[L02 p.23]].</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+w ← w − η·∂L/∂w; a negative gradient raises the weight.</div>
+<h2>5. One row of attention</h2>
+<span class="math">Attention(Q, K, V) = softmax(QKᵀ / √d_k) V</span>
+<p>[[L03a p.21]]</p>
+<details><summary>Step 1: Scores of "cat" (0, 3, 2), d_k = 2: scale?</summary><p>÷ √2 → (0, 2.12, 1.41) [[L03a pp.29–30]].</p></details>
+<details><summary>Step 2: Softmax?</summary><p>(0.07, 0.62, 0.31) [[L03a p.30]].</p></details>
+<details><summary>Step 3: Without the scaling?</summary><p>(0.04, 0.71, 0.26): sharper, which is why √d_k is used [[L03a p.30]].</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+Rows of the attention matrix sum to 1 [[L03a p.23]].</div>
+<h2>6. Exercises</h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype calc">Compute</span>Parameters of a 3–5–5–5–1 dense net?</p>
+<div class="calc-check" data-num="86" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>Weights 15 + 25 + 25 + 5 = 70; biases 5 + 5 + 5 + 1 = 16; total <strong>86</strong> [[L02 p.13]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Conv output width: W = 32, K = 5, P = 2, S = 1?</p>
+<div class="calc-check" data-num="32" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>(32 − 5 + 4)/1 + 1 = <strong>32</strong> [[L02 p.44]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Conv output width: W = 64, K = 4, P = 1, S = 2?</p>
+<div class="calc-check" data-num="32" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>(64 − 4 + 2)/2 + 1 = 31 + 1 = <strong>32</strong> [[L02 p.44]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Weights of 128 filters of 3×3×64?</p>
+<div class="calc-check" data-num="73728" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>128 × 576 = <strong>73 728</strong> [[L03a pp.6–7]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Tokens of a 112² image with P = 8?</p>
+<div class="calc-check" data-num="196" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>112²/8² = <strong>196</strong> [[L03a p.18]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Tokens entering a ViT-Base/16 block for a 224² image?</p>
+<div class="calc-check" data-num="197" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>196 patches + 1 class token = <strong>197</strong> [[L03a p.19]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Epoch of N = 500 000 images with batch B = 512: updates?</p>
+<div class="calc-check" data-num="977" data-tol="1"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>500 000 / 512 ≈ <strong>977</strong> [[L02 p.28]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Largest value of the sigmoid derivative?</p>
+<div class="calc-check" data-num="0.25" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>σ(0)(1 − σ(0)) = <strong>0.25</strong> [[L02 p.22]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Cosine of a = (0.6, 0.8) and b = (0.8, 0.6)?</p>
+<div class="calc-check" data-num="0.96" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>0.48 + 0.48 = <strong>0.96</strong> [[L03b p.3]].</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span>Triplet loss with d(a,p)² = 0.5, d(a,n)² = 0.6, α = 0.2?</p>
+<div class="calc-check" data-num="0.1" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>max(0, 0.5 − 0.6 + 0.2) = <strong>0.1</strong> [[L03b p.6]].</p></details></div>
+</div>
+<h2>7. Quick check</h2>
+<div class="quiz" data-answer="0">
+<p class="q">Why does a ResNet train deeper than a plain net?</p>
+<button class="opt">The skip adds 1 to ∂y/∂x, so gradients do not vanish</button><button class="opt">It has fewer parameters</button><button class="opt">It uses sigmoid activations</button>
+<p class="why">y = F(x) + x gives ∂y/∂x = ∂F/∂x + 1 [[L02 pp.49, 55]].</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">Which initialisation suits ReLU?</p>
+<button class="opt">He, Var(w) = 2/n_in</button><button class="opt">Xavier, Var(w) = 2/(n_in + n_out)</button><button class="opt">All zeros</button>
+<p class="why">Xavier is for tanh, He for ReLU [[L02 p.64]].</p></div>
+<p>Next: practice lesson 0008 · Lecture 02 and 03 notes · lessons 0002 and 0003.</p>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
+</body>
+</html>

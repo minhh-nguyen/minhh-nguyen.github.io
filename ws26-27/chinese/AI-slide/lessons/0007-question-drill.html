@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/assets/favicon.ico">
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask about anything</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js?v=2" defer></script>
+</head>
+<body>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/" aria-current="page">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../../index.html">Chinesisch</a> · Practice lessons</nav>
+<h1>Ask about anything</h1>
+<p class="subtitle">One win: turn any statement of Units 1–4 into the right question with 吗, 呢, 什么, 哪, 哪里, 谁 or 多大.</p>
+
+<div class="win"><strong>After this page</strong>
+You can ask about the underlined part of any sentence, choose the question word, and never add 吗 to a question that already has one.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Ask about anything&quot;]
+    s1[&quot;1. The rules you need&quot;]
+    s2[&quot;2. Worked example&quot;]
+    s3[&quot;3. Exercises&quot;]
+    s4[&quot;4. Quick check&quot;]
+</pre>
+</div>
+</div>
+
+<h2>1. The rules you need</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Use</th>
+<th>Book</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>statement + 吗</td>
+<td>yes/no; word order unchanged</td>
+<td>p.32</td>
+</tr>
+<tr>
+<td>… 你呢？</td>
+<td>"and you?", meaning from the sentence before</td>
+<td>p.23</td>
+</tr>
+<tr>
+<td>什么</td>
+<td>what; stands where the answer stands</td>
+<td>p.22</td>
+</tr>
+<tr>
+<td>哪国 / 哪里</td>
+<td>which country / where</td>
+<td>p.32</td>
+</tr>
+<tr>
+<td>谁</td>
+<td>who; at the start or the end, wherever the person is</td>
+<td>p.52</td>
+</tr>
+<tr>
+<td>多大</td>
+<td>how old; answer: number + 岁</td>
+<td>p.53</td>
+</tr>
+<tr>
+<td>做什么工作 / 在哪里工作</td>
+<td>job / workplace</td>
+<td>p.39</td>
+</tr>
+</tbody>
+</table></div>
+<p>No 吗 in a question that already has 什么, 哪, 哪里 or 谁 <span class="cite">p.32</span>.</p>
+<h2>2. Worked example</h2>
+<details><summary>Step 1: Sentence: <em>王玉</em> 是我妹妹。 What is underlined?</summary><p>A person, the subject <span class="cite">p.52</span>.</p></details>
+<details><summary>Step 2: Which word?</summary><p>谁, in the same slot <span class="cite">p.52</span>.</p></details>
+<details><summary>Step 3: Question?</summary><p>谁是你妹妹？ — 我 becomes 你 <span class="cite">p.52</span>.</p></details>
+<div class="key"><strong>Exam answer pattern</strong>
+Replace the underlined part with the question word; change nothing else except 我 ↔ 你.</div>
+<h2>3. Exercises</h2>
+<div class="qbank">
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask about the underlined part: 我叫 <em>马克</em>。</p>
+<details><summary>Show solution</summary><p>你叫什么名字？ <span class="cite">p.22</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask about the underlined part: 我姓 <em>丁</em>。</p>
+<details><summary>Show solution</summary><p>你姓什么？ <span class="cite">p.22</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask about the underlined part: 她是 <em>英国</em> 人。</p>
+<details><summary>Show solution</summary><p>她是哪国人？ <span class="cite">p.32</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask about the underlined part: 王玉住在 <em>北京</em>。</p>
+<details><summary>Show solution</summary><p>王玉住在哪里？ <span class="cite">p.32</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask about the underlined part: 她是 <em>我妈妈</em>。</p>
+<details><summary>Show solution</summary><p>她是谁？ <span class="cite">p.52</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask about the underlined part: 马克认识 <em>王玉</em>。</p>
+<details><summary>Show solution</summary><p>马克认识谁？ <span class="cite">p.52</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask about the underlined part: 永民 <em>十八</em> 岁。</p>
+<details><summary>Show solution</summary><p>永民多大？ <span class="cite">p.53</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask about the underlined part: 我爸爸是 <em>医生</em>。</p>
+<details><summary>Show solution</summary><p>你爸爸做什么工作？ <span class="cite">p.39</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask about the underlined part: 我妈妈在 <em>医院</em> 工作。</p>
+<details><summary>Show solution</summary><p>你妈妈在哪里工作？ <span class="cite">p.39</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask about the underlined part: 王玉最喜欢的动物是 <em>熊猫</em>。</p>
+<details><summary>Show solution</summary><p>王玉最喜欢的动物是什么？ <span class="cite">p.51</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask about the underlined part: 王玉最喜欢的运动员是 <em>姚明</em>。</p>
+<details><summary>Show solution</summary><p>王玉最喜欢的运动员是谁？ <span class="cite">p.51</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Make a yes/no question: 她是你妹妹。</p>
+<details><summary>Show solution</summary><p>她是你妹妹吗？ <span class="cite">p.38</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Make a yes/no question: 你住在伦敦。</p>
+<details><summary>Show solution</summary><p>你住在伦敦吗？ <span class="cite">p.29</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Ask back: 我姓丁，____？</p>
+<details><summary>Show solution</summary><p>你呢？ — asks for the surname <span class="cite">p.23</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Correct: 你是哪国人吗？</p>
+<details><summary>Show solution</summary><p>你是哪国人？ <span class="cite">p.32</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Correct: 谁是你妹妹吗？</p>
+<details><summary>Show solution</summary><p>谁是你妹妹？ <span class="cite">pp.32, 52</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Correct: 你叫名字什么？</p>
+<details><summary>Show solution</summary><p>你叫什么名字？ <span class="cite">p.22</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Answer: 你是日本人吗？ (you are Chinese)</p>
+<details><summary>Show solution</summary><p>不是，我不是日本人，我是中国人。 <span class="cite">pp.28–29</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Answer: 她多大？ (5)</p>
+<details><summary>Show solution</summary><p>她五岁。 <span class="cite">pp.53, 58</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Exercise</span>Answer: 你姓李吗？ (your surname is Wang)</p>
+<details><summary>Show solution</summary><p>我不姓李，我姓王。 <span class="cite">p.58</span>.</p></details></div>
+</div>
+<h2>4. Quick check</h2>
+<div class="quiz" data-answer="0">
+<p class="q">Which question asks for a workplace?</p>
+<button class="opt">你妈妈在哪里工作？</button><button class="opt">你妈妈做什么工作？</button><button class="opt">你妈妈是哪国人？</button>
+<p class="why">在哪里工作 = where; 做什么工作 = which job <span class="cite">p.39</span>.</p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q">How does the book ask for age?</p>
+<button class="opt">你多大？</button><button class="opt">你几岁吗？</button><button class="opt">你是多大岁？</button>
+<p class="why">The book teaches 多大 + answer with 岁 <span class="cite">p.53</span>.</p></div>
+<p>Next: practice lesson 0008 · lessons 0002–0005.</p>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
+</body>
+</html>

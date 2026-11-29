@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="/assets/favicon.ico">
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem("theme");
+        if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grammar patterns</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js?v=2" defer></script>
+</head>
+<body>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/" aria-current="page">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../../index.html">Chinesisch</a> · Reference</nav>
+<h1>Grammar patterns</h1>
+<p class="subtitle">Every grammar rule of Units 1–4 on one page, each with its book page.</p>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Grammar patterns&quot;]
+    s1[&quot;1. Unit 1 你好&quot;]
+    s2[&quot;5. Unit 2 你是哪国人&quot;]
+    s3[&quot;9. Unit 3 Family&quot;]
+    s4[&quot;13. Unit 4 Describing people&quot;]
+</pre>
+</div>
+</div>
+
+<h2>1. Unit 1 你好</h2>
+<ul>
+<li>S + V + O, as in English: 我是王玉 · 我姓王 · 他叫马克 <span class="cite">p.22</span></li>
+<li>姓 = surname · 叫 = name / full name · 是 = identify; verbs never change form <span class="cite">p.22</span></li>
+<li>什么 stands in the answer's slot: 你姓什么？→ 我姓 Brown <span class="cite">p.22</span></li>
+<li>呢 follows up on the previous sentence: 我姓丁，你呢？ = 你姓什么？ <span class="cite">p.23</span></li>
+<li>的: Mark 的中文名字是马克 <span class="cite">p.22</span></li>
+</ul>
+<h2>5. Unit 2 你是哪国人</h2>
+<ul>
+<li>Statement + 吗 = yes/no question; word order unchanged: 安娜是美国人吗？ <span class="cite">p.32</span></li>
+<li>No 吗 in a sentence with 什么/哪/哪里 <span class="cite">p.32</span></li>
+<li>哪里 = where (place); 哪国 = which country; the question word takes the answer's slot <span class="cite">p.32</span></li>
+<li>不 before the predicate: 她不姓王 · 他不是英国人 · 我不住在伦敦 <span class="cite">p.33</span></li>
+<li>你不是美国人吗？ → 我是 / 我不是 <span class="cite">p.33</span></li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>王玉住在北京。</td>
+<td>王玉住在哪里？</td>
+</tr>
+<tr>
+<td>她是英国人。</td>
+<td>她是哪国人？</td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.32</p>
+<h2>9. Unit 3 Family</h2>
+<ul>
+<li>也 / 都 before the predicate; 都 needs a plural subject <span class="cite">p.42</span></li>
+<li>不 after 也/都: 我妈妈也不是医生 · 我爸爸和妈妈都不是医生 <span class="cite">p.42</span></li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>S</th>
+<th>Adverbial</th>
+<th>V</th>
+<th>O</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>我们</td>
+<td>都</td>
+<td>是</td>
+<td>学生</td>
+</tr>
+<tr>
+<td>我</td>
+<td>不</td>
+<td>是</td>
+<td>老师</td>
+</tr>
+<tr>
+<td>他</td>
+<td>在医院</td>
+<td>工作</td>
+<td></td>
+</tr>
+<tr>
+<td>她</td>
+<td>也在医院</td>
+<td>工作</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p class="cite">p.43</p>
+<ul>
+<li>的: omit before family members (我妈妈, 我姐姐), keep before things (我的名字, 我的工作, 他的照片) <span class="cite">p.43</span></li>
+<li>Job: 做什么工作？ · Workplace: 在哪里工作？ <span class="cite">p.39</span></li>
+</ul>
+<h2>13. Unit 4 Describing people</h2>
+<ul>
+<li>谁 takes the answer's slot: 她是谁？ · 谁是你妹妹？ · 王玉认识谁？ · 谁认识马克？ <span class="cite">p.52</span></li>
+<li>Numbers: 十一 · 十五 · 二十 · 二十二 · 五十八; 11–19 = 十 + n; 20+ = n + 十 (+ n) <span class="cite">p.53</span></li>
+<li>Age: S + 多大？ → S + number + 岁: 马克多大？ 他十九岁。 <span class="cite">p.53</span></li>
+<li>S + 真/很 + adj, no 是: 我真高兴 · 你妈妈很年轻 <span class="cite">p.53</span></li>
+<li>最喜欢的 + N + 是 + 谁 (person) / 什么 (thing) <span class="cite">p.51</span></li>
+</ul>
+<footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
+</body>
+</html>
