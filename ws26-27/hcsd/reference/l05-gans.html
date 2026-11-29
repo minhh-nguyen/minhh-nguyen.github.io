@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>
@@ -15,17 +15,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L05 cheat sheet</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
-<main class="wrap">
-<nav class="breadcrumb"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0005-l05-gans-keywords.html">Lesson 0005</a></nav>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0005-l05-gans-keywords.html">Lesson 0005</a></nav>
 <h1>Lecture 05 · Generative adversarial networks</h1>
-<p class="lede">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
+<p class="subtitle">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
 
 <h2>Numbers to memorise</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>What</th><th>Value</th><th>p.</th></tr>
 <tr><td>VAE vs GAN training signal</td><td>VAE: fixed formula (reconstruction + KL) · GAN: a learned critic D</td><td>7</td></tr>
 <tr><td>Generator / discriminator</td><td>G<sub>θ</sub>: ℝ<sup>J</sup> → 𝒳, z ~ N(0, I) · D<sub>φ</sub>: 𝒳 → [0, 1] (probability “real”)</td><td>7</td></tr>
@@ -57,13 +71,14 @@
 <tr><td>Inversion objective</td><td>w* = argmin<sub>w</sub> ‖x − G(w)‖² + λ·LPIPS(x, G(w))</td><td>45</td></tr>
 <tr><td>Latent edit</td><td>w′ = w* + α n, x′ = G(w′), ‖n‖ = 1; conditional: n<sub>1</sub> − (n<sub>1</sub>ᵀn<sub>2</sub>) n<sub>2</sub></td><td>44, 46</td></tr>
 <tr><td>Identity preservation</td><td>cos(e(x), e(x′)) above a verification threshold</td><td>47</td></tr>
-</table></div>
+</table></div></div>
 
 <h2>Keywords</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>Keyword</th><th>One line</th><th>p.</th></tr>
 <tr><td>GAN</td><td>G maps noise to images, D outputs P(real); D is the learned loss.</td><td>3, 7</td></tr>
-<tr><td>two players, two paths</td><td>D sees real + fake; G learns only through D&rsquo;s gradient.</td><td>8–9</td></tr>
+<tr><td>two players, two paths</td><td>D sees real + fake; G learns only through D’s gradient.</td><td>8–9</td></tr>
 <tr><td>adversarial training and equilibrium</td><td>Opposite objectives; equilibrium: p<sub>g</sub> = p<sub>data</sub>, D = ½.</td><td>10</td></tr>
 <tr><td>minimax objective</td><td>D maximises, G minimises; two log terms.</td><td>11</td></tr>
 <tr><td>optimal discriminator</td><td>D* = p<sub>data</sub> / (p<sub>data</sub> + p<sub>g</sub>); ½ where equal.</td><td>12</td></tr>
@@ -75,7 +90,7 @@
 <tr><td>mode collapse</td><td>p<sub>g</sub> covers only a few modes: good-looking but repetitive.</td><td>17</td></tr>
 <tr><td>instability</td><td>Oscillation, cycling, D too strong; a game, not a descent.</td><td>17, 30</td></tr>
 <tr><td>disjoint supports</td><td>No overlap → JSD = log 2, no distance signal, perfect D.</td><td>30</td></tr>
-<tr><td>practitioner&rsquo;s toolbox</td><td>Better G gradients; regularise D; healthy dynamics (growing, minibatch std, ADA).</td><td>31</td></tr>
+<tr><td>practitioner’s toolbox</td><td>Better G gradients; regularise D; healthy dynamics (growing, minibatch std, ADA).</td><td>31</td></tr>
 <tr><td>R1 penalty</td><td>(γ/2)·E‖∇<sub>x</sub>D(x)‖² on real images; γ = 10 in StyleGAN.</td><td>31, 61</td></tr>
 <tr><td>Lipschitz discriminator</td><td>‖D‖<sub>Lip</sub> ≤ 1 via gradient penalty or spectral norm.</td><td>60–62</td></tr>
 <tr><td>from 2014 to StyleGAN2</td><td>48×48 → 1024×1024; same game, better architecture and tricks.</td><td>20</td></tr>
@@ -102,7 +117,11 @@
 <tr><td>invert–move–check pipeline</td><td>Invert, move, then verify identity with FR embeddings and an attribute classifier.</td><td>27, 47</td></tr>
 <tr><td>ExFaceGAN</td><td>SVM identity boundary in latent space: same person on the positive side.</td><td>48</td></tr>
 <tr><td>the whole GAN recipe</td><td>Make: G(z). Judge: D(x). Train: minimax. Stabilise: Lipschitz D. Edit: invert + αn.</td><td>60</td></tr>
-</table></div>
+</table></div></div>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 </body>
 </html>

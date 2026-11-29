@@ -16,17 +16,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0004 · Adverbials (也, 都, 不, 在医院) always come before the verb</title>
 <link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main>
-<nav class="crumbs">Chinesisch · Lecture 03 Unit 3 Family · Lesson 0004 · <a href="../cheat-sheets/l03-unit3-family.html">L03 cheat sheet</a> · next: <a href="0005-unit4-describing.html">0005</a></nav>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/" aria-current="page">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../../index.html">Chinesisch</a> · Lecture 03 Unit 3 Family · Lesson 0004 · <a href="../cheat-sheets/l03-unit3-family.html">L03 cheat sheet</a> · next: <a href="0005-unit4-describing.html">0005</a></nav>
 <h1>Adverbials (也, 都, 不, 在医院) always come before the verb</h1>
 <p class="subtitle">Talk about family and jobs; use 也/都/不 and 的 correctly.</p>
 
 <div class="win"><strong>Your win today</strong>
 You can write 我爸爸和妈妈都不是医生 and explain why 不 comes after 都. About 35 minutes. About 35 minutes.</div>
 
-<div class="mm"><strong> </strong>
+<div class="mm">
 <div class="mm-canvas">
 <pre class="mermaid">
 mindmap
@@ -275,16 +290,19 @@ Find the verb → put 也/都 right before it → if there is a 不, put it afte
 <p>Book pp.38–46; cheat sheet L03. Next: Unit 4.</p>
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
 Next: <a href="0005-unit4-describing.html">0005 · Unit 4 · Describing people</a>.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
 (function () {
   if (!window.mermaid) return;
-  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
   mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
 })();
 </script>
-<script src="../assets/quiz.js"></script>
 </body>
 </html>

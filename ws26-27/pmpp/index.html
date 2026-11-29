@@ -1,263 +1,565 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PMPP</title>
-<link rel="stylesheet" href="assets/course.css">
-<link rel="stylesheet" href="assets/components.css">
-<script src="assets/course.js" defer></script>
-<script>
-(function () {
-    try {
-        var t = localStorage.getItem("theme");
-        if (t !== "light" && t !== "dark") {
-            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        }
-        document.documentElement.setAttribute("data-theme", t);
-    } catch (e) {}
-})();
-</script>
-<script src="/assets/theme.js" defer></script>
-</head>
-<body>
-<main class="wrap">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>PMPP</title>
+        <script>
+            (function () {
+                try {
+                    var t = localStorage.getItem("theme");
+                    if (t !== "light" && t !== "dark") {
+                        t = window.matchMedia("(prefers-color-scheme: dark)")
+                            .matches
+                            ? "dark"
+                            : "light";
+                    }
+                    document.documentElement.setAttribute("data-theme", t);
+                } catch (e) {}
+            })();
+        </script>
+        <link rel="stylesheet" href="assets/style.css" />
+        <script src="assets/quiz.js" defer></script>
+        <script src="/assets/theme.js" defer></script>
+    </head>
+    <body>
+        <main class="wrap">
+            <header class="site-header">
+                <a class="site-name" href="/">Minh Nguyen</a>
+                <nav aria-label="Site">
+                    <a href="/">Home</a>
+                    <a href="/ws26-27/">WS 26/27</a>
+                    <a href="/blog/">Blog</a>
+                    <a href="/ws26-27/fomo/">FOMO</a>
+                    <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+                    <a href="/ws26-27/hcsd/">HCSD</a>
+                    <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+                    <button
+                        type="button"
+                        class="theme-toggle"
+                        data-theme-toggle
+                        aria-label="Switch theme"
+                    >
+                        &#9728;
+                    </button>
+                </nav>
+            </header>
+            <h1>Programming Massively Parallel Processors</h1>
 
-<header class="site-header">
-    <a class="site-name" href="/">Minh Nguyen</a>
-    <nav aria-label="Site">
-        <a href="/">Home</a>
-        <a href="/ws26-27/">WS 26/27</a>
-        <a href="/blog/">Blog</a>
-        <a href="/ws26-27/fomo/">FOMO</a>
-        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
-        <a href="/ws26-27/hcsd/">HCSD</a>
-        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
-        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
-    </nav>
-</header>
+            <h2>The five lectures</h2>
 
-<nav class="breadcrumb">
-	learn / index
-</nav>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Page</th>
+                        <th>Core content</th>
+                        <th>Details</th>
+                    </tr>
+                    <tr>
+                        <td>Lecture 01</td>
+                        <td>
+                            <a href="lectures/01-introduction.html"
+                                >Preliminaries &amp; Introduction</a
+                            >
+                        </td>
+                        <td>
+                            Why parallelism is forced: Moore's law, clock
+                            scaling, power. CPU latency-oriented vs GPU
+                            throughput-oriented design. Bandwidth, and the cost
+                            of moving data.
+                        </td>
+                        <td>→ hub + arithmetic exercises</td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 02</td>
+                        <td>
+                            <a href="lectures/02-programming-model.html"
+                                >The CUDA Programming Model</a
+                            >
+                        </td>
+                        <td>
+                            Kernels, grid/block/thread,
+                            <code>threadIdx</code>/<code>blockIdx</code>, bounds
+                            checks. Host/device/managed memory,
+                            <code>cudaMemcpy</code>, RAII, launch configuration,
+                            OpenCL mapping.
+                        </td>
+                        <td>→ 1.1a, 1.1b, 1.2</td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 03</td>
+                        <td>
+                            <a href="lectures/03-memory-spaces.html"
+                                >Memory Spaces &amp; Synchronization</a
+                            >
+                        </td>
+                        <td>
+                            Global/shared/local memory,
+                            <code>__syncthreads()</code>, barriers, tree
+                            reduction, warps and SIMT, divergence, coalescing,
+                            non-associative floating point.
+                        </td>
+                        <td>→ 1.3 convolution</td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 04</td>
+                        <td>
+                            <a
+                                href="lectures/04-synchronization-across-blocks.html"
+                                >Synchronization Across Blocks</a
+                            >
+                        </td>
+                        <td>
+                            Kernel launch as a join, grid-stride loops, kernel
+                            fusion, atomics and contention, streams and events,
+                            cooperative groups, graphs.
+                        </td>
+                        <td>→ 1.4 histogram</td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 05</td>
+                        <td>
+                            <a href="lectures/05-scans-sorting.html"
+                                >Scans, Sorting &amp; Synopsis</a
+                            >
+                        </td>
+                        <td>
+                            Inclusive/exclusive scan, Hillis–Steele vs Blelloch,
+                            partition, stream compaction, sorting networks,
+                            merge path, bank conflicts, terminology.
+                        </td>
+                        <td>→ exam algorithms + later exercises</td>
+                    </tr>
+                </table>
+            </div>
 
-<h1>Programming Massively Parallel Processors</h1>
-<p class="lede">Everything from the five lectures, tied to the CUDA exercises in <code>ex1/pmpp_ex1</code> — organised by lecture, each with its own theory, exercises, and verification steps.</p>
+            <h2>Where Exercise 1 fits</h2>
 
-<h2>The five lectures</h2>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>What</th>
+                            <th>Location</th>
+                            <th>Lecture</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1.1a</td>
+                            <td>Allocate host and device memory</td>
+                            <td>
+                                <code>src/image.cpp:13</code>, <code>:32</code>
+                            </td>
+                            <td>
+                                <a href="lectures/02-programming-model.html"
+                                    >L02</a
+                                >
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>1.1b</td>
+                            <td>Copy host ↔ device</td>
+                            <td>
+                                <code>src/image.cpp:52</code>, <code>:70</code>
+                            </td>
+                            <td>
+                                <a href="lectures/02-programming-model.html"
+                                    >L02</a
+                                >,
+                                <a href="lectures/03-memory-spaces.html">L03</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>1.2</td>
+                            <td>Grayscale (map)</td>
+                            <td><code>src/filtering.cu:14</code></td>
+                            <td>
+                                <a href="lectures/02-programming-model.html"
+                                    >L02</a
+                                >
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>1.3</td>
+                            <td>3×3 convolution (stencil)</td>
+                            <td><code>src/filtering.cu:48</code></td>
+                            <td>
+                                <a href="lectures/03-memory-spaces.html">L03</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>1.4</td>
+                            <td>32-bin histogram (atomics)</td>
+                            <td><code>src/filtering.cu:113</code></td>
+                            <td>
+                                <a
+                                    href="lectures/04-synchronization-across-blocks.html"
+                                    >L04</a
+                                >
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-<div class="grid">
+            <h2>Keyword lessons</h2>
 
-	<a class="card" href="lectures/01-introduction.html">
-		<span class="badge">Lecture 01</span>
-		<h3>Preliminaries &amp; Introduction</h3>
-		<p>Why parallelism is forced: Moore's law, clock scaling, power. CPU latency-oriented vs GPU throughput-oriented design. Bandwidth, and the cost of moving data.</p>
-		<span class="meta">→ hub + arithmetic exercises</span>
-	</a>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Page</th>
+                        <th>Core content</th>
+                        <th>Details</th>
+                    </tr>
+                    <tr>
+                        <td>Lecture 01 · 19 keywords</td>
+                        <td>
+                            <a
+                                href="lessons/0012-l01-introduction-keywords.html"
+                                >Why massively parallel</a
+                            >
+                        </td>
+                        <td>
+                            Moore, power wall, Amdahl, latency vs throughput, SM
+                            vs CUDA core, RAII.
+                        </td>
+                        <td>
+                            T/F · what is · calculations · exam — 10 each + 10
+                            MCQs
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 02 · 17 keywords</td>
+                        <td>
+                            <a
+                                href="lessons/0013-l02-programming-model-keywords.html"
+                                >CUDA programming model</a
+                            >
+                        </td>
+                        <td>
+                            Kernel, thread hierarchy, built-ins, managed memory,
+                            async errors, launch config, OpenCL terms.
+                        </td>
+                        <td>
+                            T/F · what is · calc · short code · exam — 10 each +
+                            10 MCQs
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 03 · 23 keywords</td>
+                        <td>
+                            <a href="lessons/0014-l03-memory-sync-keywords.html"
+                                >Memory spaces &amp; synchronisation</a
+                            >
+                        </td>
+                        <td>
+                            Device memory, memcpy, shared memory, barriers,
+                            races, reduction, warps, divergence, coalescing.
+                        </td>
+                        <td>
+                            T/F · what is · calc · short code · exam — 10 each +
+                            10 MCQs
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 04 · 24 keywords</td>
+                        <td>
+                            <a
+                                href="lessons/0015-l04-sync-across-blocks-keywords.html"
+                                >Synchronisation across blocks</a
+                            >
+                        </td>
+                        <td>
+                            Float rounding, launch as join, grid-stride, neutral
+                            element, fusion, streams, events, atomics, graphs.
+                        </td>
+                        <td>
+                            T/F · what is · calc · short code · exam — 10 each +
+                            10 MCQs
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Lecture 05 · 21 keywords</td>
+                        <td>
+                            <a
+                                href="lessons/0016-l05-scans-sorting-keywords.html"
+                                >Scans, sorting, synopsis</a
+                            >
+                        </td>
+                        <td>
+                            Scans, work efficiency, partition, compaction, SAT,
+                            sorting networks, merge path, bank conflicts.
+                        </td>
+                        <td>keywords · recall · 80 practice questions</td>
+                    </tr>
+                </table>
+            </div>
 
-	<a class="card" href="lectures/02-programming-model.html">
-		<span class="badge">Lecture 02</span>
-		<h3>The CUDA Programming Model</h3>
-		<p>Kernels, grid/block/thread, <code>threadIdx</code>/<code>blockIdx</code>, bounds checks. Host/device/managed memory, <code>cudaMemcpy</code>, RAII, launch configuration, OpenCL mapping.</p>
-		<span class="meta">→ 1.1a, 1.1b, 1.2</span>
-	</a>
+            <h2>Practice lessons</h2>
 
-	<a class="card" href="lectures/03-memory-spaces.html">
-		<span class="badge">Lecture 03</span>
-		<h3>Memory Spaces &amp; Synchronization</h3>
-		<p>Global/shared/local memory, <code>__syncthreads()</code>, barriers, tree reduction, warps and SIMT, divergence, coalescing, non-associative floating point.</p>
-		<span class="meta">→ 1.3 convolution</span>
-	</a>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Page</th>
+                        <th>Core content</th>
+                        <th>Details</th>
+                    </tr>
+                    <tr>
+                        <td>Lesson 0001</td>
+                        <td>
+                            <a href="lessons/0001-thread-index-and-bounds.html"
+                                >Which thread owns which pixel?</a
+                            >
+                        </td>
+                        <td>
+                            Read
+                            <code>&lt;&lt;&lt;grid, block&gt;&gt;&gt;</code> and
+                            derive coordinates, bounds checks, row-major
+                            addressing, and coalescing direction.
+                        </td>
+                        <td>Lecture 02</td>
+                    </tr>
+                    <tr>
+                        <td>Lesson 0002</td>
+                        <td>
+                            <a href="lessons/0002-from-loops-to-kernels.html"
+                                >From loops to kernels</a
+                            >
+                        </td>
+                        <td>
+                            Turn a serial loop into a kernel, count threads, and
+                            see why a kernel is the body of a fictional
+                            hierarchical parallel loop.
+                        </td>
+                        <td>Lecture 02–03</td>
+                    </tr>
+                    <tr>
+                        <td>Lesson 0003</td>
+                        <td>
+                            <a href="lessons/0003-choosing-memory-spaces.html"
+                                >Choosing a memory space</a
+                            >
+                        </td>
+                        <td>
+                            Managed vs device memory, the real cost of a copy,
+                            and when <code>cudaMemcpy</code> becomes the
+                            bottleneck.
+                        </td>
+                        <td>Lecture 03</td>
+                    </tr>
+                    <tr>
+                        <td>Lesson 0004</td>
+                        <td>
+                            <a
+                                href="lessons/0004-shared-memory-and-reduction.html"
+                                >Shared memory &amp; reduction</a
+                            >
+                        </td>
+                        <td>
+                            Run a block reduction of 8 values by hand, and see
+                            why <code>__syncthreads()</code> must sit outside
+                            the conditional.
+                        </td>
+                        <td>Lecture 03</td>
+                    </tr>
+                    <tr>
+                        <td>Lesson 0005</td>
+                        <td>
+                            <a
+                                href="lessons/0005-warps-divergence-coalescing.html"
+                                >Warps, divergence, coalescing</a
+                            >
+                        </td>
+                        <td>
+                            Look at an access pattern and count transactions;
+                            recognise divergence and how to avoid it.
+                        </td>
+                        <td>Lecture 03</td>
+                    </tr>
+                    <tr>
+                        <td>Lesson 0006</td>
+                        <td>
+                            <a href="lessons/0006-atomics-and-histograms.html"
+                                >Atomics &amp; histograms</a
+                            >
+                        </td>
+                        <td>
+                            Why <code>+=</code> loses counts, why global atomics
+                            are slow, and how to design a shared-memory
+                            histogram.
+                        </td>
+                        <td>Lecture 04</td>
+                    </tr>
+                    <tr>
+                        <td>Lesson 0007</td>
+                        <td>
+                            <a href="lessons/0007-scan-and-compaction.html"
+                                >Scan &amp; stream compaction</a
+                            >
+                        </td>
+                        <td>
+                            Run Hillis–Steele on 8 values by hand, then use a
+                            scan to compact an array.
+                        </td>
+                        <td>Lecture 05</td>
+                    </tr>
+                    <tr>
+                        <td>Lesson 0008</td>
+                        <td>
+                            <a href="lessons/0008-tiled-stencil-with-halo.html"
+                                >Tiled stencil with a halo</a
+                            >
+                        </td>
+                        <td>
+                            Size a shared tile, count the loads it saves, decide
+                            who loads the halo, and place the single barrier —
+                            with drills that check your numbers.
+                        </td>
+                        <td>Lecture 03 · current focus</td>
+                    </tr>
+                    <tr>
+                        <td>Lesson 0010</td>
+                        <td>
+                            <a href="lessons/0010-streams-events-overlap.html"
+                                >Streams, events, overlap</a
+                            >
+                        </td>
+                        <td>
+                            Draw the timeline of stream/event code, compute
+                            pipeline speedups, and find the three reasons
+                            nothing overlaps.
+                        </td>
+                        <td>Lecture 04</td>
+                    </tr>
+                    <tr>
+                        <td>Lesson 0011</td>
+                        <td>
+                            <a
+                                href="lessons/0011-work-efficient-scan-partition-sort.html"
+                                >Work-efficient scan, partition, sort</a
+                            >
+                        </td>
+                        <td>
+                            Up-sweep/down-sweep by hand, the slide's partition,
+                            summed-area tables, sorting networks and merge path.
+                        </td>
+                        <td>Lecture 05</td>
+                    </tr>
+                    <tr>
+                        <td>Lesson 0009</td>
+                        <td>
+                            <a href="lessons/0009-interleaved-review.html"
+                                >Interleaved review</a
+                            >
+                        </td>
+                        <td>
+                            A shuffled, spaced deck across all lessons: recall,
+                            predict, find-the-bug. Ten minutes every two or
+                            three days.
+                        </td>
+                        <td>all lectures · recurring</td>
+                    </tr>
+                </table>
+            </div>
 
-	<a class="card" href="lectures/04-synchronization-across-blocks.html">
-		<span class="badge">Lecture 04</span>
-		<h3>Synchronization Across Blocks</h3>
-		<p>Kernel launch as a join, grid-stride loops, kernel fusion, atomics and contention, streams and events, cooperative groups, graphs.</p>
-		<span class="meta">→ 1.4 histogram</span>
-	</a>
+            <h2>Quick reference</h2>
 
-	<a class="card" href="lectures/05-scans-sorting.html">
-		<span class="badge">Lecture 05</span>
-		<h3>Scans, Sorting &amp; Synopsis</h3>
-		<p>Inclusive/exclusive scan, Hillis–Steele vs Blelloch, partition, stream compaction, sorting networks, merge path, bank conflicts, terminology.</p>
-		<span class="meta">→ exam algorithms + later exercises</span>
-	</a>
-
-
-</div>
-
-<h2>Where Exercise 1 fits</h2>
-
-<div class="table-scroll">
-<table>
-	<thead>
-		<tr><th>Task</th><th>What</th><th>Location</th><th>Lecture</th></tr>
-	</thead>
-	<tbody>
-		<tr><td>1.1a</td><td>Allocate host and device memory</td><td><code>src/image.cpp:13</code>, <code>:32</code></td><td><a href="lectures/02-programming-model.html">L02</a></td></tr>
-		<tr><td>1.1b</td><td>Copy host ↔ device</td><td><code>src/image.cpp:52</code>, <code>:70</code></td><td><a href="lectures/02-programming-model.html">L02</a>, <a href="lectures/03-memory-spaces.html">L03</a></td></tr>
-		<tr><td>1.2</td><td>Grayscale (map)</td><td><code>src/filtering.cu:14</code></td><td><a href="lectures/02-programming-model.html">L02</a></td></tr>
-		<tr><td>1.3</td><td>3×3 convolution (stencil)</td><td><code>src/filtering.cu:48</code></td><td><a href="lectures/03-memory-spaces.html">L03</a></td></tr>
-		<tr><td>1.4</td><td>32-bin histogram (atomics)</td><td><code>src/filtering.cu:113</code></td><td><a href="lectures/04-synchronization-across-blocks.html">L04</a></td></tr>
-	</tbody>
-</table>
-</div>
-
-<div class="note">
-	<span class="label">Read this alongside</span>
-	<code>src/filtering.cpp</code> is the <strong>ground truth</strong> for every kernel: it defines exactly how pixels are packed, how borders are handled, how rounding works, and how bins are computed. When GPU output differs, compare against that file before suspecting the hardware.
-</div>
-
-<h2>Keyword lessons — start here</h2>
-
-<p>One lesson per lecture, in the keyword format: a strip of keywords, one card per keyword (definition → why it matters → slide), short quizzes, a keyword recall drill, and practice questions in several formats — multiple choice, true/false, what-is, calculations, short code reading, written exam-style — 20 per format, 10 easy and 10 hard. Keyword definitions are bullet points. Do these first; the practice lessons below go deeper on the applied half.</p>
-
-<div class="grid">
-	<a class="card" href="lessons/0012-l01-introduction-keywords.html">
-		<span class="badge warn">Lecture 01 · 19 keywords</span>
-		<h3>Why massively parallel</h3>
-		<p>Moore, power wall, Amdahl, latency vs throughput, SM vs CUDA core, RAII.</p>
-		<span class="meta">T/F · what is · calculations · exam — 10 each + 10 MCQs</span>
-	</a>
-	<a class="card" href="lessons/0013-l02-programming-model-keywords.html">
-		<span class="badge warn">Lecture 02 · 17 keywords</span>
-		<h3>CUDA programming model</h3>
-		<p>Kernel, thread hierarchy, built-ins, managed memory, async errors, launch config, OpenCL terms.</p>
-		<span class="meta">T/F · what is · calc · short code · exam — 10 each + 10 MCQs</span>
-	</a>
-	<a class="card" href="lessons/0014-l03-memory-sync-keywords.html">
-		<span class="badge warn">Lecture 03 · 23 keywords</span>
-		<h3>Memory spaces &amp; synchronisation</h3>
-		<p>Device memory, memcpy, shared memory, barriers, races, reduction, warps, divergence, coalescing.</p>
-		<span class="meta">T/F · what is · calc · short code · exam — 10 each + 10 MCQs</span>
-	</a>
-	<a class="card" href="lessons/0015-l04-sync-across-blocks-keywords.html">
-		<span class="badge warn">Lecture 04 · 24 keywords</span>
-		<h3>Synchronisation across blocks</h3>
-		<p>Float rounding, launch as join, grid-stride, neutral element, fusion, streams, events, atomics, graphs.</p>
-		<span class="meta">T/F · what is · calc · short code · exam — 10 each + 10 MCQs</span>
-	</a>
-	<a class="card" href="lessons/0016-l05-scans-sorting-keywords.html">
-		<span class="badge warn">Lecture 05 · 21 keywords</span>
-		<h3>Scans, sorting, synopsis</h3>
-		<p>Scans, work efficiency, partition, compaction, SAT, sorting networks, merge path, bank conflicts.</p>
-		<span class="meta">keywords · recall · 80 practice questions</span>
-	</a>
-</div>
-
-<h2>Practice lessons</h2>
-
-<div class="grid">
-	<a class="card" href="lessons/0001-thread-index-and-bounds.html">
-		<span class="badge">Lesson 0001</span>
-		<h3>Which thread owns which pixel?</h3>
-		<p>Read <code>&lt;&lt;&lt;grid, block&gt;&gt;&gt;</code> and derive coordinates, bounds checks, row-major addressing, and coalescing direction.</p>
-		<span class="meta">Lecture 02</span>
-	</a>
-	<a class="card" href="lessons/0002-from-loops-to-kernels.html">
-		<span class="badge">Lesson 0002</span>
-		<h3>From loops to kernels</h3>
-		<p>Turn a serial loop into a kernel, count threads, and see why a kernel is the body of a fictional hierarchical parallel loop.</p>
-		<span class="meta">Lecture 02–03</span>
-	</a>
-	<a class="card" href="lessons/0003-choosing-memory-spaces.html">
-		<span class="badge">Lesson 0003</span>
-		<h3>Choosing a memory space</h3>
-		<p>Managed vs device memory, the real cost of a copy, and when <code>cudaMemcpy</code> becomes the bottleneck.</p>
-		<span class="meta">Lecture 03</span>
-	</a>
-	<a class="card" href="lessons/0004-shared-memory-and-reduction.html">
-		<span class="badge">Lesson 0004</span>
-		<h3>Shared memory &amp; reduction</h3>
-		<p>Run a block reduction of 8 values by hand, and see why <code>__syncthreads()</code> must sit outside the conditional.</p>
-		<span class="meta">Lecture 03</span>
-	</a>
-	<a class="card" href="lessons/0005-warps-divergence-coalescing.html">
-		<span class="badge">Lesson 0005</span>
-		<h3>Warps, divergence, coalescing</h3>
-		<p>Look at an access pattern and count transactions; recognise divergence and how to avoid it.</p>
-		<span class="meta">Lecture 03</span>
-	</a>
-	<a class="card" href="lessons/0006-atomics-and-histograms.html">
-		<span class="badge">Lesson 0006</span>
-		<h3>Atomics &amp; histograms</h3>
-		<p>Why <code>+=</code> loses counts, why global atomics are slow, and how to design a shared-memory histogram.</p>
-		<span class="meta">Lecture 04</span>
-	</a>
-	<a class="card" href="lessons/0007-scan-and-compaction.html">
-		<span class="badge">Lesson 0007</span>
-		<h3>Scan &amp; stream compaction</h3>
-		<p>Run Hillis–Steele on 8 values by hand, then use a scan to compact an array.</p>
-		<span class="meta">Lecture 05</span>
-	</a>
-	<a class="card" href="lessons/0008-tiled-stencil-with-halo.html">
-		<span class="badge">Lesson 0008</span>
-		<h3>Tiled stencil with a halo</h3>
-		<p>Size a shared tile, count the loads it saves, decide who loads the halo, and place the single barrier — with drills that check your numbers.</p>
-		<span class="meta">Lecture 03 · current focus</span>
-	</a>
-	<a class="card" href="lessons/0010-streams-events-overlap.html">
-		<span class="badge">Lesson 0010</span>
-		<h3>Streams, events, overlap</h3>
-		<p>Draw the timeline of stream/event code, compute pipeline speedups, and find the three reasons nothing overlaps.</p>
-		<span class="meta">Lecture 04</span>
-	</a>
-	<a class="card" href="lessons/0011-work-efficient-scan-partition-sort.html">
-		<span class="badge">Lesson 0011</span>
-		<h3>Work-efficient scan, partition, sort</h3>
-		<p>Up-sweep/down-sweep by hand, the slide's partition, summed-area tables, sorting networks and merge path.</p>
-		<span class="meta">Lecture 05</span>
-	</a>
-	<a class="card" href="lessons/0009-interleaved-review.html">
-		<span class="badge ok">Lesson 0009</span>
-		<h3>Interleaved review</h3>
-		<p>A shuffled, spaced deck across all lessons: recall, predict, find-the-bug. Ten minutes every two or three days.</p>
-		<span class="meta">all lectures · recurring</span>
-	</a>
-</div>
-
-<h2>Quick reference</h2>
-
-<div class="grid">
-	<a class="card" href="reference/l01-introduction.html">
-		<span class="badge mono">Cheat sheets</span>
-		<h3>Lecture cheat sheets</h3>
-		<p>One per keyword lesson: numbers to memorise + every keyword in one line. <a href="reference/l02-programming-model.html">L02</a> · <a href="reference/l03-memory-sync.html">L03</a> · <a href="reference/l04-sync-across-blocks.html">L04</a></p>
-	</a>
-	<a class="card" href="reference/slide-checklist.html">
-		<span class="badge warn">Exam</span>
-		<h3>Slide checklist</h3>
-		<p>Every examinable slide of lectures 01–06 with the exact detail and where it is taught.</p>
-	</a>
-	<a class="card" href="reference/cuda-indexing.html">
-		<span class="badge mono">Reference</span>
-		<h3>Indexing &amp; bounds</h3>
-		<p>Formula table, the real Cornell image numbers, and a pre-launch checklist.</p>
-	</a>
-	<a class="card" href="reference/memory-sync.html">
-		<span class="badge mono">Reference</span>
-		<h3>Memory &amp; synchronization</h3>
-		<p>Memory spaces, barriers, atomics, coalescing, bank conflicts — one page.</p>
-	</a>
-	<a class="card" href="reference/patterns.html">
-		<span class="badge mono">Reference</span>
-		<h3>Patterns</h3>
-		<p>Map, stencil, reduction, histogram, scan, sort: thread mapping, sync, complexity, traps.</p>
-	</a>
-	<a class="card" href="reference/glossary.html">
-		<span class="badge mono">Reference</span>
-		<h3>Glossary</h3>
-		<p>Terminology in the six groups the slides suggest — built for exam revision.</p>
-	</a>
-</div>
-
-<footer><p><a href="MISSION.md">MISSION.md</a> · <a href="RESOURCES.md">RESOURCES.md</a> · <a href="NOTES.md">NOTES.md</a></p></footer>
-
-<footer class="site-footer">
-    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
-    <a href="/">minhh.systems</a>
-</footer>
-
-</main>
-</body>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Page</th>
+                        <th>Core content</th>
+                        <th>Details</th>
+                    </tr>
+                    <tr>
+                        <td>Cheat sheets</td>
+                        <td>
+                            <a href="reference/l01-introduction.html"
+                                >Lecture cheat sheets</a
+                            >
+                        </td>
+                        <td>
+                            One per keyword lesson: numbers to memorise + every
+                            keyword in one line.
+                            <a href="reference/l02-programming-model.html"
+                                >L02</a
+                            >
+                            · <a href="reference/l03-memory-sync.html">L03</a> ·
+                            <a href="reference/l04-sync-across-blocks.html"
+                                >L04</a
+                            >
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>Exam</td>
+                        <td>
+                            <a href="reference/slide-checklist.html"
+                                >Slide checklist</a
+                            >
+                        </td>
+                        <td>
+                            Every examinable slide of lectures 01–06 with the
+                            exact detail and where it is taught.
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>Reference</td>
+                        <td>
+                            <a href="reference/cuda-indexing.html"
+                                >Indexing &amp; bounds</a
+                            >
+                        </td>
+                        <td>
+                            Formula table, the real Cornell image numbers, and a
+                            pre-launch checklist.
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>Reference</td>
+                        <td>
+                            <a href="reference/memory-sync.html"
+                                >Memory &amp; synchronization</a
+                            >
+                        </td>
+                        <td>
+                            Memory spaces, barriers, atomics, coalescing, bank
+                            conflicts — one page.
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>Reference</td>
+                        <td><a href="reference/patterns.html">Patterns</a></td>
+                        <td>
+                            Map, stencil, reduction, histogram, scan, sort:
+                            thread mapping, sync, complexity, traps.
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>Reference</td>
+                        <td><a href="reference/glossary.html">Glossary</a></td>
+                        <td>
+                            Terminology in the six groups the slides suggest —
+                            built for exam revision.
+                        </td>
+                        <td></td>
+                    </tr>
+                </table>
+            </div>
+            <footer class="site-footer">
+                <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+                <a href="/">minhh.systems</a>
+            </footer>
+        </main>
+    </body>
 </html>

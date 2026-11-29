@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>
@@ -15,20 +15,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0002 · Neural network preliminaries in keywords</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
-<script src="../assets/course.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
-<main class="wrap">
-
-<nav class="breadcrumb"><a href="../index.html">HCSD</a> · Lecture 02 · Lesson 0002 · <a href="../reference/l02-neural-networks.html">L02 cheat sheet</a> · <a href="../../slides/HCSD_Lecture02_Neural_Network_Preliminaries.pdf">slides</a> · prev: <a href="0001-l01-synthetic-human-data-keywords.html">0001 · Why synthetic human data</a></nav>
-
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">HCSD</a> · Lecture 02 Neural network preliminaries · Lesson 0002 · <a href="../cheat-sheets/l02-neural-networks.html">L02 cheat sheet</a> · <a href="../../slides/HCSD_Lecture02_Neural_Network_Preliminaries.pdf">slides</a> · prev: <a href="0001-l01-synthetic-human-data-keywords.html">0001 · Why synthetic human data</a></nav>
 <h1>Neural network preliminaries, in 39 keywords</h1>
-<p class="lede">Every recogniser and every generator in this course is a deep neural network. This lecture is the shared toolbox.</p>
+<p class="subtitle">Every recogniser and every generator in this course is a deep neural network. This lecture is the shared toolbox.</p>
 
-<div class="win"><span class="label">Your win today</span>
+<div class="win"><strong>Your win today</strong>
 You can explain the 39 keywords, run a forward pass and a backprop step by hand, compare SGD, momentum, RMSProp and Adam, and say why convolutions, skip connections, dropout and normalisation make deep networks trainable. About 60 minutes.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Neural network preliminaries, in 39 keywords&quot;]
+    s1[&quot;1 · Neurons, layers and losses&quot;]
+      k1_1[&quot;XOR and the hidden layer&quot;]
+      k1_2[&quot;activation functions&quot;]
+      k1_3[&quot;artificial neuron&quot;]
+      k1_4[&quot;forward pass&quot;]
+      k1_5[&quot;loss functions&quot;]
+      k1_6[&quot;multilayer perceptron&quot;]
+      k1_7[&quot;parameter count&quot;]
+      k1_8[&quot;softmax and cross-entropy&quot;]
+      k1_9[&quot;the learning problem&quot;]
+    s2[&quot;2 · Backpropagation and optimisers&quot;]
+      k2_1[&quot;Adam&quot;]
+      k2_2[&quot;RMSProp&quot;]
+      k2_3[&quot;backprop by hand&quot;]
+      k2_4[&quot;backpropagation&quot;]
+      k2_5[&quot;chain rule&quot;]
+      k2_6[&quot;expected vs empirical risk&quot;]
+      k2_7[&quot;gradient descent&quot;]
+      k2_8[&quot;learning rate and schedules&quot;]
+      k2_9[&quot;mini-batch SGD&quot;]
+      k2_10[&quot;momentum&quot;]
+      k2_11[&quot;one training iteration&quot;]
+      k2_12[&quot;optimisers by hand&quot;]
+      k2_13[&quot;vanishing and exploding gradients&quot;]
+    s3[&quot;3 · Core architectures for vision&quot;]
+      k3_1[&quot;U-Net&quot;]
+      k3_2[&quot;bottleneck block&quot;]
+      k3_3[&quot;convolution&quot;]
+      k3_4[&quot;from AlexNet to ResNet&quot;]
+      k3_5[&quot;padding, stride, channels&quot;]
+      k3_6[&quot;pooling&quot;]
+      k3_7[&quot;residual network&quot;]
+      k3_8[&quot;transposed convolution&quot;]
+    s4[&quot;4 · Regularisation and generalisation&quot;]
+      k4_1[&quot;augmentation for human data&quot;]
+      k4_2[&quot;data splits and leakage&quot;]
+      k4_3[&quot;dropout&quot;]
+      k4_4[&quot;overfitting and underfitting&quot;]
+      k4_5[&quot;weight decay&quot;]
+    s5[&quot;5 · Training practicalities&quot;]
+      k5_1[&quot;batch normalisation&quot;]
+      k5_2[&quot;normalisation variants&quot;]
+      k5_3[&quot;reading loss curves and a training recipe&quot;]
+      k5_4[&quot;weight initialisation&quot;]
+</pre>
+</div>
+</div>
 
 <ul class="kw-strip">
 <li><a href="#k-learning">the learning problem</a></li><li><a href="#k-neuron">artificial neuron</a></li><li><a href="#k-xor">XOR and the hidden layer</a></li><li><a href="#k-activation">activation functions</a></li><li><a href="#k-mlp">multilayer perceptron</a></li><li><a href="#k-params">parameter count</a></li><li><a href="#k-forward">forward pass</a></li><li><a href="#k-loss">loss functions</a></li><li><a href="#k-softmax">softmax and cross-entropy</a></li><li><a href="#k-risk">expected vs empirical risk</a></li><li><a href="#k-chain">chain rule</a></li><li><a href="#k-backprop">backpropagation</a></li><li><a href="#k-byhand">backprop by hand</a></li><li><a href="#k-vanish">vanishing and exploding gradients</a></li><li><a href="#k-gd">gradient descent</a></li><li><a href="#k-sgd">mini-batch SGD</a></li><li><a href="#k-iteration">one training iteration</a></li><li><a href="#k-momentum">momentum</a></li><li><a href="#k-rmsprop">RMSProp</a></li><li><a href="#k-adam">Adam</a></li><li><a href="#k-byhand2">optimisers by hand</a></li><li><a href="#k-lr">learning rate and schedules</a></li><li><a href="#k-conv">convolution</a></li><li><a href="#k-pad">padding, stride, channels</a></li><li><a href="#k-pool">pooling</a></li><li><a href="#k-alexnet">from AlexNet to ResNet</a></li><li><a href="#k-resnet">residual network</a></li><li><a href="#k-bottle">bottleneck block</a></li><li><a href="#k-unet">U-Net</a></li><li><a href="#k-transp">transposed convolution</a></li><li><a href="#k-fit">overfitting and underfitting</a></li><li><a href="#k-wd">weight decay</a></li><li><a href="#k-splits">data splits and leakage</a></li><li><a href="#k-dropout">dropout</a></li><li><a href="#k-augment">augmentation for human data</a></li><li><a href="#k-init">weight initialisation</a></li><li><a href="#k-bn">batch normalisation</a></li><li><a href="#k-norms">normalisation variants</a></li><li><a href="#k-debug">reading loss curves and a training recipe</a></li>
@@ -42,7 +106,7 @@ You can explain the 39 keywords, run a forward pass and a backprop step by hand,
 <div id="k-neuron"><dt>artificial neuron <span class="alt">perceptron</span></dt>
 <dd><code>y = σ(wᵀx + b)</code>: weighted sum, plus bias, then an activation. Perceptron (Rosenblatt, 1958): step activation, linear decision boundary. One neuron = one straight line (hyperplane), a linear classifier. It solves OR (<code>w₁ = w₂ = 1, b = −0.5</code>) and AND (<code>b = −1.5</code>). <span class="cite">L02 pp.7–8</span>
 <span class="so">Every layer in every network of this course is built from this unit.</span></dd></div>
-<div id="k-xor"><dt>XOR and the hidden layer <span class="alt">Minsky & Papert 1969</span></dt>
+<div id="k-xor"><dt>XOR and the hidden layer <span class="alt">Minsky &amp; Papert 1969</span></dt>
 <dd>One neuron cannot solve XOR: no straight line separates the classes (proof by contradiction on the four rows). More <em>linear</em> layers do not help: <code>W₂(W₁x + b₁) + b₂ = W′x + b′</code> is still linear. Remedy: a hidden layer with non-linear activations makes the problem linearly separable. <span class="cite">L02 pp.9–10</span>
 <span class="so">This is the reason for non-linear activations. Classic exam question.</span></dd></div>
 <div id="k-activation"><dt>activation functions</dt>
@@ -58,44 +122,35 @@ You can explain the 39 keywords, run a forward pass and a backprop step by hand,
 <dd>Compute layer by layer: pre-activations <code>z = W₁x + b₁</code>, activation <code>h = ReLU(z)</code>, output <code>ŷ = w₂ᵀh + b₂</code>. Slide example with <code>x = (1, 2)</code>: <code>z = (−1.5, 1.0, 1.0)</code>, <code>h = (0, 1, 1)</code>, <code>ŷ = 1·0 − 1·1 + 2·1 + 0.5 = 1.5</code>. <span class="cite">L02 pp.14–15</span>
 <span class="so">Be able to do this on paper in the exam.</span></dd></div>
 <div id="k-loss"><dt>loss functions <span class="alt">MSE · BCE · CE</span></dt>
-<dd>Regression: linear output, <code>MSE = 1/N Σ (y − ŷ)²</code> (age from a face). Binary classification: sigmoid output, <code>BCE = −[y log ŷ + (1−y) log(1−ŷ)]</code> (real vs deepfake). Multi-class: softmax output, <code>CE = −Σ y<sub>k</sub> log ŷ<sub>k</sub></code> (identity classification). Training minimises the average loss over the training set, the <strong>empirical risk</strong>. <span class="cite">L02 p.16</span>
+<dd>Regression: linear output, <code>MSE = 1/N Σ (y − ŷ)²</code> (age from a face). Binary classification: sigmoid output, <code>BCE = −&#91;y log ŷ + (1−y) log(1−ŷ)&#93;</code> (real vs deepfake). Multi-class: softmax output, <code>CE = −Σ y<sub>k</sub> log ŷ<sub>k</sub></code> (identity classification). Training minimises the average loss over the training set, the <strong>empirical risk</strong>. <span class="cite">L02 p.16</span>
 <span class="so">The loss defines what “good” means. What changes from lecture to lecture is mostly the loss <span class="cite">p.71</span>.</span></dd></div>
 <div id="k-softmax"><dt>softmax and cross-entropy</dt>
 <dd>Softmax: exponentiate every score, add them up, divide: probabilities in (0, 1) summing to 1. Cross-entropy: take the predicted probability of the true class <code>c</code>, take the log, change the sign: <code>L = −log ŷ<sub>c</sub></code>. Close to 1 → loss ≈ 0; close to 0 → large loss. Example <code>z = (2.0, 1.0, 0.1)</code> → <code>(0.659, 0.242, 0.099)</code>; true class 1: CE = 0.417; true class 3: CE = 2.317. The gradient w.r.t. the logits is <code>ŷ − y</code>. <span class="cite">L02 pp.17–18</span>
 <span class="so">“Simple, well-scaled, and the reason softmax + CE is the default for classification.”</span></dd></div>
 </dl>
-<div class="bq" data-answer="0">
+<div class="quiz" data-answer="0">
 <p class="q"><span class="lv easy">easy</span>What does a single artificial neuron compute?</p>
-<button class="opt">σ(wᵀx + b): a weighted sum plus bias, then an activation</button>
-<button class="opt">max(x₁, …, x<sub>n</sub>): the largest of its inputs</button>
-<button class="opt">Wx without any bias or activation</button>
-<p class="why">Weighted sum, bias, activation <span class="cite">L02 p.7</span>.</p>
-</div>
-<div class="bq" data-answer="1">
+<button class="opt">σ(wᵀx + b): a weighted sum plus bias, then an activation</button><button class="opt">max(x₁, …, x<sub>n</sub>): the largest of its inputs</button><button class="opt">Wx without any bias or activation</button>
+<p class="why">Weighted sum, bias, activation <span class="cite">L02 p.7</span>.</p></div>
+
+<div class="quiz" data-answer="1">
 <p class="q"><span class="lv hard">hard</span>Why can two stacked linear layers without an activation not solve XOR?</p>
-<button class="opt">Two layers have too few weights for four points</button>
-<button class="opt">Their composition W₂(W₁x + b₁) + b₂ is again a linear map</button>
-<button class="opt">Linear layers cannot have biases</button>
-<p class="why">The composition is <code>W′x + b′</code>, still one straight line <span class="cite">L02 p.9</span>. A non-linear activation is needed <span class="cite">p.10</span>.</p>
-</div>
-<div class="bq" data-answer="2">
+<button class="opt">Two layers have too few weights for four points</button><button class="opt">Their composition W₂(W₁x + b₁) + b₂ is again a linear map</button><button class="opt">Linear layers cannot have biases</button>
+<p class="why">The composition is <code>W′x + b′</code>, still one straight line <span class="cite">L02 p.9</span>. A non-linear activation is needed <span class="cite">p.10</span>.</p></div>
+
+<div class="quiz" data-answer="2">
 <p class="q"><span class="lv easy">easy</span>Binary classification, e.g. real versus deepfake: which output layer and loss does the lecture pair?</p>
-<button class="opt">Softmax output with the MSE loss</button>
-<button class="opt">Linear output with the cross-entropy loss</button>
-<button class="opt">Sigmoid output with the BCE loss</button>
-<p class="why">Binary classification: sigmoid and BCE. Regression: linear and MSE. Multi-class: softmax and CE <span class="cite">L02 p.16</span>.</p>
-</div>
-<div class="bq" data-answer="2">
+<button class="opt">Softmax output with the MSE loss</button><button class="opt">Linear output with the cross-entropy loss</button><button class="opt">Sigmoid output with the BCE loss</button>
+<p class="why">Binary classification: sigmoid and BCE. Regression: linear and MSE. Multi-class: softmax and CE <span class="cite">L02 p.16</span>.</p></div>
+
+<div class="quiz" data-answer="2">
 <p class="q"><span class="lv hard">hard</span>One hidden layer can approximate any continuous function. Why are deeper networks still preferred?</p>
-<button class="opt">A single hidden layer cannot represent any non-linear function</button>
-<button class="opt">The theorem holds only for networks without an activation function</button>
-<button class="opt">Existence is guaranteed, not trainability; shallow nets may need exponentially many units</button>
-<p class="why">Universal approximation guarantees existence, not trainability; in practice deeper networks reach the same accuracy with far fewer parameters <span class="cite">L02 pp.12–13</span>.</p>
-</div>
+<button class="opt">A single hidden layer cannot represent any non-linear function</button><button class="opt">The theorem holds only for networks without an activation function</button><button class="opt">Existence is guaranteed, not trainability; shallow nets may need exponentially many units</button>
+<p class="why">Universal approximation guarantees existence, not trainability; in practice deeper networks reach the same accuracy with far fewer parameters <span class="cite">L02 pp.12–13</span>.</p></div>
 <h2>2 · Backpropagation and optimisers</h2>
 <dl class="kw">
 <div id="k-risk"><dt>expected vs empirical risk</dt>
-<dd>Given data <code>D = {(x<sub>i</sub>, y<sub>i</sub>)}</code> and a network <code>f<sub>θ</sub></code> with <code>P ≈ 10⁵–10⁹</code> parameters. What we want: expected risk <code>R(θ) = E[ℓ(f<sub>θ</sub>(x), y)]</code> under the unknown <code>p<sub>data</sub></code>. What we can compute: empirical risk <code>L(θ) = 1/N Σ ℓ(f<sub>θ</sub>(x<sub>i</sub>), y<sub>i</sub>) + λΩ(θ)</code>. <span class="cite">L02 p.20</span>
+<dd>Given data <code>D = {(x<sub>i</sub>, y<sub>i</sub>)}</code> and a network <code>f<sub>θ</sub></code> with <code>P ≈ 10⁵–10⁹</code> parameters. What we want: expected risk <code>R(θ) = E&#91;ℓ(f<sub>θ</sub>(x), y)&#93;</code> under the unknown <code>p<sub>data</sub></code>. What we can compute: empirical risk <code>L(θ) = 1/N Σ ℓ(f<sub>θ</sub>(x<sub>i</sub>), y<sub>i</sub>) + λΩ(θ)</code>. <span class="cite">L02 p.20</span>
 <span class="so">The gap between the two is the generalisation problem of section 4. Four steps: minimise <code>L</code>, get the gradient (backprop), update rule (GD, SGD, momentum, Adam), step size (learning rate).</span></dd></div>
 <div id="k-chain"><dt>chain rule</dt>
 <dd><code>d/dx f(g(x)) = f′(g(x))·g′(x)</code>. Slide example <code>x = 3, t = 4, w = 2</code>: <code>u = wx − t = 2</code>, <code>L = u² = 4</code>, <code>dL/dw = (dL/du)(du/dw) = 4·3 = 12</code>. Several paths: contributions add (<code>f = xy + x ⇒ ∂f/∂x = y + 1</code>). <span class="cite">L02 p.21</span>
@@ -116,8 +171,8 @@ You can explain the 39 keywords, run a forward pass and a backprop step by hand,
 <dd>Use <code>B</code> random examples per step: <code>g<sub>B</sub> = 1/B Σ ∇ℓ<sub>i</sub></code>. Right on average but noisy; the smaller <code>B</code>, the noisier. Batch GD: cost per step <code>N</code>, no noise, rarely used. SGD <code>B = 1</code>: poor GPU parallelism. Mini-batch: moderate cost, standard. <strong>1 epoch = N/B iterations</strong>; <code>N ≈ 500,000, B = 512</code> → ≈ 977 updates. <span class="cite">L02 p.28</span>
 <span class="so">Mini-batch SGD is “the standard way to train networks”.</span></dd></div>
 <div id="k-iteration"><dt>one training iteration <span class="alt">6 steps</span></dt>
-<dd>1 sample a mini-batch · 2 forward <code>ŷ = f<sub>θ</sub>(x)</code> · 3 loss · 4 <code>zero_grad()</code> · 5 <code>backward()</code> (fills <code>p.grad</code>) · 6 <code>step()</code> (<code>θ ← θ − η∇L</code>). Backprop computes the direction; the optimiser decides the step. SGD → Adam changes only step 6. <span class="cite">L02 p.29</span>
-<span class="so">Pitfalls: gradients accumulate, so call <code>zero_grad()</code> every step; wrap evaluation in <code>torch.no_grad()</code> <span class="cite">p.24</span>.</span></dd></div>
+<dd>1 sample a mini-batch · 2 forward <code>ŷ = f<sub>θ</sub>(x)</code> · 3 loss · 4 <code>zero&#95;grad()</code> · 5 <code>backward()</code> (fills <code>p.grad</code>) · 6 <code>step()</code> (<code>θ ← θ − η∇L</code>). Backprop computes the direction; the optimiser decides the step. SGD → Adam changes only step 6. <span class="cite">L02 p.29</span>
+<span class="so">Pitfalls: gradients accumulate, so call <code>zero&#95;grad()</code> every step; wrap evaluation in <code>torch.no&#95;grad()</code> <span class="cite">p.24</span>.</span></dd></div>
 <div id="k-momentum"><dt>momentum <span class="alt">direction</span></dt>
 <dd><code>v ← βv + ∇L</code>, <code>θ ← θ − ηv</code>. A heavy ball keeps its speed: pushes in one direction add up, zig-zags are reduced. <code>β = 0.9</code> averages over about 10 steps. In a ravine plain SGD oscillates across and crawls along; momentum cancels the oscillation and builds speed along the valley. <span class="cite">L02 pp.30–31</span>
 <span class="so">Common for ResNets and face-recognition backbones. Memory trick: momentum = direction.</span></dd></div>
@@ -134,34 +189,25 @@ You can explain the 39 keywords, run a forward pass and a backprop step by hand,
 <dd>Too small: steady but slow. Too large: overshoots, oscillates, diverges to NaN. LR range test: increase <code>η</code> step by step and pick a value just below where the loss blows up. Schedules: step decay, cosine, warmup + cosine. Linear scaling rule: multiply the batch size by <code>k</code>, multiply the learning rate by <code>k</code>, and warm up gradually. <span class="cite">L02 pp.38–39</span>
 <span class="so">Quiz answer: loss NaN with Adam at <code>η = 0.1</code> → lower <code>η</code> (≈ 10⁻³) and add warmup <span class="cite">p.42</span>.</span></dd></div>
 </dl>
-<div class="bq" data-answer="1">
+<div class="quiz" data-answer="1">
 <p class="q"><span class="lv easy">easy</span>What does backpropagation compute?</p>
-<button class="opt">The new weights after a training step</button>
-<button class="opt">The gradient of the loss with respect to every weight</button>
-<button class="opt">The best learning rate for each layer</button>
-<p class="why">Backprop only computes gradients, efficiently with the chain rule. The optimiser updates the weights <span class="cite">L02 p.41</span>.</p>
-</div>
-<div class="bq" data-answer="2">
+<button class="opt">The new weights after a training step</button><button class="opt">The gradient of the loss with respect to every weight</button><button class="opt">The best learning rate for each layer</button>
+<p class="why">Backprop only computes gradients, efficiently with the chain rule. The optimiser updates the weights <span class="cite">L02 p.41</span>.</p></div>
+
+<div class="quiz" data-answer="2">
 <p class="q"><span class="lv easy">easy</span>Which default values does the lecture give for Adam?</p>
-<button class="opt">β₁ = 0.999, β₂ = 0.9, ε = 10⁻³</button>
-<button class="opt">β₁ = 0.5, β₂ = 0.9, ε = 10⁻⁸</button>
-<button class="opt">β₁ = 0.9, β₂ = 0.999, ε = 10⁻⁸</button>
-<p class="why">Defaults β₁ = 0.9, β₂ = 0.999, ε = 10⁻⁸ <span class="cite">L02 p.32</span>.</p>
-</div>
-<div class="bq" data-answer="0">
+<button class="opt">β₁ = 0.999, β₂ = 0.9, ε = 10⁻³</button><button class="opt">β₁ = 0.5, β₂ = 0.9, ε = 10⁻⁸</button><button class="opt">β₁ = 0.9, β₂ = 0.999, ε = 10⁻⁸</button>
+<p class="why">Defaults β₁ = 0.9, β₂ = 0.999, ε = 10⁻⁸ <span class="cite">L02 p.32</span>.</p></div>
+
+<div class="quiz" data-answer="0">
 <p class="q"><span class="lv hard">hard</span>You train with Adam at η = 0.1 and after a few iterations the loss shoots up to NaN. What is the best first fix?</p>
-<button class="opt">Lower η (e.g. 10⁻³) and add a warmup</button>
-<button class="opt">Train for more epochs</button>
-<button class="opt">Remove the bias terms</button>
-<p class="why">A diverging loss means the steps are too large; Adam typically uses η ≈ 10⁻³–10⁻⁴ <span class="cite">L02 p.42</span>.</p>
-</div>
-<div class="bq" data-answer="1">
+<button class="opt">Lower η (e.g. 10⁻³) and add a warmup</button><button class="opt">Train for more epochs</button><button class="opt">Remove the bias terms</button>
+<p class="why">A diverging loss means the steps are too large; Adam typically uses η ≈ 10⁻³–10⁻⁴ <span class="cite">L02 p.42</span>.</p></div>
+
+<div class="quiz" data-answer="1">
 <p class="q"><span class="lv hard">hard</span>Adam receives a gradient that alternates between +1 and −1 (noise). Why does its step shrink by about 20×?</p>
-<button class="opt">Bias correction divides every step by 20 after the first iteration</button>
-<button class="opt">m averages out to about 0.05 while v stays about 1, so m̂/√v̂ is small</button>
-<button class="opt">ε = 10⁻⁸ dominates the denominator and cancels the step</button>
-<p class="why">For noisy directions m averages out (≈ 0.05) and v stays ≈ 1, so steps shrink about 20× <span class="cite">L02 p.33</span>.</p>
-</div>
+<button class="opt">Bias correction divides every step by 20 after the first iteration</button><button class="opt">m averages out to about 0.05 while v stays about 1, so m̂/√v̂ is small</button><button class="opt">ε = 10⁻⁸ dominates the denominator and cancels the step</button>
+<p class="why">For noisy directions m averages out (≈ 0.05) and v stays ≈ 1, so steps shrink about 20× <span class="cite">L02 p.33</span>.</p></div>
 <h2>3 · Core architectures for vision</h2>
 <dl class="kw">
 <div id="k-conv"><dt>convolution <span class="alt">local + shared</span></dt>
@@ -189,38 +235,29 @@ You can explain the 39 keywords, run a forward pass and a backprop step by hand,
 <dd>Each input pixel paints a learned kernel into a larger output: <code>out = (n − 1)s − 2p + m</code>, e.g. <code>(2 − 1)·2 + 2 = 4</code>. Alternative: nearest-neighbour upsampling + convolution avoids checkerboard artefacts (Odena et al.). <span class="cite">L02 p.53</span>
 <span class="so">It is how decoders (U-Net, VAE, GAN generators) grow the image back.</span></dd></div>
 </dl>
-<div class="bq" data-answer="0">
+<div class="quiz" data-answer="0">
 <p class="q"><span class="lv easy">easy</span>Why use convolutional layers rather than fully connected layers for images?</p>
-<button class="opt">Local, shared weights: few parameters, pattern found anywhere</button>
-<button class="opt">Convolutions do not need to be trained</button>
-<button class="opt">Dense layers cannot process colour images</button>
-<p class="why">Each filter looks at a small neighbourhood and is reused at every position: few parameters and translation equivariance <span class="cite">L02 p.54</span>.</p>
-</div>
-<div class="bq" data-answer="1">
+<button class="opt">Local, shared weights: few parameters, pattern found anywhere</button><button class="opt">Convolutions do not need to be trained</button><button class="opt">Dense layers cannot process colour images</button>
+<p class="why">Each filter looks at a small neighbourhood and is reused at every position: few parameters and translation equivariance <span class="cite">L02 p.54</span>.</p></div>
+
+<div class="quiz" data-answer="1">
 <p class="q"><span class="lv easy">easy</span>What do the skip connections of a U-Net do?</p>
-<button class="opt">They randomly drop encoder features during training</button>
-<button class="opt">They concatenate encoder features with the decoder, restoring detail lost by pooling</button>
-<button class="opt">They replace pooling by a 1×1 convolution at every scale</button>
-<p class="why">Skip connections concatenate the encoder features at each scale with the decoder, restoring the detail lost by pooling <span class="cite">L02 p.52</span>.</p>
-</div>
-<div class="bq" data-answer="2">
+<button class="opt">They randomly drop encoder features during training</button><button class="opt">They concatenate encoder features with the decoder, restoring detail lost by pooling</button><button class="opt">They replace pooling by a 1×1 convolution at every scale</button>
+<p class="why">Skip connections concatenate the encoder features at each scale with the decoder, restoring the detail lost by pooling <span class="cite">L02 p.52</span>.</p></div>
+
+<div class="quiz" data-answer="2">
 <p class="q"><span class="lv hard">hard</span>A residual block computes y = F(x) + x. Why does this let us train networks with 100+ layers?</p>
-<button class="opt">It has fewer parameters than a plain block</button>
-<button class="opt">It removes all non-linearities</button>
-<button class="opt">The identity path adds 1: ∂y/∂x = ∂F/∂x + 1</button>
-<p class="why">The +1 lets the gradient flow back unchanged even when ∂F/∂x is tiny <span class="cite">L02 p.55</span>.</p>
-</div>
-<div class="bq" data-answer="0">
+<button class="opt">It has fewer parameters than a plain block</button><button class="opt">It removes all non-linearities</button><button class="opt">The identity path adds 1: ∂y/∂x = ∂F/∂x + 1</button>
+<p class="why">The +1 lets the gradient flow back unchanged even when ∂F/∂x is tiny <span class="cite">L02 p.55</span>.</p></div>
+
+<div class="quiz" data-answer="0">
 <p class="q"><span class="lv hard">hard</span>A deeper plain network has higher training and higher test error than a shallower one. How does the lecture classify this?</p>
-<button class="opt">Degradation, not overfitting: deeper plain networks are harder to optimise</button>
-<button class="opt">Overfitting: the deeper network memorises the training set</button>
-<button class="opt">Exploding gradients, which only ever show up at test time</button>
-<p class="why">Overfitting means low training error <span class="cite">L02 p.57</span>, but here training error is higher too: degradation, fixed by learning a residual <code>F(x)</code> <span class="cite">p.49</span>.</p>
-</div>
+<button class="opt">Degradation, not overfitting: deeper plain networks are harder to optimise</button><button class="opt">Overfitting: the deeper network memorises the training set</button><button class="opt">Exploding gradients, which only ever show up at test time</button>
+<p class="why">Overfitting means low training error <span class="cite">L02 p.57</span>, but here training error is higher too: degradation, fixed by learning a residual <code>F(x)</code> <span class="cite">p.49</span>.</p></div>
 <h2>4 · Regularisation and generalisation</h2>
 <dl class="kw">
 <div id="k-fit"><dt>overfitting and underfitting <span class="alt">bias and variance</span></dt>
-<dd><code>E[(y − f̂)²] = Bias² + Variance + σ²</code>. <strong>Underfitting</strong>: high train and validation error (high bias): bigger model, train longer. <strong>Overfitting</strong>: low train, high validation error (high variance): regularise, add data. Early stopping: stop where the validation loss is lowest. Polynomial fit: degree 9 has train RMSE 0.00 but test RMSE 0.57; degree 3 is the good fit (0.35 / 0.34). <span class="cite">L02 pp.57–58</span>
+<dd><code>E&#91;(y − f̂)²&#93; = Bias² + Variance + σ²</code>. <strong>Underfitting</strong>: high train and validation error (high bias): bigger model, train longer. <strong>Overfitting</strong>: low train, high validation error (high variance): regularise, add data. Early stopping: stop where the validation loss is lowest. Polynomial fit: degree 9 has train RMSE 0.00 but test RMSE 0.57; degree 3 is the good fit (0.35 / 0.34). <span class="cite">L02 pp.57–58</span>
 <span class="so">“More data is the strongest regulariser: one reason for synthetic data.” A growing train–validation gap means overfitting <span class="cite">p.62</span>.</span></dd></div>
 <div id="k-wd"><dt>weight decay <span class="alt">L2 penalty</span></dt>
 <dd><code>L<sub>λ</sub>(θ) = L(θ) + λ‖θ‖²</code> pushes most coefficients towards zero. Choose <code>λ</code> (and model size) on validation data. AdamW uses <em>decoupled</em> weight decay. <span class="cite">L02 pp.58, 37</span>
@@ -235,34 +272,25 @@ You can explain the 39 keywords, run a forward pass and a backprop step by hand,
 <dd>Flip (swap left/right landmark labels), random crop/scale (keep faces aligned), colour jitter (strong hue shifts can alter apparent skin tone), blur/noise/JPEG (match deployment cameras), random erasing (simulates masks, glasses), mixup (“a blend of two people is not an identity”), label smoothing (soft targets, e.g. 0.9 / 0.1). Rule: only use transformations that preserve the label you care about, and check their effect on every demographic group. <span class="cite">L02 p.61</span>
 <span class="so">Connects back to lecture 1: augmentation is the first semi-synthetic stage <span class="cite">L01 p.11</span>.</span></dd></div>
 </dl>
-<div class="bq" data-answer="1">
+<div class="quiz" data-answer="1">
 <p class="q"><span class="lv easy">easy</span>Training accuracy is 99 %, validation accuracy 70 %, and the gap keeps growing. What is happening?</p>
-<button class="opt">Underfitting: use a bigger model</button>
-<button class="opt">Overfitting: more data, augmentation, dropout or weight decay</button>
-<button class="opt">The learning rate is too low</button>
-<p class="why">A large and growing train–validation gap is overfitting <span class="cite">L02 p.62</span>.</p>
-</div>
-<div class="bq" data-answer="2">
+<button class="opt">Underfitting: use a bigger model</button><button class="opt">Overfitting: more data, augmentation, dropout or weight decay</button><button class="opt">The learning rate is too low</button>
+<p class="why">A large and growing train–validation gap is overfitting <span class="cite">L02 p.62</span>.</p></div>
+
+<div class="quiz" data-answer="2">
 <p class="q"><span class="lv easy">easy</span>According to the lecture, where do you stop with early stopping?</p>
-<button class="opt">Where the training loss reaches zero</button>
-<button class="opt">After a fixed number of epochs, whatever the curves show</button>
-<button class="opt">Where the validation loss is lowest</button>
-<p class="why">Early stopping: stop where the validation loss is lowest (≈ epoch 25 on the slide) <span class="cite">L02 p.57</span>.</p>
-</div>
-<div class="bq" data-answer="2">
+<button class="opt">Where the training loss reaches zero</button><button class="opt">After a fixed number of epochs, whatever the curves show</button><button class="opt">Where the validation loss is lowest</button>
+<p class="why">Early stopping: stop where the validation loss is lowest (≈ epoch 25 on the slide) <span class="cite">L02 p.57</span>.</p></div>
+
+<div class="quiz" data-answer="2">
 <p class="q"><span class="lv hard">hard</span>Which split practice avoids inflated accuracy on face data?</p>
-<button class="opt">Random image-level splits</button>
-<button class="opt">Tuning hyperparameters on the test set</button>
-<button class="opt">Identity-disjoint training and test sets</button>
-<p class="why">If the same person appears in both, accuracy is inflated <span class="cite">L02 p.59</span>.</p>
-</div>
-<div class="bq" data-answer="0">
+<button class="opt">Random image-level splits</button><button class="opt">Tuning hyperparameters on the test set</button><button class="opt">Identity-disjoint training and test sets</button>
+<p class="why">If the same person appears in both, accuracy is inflated <span class="cite">L02 p.59</span>.</p></div>
+
+<div class="quiz" data-answer="0">
 <p class="q"><span class="lv hard">hard</span>Why is mixup (blending two images and their labels) a questionable augmentation for face recognition?</p>
-<button class="opt">A blend of two people is not an identity: the label is not preserved</button>
-<button class="opt">It makes faces brighter and can shift the apparent skin tone</button>
-<button class="opt">It requires the left/right landmark labels to be swapped</button>
-<p class="why">Caveat for mixup: a blend of two people is not an identity; only use transformations that preserve the label <span class="cite">L02 p.61</span>. The other two options are the caveats of colour jitter and horizontal flip.</p>
-</div>
+<button class="opt">A blend of two people is not an identity: the label is not preserved</button><button class="opt">It makes faces brighter and can shift the apparent skin tone</button><button class="opt">It requires the left/right landmark labels to be swapped</button>
+<p class="why">Caveat for mixup: a blend of two people is not an identity; only use transformations that preserve the label <span class="cite">L02 p.61</span>. The other two options are the caveats of colour jitter and horizontal flip.</p></div>
 <h2>5 · Training practicalities</h2>
 <dl class="kw">
 <div id="k-init"><dt>weight initialisation <span class="alt">Xavier · He</span></dt>
@@ -278,377 +306,296 @@ You can explain the 39 keywords, run a forward pass and a backprop step by hand,
 <dd>Healthy: smooth decrease, then a plateau. LR too high: noisy, spiky, maybe NaN. LR too low: barely moving. Stuck at <code>ln 10</code>: uniform guessing, look for a bug. First diagnostic: <strong>overfit one small batch</strong>; if the loss does not go to ≈ 0 there is a bug. Recipe: 1 look at the data · 2 start simple (known architecture, AdamW, ≈ 3·10⁻⁴) · 3 overfit one batch · 4 add regularisation · 5 tune and schedule · 6 log everything. <span class="cite">L02 pp.67–68</span>
 <span class="so">Use it as a checklist in the exercise notebooks.</span></dd></div>
 </dl>
-<div class="key"><strong>Five takeaways</strong>  <span class="cite">L02 p.73</span><br>1 A neural network stacks linear layers and non-linear activations; the loss defines what “good” means.<br>2 Backpropagation computes all gradients efficiently; SGD with momentum or Adam(W) follows them.<br>3 Convolutions exploit image structure; residual connections and normalisation make depth trainable.<br>4 U-Nets combine an encoder, a decoder and skip connections: the backbone of image-to-image and diffusion models.<br>5 Generalisation needs regularisation and data: dropout, augmentation, and synthetic data.</div>
-<div class="bq" data-answer="1">
+<div class="key"><strong>Five takeaways</strong> <span class="cite">L02 p.73</span><br/>1 A neural network stacks linear layers and non-linear activations; the loss defines what “good” means.<br/>2 Backpropagation computes all gradients efficiently; SGD with momentum or Adam(W) follows them.<br/>3 Convolutions exploit image structure; residual connections and normalisation make depth trainable.<br/>4 U-Nets combine an encoder, a decoder and skip connections: the backbone of image-to-image and diffusion models.<br/>5 Generalisation needs regularisation and data: dropout, augmentation, and synthetic data.</div>
+
+<div class="quiz" data-answer="1">
 <p class="q"><span class="lv easy">easy</span>After model.eval(), which statistics does BatchNorm use?</p>
-<button class="opt">The mean and variance of the current test batch</button>
-<button class="opt">The running mean and variance collected during training</button>
-<button class="opt">The statistics of each single image</button>
-<p class="why">Running averages from training, so a prediction does not depend on the other images in the batch <span class="cite">L02 p.70</span>.</p>
-</div>
-<div class="bq" data-answer="1">
+<button class="opt">The mean and variance of the current test batch</button><button class="opt">The running mean and variance collected during training</button><button class="opt">The statistics of each single image</button>
+<p class="why">Running averages from training, so a prediction does not depend on the other images in the batch <span class="cite">L02 p.70</span>.</p></div>
+
+<div class="quiz" data-answer="1">
 <p class="q"><span class="lv easy">easy</span>Which normalisation layer does the lecture list for Transformers?</p>
-<button class="opt">Batch norm</button>
-<button class="opt">Layer norm</button>
-<button class="opt">Instance norm</button>
-<p class="why">Layer norm (all channels of one example): Transformers. Batch norm: CNNs with large batches. Instance / group norm: style transfer, small batches <span class="cite">L02 p.66</span>.</p>
-</div>
-<div class="bq" data-answer="0">
+<button class="opt">Batch norm</button><button class="opt">Layer norm</button><button class="opt">Instance norm</button>
+<p class="why">Layer norm (all channels of one example): Transformers. Batch norm: CNNs with large batches. Instance / group norm: style transfer, small batches <span class="cite">L02 p.66</span>.</p></div>
+
+<div class="quiz" data-answer="0">
 <p class="q"><span class="lv hard">hard</span>A 30-layer ReLU network stalls with Xavier initialisation. Which choice fits ReLU?</p>
-<button class="opt">He: Var(w) = 2/n<sub>in</sub></button>
-<button class="opt">All-zero weights, so signals stay small</button>
-<button class="opt">Xavier: Var(w) = 2/(n<sub>in</sub> + n<sub>out</sub>)</button>
-<p class="why">He initialisation is for ReLU; Xavier is for tanh <span class="cite">L02 p.64</span>. Zero weights never break symmetry.</p>
-</div>
-<div class="bq" data-answer="2">
+<button class="opt">He: Var(w) = 2/n<sub>in</sub></button><button class="opt">All-zero weights, so signals stay small</button><button class="opt">Xavier: Var(w) = 2/(n<sub>in</sub> + n<sub>out</sub>)</button>
+<p class="why">He initialisation is for ReLU; Xavier is for tanh <span class="cite">L02 p.64</span>. Zero weights never break symmetry.</p></div>
+
+<div class="quiz" data-answer="2">
 <p class="q"><span class="lv hard">hard</span>On a 10-class problem the training loss sits at ln 10 ≈ 2.30 and does not move. What does the lecture suggest?</p>
-<button class="opt">A healthy plateau: training has converged</button>
-<button class="opt">Overfitting: add dropout and weight decay</button>
-<button class="opt">Uniform guessing: look for a bug, not for a tuning fix</button>
-<p class="why">Stuck at ln 10 means uniform guessing (probability 1/10 for every class gives CE = ln 10): look for a bug <span class="cite">L02 p.67</span>.</p>
-</div>
+<button class="opt">A healthy plateau: training has converged</button><button class="opt">Overfitting: add dropout and weight decay</button><button class="opt">Uniform guessing: look for a bug, not for a tuning fix</button>
+<p class="why">Stuck at ln 10 means uniform guessing (probability 1/10 for every class gives CE = ln 10): look for a bug <span class="cite">L02 p.67</span>.</p></div>
 <h2 id="recall">6 · Keyword recall drill</h2>
+
 <p>Cover the page. For each keyword, say the definition and why it matters, then open it to check.</p>
-<div class="kw-recall">
-<details><summary>the learning problem</summary><div class="body">Minimise a loss over weights; supervised (labels) vs unsupervised.</div></details>
-<details><summary>artificial neuron</summary><div class="body">σ(wᵀx + b); one neuron = one linear boundary.</div></details>
-<details><summary>XOR and the hidden layer</summary><div class="body">Linear stacks stay linear; hidden layer + non-linearity solves XOR.</div></details>
-<details><summary>activation functions</summary><div class="body">Sigmoid, tanh, ReLU, Leaky ReLU, ELU, GELU, SiLU, softmax: range + use.</div></details>
-<details><summary>multilayer perceptron</summary><div class="body">Dense layers; one hidden layer can approximate anything, depth is cheaper.</div></details>
-<details><summary>parameter count</summary><div class="body">Weights Σ n<sub>ℓ−1</sub>n<sub>ℓ</sub> plus biases Σ n<sub>ℓ</sub>.</div></details>
-<details><summary>forward pass</summary><div class="body">z = Wx + b, then activation, then output layer.</div></details>
-<details><summary>loss functions</summary><div class="body">Task decides output layer + loss: MSE, BCE, CE.</div></details>
-<details><summary>softmax and cross-entropy</summary><div class="body">Softmax → probabilities; CE = −log p(true class); gradient ŷ − y.</div></details>
-<details><summary>expected vs empirical risk</summary><div class="body">Expected risk is unknown; we minimise empirical risk + regulariser.</div></details>
-<details><summary>chain rule</summary><div class="body">Multiply local derivatives along a path; add over paths.</div></details>
-<details><summary>backpropagation</summary><div class="body">Forward stores values, backward multiplies local derivatives.</div></details>
-<details><summary>backprop by hand</summary><div class="body">∂L/∂w = (a−y)·σ′(z)·x; then w ← w − η∂L/∂w.</div></details>
-<details><summary>vanishing and exploding gradients</summary><div class="body">Product of small (or large) factors; ReLU, init, norm, skips, clipping.</div></details>
-<details><summary>gradient descent</summary><div class="body">Step against the gradient, scaled by the learning rate.</div></details>
-<details><summary>mini-batch SGD</summary><div class="body">Random batch gradient: cheap and noisy; epoch = N/B iterations.</div></details>
-<details><summary>one training iteration</summary><div class="body">Sample, forward, loss, zero grad, backward, step.</div></details>
-<details><summary>momentum</summary><div class="body">Running average of past gradients: faster, less zig-zag.</div></details>
-<details><summary>RMSProp</summary><div class="body">Divide the step by the root of recent squared gradients.</div></details>
-<details><summary>Adam</summary><div class="body">m = direction, v = typical size; step ≈ η.</div></details>
-<details><summary>optimisers by hand</summary><div class="body">SGD 1.46 · momentum 2.81 · RMSProp 0.71 · Adam 0.30.</div></details>
-<details><summary>learning rate and schedules</summary><div class="body">Too small slow, too large NaN; warmup + cosine; scale η with batch.</div></details>
-<details><summary>convolution</summary><div class="body">Small shared filters slid over the image; few parameters.</div></details>
-<details><summary>padding, stride, channels</summary><div class="body">Padding keeps size, stride shrinks it; filter spans all input channels.</div></details>
-<details><summary>pooling</summary><div class="body">Halves resolution, shift-robust, no parameters.</div></details>
-<details><summary>from AlexNet to ResNet</summary><div class="body">Deeper, smaller filters, easier optimisation: 15.3 % → 3.6 %.</div></details>
-<details><summary>residual network</summary><div class="body">y = F(x) + x; the +1 keeps gradients alive.</div></details>
-<details><summary>bottleneck block</summary><div class="body">1×1 → 3×3 → 1×1 saves parameters in deep ResNets.</div></details>
-<details><summary>U-Net</summary><div class="body">Down path, up path, concatenating skips; per-pixel output.</div></details>
-<details><summary>transposed convolution</summary><div class="body">Learned upsampling; alternative: nearest + conv.</div></details>
-<details><summary>overfitting and underfitting</summary><div class="body">Underfit: both errors high. Overfit: train low, validation high.</div></details>
-<details><summary>weight decay</summary><div class="body">Add λ‖θ‖² to the loss; choose λ on validation.</div></details>
-<details><summary>data splits and leakage</summary><div class="body">Same person never in train and test; no test tuning; per-group error.</div></details>
-<details><summary>dropout</summary><div class="body">Random unit masks in training; implicit ensemble.</div></details>
-<details><summary>augmentation for human data</summary><div class="body">Label-preserving transforms; check demographic effects.</div></details>
-<details><summary>weight initialisation</summary><div class="body">Break symmetry; Xavier for tanh, He for ReLU.</div></details>
-<details><summary>batch normalisation</summary><div class="body">Standardise per channel, then learned scale and shift.</div></details>
-<details><summary>normalisation variants</summary><div class="body">BN: batch; LN: all channels; IN/GN: one channel or group.</div></details>
-<details><summary>reading loss curves and a training recipe</summary><div class="body">Overfit one batch first; read curves; AdamW 3·10⁻⁴.</div></details>
+
+<div class="recall">
+<details><summary>the learning problem</summary>Minimise a loss over weights; supervised (labels) vs unsupervised.</details>
+<details><summary>artificial neuron</summary>σ(wᵀx + b); one neuron = one linear boundary.</details>
+<details><summary>XOR and the hidden layer</summary>Linear stacks stay linear; hidden layer + non-linearity solves XOR.</details>
+<details><summary>activation functions</summary>Sigmoid, tanh, ReLU, Leaky ReLU, ELU, GELU, SiLU, softmax: range + use.</details>
+<details><summary>multilayer perceptron</summary>Dense layers; one hidden layer can approximate anything, depth is cheaper.</details>
+<details><summary>parameter count</summary>Weights Σ n<sub>ℓ−1</sub>n<sub>ℓ</sub> plus biases Σ n<sub>ℓ</sub>.</details>
+<details><summary>forward pass</summary>z = Wx + b, then activation, then output layer.</details>
+<details><summary>loss functions</summary>Task decides output layer + loss: MSE, BCE, CE.</details>
+<details><summary>softmax and cross-entropy</summary>Softmax → probabilities; CE = −log p(true class); gradient ŷ − y.</details>
+<details><summary>expected vs empirical risk</summary>Expected risk is unknown; we minimise empirical risk + regulariser.</details>
+<details><summary>chain rule</summary>Multiply local derivatives along a path; add over paths.</details>
+<details><summary>backpropagation</summary>Forward stores values, backward multiplies local derivatives.</details>
+<details><summary>backprop by hand</summary>∂L/∂w = (a−y)·σ′(z)·x; then w ← w − η∂L/∂w.</details>
+<details><summary>vanishing and exploding gradients</summary>Product of small (or large) factors; ReLU, init, norm, skips, clipping.</details>
+<details><summary>gradient descent</summary>Step against the gradient, scaled by the learning rate.</details>
+<details><summary>mini-batch SGD</summary>Random batch gradient: cheap and noisy; epoch = N/B iterations.</details>
+<details><summary>one training iteration</summary>Sample, forward, loss, zero grad, backward, step.</details>
+<details><summary>momentum</summary>Running average of past gradients: faster, less zig-zag.</details>
+<details><summary>RMSProp</summary>Divide the step by the root of recent squared gradients.</details>
+<details><summary>Adam</summary>m = direction, v = typical size; step ≈ η.</details>
+<details><summary>optimisers by hand</summary>SGD 1.46 · momentum 2.81 · RMSProp 0.71 · Adam 0.30.</details>
+<details><summary>learning rate and schedules</summary>Too small slow, too large NaN; warmup + cosine; scale η with batch.</details>
+<details><summary>convolution</summary>Small shared filters slid over the image; few parameters.</details>
+<details><summary>padding, stride, channels</summary>Padding keeps size, stride shrinks it; filter spans all input channels.</details>
+<details><summary>pooling</summary>Halves resolution, shift-robust, no parameters.</details>
+<details><summary>from AlexNet to ResNet</summary>Deeper, smaller filters, easier optimisation: 15.3 % → 3.6 %.</details>
+<details><summary>residual network</summary>y = F(x) + x; the +1 keeps gradients alive.</details>
+<details><summary>bottleneck block</summary>1×1 → 3×3 → 1×1 saves parameters in deep ResNets.</details>
+<details><summary>U-Net</summary>Down path, up path, concatenating skips; per-pixel output.</details>
+<details><summary>transposed convolution</summary>Learned upsampling; alternative: nearest + conv.</details>
+<details><summary>overfitting and underfitting</summary>Underfit: both errors high. Overfit: train low, validation high.</details>
+<details><summary>weight decay</summary>Add λ‖θ‖² to the loss; choose λ on validation.</details>
+<details><summary>data splits and leakage</summary>Same person never in train and test; no test tuning; per-group error.</details>
+<details><summary>dropout</summary>Random unit masks in training; implicit ensemble.</details>
+<details><summary>augmentation for human data</summary>Label-preserving transforms; check demographic effects.</details>
+<details><summary>weight initialisation</summary>Break symmetry; Xavier for tanh, He for ReLU.</details>
+<details><summary>batch normalisation</summary>Standardise per channel, then learned scale and shift.</details>
+<details><summary>normalisation variants</summary>BN: batch; LN: all channels; IN/GN: one channel or group.</details>
+<details><summary>reading loss curves and a training recipe</summary>Overfit one batch first; read curves; AdamW 3·10⁻⁴.</details>
 </div>
 <h2 id="tf">7 · True / False</h2>
+
 <p>Click True or False. The explanation appears after you answer. Ten easy, then ten hard.</p>
+
 <div class="qbank">
-<div class="bq item" data-answer="1">
+<div class="item quiz" data-answer="1">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>A single neuron can solve XOR.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">False. No straight line separates the classes <span class="cite">L02 p.9</span>.</p>
-</div>
-<div class="bq item" data-answer="0">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. No straight line separates the classes <span class="cite">L02 p.9</span>.</p></div>
+<div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Softmax outputs are probabilities that sum to 1.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">True. Exponentiate, add up, divide <span class="cite">L02 p.17</span>.</p>
-</div>
-<div class="bq item" data-answer="0">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. Exponentiate, add up, divide <span class="cite">L02 p.17</span>.</p></div>
+<div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>ReLU is defined as max(0, z).</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">True. Typical use: CNNs and ResNets <span class="cite">L02 p.11</span>.</p>
-</div>
-<div class="bq item" data-answer="1">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. Typical use: CNNs and ResNets <span class="cite">L02 p.11</span>.</p></div>
+<div class="item quiz" data-answer="1">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Pooling layers have learnable parameters.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">False. Pooling layers have no learnable parameters <span class="cite">L02 p.47</span>.</p>
-</div>
-<div class="bq item" data-answer="1">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. Pooling layers have no learnable parameters <span class="cite">L02 p.47</span>.</p></div>
+<div class="item quiz" data-answer="1">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Backpropagation updates the weights.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">False. It only computes the gradients; the optimiser updates the weights <span class="cite">L02 p.41</span>.</p>
-</div>
-<div class="bq item" data-answer="0">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It only computes the gradients; the optimiser updates the weights <span class="cite">L02 p.41</span>.</p></div>
+<div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>A perceptron uses a step activation and has a linear decision boundary.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">True. Rosenblatt, 1958: step activation, linear decision boundary <span class="cite">L02 p.7</span>.</p>
-</div>
-<div class="bq item" data-answer="1">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. Rosenblatt, 1958: step activation, linear decision boundary <span class="cite">L02 p.7</span>.</p></div>
+<div class="item quiz" data-answer="1">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Multi-class classification uses a sigmoid output layer with the BCE loss.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">False. It uses a softmax output with cross-entropy; sigmoid with BCE is the binary case <span class="cite">L02 p.16</span>.</p>
-</div>
-<div class="bq item" data-answer="0">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It uses a softmax output with cross-entropy; sigmoid with BCE is the binary case <span class="cite">L02 p.16</span>.</p></div>
+<div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Weight decay adds λ‖θ‖² to the loss and pushes most coefficients towards zero.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">True. <code>L<sub>λ</sub>(θ) = L(θ) + λ‖θ‖²</code>; choose λ on validation data <span class="cite">L02 p.58</span>.</p>
-</div>
-<div class="bq item" data-answer="1">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. <code>L<sub>λ</sub>(θ) = L(θ) + λ‖θ‖²</code>; choose λ on validation data <span class="cite">L02 p.58</span>.</p></div>
+<div class="item quiz" data-answer="1">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>At test time, dropout draws a new random mask for every mini-batch.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">False. A new mask per mini-batch is the training behaviour; at test time all units are used <span class="cite">L02 p.60</span>.</p>
-</div>
-<div class="bq item" data-answer="0">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. A new mask per mini-batch is the training behaviour; at test time all units are used <span class="cite">L02 p.60</span>.</p></div>
+<div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>Average pooling takes the mean of each window, which blurs the image.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">True. Max pooling takes the largest value; average pooling takes the mean (it blurs) <span class="cite">L02 p.47</span>.</p>
-</div>
-<div class="bq item" data-answer="0">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. Max pooling takes the largest value; average pooling takes the mean (it blurs) <span class="cite">L02 p.47</span>.</p></div>
+<div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Stacking linear layers without activations still gives a linear model.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">True. <code>W₂(W₁x + b₁) + b₂ = W′x + b′</code> <span class="cite">L02 p.9</span>.</p>
-</div>
-<div class="bq item" data-answer="1">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. <code>W₂(W₁x + b₁) + b₂ = W′x + b′</code> <span class="cite">L02 p.9</span>.</p></div>
+<div class="item quiz" data-answer="1">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Skip connections make exploding gradients impossible.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">False. They keep vanishing at bay; “exploding is still possible” <span class="cite">L02 p.50</span>.</p>
-</div>
-<div class="bq item" data-answer="1">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. They keep vanishing at bay; “exploding is still possible” <span class="cite">L02 p.50</span>.</p></div>
+<div class="item quiz" data-answer="1">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>At test time batch normalisation uses the statistics of the current test batch.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">False. It uses running averages from training; call <code>model.eval()</code> <span class="cite">L02 p.65</span>.</p>
-</div>
-<div class="bq item" data-answer="1">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It uses running averages from training; call <code>model.eval()</code> <span class="cite">L02 p.65</span>.</p></div>
+<div class="item quiz" data-answer="1">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>If the same person is in both training and test data, the reported accuracy is deflated.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">False. It is inflated <span class="cite">L02 p.59</span>.</p>
-</div>
-<div class="bq item" data-answer="0">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. It is inflated <span class="cite">L02 p.59</span>.</p></div>
+<div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>With consistent gradients, Adam's step is about η whatever the gradient's scale.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">True. m̂/√v̂ ≈ ±1, so the step does not depend on the gradient's scale <span class="cite">L02 p.33</span>.</p>
-</div>
-<div class="bq item" data-answer="0">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. m̂/√v̂ ≈ ±1, so the step does not depend on the gradient's scale <span class="cite">L02 p.33</span>.</p></div>
+<div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Instance and group norm average over one example only; the lecture lists them for small batches.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">True. One channel (or channel group) of one example: style transfer, AdaIN in StyleGAN, small batches <span class="cite">L02 p.66</span>.</p>
-</div>
-<div class="bq item" data-answer="1">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. One channel (or channel group) of one example: style transfer, AdaIN in StyleGAN, small batches <span class="cite">L02 p.66</span>.</p></div>
+<div class="item quiz" data-answer="1">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>An RGB input (6×6×3) convolved with a 3×3×3 kernel gives three 4×4 feature maps.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">False. One kernel gives one 4×4 map; <code>M</code> filters give <code>M</code> output channels <span class="cite">L02 p.45</span>.</p>
-</div>
-<div class="bq item" data-answer="0">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. One kernel gives one 4×4 map; <code>M</code> filters give <code>M</code> output channels <span class="cite">L02 p.45</span>.</p></div>
+<div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Adam's bias correction makes even the first step exact: at t = 1, m̂₁ = g.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">True. <code>m₁ = (1 − β₁)g = 0.1g</code>, so <code>m̂₁ = m₁/(1 − β₁) = g</code> <span class="cite">L02 pp.33, 35</span>.</p>
-</div>
-<div class="bq item" data-answer="0">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. <code>m₁ = (1 − β₁)g = 0.1g</code>, so <code>m̂₁ = m₁/(1 − β₁) = g</code> <span class="cite">L02 pp.33, 35</span>.</p></div>
+<div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>For L(θ) = (θ − 3)² with θ₀ = 0, a learning rate of η = 1 makes gradient descent oscillate between 0 and 6.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">True. <code>θ₁ = 0 − 1·(−6) = 6</code>, <code>θ₂ = 6 − 1·6 = 0</code>; η = 1.1 diverges <span class="cite">L02 p.27</span>.</p>
-</div>
-<div class="bq item" data-answer="1">
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">True. <code>θ₁ = 0 − 1·(−6) = 6</code>, <code>θ₂ = 6 − 1·6 = 0</code>; η = 1.1 diverges <span class="cite">L02 p.27</span>.</p></div>
+<div class="item quiz" data-answer="1">
 <p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>Choosing hyperparameters by looking at test results is fine as long as the model is not trained on the test set.</p>
-<button class="opt">True</button>
-<button class="opt">False</button>
-<p class="why">False. Every decision made by looking at test results leaks information into the model; tune on validation data and report test once <span class="cite">L02 p.59</span>.</p>
-</div>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">False. Every decision made by looking at test results leaks information into the model; tune on validation data and report test once <span class="cite">L02 p.59</span>.</p></div>
 </div>
 <h2 id="whatis">8 · What is …? <span class="cite">no options: answer aloud, then reveal</span></h2>
+
 <div class="qbank">
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>an artificial neuron?</p>
-<details><summary>Show answer</summary><div class="body"><p><code>y = σ(wᵀx + b)</code>: a weighted sum of the inputs plus a bias, passed through an activation. With a step activation it is a perceptron: a linear classifier with one straight-line boundary <span class="cite">L02 p.7</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p><code>y = σ(wᵀx + b)</code>: a weighted sum of the inputs plus a bias, passed through an activation. With a step activation it is a perceptron: a linear classifier with one straight-line boundary <span class="cite">L02 p.7</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>backpropagation?</p>
-<details><summary>Show answer</summary><div class="body"><p>The chain rule applied on the computational graph: forward pass stores values, backward pass multiplies local derivatives, giving the gradient of the loss for every parameter at about the cost of one extra forward pass <span class="cite">L02 pp.22, 72</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>The chain rule applied on the computational graph: forward pass stores values, backward pass multiplies local derivatives, giving the gradient of the loss for every parameter at about the cost of one extra forward pass <span class="cite">L02 pp.22, 72</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>an epoch, and how many iterations does it have?</p>
-<details><summary>Show answer</summary><div class="body"><p>One pass over all <code>N</code> training examples; with mini-batches of size <code>B</code> it has <code>N/B</code> iterations (≈ 977 for <code>N ≈ 500,000, B = 512</code>) <span class="cite">L02 p.28</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>One pass over all <code>N</code> training examples; with mini-batches of size <code>B</code> it has <code>N/B</code> iterations (≈ 977 for <code>N ≈ 500,000, B = 512</code>) <span class="cite">L02 p.28</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>overfitting versus underfitting?</p>
-<details><summary>Show answer</summary><div class="body"><p>Underfitting: high train and validation error (high bias). Overfitting: low train error but high validation error (high variance). Remedies: bigger model or longer training vs regularisation and more data <span class="cite">L02 p.57</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Underfitting: high train and validation error (high bias). Overfitting: low train error but high validation error (high variance). Remedies: bigger model or longer training vs regularisation and more data <span class="cite">L02 p.57</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>a residual block?</p>
-<details><summary>Show answer</summary><div class="body"><p>A block computing <code>y = F(x) + x</code>: it learns a residual <code>F(x)</code> and adds the input through an identity shortcut, which makes deep networks trainable <span class="cite">L02 p.49</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>A block computing <code>y = F(x) + x</code>: it learns a residual <code>F(x)</code> and adds the input through an identity shortcut, which makes deep networks trainable <span class="cite">L02 p.49</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>gradient descent?</p>
-<details><summary>Show answer</summary><div class="body"><p>Move every weight a small step against the gradient of the loss on the whole training set, and repeat until the loss stops decreasing: <code>w ← w − η·∂L/∂w</code>, with <code>η</code> the learning rate. Start from random weights near 0 <span class="cite">L02 p.26</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Move every weight a small step against the gradient of the loss on the whole training set, and repeat until the loss stops decreasing: <code>w ← w − η·∂L/∂w</code>, with <code>η</code> the learning rate. Start from random weights near 0 <span class="cite">L02 p.26</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>momentum?</p>
-<details><summary>Show answer</summary><div class="body"><p><code>v ← βv + ∇L</code>, <code>θ ← θ − ηv</code>: follow a running average of past gradients, like a heavy ball (<code>β = 0.9</code> ≈ 10 steps of memory). Faster along consistent directions, less zig-zag across steep ones. Memory trick: momentum = direction <span class="cite">L02 pp.30, 36</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p><code>v ← βv + ∇L</code>, <code>θ ← θ − ηv</code>: follow a running average of past gradients, like a heavy ball (<code>β = 0.9</code> ≈ 10 steps of memory). Faster along consistent directions, less zig-zag across steep ones. Memory trick: momentum = direction <span class="cite">L02 pp.30, 36</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>dropout?</p>
-<details><summary>Show answer</summary><div class="body"><p>Training: randomly drop each unit, a new mask for every mini-batch. Test: use all units (inverted dropout rescales during training). It works because no unit can rely on another: an implicit ensemble of thinned networks. <code>nn.Dropout(p)</code>, e.g. <code>p = 0.5</code>; <code>model.eval()</code> switches it off <span class="cite">L02 p.60</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Training: randomly drop each unit, a new mask for every mini-batch. Test: use all units (inverted dropout rescales during training). It works because no unit can rely on another: an implicit ensemble of thinned networks. <code>nn.Dropout(p)</code>, e.g. <code>p = 0.5</code>; <code>model.eval()</code> switches it off <span class="cite">L02 p.60</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>weight decay?</p>
-<details><summary>Show answer</summary><div class="body"><p>A penalty added to the loss: <code>L<sub>λ</sub>(θ) = L(θ) + λ‖θ‖²</code>. It pushes most coefficients towards zero, so it fights overfitting. Choose <code>λ</code> (and model size) on validation data. AdamW uses decoupled weight decay <span class="cite">L02 pp.58, 62, 37</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>A penalty added to the loss: <code>L<sub>λ</sub>(θ) = L(θ) + λ‖θ‖²</code>. It pushes most coefficients towards zero, so it fights overfitting. Choose <code>λ</code> (and model size) on validation data. AdamW uses decoupled weight decay <span class="cite">L02 pp.58, 62, 37</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv easy">easy</span>pooling?</p>
-<details><summary>Show answer</summary><div class="body"><p>Max pooling 2×2 takes the largest value in each window; average pooling takes the mean (it blurs). Pooling halves the resolution and adds robustness to small shifts. Pooling layers have no learnable parameters <span class="cite">L02 p.47</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Max pooling 2×2 takes the largest value in each window; average pooling takes the mean (it blurs). Pooling halves the resolution and adds robustness to small shifts. Pooling layers have no learnable parameters <span class="cite">L02 p.47</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the vanishing gradient problem, and its remedies?</p>
-<details><summary>Show answer</summary><div class="body"><p>Gradients are products of local derivatives; sigmoid has <code>σ′ ≤ 0.25</code>, so 10 layers can shrink the gradient by ≈ 10⁻⁶ and early layers stop learning. Remedies: ReLU, initialisation, normalisation, residual connections, gradient clipping (for exploding gradients) <span class="cite">L02 p.25</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Gradients are products of local derivatives; sigmoid has <code>σ′ ≤ 0.25</code>, so 10 layers can shrink the gradient by ≈ 10⁻⁶ and early layers stop learning. Remedies: ReLU, initialisation, normalisation, residual connections, gradient clipping (for exploding gradients) <span class="cite">L02 p.25</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>Adam, and what do its two running averages measure?</p>
-<details><summary>Show answer</summary><div class="body"><p>Momentum + RMSProp + bias correction. <code>m</code> ≈ mean of <code>g</code>: the direction. <code>v</code> ≈ mean of <code>g²</code>: the typical gradient size per parameter. The step ≈ <code>η</code> where gradients are consistent and smaller where they are noisy <span class="cite">L02 pp.32–33</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Momentum + RMSProp + bias correction. <code>m</code> ≈ mean of <code>g</code>: the direction. <code>v</code> ≈ mean of <code>g²</code>: the typical gradient size per parameter. The step ≈ <code>η</code> where gradients are consistent and smaller where they are noisy <span class="cite">L02 pp.32–33</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>batch normalisation, and how it differs between training and test?</p>
-<details><summary>Show answer</summary><div class="body"><p>Standardise each channel with mini-batch mean and variance, then scale and shift with learned <code>γ, β</code>. Training uses batch statistics; test uses running averages, so call <code>model.eval()</code> <span class="cite">L02 p.65</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Standardise each channel with mini-batch mean and variance, then scale and shift with learned <code>γ, β</code>. Training uses batch statistics; test uses running averages, so call <code>model.eval()</code> <span class="cite">L02 p.65</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>a U-Net, and why do its skip connections matter?</p>
-<details><summary>Show answer</summary><div class="body"><p>Encoder–decoder: the encoder halves resolution and doubles channels, the decoder up-samples back. Skip connections concatenate encoder features with the decoder to restore detail lost by pooling. Output is per pixel (segmentation, diffusion noise) <span class="cite">L02 p.52</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Encoder–decoder: the encoder halves resolution and doubles channels, the decoder up-samples back. Skip connections concatenate encoder features with the decoder to restore detail lost by pooling. Output is per pixel (segmentation, diffusion noise) <span class="cite">L02 p.52</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the universal approximation theorem, and what does it not guarantee?</p>
-<details><summary>Show answer</summary><div class="body"><p>One hidden layer can approximate any continuous function given enough units. It guarantees existence, not trainability; shallow networks may need exponentially many units, while deeper ones need far fewer parameters <span class="cite">L02 pp.12–13</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>One hidden layer can approximate any continuous function given enough units. It guarantees existence, not trainability; shallow networks may need exponentially many units, while deeper ones need far fewer parameters <span class="cite">L02 pp.12–13</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>expected risk versus empirical risk?</p>
-<details><summary>Show answer</summary><div class="body"><p>Expected risk <code>R(θ) = E[ℓ(f<sub>θ</sub>(x), y)]</code> under the unknown <code>p<sub>data</sub></code> is what we want. Empirical risk <code>L(θ) = 1/N Σ ℓ(f<sub>θ</sub>(x<sub>i</sub>), y<sub>i</sub>) + λΩ(θ)</code> over the training data is what we can compute, so we minimise that. The four steps: minimise <code>L</code>, get the gradient by backprop, update rule (GD, SGD, momentum, Adam), step size (learning rate) <span class="cite">L02 p.20</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Expected risk <code>R(θ) = E&#91;ℓ(f<sub>θ</sub>(x), y)&#93;</code> under the unknown <code>p<sub>data</sub></code> is what we want. Empirical risk <code>L(θ) = 1/N Σ ℓ(f<sub>θ</sub>(x<sub>i</sub>), y<sub>i</sub>) + λΩ(θ)</code> over the training data is what we can compute, so we minimise that. The four steps: minimise <code>L</code>, get the gradient by backprop, update rule (GD, SGD, momentum, Adam), step size (learning rate) <span class="cite">L02 p.20</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>identity-disjoint splits, and the other rules for splitting human data?</p>
-<details><summary>Show answer</summary><div class="body"><p>Training (e.g. 70 %) fits the parameters, validation (15 %) tunes and early-stops, test (15 %) is reported once. Rules: 1 the same person never appears in both training and test, otherwise accuracy is inflated; 2 no tuning on the test set, every decision made by looking at test results leaks information; 3 per-group evaluation with enough test samples per demographic group. Small dataset: k-fold cross-validation, still identity-disjoint. The percentages are only an example <span class="cite">L02 p.59</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Training (e.g. 70 %) fits the parameters, validation (15 %) tunes and early-stops, test (15 %) is reported once. Rules: 1 the same person never appears in both training and test, otherwise accuracy is inflated; 2 no tuning on the test set, every decision made by looking at test results leaks information; 3 per-group evaluation with enough test samples per demographic group. Small dataset: k-fold cross-validation, still identity-disjoint. The percentages are only an example <span class="cite">L02 p.59</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>weight initialisation, and why not all zeros?</p>
-<details><summary>Show answer</summary><div class="body"><p>Constant (all-zero) weights give every unit the same gradient, so symmetry is never broken (biases may start at 0). Badly scaled random weights: std 0.01, gradients vanish with depth; std 0.2, they explode or saturate sigmoid/tanh. Xavier (tanh) <code>Var(w) = 2/(n<sub>in</sub> + n<sub>out</sub>)</code>; He (ReLU) <code>Var(w) = 2/n<sub>in</sub></code>. In a 30-layer ReLU net He converges and Xavier stalls <span class="cite">L02 p.64</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Constant (all-zero) weights give every unit the same gradient, so symmetry is never broken (biases may start at 0). Badly scaled random weights: std 0.01, gradients vanish with depth; std 0.2, they explode or saturate sigmoid/tanh. Xavier (tanh) <code>Var(w) = 2/(n<sub>in</sub> + n<sub>out</sub>)</code>; He (ReLU) <code>Var(w) = 2/n<sub>in</sub></code>. In a 30-layer ReLU net He converges and Xavier stalls <span class="cite">L02 p.64</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>augmentation for human data, and its main rule?</p>
-<details><summary>Show answer</summary><div class="body"><p>Flip (swap left/right landmark labels), random crop/scale (keep faces aligned), colour jitter (strong hue shifts can alter apparent skin tone), blur/noise/JPEG (match the deployment cameras), random erasing (simulates masks, glasses, hands), mixup (a blend of two people is not an identity), label smoothing (soft targets such as 0.9 / 0.1). Rule: only use transformations that preserve the label you care about, and check their effect on every demographic group <span class="cite">L02 p.61</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Flip (swap left/right landmark labels), random crop/scale (keep faces aligned), colour jitter (strong hue shifts can alter apparent skin tone), blur/noise/JPEG (match the deployment cameras), random erasing (simulates masks, glasses, hands), mixup (a blend of two people is not an identity), label smoothing (soft targets such as 0.9 / 0.1). Rule: only use transformations that preserve the label you care about, and check their effect on every demographic group <span class="cite">L02 p.61</span>.</p></details></div>
 <div class="item"><p><span class="qtype">What is</span><span class="lv hard">hard</span>the four normalisation layers, and what differs between them?</p>
-<details><summary>Show answer</summary><div class="body"><p>All standardise activations; what differs is the set averaged over. Batch norm: batch and space, per channel (CNNs with large batches). Layer norm: all channels of one example (Transformers). Instance / group norm: one channel, or a channel group, of one example (style transfer, AdaIN in StyleGAN, small batches). Batch norm then applies learned <code>γ, β</code> and needs <code>model.eval()</code> at test time <span class="cite">L02 pp.65–66</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>All standardise activations; what differs is the set averaged over. Batch norm: batch and space, per channel (CNNs with large batches). Layer norm: all channels of one example (Transformers). Instance / group norm: one channel, or a channel group, of one example (style transfer, AdaIN in StyleGAN, small batches). Batch norm then applies learned <code>γ, β</code> and needs <code>model.eval()</code> at test time <span class="cite">L02 pp.65–66</span>.</p></details></div>
 </div>
 <h2 id="calc">9 · Calculations</h2>
+
 <p>Work on paper first, then open the solution.</p>
+
 <div class="qbank">
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Count the parameters of a 4–6–3 dense network (weights and biases).</p>
-<details><summary>Show solution</summary><div class="body"><p>Weights <code>4·6 + 6·3 = 24 + 18 = 42</code>; biases <code>6 + 3 = 9</code>; total <code>51</code> <span class="cite">L02 p.13</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p>Weights <code>4·6 + 6·3 = 24 + 18 = 42</code>; biases <code>6 + 3 = 9</code>; total <code>51</code> <span class="cite">L02 p.13</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Logits <code>z = (2.0, 1.0, 0.1)</code> give probabilities <code>(0.659, 0.242, 0.099)</code>. What is the cross-entropy if the true class is class 2?</p>
-<details><summary>Show solution</summary><div class="body"><p><code>−log 0.242 ≈ 1.419</code>. For class 1 it was 0.417 and for class 3 it is 2.317: the less probable the true class, the larger the loss <span class="cite">L02 p.18</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p><code>−log 0.242 ≈ 1.419</code>. For class 1 it was 0.417 and for class 3 it is 2.317: the less probable the true class, the larger the loss <span class="cite">L02 p.18</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>A convolution has input width 32, kernel 5, padding 2, stride 1. Output width?</p>
-<details><summary>Show solution</summary><div class="body"><p><code>(32 − 5 + 2·2)/1 + 1 = 32</code>. Same size: padding 2 preserves a 5×5 kernel's input size <span class="cite">L02 p.44</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p><code>(32 − 5 + 2·2)/1 + 1 = 32</code>. Same size: padding 2 preserves a 5×5 kernel's input size <span class="cite">L02 p.44</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span><code>N = 60,000</code> images, batch size <code>B = 128</code>. Iterations per epoch?</p>
-<details><summary>Show solution</summary><div class="body"><p><code>60,000/128 = 468.75</code>, so 469 updates (the last batch is smaller) <span class="cite">L02 p.28</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p><code>60,000/128 = 468.75</code>, so 469 updates (the last batch is smaller) <span class="cite">L02 p.28</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span><code>L(θ) = (θ − 3)²</code>, <code>θ = 1.08</code>, <code>η = 0.1</code>. One gradient-descent step?</p>
-<details><summary>Show solution</summary><div class="body"><p>Gradient <code>2(1.08 − 3) = −3.84</code>; <code>θ ← 1.08 − 0.1·(−3.84) = 1.464</code>, as on the slide <span class="cite">L02 p.27</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Forward pass of the slide network (<code>W₁ = [[0.5, −1], [1, 0.5], [−0.5, 0.5]], b₁ = (0, −1, 0.5), w₂ = (1, −1, 2), b₂ = 0.5</code>, ReLU) with a new input <code>x = (2, 1)</code>. Hypothetical input.</p>
-<details><summary>Show solution</summary><div class="body"><p><code>z₁ = 0.5·2 − 1·1 + 0 = 0</code>; <code>z₂ = 1·2 + 0.5·1 − 1 = 1.5</code>; <code>z₃ = −0.5·2 + 0.5·1 + 0.5 = 0</code>. So <code>z = (0, 1.5, 0)</code>, <code>h = ReLU(z) = (0, 1.5, 0)</code>, <code>ŷ = 1·0 − 1·1.5 + 2·0 + 0.5 = −1.0</code> <span class="cite">L02 pp.14–15</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p>Gradient <code>2(1.08 − 3) = −3.84</code>; <code>θ ← 1.08 − 0.1·(−3.84) = 1.464</code>, as on the slide <span class="cite">L02 p.27</span>.</p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Forward pass of the slide network (<code>W₁ = &#91;&#91;0.5, −1&#93;, &#91;1, 0.5&#93;, &#91;−0.5, 0.5&#93;&#93;, b₁ = (0, −1, 0.5), w₂ = (1, −1, 2), b₂ = 0.5</code>, ReLU) with a new input <code>x = (2, 1)</code>. Hypothetical input.</p>
+<details><summary>Show solution</summary><p><code>z₁ = 0.5·2 − 1·1 + 0 = 0</code>; <code>z₂ = 1·2 + 0.5·1 − 1 = 1.5</code>; <code>z₃ = −0.5·2 + 0.5·1 + 0.5 = 0</code>. So <code>z = (0, 1.5, 0)</code>, <code>h = ReLU(z) = (0, 1.5, 0)</code>, <code>ŷ = 1·0 − 1·1.5 + 2·0 + 0.5 = −1.0</code> <span class="cite">L02 pp.14–15</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Check the two convolution sizes of the slides, assuming no padding (<code>P = 0</code>): a 7×7 input with a 3×3 kernel and stride 2, and a 6×6×3 input with a 3×3×3 kernel and stride 1.</p>
-<details><summary>Show solution</summary><div class="body"><p><code>(7 − 3 + 0)/2 + 1 = 3</code>: a 3×3 output. <code>(6 − 3 + 0)/1 + 1 = 4</code>: one 4×4 feature map, since the 3×3×3 kernel spans all 3 channels. Both match the slides <span class="cite">L02 pp.44–45</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p><code>(7 − 3 + 0)/2 + 1 = 3</code>: a 3×3 output. <code>(6 − 3 + 0)/1 + 1 = 4</code>: one 4×4 feature map, since the 3×3×3 kernel spans all 3 channels. Both match the slides <span class="cite">L02 pp.44–45</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>How many weights (no biases) do 64 filters of 3×3×3 have? Hypothetical: and 128 filters of 3×3 on a 64-channel input?</p>
-<details><summary>Show solution</summary><div class="body"><p>Weights per conv layer <code>C<sub>in</sub>·K²·M</code>. First: <code>3·9·64 = 1,728</code> (as on the slide). Hypothetical second: <code>64·9·128 = 73,728</code> <span class="cite">L02 pp.44–45</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p>Weights per conv layer <code>C<sub>in</sub>·K²·M</code>. First: <code>3·9·64 = 1,728</code> (as on the slide). Hypothetical second: <code>64·9·128 = 73,728</code> <span class="cite">L02 pp.44–45</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>Transposed convolution <code>out = (n − 1)s − 2p + m</code>. Verify the slide (<code>n = 2, s = 2, p = 0, m = 2</code>), then compute <code>n = 4, s = 2, p = 1, m = 4</code>. Hypothetical second case.</p>
-<details><summary>Show solution</summary><div class="body"><p>Slide: <code>(2 − 1)·2 − 0 + 2 = 4</code>. Hypothetical: <code>(4 − 1)·2 − 2·1 + 4 = 6 − 2 + 4 = 8</code> <span class="cite">L02 p.53</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p>Slide: <code>(2 − 1)·2 − 0 + 2 = 4</code>. Hypothetical: <code>(4 − 1)·2 − 2·1 + 4 = 6 − 2 + 4 = 8</code> <span class="cite">L02 p.53</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>RMSProp on <code>L(θ) = (θ − 3)²</code>, <code>θ₀ = 0, η = 0.1, ρ = 0.9, s₀ = 0</code>. Compute <code>θ₁</code>.</p>
-<details><summary>Show solution</summary><div class="body"><p><code>g = 2(0 − 3) = −6</code>; <code>s = 0.9·0 + 0.1·36 = 3.6</code>; <code>√s = 1.897</code> (slide: 1.90). <code>θ₁ = 0 − 0.1·(−6)/1.897 = 0.316 ≈ 0.32</code>. Plain SGD gave 0.60: dividing by <code>√s</code> removes the gradient's scale <span class="cite">L02 p.35</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p><code>g = 2(0 − 3) = −6</code>; <code>s = 0.9·0 + 0.1·36 = 3.6</code>; <code>√s = 1.897</code> (slide: 1.90). <code>θ₁ = 0 − 0.1·(−6)/1.897 = 0.316 ≈ 0.32</code>. Plain SGD gave 0.60: dividing by <code>√s</code> removes the gradient's scale <span class="cite">L02 p.35</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Backprop as on the slide but with target <code>y = 0</code>: <code>x = 2, w = 0.5, b = −1</code>, sigmoid, <code>L = ½(a − y)²</code>, <code>η = 0.1</code>. Find <code>∂L/∂w</code>, <code>∂L/∂b</code> and the updated <code>w, b</code>.</p>
-<details><summary>Show solution</summary><div class="body"><p><code>z = 0, a = 0.5</code>; <code>∂L/∂a = a − y = 0.5</code>; <code>σ′ = 0.25</code> so <code>∂L/∂z = 0.125</code>; <code>∂L/∂w = 0.125·2 = 0.25</code>; <code>∂L/∂b = 0.125</code>. Update: <code>w = 0.5 − 0.025 = 0.475</code>, <code>b = −1 − 0.0125 = −1.0125</code>. Both move the output towards 0 <span class="cite">L02 p.23</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p><code>z = 0, a = 0.5</code>; <code>∂L/∂a = a − y = 0.5</code>; <code>σ′ = 0.25</code> so <code>∂L/∂z = 0.125</code>; <code>∂L/∂w = 0.125·2 = 0.25</code>; <code>∂L/∂b = 0.125</code>. Update: <code>w = 0.5 − 0.025 = 0.475</code>, <code>b = −1 − 0.0125 = −1.0125</code>. Both move the output towards 0 <span class="cite">L02 p.23</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Each sigmoid layer scales the gradient by at most 0.25. Bound on the gradient factor after 10 and after 20 layers?</p>
-<details><summary>Show solution</summary><div class="body"><p><code>0.25¹⁰ ≈ 9.5·10⁻⁷</code> (≈ 10⁻⁶ on the slide); <code>0.25²⁰ ≈ 9.1·10⁻¹³</code>. Early layers get practically no signal; ReLU has derivative 1 for <code>z &gt; 0</code> <span class="cite">L02 pp.22, 25</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p><code>0.25¹⁰ ≈ 9.5·10⁻⁷</code> (≈ 10⁻⁶ on the slide); <code>0.25²⁰ ≈ 9.1·10⁻¹³</code>. Early layers get practically no signal; ReLU has derivative 1 for <code>z &gt; 0</code> <span class="cite">L02 pp.22, 25</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Momentum <code>β = 0.9</code>, <code>η = 0.1</code>, constant gradient <code>g = −1</code>, <code>v₀ = 0</code>. Velocity after 3 steps, and where does it settle?</p>
-<details><summary>Show solution</summary><div class="body"><p><code>v₁ = −1</code>, <code>v₂ = 0.9·(−1) − 1 = −1.9</code>, <code>v₃ = −2.71</code>. Limit <code>g/(1 − β) = −10</code>: the effective step is 10× that of plain SGD, which is why momentum overshoots <span class="cite">L02 pp.30, 34</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p><code>v₁ = −1</code>, <code>v₂ = 0.9·(−1) − 1 = −1.9</code>, <code>v₃ = −2.71</code>. Limit <code>g/(1 − β) = −10</code>: the effective step is 10× that of plain SGD, which is why momentum overshoots <span class="cite">L02 pp.30, 34</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Adam with <code>η = 0.001</code>, first step. Gradient <code>g = 100</code> in one parameter and <code>g = 0.00001</code> in another. Compare with SGD.</p>
-<details><summary>Show solution</summary><div class="body"><p>Adam: <code>m̂ = g, v̂ = g²</code> so step <code>= η·g/|g| = 0.001</code> for both. SGD: <code>0.001·100 = 0.1</code> and <code>0.001·0.00001 = 10⁻⁸</code>. Adam makes the step independent of the gradient's scale <span class="cite">L02 pp.33, 35</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p>Adam: <code>m̂ = g, v̂ = g²</code> so step <code>= η·g/&#124;g&#124; = 0.001</code> for both. SGD: <code>0.001·100 = 0.1</code> and <code>0.001·0.00001 = 10⁻⁸</code>. Adam makes the step independent of the gradient's scale <span class="cite">L02 pp.33, 35</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Weights (no biases) of a 3×3 conv with 256 in and 256 out channels, twice (plain block), versus a bottleneck 1×1 (256→64), 3×3 (64→64), 1×1 (64→256)?</p>
-<details><summary>Show solution</summary><div class="body"><p>Weights per conv <code>C<sub>in</sub>·K²·C<sub>out</sub></code>. Plain: <code>2·256·9·256 = 1,179,648</code>. Bottleneck: <code>256·64 + 64·9·64 + 64·256 = 16,384 + 36,864 + 16,384 = 69,632</code>, about 17× fewer. That is why bottlenecks keep deep ResNets affordable <span class="cite">L02 pp.45, 51</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p>Weights per conv <code>C<sub>in</sub>·K²·C<sub>out</sub></code>. Plain: <code>2·256·9·256 = 1,179,648</code>. Bottleneck: <code>256·64 + 64·9·64 + 64·256 = 16,384 + 36,864 + 16,384 = 69,632</code>, about 17× fewer. That is why bottlenecks keep deep ResNets affordable <span class="cite">L02 pp.45, 51</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Adam on <code>L(θ) = (θ − 3)²</code>, <code>η = 0.1</code>, <code>β₁ = 0.9, β₂ = 0.999</code>. After step 1: <code>θ₁ = 0.1, m₁ = −0.6, v₁ = 0.036</code>. Compute step 2 and <code>θ₂</code> (ignore ε).</p>
-<details><summary>Show solution</summary><div class="body"><p><code>g₂ = 2(0.1 − 3) = −5.8</code>. <code>m₂ = 0.9·(−0.6) + 0.1·(−5.8) = −1.12</code>. <code>v₂ = 0.999·0.036 + 0.001·33.64 = 0.0696</code>. Bias correction: <code>m̂₂ = −1.12/(1 − 0.81) = −5.895</code>, <code>v̂₂ = 0.0696/(1 − 0.998001) = 34.82</code>, <code>√v̂₂ = 5.901</code>. <code>θ₂ = 0.1 + 0.1·5.895/5.901 = 0.1999 ≈ 0.20</code>: the step is ≈ η, as the slide table shows (−5.90 / 5.90) <span class="cite">L02 p.35</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p><code>g₂ = 2(0.1 − 3) = −5.8</code>. <code>m₂ = 0.9·(−0.6) + 0.1·(−5.8) = −1.12</code>. <code>v₂ = 0.999·0.036 + 0.001·33.64 = 0.0696</code>. Bias correction: <code>m̂₂ = −1.12/(1 − 0.81) = −5.895</code>, <code>v̂₂ = 0.0696/(1 − 0.998001) = 34.82</code>, <code>√v̂₂ = 5.901</code>. <code>θ₂ = 0.1 + 0.1·5.895/5.901 = 0.1999 ≈ 0.20</code>: the step is ≈ η, as the slide table shows (−5.90 / 5.90) <span class="cite">L02 p.35</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Momentum on <code>L(θ) = (θ − 3)²</code>, <code>η = 0.1, β = 0.9</code>. From the slide: <code>θ₃ = 2.814, v₃ = −11.94</code>. Compute steps 4 and 5. What happens relative to the minimum <code>θ = 3</code>?</p>
-<details><summary>Show solution</summary><div class="body"><p>Step 4: <code>g = 2(2.814 − 3) = −0.372</code>; <code>v₄ = 0.9·(−11.94) − 0.372 = −11.118</code>; <code>θ₄ = 2.814 + 0.1·11.118 = 3.926</code>. Step 5: <code>g = 2(3.926 − 3) = 1.852</code>; <code>v₅ = 0.9·(−11.118) + 1.852 = −8.155</code>; <code>θ₅ = 3.926 + 0.815 = 4.741 ≈ 4.7</code>. The velocity is still negative, so momentum overshoots the minimum at step 4 and keeps going before it turns back <span class="cite">L02 p.34</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p>Step 4: <code>g = 2(2.814 − 3) = −0.372</code>; <code>v₄ = 0.9·(−11.94) − 0.372 = −11.118</code>; <code>θ₄ = 2.814 + 0.1·11.118 = 3.926</code>. Step 5: <code>g = 2(3.926 − 3) = 1.852</code>; <code>v₅ = 0.9·(−11.118) + 1.852 = −8.155</code>; <code>θ₅ = 3.926 + 0.815 = 4.741 ≈ 4.7</code>. The velocity is still negative, so momentum overshoots the minimum at step 4 and keeps going before it turns back <span class="cite">L02 p.34</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Hypothetical: batch size 512 with <code>η = 0.1</code> works; <code>N ≈ 500,000</code>. You move to batch size 2048. New learning rate by the linear scaling rule, and updates per epoch before and after?</p>
-<details><summary>Show solution</summary><div class="body"><p><code>k = 2048/512 = 4</code>, so <code>η = 0.1·4 = 0.4</code>, and warm up gradually. Updates per epoch: <code>500,000/512 = 976.6</code> ≈ 977 before, <code>500,000/2048 = 244.1</code> ≈ 245 after: 4× fewer, larger, less noisy steps <span class="cite">L02 pp.28, 39</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p><code>k = 2048/512 = 4</code>, so <code>η = 0.1·4 = 0.4</code>, and warm up gradually. Updates per epoch: <code>500,000/512 = 976.6</code> ≈ 977 before, <code>500,000/2048 = 244.1</code> ≈ 245 after: 4× fewer, larger, less noisy steps <span class="cite">L02 pp.28, 39</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Polynomial fit, (train RMSE / test RMSE): <code>r = 0: 0.81/0.74</code>, <code>r = 1: 0.73/0.54</code>, <code>r = 3: 0.35/0.34</code>, <code>r = 9: 0.00/0.57</code>. Compute test − train for each, diagnose each, and say which data should select <code>r</code>.</p>
-<details><summary>Show solution</summary><div class="body"><p>Test − train: <code>−0.07, −0.19, −0.01, +0.57</code>. r = 0 and 1: both errors high, underfitting. r = 3: both low and nearly equal, good fit. r = 9: train 0.00, test 0.57, overfitting. Test RMSE is lowest at r = 3, but choose <code>r</code> (or <code>λ</code> for weight decay) on validation data and report the test set once <span class="cite">L02 pp.58–59</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p>Test − train: <code>−0.07, −0.19, −0.01, +0.57</code>. r = 0 and 1: both errors high, underfitting. r = 3: both low and nearly equal, good fit. r = 9: train 0.00, test 0.57, overfitting. Test RMSE is lowest at r = 3, but choose <code>r</code> (or <code>λ</code> for weight decay) on validation data and report the test set once <span class="cite">L02 pp.58–59</span>.</p></details></div>
 <div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>Softmax gradient: <code>z = (2.0, 1.0, 0.1)</code> gives <code>ŷ = (0.659, 0.242, 0.099)</code>. Compute <code>∂L/∂z = ŷ − y</code> for true class 1 and for true class 3. What do you notice?</p>
-<details><summary>Show solution</summary><div class="body"><p>True class 1, <code>y = (1, 0, 0)</code>: <code>(−0.341, 0.242, 0.099)</code>. True class 3, <code>y = (0, 0, 1)</code>: <code>(0.659, 0.242, −0.901)</code>. Each gradient sums to 0. The true-class entry is negative, so a descent step raises the true logit and lowers the others. The larger the error, the larger the gradient: simple and well-scaled <span class="cite">L02 p.18</span>.</p></div></details></div>
+<details><summary>Show solution</summary><p>True class 1, <code>y = (1, 0, 0)</code>: <code>(−0.341, 0.242, 0.099)</code>. True class 3, <code>y = (0, 0, 1)</code>: <code>(0.659, 0.242, −0.901)</code>. Each gradient sums to 0. The true-class entry is negative, so a descent step raises the true logit and lowers the others. The larger the error, the larger the gradient: simple and well-scaled <span class="cite">L02 p.18</span>.</p></details></div>
 </div>
 <h2 id="code">10 · Read the code</h2>
+
 <p>Short snippets only — a few lines each. Say what they do or what is wrong, then open the answer.</p>
+
 <div class="qbank">
-<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What does this print?<pre><code>x, y = torch.tensor(2.0), torch.tensor(1.0)
-w = torch.tensor(0.5, requires_grad=True)
-b = torch.tensor(-1.0, requires_grad=True)
-a = torch.sigmoid(w * x + b)
-loss = 0.5 * (a - y) ** 2
-loss.backward()
-print(w.grad, b.grad)</code></pre></p>
-<details><summary>Show answer</summary><div class="body"><p><code>tensor(-0.2500) tensor(-0.1250)</code>: the same as the hand calculation. <code>loss.backward()</code> fills <code>.grad</code> using the chain rule <span class="cite">L02 p.24</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>In this loop, which line clears the old gradients, and what goes wrong without it?<pre><code>for x, y in loader:
-    y_hat = model(x)
-    loss = loss_fn(y_hat, y)
-    optimizer.zero_grad()
-    loss.backward()
-    optimizer.step()</code></pre></p>
-<details><summary>Show answer</summary><div class="body"><p><code>optimizer.zero_grad()</code>. Without it gradients accumulate across iterations, so every step uses a sum of old and new gradients <span class="cite">L02 pp.24, 29</span>.</p></div></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What does this print?<pre><code>x, y = torch.tensor(2.0), torch.tensor(1.0)&#10;w = torch.tensor(0.5, requires&#95;grad=True)&#10;b = torch.tensor(-1.0, requires&#95;grad=True)&#10;a = torch.sigmoid(w &#42; x + b)&#10;loss = 0.5 &#42; (a - y) &#42;&#42; 2&#10;loss.backward()&#10;print(w.grad, b.grad)</code></pre></p>
+<details><summary>Show answer</summary><p><code>tensor(-0.2500) tensor(-0.1250)</code>: the same as the hand calculation. <code>loss.backward()</code> fills <code>.grad</code> using the chain rule <span class="cite">L02 p.24</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>In this loop, which line clears the old gradients, and what goes wrong without it?<pre><code>for x, y in loader:&#10;    y&#95;hat = model(x)&#10;    loss = loss&#95;fn(y&#95;hat, y)&#10;    optimizer.zero&#95;grad()&#10;    loss.backward()&#10;    optimizer.step()</code></pre></p>
+<details><summary>Show answer</summary><p><code>optimizer.zero&#95;grad()</code>. Without it gradients accumulate across iterations, so every step uses a sum of old and new gradients <span class="cite">L02 pp.24, 29</span>.</p></details></div>
 <div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What does <code>model.eval()</code> change for Dropout and BatchNorm?</p>
-<details><summary>Show answer</summary><div class="body"><p>Dropout is switched off (all units are used). BatchNorm uses the running mean and variance collected during training instead of batch statistics <span class="cite">L02 pp.60, 65, 70</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>Why wrap evaluation code in <code>with torch.no_grad():</code>?</p>
-<details><summary>Show answer</summary><div class="body"><p>No computational graph is built, so no gradients are stored. It saves memory during evaluation <span class="cite">L02 p.24</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Dropout is switched off (all units are used). BatchNorm uses the running mean and variance collected during training instead of batch statistics <span class="cite">L02 pp.60, 65, 70</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>Why wrap evaluation code in <code>with torch.no&#95;grad():</code>?</p>
+<details><summary>Show answer</summary><p>No computational graph is built, so no gradients are stored. It saves memory during evaluation <span class="cite">L02 p.24</span>.</p></details></div>
 <div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>What does <code>nn.Dropout(p=0.5)</code> do in training and in testing?</p>
-<details><summary>Show answer</summary><div class="body"><p>Training: each unit is dropped with probability 0.5, a new mask for every mini-batch. Testing (after <code>eval()</code>): all units are used; inverted dropout already rescaled during training <span class="cite">L02 p.60</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>In the autograd snippet, when is the computational graph built and when is it freed?<pre><code>a = torch.sigmoid(w * x + b)       # forward
-loss = 0.5 * (a - y) ** 2
-loss.backward()</code></pre></p>
-<details><summary>Show answer</summary><div class="body"><p>It is built dynamically while the forward pass runs (the lines computing <code>a</code> and <code>loss</code>) and freed after <code>backward()</code>. <code>w</code> and <code>b</code> were created with <code>requires_grad=True</code>, so they receive <code>.grad</code> <span class="cite">L02 p.24</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>Each line of the loop is one numbered step. Name the steps, and say which line fills <code>p.grad</code>.<pre><code>for x, y in loader:
-    y_hat = model(x)
-    loss = loss_fn(y_hat, y)
-    optimizer.zero_grad()
-    loss.backward()
-    optimizer.step()</code></pre></p>
-<details><summary>Show answer</summary><div class="body"><p>1 sample a mini-batch (<code>for x, y in loader</code>), 2 forward pass, 3 loss, 4 clear old gradients, 5 <code>loss.backward()</code>: backprop fills <code>p.grad</code>, 6 <code>optimizer.step()</code>: <code>θ ← θ − η∇L</code> <span class="cite">L02 p.29</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Training: each unit is dropped with probability 0.5, a new mask for every mini-batch. Testing (after <code>eval()</code>): all units are used; inverted dropout already rescaled during training <span class="cite">L02 p.60</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>In the autograd snippet, when is the computational graph built and when is it freed?<pre><code>a = torch.sigmoid(w &#42; x + b)       # forward&#10;loss = 0.5 &#42; (a - y) &#42;&#42; 2&#10;loss.backward()</code></pre></p>
+<details><summary>Show answer</summary><p>It is built dynamically while the forward pass runs (the lines computing <code>a</code> and <code>loss</code>) and freed after <code>backward()</code>. <code>w</code> and <code>b</code> were created with <code>requires&#95;grad=True</code>, so they receive <code>.grad</code> <span class="cite">L02 p.24</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>Each line of the loop is one numbered step. Name the steps, and say which line fills <code>p.grad</code>.<pre><code>for x, y in loader:&#10;    y&#95;hat = model(x)&#10;    loss = loss&#95;fn(y&#95;hat, y)&#10;    optimizer.zero&#95;grad()&#10;    loss.backward()&#10;    optimizer.step()</code></pre></p>
+<details><summary>Show answer</summary><p>1 sample a mini-batch (<code>for x, y in loader</code>), 2 forward pass, 3 loss, 4 clear old gradients, 5 <code>loss.backward()</code>: backprop fills <code>p.grad</code>, 6 <code>optimizer.step()</code>: <code>θ ← θ − η∇L</code> <span class="cite">L02 p.29</span>.</p></details></div>
 <div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>You replace the optimiser by Adam in the loop above: <code>optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)</code>. Which of the six steps change?</p>
-<details><summary>Show answer</summary><div class="body"><p>Only step 6, the update done by <code>optimizer.step()</code>. Sampling, forward pass, loss, <code>zero_grad()</code> and <code>backward()</code> stay as they are: backprop computes the direction (one gradient per parameter), the optimiser decides the step <span class="cite">L02 p.29</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>Read the model. Give the widths of the layers and say where the activation and the dropout sit.<pre><code>model = nn.Sequential(
-    nn.Flatten(), nn.Linear(28*28, 256), nn.ReLU(),
-    nn.Dropout(p=0.5),         # try 0.0 / 0.2 / 0.5
-    nn.Linear(256, 10))</code></pre></p>
-<details><summary>Show answer</summary><div class="body"><p>The input is flattened to 28·28 = 784 values, then Linear 784 → 256, ReLU, Dropout with drop rate 0.5, then Linear 256 → 10. The last layer is linear: its 10 outputs are the logits, and <code>F.cross_entropy</code> in the loop handles softmax and loss <span class="cite">L02 pp.13, 69</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>The regularisation activity uses the model and loop below. Which three things does it vary, with which values, and what is compared?<pre><code>model = nn.Sequential(...nn.Dropout(p=0.5),   # try 0.0 / 0.2 / 0.5
-    nn.Linear(256, 10))
-opt = torch.optim.AdamW(model.parameters(), lr=1e-3,
-                        weight_decay=1e-2)   # try 0 / 1e-4</code></pre></p>
-<details><summary>Show answer</summary><div class="body"><p>Dropout (0 / 0.2 / 0.5), weight decay (0 / 10⁻⁴ / 10⁻²) and augmentation (on / off). Compare training with validation accuracy: which setting closes the gap best <span class="cite">L02 p.69</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>What is wrong with this loop?<pre><code>for x, y in loader:
-    loss = loss_fn(model(x), y)
-    loss.backward()
-    optimizer.zero_grad()
-    optimizer.step()</code></pre></p>
-<details><summary>Show answer</summary><div class="body"><p><code>zero_grad()</code> comes after <code>backward()</code> and before <code>step()</code>, so the fresh gradients are erased and the step changes nothing. The order must be zero_grad → backward → step <span class="cite">L02 p.29</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>Only step 6, the update done by <code>optimizer.step()</code>. Sampling, forward pass, loss, <code>zero&#95;grad()</code> and <code>backward()</code> stay as they are: backprop computes the direction (one gradient per parameter), the optimiser decides the step <span class="cite">L02 p.29</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>Read the model. Give the widths of the layers and say where the activation and the dropout sit.<pre><code>model = nn.Sequential(&#10;    nn.Flatten(), nn.Linear(28&#42;28, 256), nn.ReLU(),&#10;    nn.Dropout(p=0.5),         # try 0.0 / 0.2 / 0.5&#10;    nn.Linear(256, 10))</code></pre></p>
+<details><summary>Show answer</summary><p>The input is flattened to 28·28 = 784 values, then Linear 784 → 256, ReLU, Dropout with drop rate 0.5, then Linear 256 → 10. The last layer is linear: its 10 outputs are the logits, and <code>F.cross&#95;entropy</code> in the loop handles softmax and loss <span class="cite">L02 pp.13, 69</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv easy">easy</span>The regularisation activity uses the model and loop below. Which three things does it vary, with which values, and what is compared?<pre><code>model = nn.Sequential(...nn.Dropout(p=0.5),   # try 0.0 / 0.2 / 0.5&#10;    nn.Linear(256, 10))&#10;opt = torch.optim.AdamW(model.parameters(), lr=1e-3,&#10;                        weight&#95;decay=1e-2)   # try 0 / 1e-4</code></pre></p>
+<details><summary>Show answer</summary><p>Dropout (0 / 0.2 / 0.5), weight decay (0 / 10⁻⁴ / 10⁻²) and augmentation (on / off). Compare training with validation accuracy: which setting closes the gap best <span class="cite">L02 p.69</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>What is wrong with this loop?<pre><code>for x, y in loader:&#10;    loss = loss&#95;fn(model(x), y)&#10;    loss.backward()&#10;    optimizer.zero&#95;grad()&#10;    optimizer.step()</code></pre></p>
+<details><summary>Show answer</summary><p><code>zero&#95;grad()</code> comes after <code>backward()</code> and before <code>step()</code>, so the fresh gradients are erased and the step changes nothing. The order must be zero&#95;grad → backward → step <span class="cite">L02 p.29</span>.</p></details></div>
 <div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span><code>torch.optim.SGD(params, lr=0.1, momentum=0.9)</code>. What does momentum 0.9 mean, and for which models is it common?</p>
-<details><summary>Show answer</summary><div class="body"><p><code>β = 0.9</code>: the update follows a running average of past gradients, about 10 steps of memory, which speeds up consistent directions and damps zig-zag. Common for ResNets and face-recognition backbones <span class="cite">L02 p.30</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p><code>β = 0.9</code>: the update follows a running average of past gradients, about 10 steps of memory, which speeds up consistent directions and damps zig-zag. Common for ResNets and face-recognition backbones <span class="cite">L02 p.30</span>.</p></details></div>
 <div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span><code>opt = torch.optim.Adam(model.parameters(), lr=0.1)</code>. After a few iterations the loss is NaN. Name the best first fix and the typical range.</p>
-<details><summary>Show answer</summary><div class="body"><p>The steps are too large. Lower the learning rate (Adam typically uses 10⁻³ to 10⁻⁴) and add a warmup <span class="cite">L02 p.42</span>. The LR range test finds a value just below the blow-up <span class="cite">p.38</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>The model ends with <code>nn.Linear(256, 10)</code> and the loss is <code>F.cross_entropy(model(x), y)</code>. Does the model output probabilities? What are its outputs called?</p>
-<details><summary>Show answer</summary><div class="body"><p>No. The last layer is linear, so the outputs are raw scores (<strong>logits</strong>); the softmax and the cross-entropy are handled by the loss, whose gradient w.r.t. the logits is <code>ŷ − y</code> <span class="cite">L02 pp.17–18, 69</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span><code>torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)</code>. What does <code>weight_decay</code> do, and does it fight overfitting or underfitting?</p>
-<details><summary>Show answer</summary><div class="body"><p>It adds a weight-decay penalty (decoupled in AdamW) that pushes weights towards zero, <code>L + λ‖θ‖²</code> in spirit. It is a regulariser, so it fights overfitting; too large a value can cause underfitting <span class="cite">L02 pp.37, 58, 69</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Modified slide snippet. Someone deletes the last line of the loop. What happens to training, and why?<pre><code>for x, y in loader:
-    y_hat = model(x)
-    loss = loss_fn(y_hat, y)
-    optimizer.zero_grad()
-    loss.backward()</code></pre></p>
-<details><summary>Show answer</summary><div class="body"><p>The weights never change: <code>optimizer.step()</code> is step 6, the only line that updates <code>θ ← θ − η∇L</code>. Gradients are computed and then unused (<code>zero_grad()</code> clears them in the next iteration), so the loss does not decrease systematically <span class="cite">L02 p.29</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>How many parameter updates does this loop perform in total? Hypothetical: <code>E = 10</code> epochs, <code>N ≈ 500,000</code> face images, <code>B = 512</code>.<pre><code>for epoch in range(E):
-    shuffle(D)
-    for B in minibatches(D, size=B):
-        g = mean(grad(loss(x, y)) for (x, y) in B)
-        θ = θ − η · g</code></pre></p>
-<details><summary>Show answer</summary><div class="body"><p>One epoch is <code>N/B = 500,000/512 = 976.6</code> ≈ 977 updates (the slide's figure). Ten epochs: ≈ 9,770 updates. With full-batch GD it would be only 10 <span class="cite">L02 p.28</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Modified slide snippet. The mini-batch size is set to the whole dataset. What method is this, and what changes?<pre><code>for epoch in range(E):
-    shuffle(D)
-    for B in minibatches(D, size=len(D)):
-        g = mean(grad(loss(x, y)) for (x, y) in B)
-        θ = θ − η · g</code></pre></p>
-<details><summary>Show answer</summary><div class="body"><p><code>B = N</code> gives batch gradient descent: <code>N/B = 1</code> update per epoch, cost per step <code>N</code>, no gradient noise, limited by memory, rarely used. Mini-batch SGD does <code>N/B</code> cheaper, slightly noisy updates and is the standard <span class="cite">L02 p.28</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>How many parameters does this model have? Compare with the slide's 784–256–10 row.<pre><code>model = nn.Sequential(
-    nn.Flatten(), nn.Linear(28*28, 256), nn.ReLU(),
-    nn.Dropout(p=0.5),
-    nn.Linear(256, 10))</code></pre></p>
-<details><summary>Show answer</summary><div class="body"><p>Weights <code>784·256 + 256·10 = 200,704 + 2,560 = 203,264</code>; biases <code>256 + 10 = 266</code>; total <code>203,530</code>. This equals the 784–256–10 (MNIST) row of the slide. ReLU and Dropout add no weights (they apply an activation or a random mask) <span class="cite">L02 pp.13, 69</span>.</p></div></details></div>
-<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Hypothetical: with <code>nn.Dropout(p=0.0)</code> and <code>weight_decay=0</code> the model above reaches 99 % training and 70 % validation accuracy, and the gap keeps growing. Which arguments do you raise first, what else can you do, and what would you not do?</p>
-<details><summary>Show answer</summary><div class="body"><p>That is overfitting. Raise <code>p</code> towards 0.5 and <code>weight_decay</code> towards 10⁻², turn augmentation on and add more data. Do not use a bigger model or train longer: that is the remedy for underfitting (high train and validation error) <span class="cite">L02 pp.57, 62, 69</span>.</p></div></details></div>
+<details><summary>Show answer</summary><p>The steps are too large. Lower the learning rate (Adam typically uses 10⁻³ to 10⁻⁴) and add a warmup <span class="cite">L02 p.42</span>. The LR range test finds a value just below the blow-up <span class="cite">p.38</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>The model ends with <code>nn.Linear(256, 10)</code> and the loss is <code>F.cross&#95;entropy(model(x), y)</code>. Does the model output probabilities? What are its outputs called?</p>
+<details><summary>Show answer</summary><p>No. The last layer is linear, so the outputs are raw scores (<strong>logits</strong>); the softmax and the cross-entropy are handled by the loss, whose gradient w.r.t. the logits is <code>ŷ − y</code> <span class="cite">L02 pp.17–18, 69</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span><code>torch.optim.AdamW(model.parameters(), lr=1e-3, weight&#95;decay=1e-2)</code>. What does <code>weight&#95;decay</code> do, and does it fight overfitting or underfitting?</p>
+<details><summary>Show answer</summary><p>It adds a weight-decay penalty (decoupled in AdamW) that pushes weights towards zero, <code>L + λ‖θ‖²</code> in spirit. It is a regulariser, so it fights overfitting; too large a value can cause underfitting <span class="cite">L02 pp.37, 58, 69</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Modified slide snippet. Someone deletes the last line of the loop. What happens to training, and why?<pre><code>for x, y in loader:&#10;    y&#95;hat = model(x)&#10;    loss = loss&#95;fn(y&#95;hat, y)&#10;    optimizer.zero&#95;grad()&#10;    loss.backward()</code></pre></p>
+<details><summary>Show answer</summary><p>The weights never change: <code>optimizer.step()</code> is step 6, the only line that updates <code>θ ← θ − η∇L</code>. Gradients are computed and then unused (<code>zero&#95;grad()</code> clears them in the next iteration), so the loss does not decrease systematically <span class="cite">L02 p.29</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>How many parameter updates does this loop perform in total? Hypothetical: <code>E = 10</code> epochs, <code>N ≈ 500,000</code> face images, <code>B = 512</code>.<pre><code>for epoch in range(E):&#10;    shuffle(D)&#10;    for B in minibatches(D, size=B):&#10;        g = mean(grad(loss(x, y)) for (x, y) in B)&#10;        θ = θ − η · g</code></pre></p>
+<details><summary>Show answer</summary><p>One epoch is <code>N/B = 500,000/512 = 976.6</code> ≈ 977 updates (the slide's figure). Ten epochs: ≈ 9,770 updates. With full-batch GD it would be only 10 <span class="cite">L02 p.28</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Modified slide snippet. The mini-batch size is set to the whole dataset. What method is this, and what changes?<pre><code>for epoch in range(E):&#10;    shuffle(D)&#10;    for B in minibatches(D, size=len(D)):&#10;        g = mean(grad(loss(x, y)) for (x, y) in B)&#10;        θ = θ − η · g</code></pre></p>
+<details><summary>Show answer</summary><p><code>B = N</code> gives batch gradient descent: <code>N/B = 1</code> update per epoch, cost per step <code>N</code>, no gradient noise, limited by memory, rarely used. Mini-batch SGD does <code>N/B</code> cheaper, slightly noisy updates and is the standard <span class="cite">L02 p.28</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>How many parameters does this model have? Compare with the slide's 784–256–10 row.<pre><code>model = nn.Sequential(&#10;    nn.Flatten(), nn.Linear(28&#42;28, 256), nn.ReLU(),&#10;    nn.Dropout(p=0.5),&#10;    nn.Linear(256, 10))</code></pre></p>
+<details><summary>Show answer</summary><p>Weights <code>784·256 + 256·10 = 200,704 + 2,560 = 203,264</code>; biases <code>256 + 10 = 266</code>; total <code>203,530</code>. This equals the 784–256–10 (MNIST) row of the slide. ReLU and Dropout add no weights (they apply an activation or a random mask) <span class="cite">L02 pp.13, 69</span>.</p></details></div>
+<div class="item"><p><span class="qtype code">Code</span><span class="lv hard">hard</span>Hypothetical: with <code>nn.Dropout(p=0.0)</code> and <code>weight&#95;decay=0</code> the model above reaches 99 % training and 70 % validation accuracy, and the gap keeps growing. Which arguments do you raise first, what else can you do, and what would you not do?</p>
+<details><summary>Show answer</summary><p>That is overfitting. Raise <code>p</code> towards 0.5 and <code>weight&#95;decay</code> towards 10⁻², turn augmentation on and add more data. Do not use a bigger model or train longer: that is the remedy for underfitting (high train and validation error) <span class="cite">L02 pp.57, 62, 69</span>.</p></details></div>
 </div>
 <h2 id="exam">11 · Exam-style questions (written)</h2>
+
 <ol class="examq">
 <li><span class="lv easy">easy</span><strong>Explain.</strong> Why can a single neuron not solve XOR, and how does a hidden layer fix it <span class="cite">L02 pp.9–10</span>?</li>
 <li><span class="lv easy">easy</span><strong>List.</strong> Name five activation functions with their range and one typical use each <span class="cite">L02 p.11</span>.</li>
@@ -672,19 +619,23 @@ opt = torch.optim.AdamW(model.parameters(), lr=1e-3,
 <li><span class="lv hard">hard</span><strong>Analyse.</strong> The bias–variance decomposition and the polynomial fits <code>r = 0, 1, 3, 9</code>: diagnose each, name remedies for under- and overfitting, and explain the roles of weight decay, early stopping and validation data <span class="cite">L02 pp.57–59</span>.</li>
 </ol>
 <p>The answers are not given here on purpose. Bring yours to the chat and I'll grade them the way an examiner would.</p>
-
 <h2>Read next</h2>
 <p>Required reading <span class="cite">L02 p.74</span>: Goodfellow, Bengio &amp; Courville, <em>Deep Learning</em>, chapters 6–9; He et al., <em>Deep Residual Learning for Image Recognition</em> (CVPR 2016). Optional: Krizhevsky et al. (2012), Kingma &amp; Ba, <em>Adam</em> (2015), Srivastava et al., <em>Dropout</em> (2014). Lecture notes: Herberg, arXiv:2304.05133. Next lecture: visual representation learning <span class="cite">L02 p.71</span>. Then review with the <a href="../reference/l02-neural-networks.html">L02 cheat sheet</a>.</p>
-
-<div class="progress-item">
-	<label><input type="checkbox" data-progress="lesson-0002"> Lesson 0002 complete</label>
-</div>
-
-<footer>
-	<p>Something unclear? Ask me in chat. Say “I don't get X” and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0003-l03-representation-learning-keywords.html">0003 · Representation learning</a>.</p>
+<div class="progress-item"><label><input type="checkbox" data-progress="lesson-0002"> Lesson 0002 complete</label></div>
+<footer><p>Something unclear? Ask me in chat. Say “I don't get X” and I'll explain it again, starting from what X builds on — step by step in Vietnamese if you ask, then in English. Next: <a href="0003-l03-representation-learning-keywords.html">0003 · Representation learning</a>.</p></footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
 </footer>
-
 </main>
-<script src="../assets/bq.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

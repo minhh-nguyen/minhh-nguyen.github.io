@@ -31,13 +31,13 @@ There is no `teach` skill; use `tutor-tuda`.
 Course folder = `AI-slide/` (in-repo override of the skill's `~/.claude/study/<course>/`).
 
 ```
-AI-slide/src/NNNN-<slug>.md      → AI-slide/lessons/NNNN-<slug>.html      (kind: lesson)
-AI-slide/src/lNN-<slug>.md       → AI-slide/cheat-sheets/lNN-<slug>.html  (kind: cheat)
-AI-slide/src/index.md            → AI-slide/lessons/index.html            (kind: cheat, home)
+<site>/src/ws26-27/chinese/AI-slide/NNNN-<slug>.md → AI-slide/lessons/NNNN-<slug>.html      (kind: lesson)
+<site>/src/ws26-27/chinese/AI-slide/lNN-<slug>.md  → AI-slide/cheat-sheets/lNN-<slug>.html  (kind: cheat)
+<site>/src/ws26-27/chinese/AI-slide/index.md       → AI-slide/lessons/index.html            (kind: cheat, home)
 ```
 
-- Write only the Markdown **source** in `AI-slide/src/`; render with
-  `uv run /Users/minhnguyen/agent-knowledge-base/skills/lecture-slides/scripts/render.py <source>`.
+- Write only the Markdown **source** in `<site>/src/ws26-27/chinese/AI-slide/`; render with
+  `uv run ~/.claude/skills/lecture-slides/scripts/render.py <source>`.
 - **Never hand-write or hand-edit lesson/cheat-sheet HTML, CSS or JS.** Styles come from
   `AI-slide/assets/style.css` and `AI-slide/assets/quiz.js`.
 - Exit `1` → fix the reported `check:` counts in the source and re-render. Exit `2` → fix the source.
@@ -49,11 +49,9 @@ AI-slide/src/index.md            → AI-slide/lessons/index.html            (kin
   `Pinyin-Vocab-Sheets-Supplementary`) are frozen: leave them, do not copy their style.
 - Written-exam answers stay out of the sources; grade them in chat.
 
-### 3. Site home page (`index.html` at repo root)
-- Rendered from `src/index.md` (repo root) with `kind: cheat`, `-o index.html`.
-- After rendering, fix the one stylesheet path so it resolves from the root:
-  `sed -i '' 's|href="../assets/style.css"|href="AI-slide/assets/style.css"|' index.html`
-- Keep all links relative so GitHub Pages sub-path deployment works.
+### 3. Site home page (`index.html` at the course root)
+- Rendered from `<site>/src/ws26-27/chinese/index.md`; the renderer sets the stylesheet path and header.
+- Keep all links relative.
 
 ### 4. Exercises (`AI-exercises/`)
 - HTML or Markdown file per topic; hand-written HTML is allowed here (not a lesson deck).

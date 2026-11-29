@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>
@@ -15,17 +15,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L06 cheat sheet</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
-<main class="wrap">
-<nav class="breadcrumb"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0006-l06-diffusion-keywords.html">Lesson 0006</a></nav>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0006-l06-diffusion-keywords.html">Lesson 0006</a></nav>
 <h1>Lecture 06 · Diffusion models I: idea and applications</h1>
-<p class="lede">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
+<p class="subtitle">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
 
 <h2>Numbers to memorise</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>What</th><th>Value</th><th>p.</th></tr>
 <tr><td>Forward step (distribution)</td><td>q(x<sub>t</sub> | x<sub>t−1</sub>) = N(√(1 − β<sub>t</sub>) x<sub>t−1</sub>, β<sub>t</sub> I)</td><td>10, 12</td></tr>
 <tr><td>Forward step (sample)</td><td>x<sub>t</sub> = √(1 − β<sub>t</sub>) x<sub>t−1</sub> + √β<sub>t</sub> ε<sub>t</sub>, ε<sub>t</sub> ~ N(0, I)</td><td>13</td></tr>
@@ -58,10 +72,11 @@
 <tr><td>Sampling cost, in general</td><td>cost = steps × cost per step; DDIM / ODE solvers: 1000 → 20–50 steps; distillation: 1–4 steps; guidance doubles passes per step</td><td>40</td></tr>
 <tr><td>Identity condition</td><td>c<sub>id</sub> = f(x) / ‖f(x)‖ from an FR network (e.g. ArcFace); ε<sub>θ</sub>(x<sub>t</sub>, t, c<sub>id</sub>, c<sub>text</sub>)</td><td>42</td></tr>
 <tr><td>IDiff-Face</td><td>identity context via cross-attention; contextual partial dropout (CPD) trades identity consistency for variation</td><td>43</td></tr>
-</table></div>
+</table></div></div>
 
 <h2>Keywords</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>Keyword</th><th>One line</th><th>p.</th></tr>
 <tr><td>diffusion model</td><td>Destroy with noise, learn to repair, generate from noise, steer with a condition.</td><td>7–8</td></tr>
 <tr><td>VAE vs GAN vs diffusion</td><td>Diffusion: stable regression loss, sharp, diverse, but many steps.</td><td>3, 8</td></tr>
@@ -90,7 +105,11 @@
 <tr><td>perceptual vs semantic compression</td><td>Autoencoder drops invisible detail; diffusion learns the content.</td><td>37, 40</td></tr>
 <tr><td>identity embedding as condition</td><td>Condition on an FR embedding (who); verify with another FR model.</td><td>42</td></tr>
 <tr><td>IDiff-Face and contextual partial dropout (CPD)</td><td>Identity-conditioned LDM; dropout on the context trades consistency for variation.</td><td>43–44</td></tr>
-</table></div>
+</table></div></div>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 </body>
 </html>

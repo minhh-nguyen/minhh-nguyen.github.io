@@ -15,13 +15,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exercise 03 · Representation learning (guide)</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
-<script src="../assets/course.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb"><a href="../index.html">HCSD</a> · Exercise 03 guide · <a href="../lessons/0003-l03-representation-learning-keywords.html">Lesson for lecture 03</a> · prev: <a href="ex02-nn-preliminaries.html">Exercise 02 guide</a></nav>
 
 <h1>Exercise 03 · Representation learning</h1>
@@ -32,6 +44,20 @@ You wrote 9 building blocks of the face-verification toolkit yourself (ROC and r
 
 <div class="warn"><span class="label">How to use this guide</span>
 This page explains <em>what each TODO asks and why</em>. It does not contain the code. You write the code in the Colab notebook <code>HCSD_Ex03_Representation_Learning_Student_v2.ipynb</code>, run the ✅ checks, then bring your ✍️ answers to the chat.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Exercise 03 · Representation learning&quot;]
+    s1[&quot;1 · Before you open the notebook&quot;]
+    s2[&quot;2 · Task map&quot;]
+    s3[&quot;3 · Check your understanding before coding&quot;]
+    s4[&quot;4 · Common pitfalls&quot;]
+    s5[&quot;5 · After the run: interpretation questions (written)&quot;]
+</pre>
+</div>
+</div>
 
 <h2>1 · Before you open the notebook</h2>
 <p><strong>Story.</strong> WP3 of Project MIRROR: the WP2 classifier only knows 62 people, but the partner's entry gate must verify people it has never seen. So every face becomes an embedding and two faces are compared by cosine similarity. You build the verification toolkit (ROC, EER, TAR@FAR), train your WP2 <code>SmallResNet</code> with margin-based losses on the 985 CelebA training people, evaluate on 3,000 fixed pairs of the 1,000 test people (disjoint, never seen), and compare with a pretrained FaceNet.</p>
@@ -190,8 +216,19 @@ This page explains <em>what each TODO asks and why</em>. It does not contain the
 <footer>
 <p>Stuck on a TODO? Ask me in chat. I'll teach the concept step by step (in Vietnamese if you ask) and let you write the code. Next: <a href="ex04-vaes.html">Exercise 04 guide</a>.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
-<script src="../assets/bq.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

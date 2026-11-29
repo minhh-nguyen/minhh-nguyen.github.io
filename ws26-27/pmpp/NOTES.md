@@ -4,7 +4,7 @@
 
 - Wants both **depth and grades**; dislikes being handed finished code.
 - Learns best from **concrete numbers** (real image dimensions, real `blockIdx`/`threadIdx`, real timings) rather than abstract description.
-- Wants to know *where exactly* a bug is (`file:line`), not just that it is somewhere.
+- Wants to know _where exactly_ a bug is (`file:line`), not just that it is somewhere.
 - Chat language: mirror the learner (Vietnamese or English). **All `PMPP-AI-study/` content: English.**
 
 ## Constraints
@@ -67,3 +67,11 @@
 - Removed: progress bar and "complete" ticks, checklist tick column, skill map page, quotation marks in text (generators strip them via `unquote`). The site is for studying: keep it plain.
 
 - Each lesson (except 0009) has a plain nested-list " " after the intro box (`div.mm`). Keyword lessons 0012–0016: generated from sections → keywords. Lessons 0001–0011: generated from h2 headings plus bold terms.
+
+## 2026-11-29 — one renderer for the whole site
+
+- This replaces the earlier `lessongen`/`kwgen` generators, `course.css`, `components.css`, `course.js` and `bq.js`, which were removed.
+- Sources: `src/ws26-27/pmpp/` (site repo root). Render with `uv run ~/.claude/skills/lecture-slides/scripts/render.py <source>`.
+- Header/footer: `template/header.html`; hand-written pages get it from the skill's `scripts/chrome.py`.
+- `assets/style.css` and `assets/quiz.js` are copies of the skill's files. Answer options are shuffled on every load.
+- Keyword lessons use `bank: 20` (20 per format, 10 easy + 10 hard). Lesson 0016 keeps its four-format practice set, so the renderer prints count warnings for it.

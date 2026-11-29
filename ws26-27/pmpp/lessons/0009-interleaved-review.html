@@ -15,15 +15,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0009 — Interleaved review</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
-<script src="../assets/course.js" defer></script>
 <script src="../assets/review-deck.js" defer></script>
 <script src="../assets/drills.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb">
 	<a href="../index.html">learn</a> / lessons / 0009
 </nav>
@@ -34,6 +46,20 @@
 <div class="win">
 	<span class="label">After this lesson</span>
 	You have a repeatable habit: pull every idea from lessons 0001–0011 out of memory in mixed order, grade yourself honestly, and let the schedule decide what comes back when.
+</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Interleaved review&quot;]
+    s1[&quot;1. Why this format&quot;]
+    s2[&quot;2. How to use the deck&quot;]
+    s3[&quot;3. Today&#x27;s cards&quot;]
+    s4[&quot;4. Go deeper with the agent (Socratic mode)&quot;]
+    s5[&quot;5. Your self-review so far&quot;]
+</pre>
+</div>
 </div>
 
 <h2>1. Why this format</h2>
@@ -89,7 +115,19 @@
 <footer>
 	<p>If a card's model answer seems wrong or unclear, tell the agent — cards get corrected, not defended. Back to the <a href="../index.html">index</a>.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

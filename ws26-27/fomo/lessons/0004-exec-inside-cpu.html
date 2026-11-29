@@ -16,17 +16,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0004 · Execution inside the CPU, in 16 keywords</title>
 <link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main>
-<nav class="crumbs">FOMO · Lecture 04 Code Execution on a CPU · Lesson 0004 · <a href="../cheat-sheets/l04-exec-inside-cpu.html">L04 cheat sheet</a> · next: <a href="0005-vectorization.html">0005</a></nav>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/" aria-current="page">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">FOMO</a> · Lecture 04 Code Execution on a CPU · Lesson 0004 · <a href="../cheat-sheets/l04-exec-inside-cpu.html">L04 cheat sheet</a> · next: <a href="0005-vectorization.html">0005</a></nav>
 <h1>Execution inside the CPU, in 16 keywords</h1>
 <p class="subtitle">Learn how a core overlaps, reorders and guesses instructions, and when your code works against it.</p>
 
 <div class="win"><strong>Your win today</strong>
 You can answer the exam questions on ExecInsideCPU p.21 — whether an n-way superscalar CPU always runs n instructions in parallel, and whether a last-time predictor can learn an alternating branch. About 35 minutes.</div>
 
-<div class="mm"><strong> </strong>
+<div class="mm">
 <div class="mm-canvas">
 <pre class="mermaid">
 mindmap
@@ -277,16 +292,19 @@ State the outcome sequence → simulate the predictor for 3–4 iterations → g
 <p>Primary source: the deck itself (<code>../lectures/Lecture_04_ExecInsideCPU.pdf</code>, pp.4–14 are the core). For depth on predictors, the predictor figure comes from Onur Mutlu's computer-architecture lectures (credited on p.13). Review with the cheat sheet.</p>
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
 Next: <a href="0005-vectorization.html">0005 · Vectorization (SIMD)</a>.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
 (function () {
   if (!window.mermaid) return;
-  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
   mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
 })();
 </script>
-<script src="../assets/quiz.js"></script>
 </body>
 </html>

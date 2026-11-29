@@ -16,17 +16,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0003 · NUMA and chiplets, in 16 keywords</title>
 <link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main>
-<nav class="crumbs">FOMO · Lecture 03 NUMA and Chiplets · Lesson 0003 · <a href="../cheat-sheets/l03-numa-chiplets.html">L03 cheat sheet</a> · next: <a href="0004-exec-inside-cpu.html">0004</a></nav>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/" aria-current="page">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">FOMO</a> · Lecture 03 NUMA and Chiplets · Lesson 0003 · <a href="../cheat-sheets/l03-numa-chiplets.html">L03 cheat sheet</a> · next: <a href="0004-exec-inside-cpu.html">0004</a></nav>
 <h1>NUMA and chiplets, in 16 keywords</h1>
 <p class="subtitle">One machine, many distances — where a thread runs relative to its data decides its speed.</p>
 
 <div class="win"><strong>Your win today</strong>
 You can explain the 16 keywords, compute the slowdown when a thread uses memory or cache on another socket or chiplet, and argue whether a data structure can be split across chiplets. That covers the exam questions on Chiplets p.28. About 40 minutes.</div>
 
-<div class="mm"><strong> </strong>
+<div class="mm">
 <div class="mm-canvas">
 <pre class="mermaid">
 mindmap
@@ -273,16 +288,19 @@ Find the size of one near-L3 domain → check whether the structure fits inside 
 <p>Primary source: the slides themselves (<code>../lectures/Lecture_03_Chiplets.pdf</code>, pp.19–26 are the core). For a practitioner's view of placement, see the <a href="https://www.open-mpi.org/projects/hwloc/">hwloc project page</a> and run <code>lstopo</code> on the lab VM. Then review with the L03 cheat sheet.</p>
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
 Next: <a href="0004-exec-inside-cpu.html">0004 · Execution inside the CPU</a>.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
 (function () {
   if (!window.mermaid) return;
-  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
   mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
 })();
 </script>
-<script src="../assets/quiz.js"></script>
 </body>
 </html>

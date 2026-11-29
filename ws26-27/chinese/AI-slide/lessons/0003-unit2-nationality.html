@@ -16,17 +16,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0003 · 吗 keeps the word order; 哪里 and 哪国 sit where the answer sits</title>
 <link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main>
-<nav class="crumbs">Chinesisch · Lecture 02 Unit 2 你是哪国人 · Lesson 0003 · <a href="../cheat-sheets/l02-unit2-nationality.html">L02 cheat sheet</a> · next: <a href="0004-unit3-family.html">0004</a></nav>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/" aria-current="page">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../../index.html">Chinesisch</a> · Lecture 02 Unit 2 你是哪国人 · Lesson 0003 · <a href="../cheat-sheets/l02-unit2-nationality.html">L02 cheat sheet</a> · next: <a href="0004-unit3-family.html">0004</a></nav>
 <h1>吗 keeps the word order; 哪里 and 哪国 sit where the answer sits</h1>
 <p class="subtitle">Ask and say nationality and where someone lives; negate with 不.</p>
 
 <div class="win"><strong>Your win today</strong>
 You can turn 史蒂夫住在北京 into a 吗 question, a 哪里 question and a negative sentence. About 30 minutes. About 30 minutes.</div>
 
-<div class="mm"><strong> </strong>
+<div class="mm">
 <div class="mm-canvas">
 <pre class="mermaid">
 mindmap
@@ -274,16 +289,19 @@ A question word (什么/哪/哪里) means no 吗; negate by putting 不 before t
 <p>Book pp.28–36; cheat sheet L02. Next: Unit 3.</p>
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
 Next: <a href="0004-unit3-family.html">0004 · Unit 3 · Family</a>.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
 (function () {
   if (!window.mermaid) return;
-  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
   mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
 })();
 </script>
-<script src="../assets/quiz.js"></script>
 </body>
 </html>

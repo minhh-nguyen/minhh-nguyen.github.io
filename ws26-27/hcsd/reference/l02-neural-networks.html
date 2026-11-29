@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>
@@ -15,17 +15,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L02 cheat sheet</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
-<main class="wrap">
-<nav class="breadcrumb"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0002-l02-neural-network-preliminaries-keywords.html">Lesson 0002</a></nav>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0002-l02-neural-network-preliminaries-keywords.html">Lesson 0002</a></nav>
 <h1>Lecture 02 · Neural network preliminaries</h1>
-<p class="lede">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
+<p class="subtitle">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
 
 <h2>Numbers to memorise</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>What</th><th>Value</th><th>p.</th></tr>
 <tr><td>Learning problem</td><td>min<sub>W,b</sub> L(y, x, W, b) subject to y = F(x, W, b)</td><td>6</td></tr>
 <tr><td>Neuron</td><td>y = σ(wᵀx + b)</td><td>7</td></tr>
@@ -56,10 +70,11 @@
 <tr><td>Initialisation</td><td>Xavier Var(w) = 2/(n<sub>in</sub> + n<sub>out</sub>) for tanh · He Var(w) = 2/n<sub>in</sub> for ReLU</td><td>64</td></tr>
 <tr><td>Batch norm</td><td>x̂ = (x − μ<sub>B</sub>)/√(σ²<sub>B</sub> + ε); y = γx̂ + β</td><td>65</td></tr>
 <tr><td>Starting recipe</td><td>AdamW at learning rate ≈ 3·10⁻⁴; overfit one batch first</td><td>68</td></tr>
-</table></div>
+</table></div></div>
 
 <h2>Keywords</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>Keyword</th><th>One line</th><th>p.</th></tr>
 <tr><td>the learning problem</td><td>Minimise a loss over weights; supervised (labels) vs unsupervised.</td><td>6</td></tr>
 <tr><td>artificial neuron</td><td>σ(wᵀx + b); one neuron = one linear boundary.</td><td>7–8</td></tr>
@@ -100,7 +115,11 @@
 <tr><td>batch normalisation</td><td>Standardise per channel, then learned scale and shift.</td><td>65</td></tr>
 <tr><td>normalisation variants</td><td>BN: batch; LN: all channels; IN/GN: one channel or group.</td><td>66</td></tr>
 <tr><td>reading loss curves and a training recipe</td><td>Overfit one batch first; read curves; AdamW 3·10⁻⁴.</td><td>67–68</td></tr>
-</table></div>
+</table></div></div>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 </body>
 </html>

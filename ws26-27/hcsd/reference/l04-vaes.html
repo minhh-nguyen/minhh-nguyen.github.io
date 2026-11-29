@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>
@@ -15,17 +15,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L04 cheat sheet</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
-<main class="wrap">
-<nav class="breadcrumb"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0004-l04-vaes-keywords.html">Lesson 0004</a></nav>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0004-l04-vaes-keywords.html">Lesson 0004</a></nav>
 <h1>Lecture 04 · Probabilistic models and VAEs</h1>
-<p class="lede">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
+<p class="subtitle">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
 
 <h2>Numbers to memorise</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>What</th><th>Value</th><th>p.</th></tr>
 <tr><td>One face</td><td>x ∈ ℝ<sup>D</sup>, D = 64·64·3 = 12,288 pixel values</td><td>6</td></tr>
 <tr><td>Latent code</td><td>z ∈ ℝ<sup>J</sup>, J ≪ D; example J = 128 for a face (96× smaller)</td><td>6–7</td></tr>
@@ -58,10 +72,11 @@
 <tr><td>Weighted loss</td><td>L = −E<sub>q</sub>[log p<sub>θ</sub>(x | z)] + β · D<sub>KL</sub>; β = 1 is the ELBO</td><td>45</td></tr>
 <tr><td>Interpolation</td><td>z(α) = (1 − α) μ<sub>A</sub> + α μ<sub>B</sub>, α = 0, 0.25, 0.5, 0.75, 1</td><td>49</td></tr>
 <tr><td>Stable Diffusion autoencoder</td><td>512 × 512 × 3 image → 64 × 64 × 4 latent</td><td>50</td></tr>
-</table></div>
+</table></div></div>
 
 <h2>Keywords</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>Keyword</th><th>One line</th><th>p.</th></tr>
 <tr><td>notation: φ, θ, z, x′</td><td>φ encoder, θ decoder; q = guess, p = model; z ∈ ℝ<sup>J</sup>, J ≪ D.</td><td>6</td></tr>
 <tr><td>autoencoder</td><td>Compress to z (J ≪ D), reconstruct x′; trained by reconstruction error.</td><td>7</td></tr>
@@ -94,7 +109,11 @@
 <tr><td>balance of losses: β and posterior collapse</td><td>β → 0: holes; β = 1: ELBO; β ≫ 1: posterior collapse.</td><td>45</td></tr>
 <tr><td>latent interpolation and morphing attacks</td><td>Line between μ<sub>A</sub> and μ<sub>B</sub>; smooth morph; morphing attack risk.</td><td>49</td></tr>
 <tr><td>VAEs today</td><td>Latent diffusion uses a VAE-style autoencoder; VQ-VAE = discrete codes.</td><td>50–51</td></tr>
-</table></div>
+</table></div></div>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 </body>
 </html>

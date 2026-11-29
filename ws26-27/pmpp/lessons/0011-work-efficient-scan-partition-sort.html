@@ -15,14 +15,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0011 — Work-efficient scan, partition, sort</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
-<script src="../assets/course.js" defer></script>
 <script src="../assets/drills.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb">
 	<a href="../index.html">learn</a> / lessons / 0011
 </nav>
@@ -35,7 +47,26 @@
 	You can trace every algorithm of lecture 05 on 8 values on paper — the exact format of an applied exam question — and compare them by work, steps, and memory traffic.
 </div>
 
-<div class="mm"><strong> </strong><ul><li>Work-efficient scan, partition, and sort<ul><li>Why another scan?<ul><li>work-efficient</li></ul></li><li>Up-sweep: a reduction into the rightmost element</li><li>Down-sweep: push prefixes back down<ul><li>14 = 2(n − 1)</li></ul></li><li>Scanning arrays larger than a block</li><li>Partition by hand (the slide example)</li><li>Summed-area tables</li><li>Sorting: networks inside blocks, merge path across them<ul><li>merge matrix</li><li>merge path</li><li>binary search along that diagonal</li></ul></li></ul></li></ul></div>
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Work-efficient scan, partition, and sort&quot;]
+    s1[&quot;Why another scan?&quot;]
+      k1_1[&quot;work-efficient&quot;]
+    s2[&quot;Up-sweep: a reduction into the rightmost element&quot;]
+    s3[&quot;Down-sweep: push prefixes back down&quot;]
+      k3_1[&quot;14 = 2(n − 1)&quot;]
+    s4[&quot;Scanning arrays larger than a block&quot;]
+    s5[&quot;Partition by hand (the slide example)&quot;]
+    s6[&quot;Summed-area tables&quot;]
+    s7[&quot;Sorting: networks inside blocks, merge path across them&quot;]
+      k7_1[&quot;merge matrix&quot;]
+      k7_2[&quot;merge path&quot;]
+      k7_3[&quot;binary search along that diagonal&quot;]
+</pre>
+</div>
+</div>
 
 <div class="recall" data-recall="L0011-warmup-hs" data-tag="L0007">
 	<p class="q">Warm-up from lesson 0007: inclusive Hillis–Steele scan of <code>[3, 1, 4, 1, 5, 9, 2, 6]</code> — the values after each step, and its total work.</p>
@@ -239,7 +270,19 @@ check: a[1] = 4 ≤ b[2] = 7  and  b[1] = 3 &lt; a[2] = 6   ✓</div>
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher. Try: <em>quiz me on scans</em>. Then keep the habit: <a href="0009-interleaved-review.html">0009 — Interleaved review</a>.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

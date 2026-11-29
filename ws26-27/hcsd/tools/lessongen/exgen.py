@@ -16,7 +16,7 @@ Each data module exNN.py defines EXERCISE with:
   written=[(level, question)]                                   5 items: interpretation questions, graded in chat
   pitfalls=[html, ...], prev=(file, label)|None, next=(file, label)|None
 """
-import html, importlib, os, sys
+import html, importlib, os, pathlib, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "exercise-guides")
@@ -67,9 +67,8 @@ def render(E):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exercise {E['num']} · {html.escape(E['title'])} (guide)</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
-<script src="../assets/course.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
 </head>
 <body>
 <main class="wrap">
@@ -121,17 +120,19 @@ This page explains <em>what each TODO asks and why</em>. It does not contain the
 </footer>
 
 </main>
-<script src="../assets/bq.js"></script>
 </body>
 </html>
 """
 
 
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.expanduser("~/.claude/skills/lecture-slides/scripts"))
+import chrome
 os.makedirs(OUT, exist_ok=True)
 for mod in sys.argv[1:]:
     E = importlib.import_module(mod).EXERCISE
     path = os.path.join(OUT, f"ex{E['num']}-{E['slug']}.html")
     with open(path, "w", encoding="utf-8") as f:
         f.write(render(E))
+    chrome.chrome_file(pathlib.Path(path), mindmap=True)  # shared theme, header, footer and mind map
     print(f"{path}: {len(E['tasks'])} tasks")

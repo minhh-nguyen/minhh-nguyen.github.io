@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>
@@ -15,17 +15,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L03 cheat sheet</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
-<main class="wrap">
-<nav class="breadcrumb"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0003-l03-representation-learning-keywords.html">Lesson 0003</a></nav>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0003-l03-representation-learning-keywords.html">Lesson 0003</a></nav>
 <h1>Lecture 03 · Visual representation learning</h1>
-<p class="lede">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
+<p class="subtitle">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
 
 <h2>Numbers to memorise</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>What</th><th>Value</th><th>p.</th></tr>
 <tr><td>Dense layer on an image</td><td>224 × 224 × 3 = 150,528 inputs × 1,000 neurons ≈ 150 M weights</td><td>L03a 6</td></tr>
 <tr><td>Conv weights</td><td>64 filters of 3 × 3 × 3 = 1,728 weights</td><td>L03a 6–7</td></tr>
@@ -60,10 +74,11 @@
 <tr><td>InfoNCE</td><td>ℓ<sub>i,j</sub> = −log exp(sim(z<sub>i</sub>, z<sub>j</sub>)/τ) / Σ<sub>k≠i</sub> exp(sim(z<sub>i</sub>, z<sub>k</sub>)/τ)</td><td>L03b 15</td></tr>
 <tr><td>SimCLR negatives</td><td>pull two views together, push the other 2N − 2 images apart</td><td>L03b 15</td></tr>
 <tr><td>CLIP</td><td>400 M image–text pairs; batch N = 32,768 → N × N similarities; 76.2 % zero-shot ImageNet</td><td>L03b 18–19</td></tr>
-</table></div>
+</table></div></div>
 
 <h2>Keywords</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>Keyword</th><th>One line</th><th>p.</th></tr>
 <tr><td>why CNNs for images</td><td>Local + shared weights + hierarchy: few parameters, shift-aware.</td><td>L03a 6</td></tr>
 <tr><td>convolution</td><td>Slide a kernel; out = (W − K + 2P)/S + 1.</td><td>L03a 7</td></tr>
@@ -108,7 +123,11 @@
 <tr><td>CLIP</td><td>Image + caption contrastive, N × N similarity matrix.</td><td>L03b 18</td></tr>
 <tr><td>zero-shot classification with CLIP</td><td>One prompt per class; pick the most similar one.</td><td>L03b 19</td></tr>
 <tr><td>pretraining on human data</td><td>Fewer labels, not fewer people; synthetic alternative.</td><td>L03b 20</td></tr>
-</table></div>
+</table></div></div>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 </body>
 </html>

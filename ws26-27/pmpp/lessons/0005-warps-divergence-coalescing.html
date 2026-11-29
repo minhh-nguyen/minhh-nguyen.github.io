@@ -15,12 +15,25 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>0005 — Warps, divergence, coalescing</title>
-        <link rel="stylesheet" href="../assets/course.css" />
-        <link rel="stylesheet" href="../assets/components.css" />
-        <script src="../assets/course.js" defer></script>
-    </head>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
+</head>
     <body>
         <main class="wrap">
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
             <nav class="breadcrumb">
                 <a href="../index.html">learn</a> / lessons / 0005
             </nav>
@@ -38,7 +51,21 @@
                 its cost, and can count transactions for any pattern.
             </div>
 
-<div class="mm"><strong> </strong><ul><li>Warps, divergence, coalescing<ul><li>What a warp is<ul><li>linear thread index</li></ul></li><li>Divergence<ul><li>re-convergence is not guaranteed</li></ul></li><li>Coalescing</li><li>Applied to images</li><li>Bank conflicts (brief)</li></ul></li></ul></div>
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Warps, divergence, coalescing&quot;]
+    s1[&quot;What a warp is&quot;]
+      k1_1[&quot;linear thread index&quot;]
+    s2[&quot;Divergence&quot;]
+      k2_1[&quot;re-convergence is not guaranteed&quot;]
+    s3[&quot;Coalescing&quot;]
+    s4[&quot;Applied to images&quot;]
+    s5[&quot;Bank conflicts (brief)&quot;]
+</pre>
+</div>
+</div>
 
             <h2>1. What a warp is</h2>
 
@@ -371,6 +398,20 @@ pos_y = blockIdx.x*blockDim.x
                     >.
                 </p>
             </footer>
-        </main>
-    </body>
+        
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+</main>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
+</body>
 </html>

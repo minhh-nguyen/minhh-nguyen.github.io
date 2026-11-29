@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>
@@ -15,17 +15,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L03 cheat sheet</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
-<main class="wrap">
-<nav class="breadcrumb"><a href="../index.html">PMPP</a> · Reference · <a href="../lessons/0014-l03-memory-sync-keywords.html">Lesson 0014</a></nav>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">PMPP</a> · Reference · <a href="../lessons/0014-l03-memory-sync-keywords.html">Lesson 0014</a></nav>
 <h1>Lecture 03 · Memory spaces and synchronisation</h1>
-<p class="lede">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
+<p class="subtitle">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
 
 <h2>Numbers to memorise</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>What</th><th>Value</th><th>p.</th></tr>
 <tr><td>GPU memory (B300) / CPU memory (Xeon 6990E+)</td><td>8.2 TB/s / 768 GB/s</td><td>16</td></tr>
 <tr><td>PCIe 5.0 ×16</td><td>63 GB/s — &gt;100× slower than GPU memory</td><td>16</td></tr>
@@ -34,10 +48,11 @@
 <tr><td>Word sizes a thread can access</td><td>1, 2, 4, 8 or 16 bytes</td><td>31</td></tr>
 <tr><td>Reduction steps in a block of p threads</td><td>log₂ p</td><td>20</td></tr>
 <tr><td>Synchronised tree reduction cost</td><td>O(n log p / p)</td><td>22</td></tr>
-</table></div>
+</table></div></div>
 
 <h2>Keywords</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>Keyword</th><th>One line</th><th>p.</th></tr>
 <tr><td>cudaMalloc</td><td>Device-only memory; host dereference is UB.</td><td>12–13</td></tr>
 <tr><td>cudaMemcpy</td><td>Direction enum; synchronous, so no device sync needed.</td><td>14</td></tr>
@@ -62,7 +77,11 @@
 <tr><td>coalescing</td><td>Aligned consecutive words in a warp → one transaction.</td><td>31</td></tr>
 <tr><td>global · shared · local memory</td><td>Global = device RAM, all; shared = on-chip, block; local = device RAM, one thread.</td><td>32</td></tr>
 <tr><td>constant · texture · surface · one address space</td><td>Other spaces exist; host + device share one 64-bit address space.</td><td>32</td></tr>
-</table></div>
+</table></div></div>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 </body>
 </html>

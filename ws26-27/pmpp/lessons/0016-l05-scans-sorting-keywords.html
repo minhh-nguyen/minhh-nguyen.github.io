@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>
@@ -15,38 +15,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0016 — Lecture 05 in keywords</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
-<script src="../assets/course.js" defer></script>
-<script src="../assets/drills.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
-<main class="wrap">
-
-<nav class="breadcrumb">
-	<a href="../index.html">learn</a> / lessons / 0016 · <a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">slides</a> · <a href="../lectures/05-scans-sorting.html">lecture hub</a> · prev: <a href="0015-l04-sync-across-blocks-keywords.html">0015</a>
-</nav>
-
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">PMPP</a> · Lecture 05 scans, sorting, and synopsis · Lesson 0016 · <a href="../../slides/05-Programming_Massively_Parallel_Processors-Scans_Sorting_and_Synopsis.pdf">slides</a> · prev: <a href="0015-l04-sync-across-blocks-keywords.html">0015</a> · <a href="../lectures/05-scans-sorting.html">lecture hub</a></nav>
 <h1>Lecture 05 — scans, sorting, and synopsis, in 21 keywords</h1>
-<p class="lede">Learn the keywords, then compare the two scans by work and steps, partition an array with one scan, and explain how a GPU merges sorted blocks.</p>
+<p class="subtitle">Learn the keywords, then compare the two scans by work and steps, partition an array with one scan, and explain how a GPU merges sorted blocks.</p>
 
-<div class="win">
-	<span class="label">Your win today · about 35 minutes</span>
-	You can define all 21 keywords, compute work and step counts for both scans, run the slide's partition, and explain merge path and bank conflicts with the right vocabulary.
+<div class="win"><strong>Your win today</strong>
+You can define all 21 keywords, compute work and step counts for both scans, run the slide's partition, and explain merge path and bank conflicts with the right vocabulary. About 35 minutes.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Lecture 05 — scans, sorting, and synopsis, in 21 keywords&quot;]
+    s1[&quot;1 · Scans&quot;]
+      k1_1[&quot;Hillis–Steele scan&quot;]
+      k1_2[&quot;double buffering&quot;]
+      k1_3[&quot;scan / prefix sum&quot;]
+      k1_4[&quot;scanning large arrays&quot;]
+      k1_5[&quot;work efficiency&quot;]
+      k1_6[&quot;work-efficient scan&quot;]
+    s2[&quot;2 · What scans are for&quot;]
+      k2_1[&quot;partitioning&quot;]
+      k2_2[&quot;stream compaction&quot;]
+      k2_3[&quot;summed-area table&quot;]
+    s3[&quot;3 · Sorting&quot;]
+      k3_1[&quot;bitonic mergesort · odd-even mergesort&quot;]
+      k3_2[&quot;choosing a sort&quot;]
+      k3_3[&quot;complexity ≠ performance&quot;]
+      k3_4[&quot;radix sort&quot;]
+      k3_5[&quot;sorting network&quot;]
+      k3_6[&quot;stable sort&quot;]
+    s4[&quot;4 · Merging and shared memory&quot;]
+      k4_1[&quot;GPU merge path&quot;]
+      k4_2[&quot;bank conflict&quot;]
+      k4_3[&quot;broadcast · padding&quot;]
+      k4_4[&quot;merge matrix&quot;]
+      k4_5[&quot;merge path&quot;]
+      k4_6[&quot;sorting large arrays by merging&quot;]
+</pre>
 </div>
-
-<div class="mm"><strong> </strong><ul><li>Lecture 05 — scans, sorting, and synopsis, in 21 keywords<ul><li>1 · Scans</li><li>2 · What scans are for</li><li>3 · Sorting</li><li>4 · Merging and shared memory</li><li>5 · Keyword recall drill</li><li>6 · Practice questions</li><li>Read next</li></ul></li></ul></div>
-
-<p>Every keyword below follows the same pattern: <strong>term → one-line definition → why it matters → slide</strong>. Read a card, then try to say it back before moving on. Citations like <span class="cite">L03 p.18</span> are the page of the PDF in <code>slides/</code>.</p>
+</div>
 
 <ul class="kw-strip">
 <li><a href="#k-scan">scan / prefix sum</a></li><li><a href="#k-hs">Hillis–Steele scan</a></li><li><a href="#k-workeff">work efficiency</a></li><li><a href="#k-dbuf">double buffering</a></li><li><a href="#k-blelloch">work-efficient scan</a></li><li><a href="#k-largescan">scanning large arrays</a></li><li><a href="#k-partition">partitioning</a></li><li><a href="#k-compact">stream compaction</a></li><li><a href="#k-sat">summed-area table</a></li><li><a href="#k-sortfactors">choosing a sort</a></li><li><a href="#k-stable">stable sort</a></li><li><a href="#k-radix">radix sort</a></li><li><a href="#k-asym">complexity ≠ performance</a></li><li><a href="#k-network">sorting network</a></li><li><a href="#k-bitonic">bitonic mergesort · odd-even mergesort</a></li><li><a href="#k-mergelarge">sorting large arrays by merging</a></li><li><a href="#k-mergematrix">merge matrix</a></li><li><a href="#k-mergepath">merge path</a></li><li><a href="#k-gpumerge">GPU merge path</a></li><li><a href="#k-bank">bank conflict</a></li><li><a href="#k-broadcast">broadcast · padding</a></li>
 </ul>
 
+<p>Every keyword below follows the same pattern: <strong>term → one-line definition → why it matters → slide</strong>. Read a card, then try to say it back before moving on. Citations like <span class="cite">L03 p.18</span> are the page of the PDF in <code>slides/</code>.</p>
+
 <h2>1 · Scans</h2>
 <dl class="kw">
 <div id="k-scan"><dt>scan / prefix sum <span class="alt">inclusive · exclusive</span></dt>
-<dd><ul class="kwb"><li>Every prefix of a sequence: inclusive <code>b[j] = a[0] ⊕ … ⊕ a[j]</code>, exclusive up to <code>a[j−1]</code> (starting with the neutral element).</li><li>Serial cost <code>O(n)</code>. <span class="cite">L05 p.7</span></li></ul>
+<dd><ul class="kwb"><li>Every prefix of a sequence: inclusive <code>b&#91;j&#93; = a&#91;0&#93; ⊕ … ⊕ a&#91;j&#93;</code>, exclusive up to <code>a&#91;j−1&#93;</code> (starting with the neutral element).</li><li>Serial cost <code>O(n)</code>. <span class="cite">L05 p.7</span></li></ul>
 <span class="so">The exclusive scan answers how many came before me? — the basis of partition, compaction and sorting.</span></dd></div>
 <div id="k-hs"><dt>Hillis–Steele scan</dt>
 <dd><ul class="kwb"><li>At step d every element adds the element d positions left, d = 1, 2, 4, …;</li><li>from APL (Iverson 1962) and Hillis &amp;</li><li>Steele. <span class="cite">L05 p.8</span></li></ul>
@@ -55,7 +93,7 @@
 <dd><ul class="kwb"><li>An algorithm is work-efficient if it does asymptotically no more operations than the best serial one.</li><li>Hillis–Steele does <code>O(n log n)</code> instead of <code>O(n)</code>. <span class="cite">L05 pp.8, 10</span></li></ul>
 <span class="so">With fewer processors than elements, total work, not step count, decides runtime.</span></dd></div>
 <div id="k-dbuf"><dt>double buffering</dt>
-<dd><ul class="kwb"><li>Read from one array, write to another, swap each step — needed by Hillis–Steele when <code>p &lt;</li><li>n</code>, because elements are read and written in the same step. <span class="cite">L05 p.8</span></li></ul>
+<dd><ul class="kwb"><li>Read from one array, write to another, swap each step — needed by Hillis–Steele when <code>p &lt;</code></li><li>n, because elements are read and written in the same step. <span class="cite">L05 p.8</span></li></ul>
 <span class="so">Doubles the memory; the work-efficient scan avoids it by working in place.</span></dd></div>
 <div id="k-blelloch"><dt>work-efficient scan <span class="alt">up-sweep · down-sweep</span></dt>
 <dd><ul class="kwb"><li>Up-sweep: a reduction towards the rightmost element, building a tree of partial sums.</li><li>Down-sweep: set the root to the neutral element and travel back down, updating partial sums.</li><li><code>O(n)</code> work, in place. <span class="cite">L05 pp.9–10</span></li></ul>
@@ -64,21 +102,14 @@
 <dd>Scan each block, store the block sums in an auxiliary array, scan that array, then add the scanned block sums to every value of the corresponding block. <span class="cite">L05 p.11</span>
 <span class="so">Same multi-kernel structure as the two-pass reduction (launch = join).</span></dd></div>
 </dl>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q">Quiz 1. Why can Hillis–Steele not run in place when there are fewer processors than elements?</p>
-	<div class="options">
-		<label><input type="radio" name="k0016q1" value="a"> Each step reads values it also overwrites</label>
-		<label><input type="radio" name="k0016q1" value="b"> It requires atomics on every element</label>
-		<label><input type="radio" name="k0016q1" value="c"> Its total work is only linear in n</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Element i reads i − d in the same step that i − d is updated → double buffering <span class="cite">L05 p.8</span>.</div>
-</div>
+<div class="quiz" data-answer="0">
+<p class="q">Quiz 1. Why can Hillis–Steele not run in place when there are fewer processors than elements?</p>
+<button class="opt">Each step reads values it also overwrites</button><button class="opt">It requires atomics on every element</button><button class="opt">Its total work is only linear in n</button>
+<p class="why">Element i reads i − d in the same step that i − d is updated → double buffering <span class="cite">L05 p.8</span>.</p></div>
 <h2>2 · What scans are for</h2>
 <dl class="kw">
 <div id="k-partition"><dt>partitioning</dt>
-<dd>Reorder so all elements with <code>P = 0</code> come before all with <code>P = 1</code>: <code>f = exscan(¬P)</code>, <code>m = f[n−1] + ¬P[n−1]</code>, <code>t[i] = i − f[i] + m</code>, new index <code>f[i]</code> or <code>t[i]</code>, scatter. <span class="cite">L05 pp.12–13</span>
+<dd>Reorder so all elements with <code>P = 0</code> come before all with <code>P = 1</code>: <code>f = exscan(¬P)</code>, <code>m = f&#91;n−1&#93; + ¬P&#91;n−1&#93;</code>, <code>t&#91;i&#93; = i − f&#91;i&#93; + m</code>, new index <code>f&#91;i&#93;</code> or <code>t&#91;i&#93;</code>, scatter. <span class="cite">L05 pp.12–13</span>
 <span class="so">One scan gives every element a unique slot — deterministic and stable, no atomics. Essential for many sorting algorithms.</span></dd></div>
 <div id="k-compact"><dt>stream compaction</dt>
 <dd><ul class="kwb"><li>Keep only elements with <code>P = 1</code>: exclusive scan of <code>P</code> gives each kept element its output index;</li><li>count = last scan value + last flag. <span class="cite">L05 pp.12, 14</span></li></ul>
@@ -87,17 +118,10 @@
 <dd><ul class="kwb"><li>A 2-D inclusive scan of an image;</li><li>any box sum then needs four lookups. <span class="cite">L05 p.12</span></li></ul>
 <span class="so">Box filters of arbitrary size in <code>O(1)</code> per pixel.</span></dd></div>
 </dl>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q">Quiz 2. <code>P = [0, 1, 1, 0]</code>. After partitioning, at which index does <code>d1</code> land?</p>
-	<div class="options">
-		<label><input type="radio" name="k0016q2" value="a"> Index one, right after the first element</label>
-		<label><input type="radio" name="k0016q2" value="b"> Index two, the first slot of the true group</label>
-		<label><input type="radio" name="k0016q2" value="c"> Index three, the very last slot of the array</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>¬P = [1,0,0,1]</code>, <code>f = [0,1,1,1]</code>, <code>m = 2</code>; <code>t[1] = 1 − 1 + 2 = 2</code> <span class="cite">L05 p.13</span>.</div>
-</div>
+<div class="quiz" data-answer="1">
+<p class="q">Quiz 2. <code>P = &#91;0, 1, 1, 0&#93;</code>. After partitioning, at which index does <code>d1</code> land?</p>
+<button class="opt">Index one, right after the first element</button><button class="opt">Index two, the first slot of the true group</button><button class="opt">Index three, the very last slot of the array</button>
+<p class="why"><code>¬P = &#91;1,0,0,1&#93;</code>, <code>f = &#91;0,1,1,1&#93;</code>, <code>m = 2</code>; <code>t&#91;1&#93; = 1 − 1 + 2 = 2</code> <span class="cite">L05 p.13</span>.</p></div>
 <h2>3 · Sorting</h2>
 <dl class="kw">
 <div id="k-sortfactors"><dt>choosing a sort</dt>
@@ -119,24 +143,17 @@
 <dd><ul class="kwb"><li>The two popular sorting networks (bitonic shown on the slide;</li><li>Batcher's odd-even mergesort). <span class="cite">L05 p.18</span></li></ul>
 <span class="so">Names to know for the knowledge half of the exam.</span></dd></div>
 </dl>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q">Quiz 3. Why are sorting networks well suited to sorting inside a block?</p>
-	<div class="options">
-		<label><input type="radio" name="k0016q3" value="a"> They are work-efficient for every input size</label>
-		<label><input type="radio" name="k0016q3" value="b"> Their comparisons are fixed and data-independent</label>
-		<label><input type="radio" name="k0016q3" value="c"> They never need any shared memory at all</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Same operations for any input → easy to parallelise, no divergence <span class="cite">L05 p.18</span>.</div>
-</div>
+<div class="quiz" data-answer="1">
+<p class="q">Quiz 3. Why are sorting networks well suited to sorting inside a block?</p>
+<button class="opt">They are work-efficient for every input size</button><button class="opt">Their comparisons are fixed and data-independent</button><button class="opt">They never need any shared memory at all</button>
+<p class="why">Same operations for any input → easy to parallelise, no divergence <span class="cite">L05 p.18</span>.</p></div>
 <h2>4 · Merging and shared memory</h2>
 <dl class="kw">
 <div id="k-mergelarge"><dt>sorting large arrays by merging</dt>
 <dd>Sort blocks of size <code>m₀</code>, then merge pairs repeatedly (<code>m₀ → 2m₀ → 4m₀ …</code>) until one block remains. <span class="cite">L05 p.19</span>
 <span class="so">Turns the problem into: how do many threads merge two sorted arrays?</span></dd></div>
 <div id="k-mergematrix"><dt>merge matrix</dt>
-<dd><ul class="kwb"><li>The matrix <code>M[i][j] = (a[i] ≥ b[j])</code>;</li><li>its 0/1 boundary is a staircase. <span class="cite">L05 p.20</span></li></ul>
+<dd><ul class="kwb"><li>The matrix <code>M&#91;i&#93;&#91;j&#93; = (a&#91;i&#93; ≥ b&#91;j&#93;)</code>;</li><li>its 0/1 boundary is a staircase. <span class="cite">L05 p.20</span></li></ul>
 <span class="so">Merging becomes geometry: find where a path crosses a diagonal.</span></dd></div>
 <div id="k-mergepath"><dt>merge path</dt>
 <dd><ul class="kwb"><li>The path along that boundary (vertical step = take from a, horizontal = from b).</li><li>Binary search along cross-diagonals splits the output into equal segments;</li><li>each thread merges its segment without conflicts.</li><li>Partitioning <code>O(p log n)</code> work, merging <code>O(n)</code>, time <code>O(log n + n/p)</code>. <span class="cite">L05 p.20</span></li></ul>
@@ -151,639 +168,334 @@
 <dd><ul class="kwb"><li>Several threads reading the <em>same</em> word: no conflict (broadcast).</li><li>Padding an array (e.g. row width 33 instead of 32) turns an even stride into an odd one. <span class="cite">L05 p.23</span></li></ul>
 <span class="so">The standard fix for conflicts in tiles and scan trees.</span></dd></div>
 </dl>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q">Quiz 4. A warp reads <code>s[lane * 2]</code> from shared memory (4-byte words). What happens?</p>
-	<div class="options">
-		<label><input type="radio" name="k0016q4" value="a"> No conflict, because two is a small stride</label>
-		<label><input type="radio" name="k0016q4" value="b"> A two-way bank conflict and serialisation</label>
-		<label><input type="radio" name="k0016q4" value="c"> A thirty-two-way conflict on bank zero</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Even stride 2 → lanes <code>i</code> and <code>i+16</code> share a bank → 2-way <span class="cite">L05 p.23</span>.</div>
-</div>
-
+<div class="quiz" data-answer="1">
+<p class="q">Quiz 4. A warp reads <code>s&#91;lane &#42; 2&#93;</code> from shared memory (4-byte words). What happens?</p>
+<button class="opt">No conflict, because two is a small stride</button><button class="opt">A two-way bank conflict and serialisation</button><button class="opt">A thirty-two-way conflict on bank zero</button>
+<p class="why">Even stride 2 → lanes <code>i</code> and <code>i+16</code> share a bank → 2-way <span class="cite">L05 p.23</span>.</p></div>
 <h2>5 · Keyword recall drill</h2>
 <p>Cover the page. For each keyword, say a one-sentence definition <em>and</em> why it matters, then open it to check. If you miss one, click it in the strip at the top and re-read only that card. Then do the shuffled <a href="0009-interleaved-review.html">review deck</a>, which mixes keywords from all lectures.</p>
-<div class="kw-recall">
-<details><summary>scan / prefix sum</summary><div class="body">All prefix sums; exclusive = sum of elements before me.</div></details>
-<details><summary>Hillis–Steele scan</summary><div class="body">Add element d to the left, doubling d; log n steps.</div></details>
-<details><summary>work efficiency</summary><div class="body">No more total operations than serial O(n); Hillis–Steele fails this.</div></details>
-<details><summary>double buffering</summary><div class="body">Separate source/destination arrays because a step reads what it overwrites.</div></details>
-<details><summary>work-efficient scan</summary><div class="body">Reduce up to the root, then sweep down; O(n), in place.</div></details>
-<details><summary>scanning large arrays</summary><div class="body">Block scans + scan of block sums + add back.</div></details>
-<details><summary>partitioning</summary><div class="body">exscan of ¬P gives false slots; i − f + m gives true slots; scatter.</div></details>
-<details><summary>stream compaction</summary><div class="body">exscan of P → output index of each kept element.</div></details>
-<details><summary>summed-area table</summary><div class="body">2-D scan → any rectangle sum from 4 lookups.</div></details>
-<details><summary>choosing a sort</summary><div class="body">Stability, keys, size, cache, presortedness; combine levels.</div></details>
-<details><summary>stable sort</summary><div class="body">Equal keys keep input order.</div></details>
-<details><summary>radix sort</summary><div class="body">Digit-wise, O(bn), big constant, no custom comparator.</div></details>
-<details><summary>complexity ≠ performance</summary><div class="body">Big-O misleads: constants, locality, presortedness.</div></details>
-<details><summary>sorting network</summary><div class="body">Fixed comparator sequence; parallel stages; n log² n; good inside blocks.</div></details>
-<details><summary>bitonic mergesort · odd-even mergesort</summary><div class="body">The two classic sorting networks (Batcher).</div></details>
-<details><summary>sorting large arrays by merging</summary><div class="body">Sort blocks, merge pairwise until one.</div></details>
-<details><summary>merge matrix</summary><div class="body">a[i] ≥ b[j] matrix; staircase boundary.</div></details>
-<details><summary>merge path</summary><div class="body">Diagonal binary search → equal output segments per thread.</div></details>
-<details><summary>GPU merge path</summary><div class="body">Shared-memory window: coalesced loads, path search, coalesced writes.</div></details>
-<details><summary>bank conflict</summary><div class="body">Same bank, different words → serialised; n-way = n× slower.</div></details>
-<details><summary>broadcast · padding</summary><div class="body">Same word = free broadcast; pad to make strides odd.</div></details>
-</div>
 
+<div class="recall">
+<details><summary>scan / prefix sum</summary>All prefix sums; exclusive = sum of elements before me.</details>
+<details><summary>Hillis–Steele scan</summary>Add element d to the left, doubling d; log n steps.</details>
+<details><summary>work efficiency</summary>No more total operations than serial O(n); Hillis–Steele fails this.</details>
+<details><summary>double buffering</summary>Separate source/destination arrays because a step reads what it overwrites.</details>
+<details><summary>work-efficient scan</summary>Reduce up to the root, then sweep down; O(n), in place.</details>
+<details><summary>scanning large arrays</summary>Block scans + scan of block sums + add back.</details>
+<details><summary>partitioning</summary>exscan of ¬P gives false slots; i − f + m gives true slots; scatter.</details>
+<details><summary>stream compaction</summary>exscan of P → output index of each kept element.</details>
+<details><summary>summed-area table</summary>2-D scan → any rectangle sum from 4 lookups.</details>
+<details><summary>choosing a sort</summary>Stability, keys, size, cache, presortedness; combine levels.</details>
+<details><summary>stable sort</summary>Equal keys keep input order.</details>
+<details><summary>radix sort</summary>Digit-wise, O(bn), big constant, no custom comparator.</details>
+<details><summary>complexity ≠ performance</summary>Big-O misleads: constants, locality, presortedness.</details>
+<details><summary>sorting network</summary>Fixed comparator sequence; parallel stages; n log² n; good inside blocks.</details>
+<details><summary>bitonic mergesort · odd-even mergesort</summary>The two classic sorting networks (Batcher).</details>
+<details><summary>sorting large arrays by merging</summary>Sort blocks, merge pairwise until one.</details>
+<details><summary>merge matrix</summary>a&#91;i&#93; ≥ b&#91;j&#93; matrix; staircase boundary.</details>
+<details><summary>merge path</summary>Diagonal binary search → equal output segments per thread.</details>
+<details><summary>GPU merge path</summary>Shared-memory window: coalesced loads, path search, coalesced writes.</details>
+<details><summary>bank conflict</summary>Same bank, different words → serialised; n-way = n× slower.</details>
+<details><summary>broadcast · padding</summary>Same word = free broadcast; pad to make strides odd.</details>
+</div>
 <h2 id="practice">6 · Practice questions</h2>
+
 <p>Four formats, twenty questions each — ten <span class="badge ok">easy</span> then ten <span class="badge warn">hard</span> — covering every keyword above. Formats A–C check themselves; D has no answers on purpose: write them out and bring them to the chat for grading. The exam is written: half knowledge questions, half applied questions <span class="cite">L02 p.8</span>.</p>
+
 <div class="toc"><span class="label">Formats</span><ol><li><a href="#pq-mc">Multiple choice</a></li><li><a href="#pq-tf">True / false</a></li><li><a href="#pq-ex">Exercises — compute, trace, find the bug</a></li><li><a href="#pq-open">Open-ended (no answers given)</a></li></ol></div>
+
 <h3 id="pq-mc">A · Multiple choice</h3>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> A1. Exclusive scan (addition) of <code>[1, 2, 3]</code>?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc1" value="a"> <code>[1, 3, 6]</code></label>
-		<label><input type="radio" name="p0016mc1" value="b"> <code>[0, 1, 3]</code></label>
-		<label><input type="radio" name="p0016mc1" value="c"> <code>[0, 1, 2]</code></label>
-		<label><input type="radio" name="p0016mc1" value="d"> <code>[1, 2, 3]</code></label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Each entry is the sum of the elements before it. <span class="cite">L05 p.7</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge ok">easy</span> A2. Total work of the Hillis–Steele scan?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc2" value="a"> <code>O(n log n)</code></label>
-		<label><input type="radio" name="p0016mc2" value="b"> <code>O(n)</code></label>
-		<label><input type="radio" name="p0016mc2" value="c"> <code>O(log n)</code></label>
-		<label><input type="radio" name="p0016mc2" value="d"> <code>O(n²)</code></label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Not work-efficient; the serial scan is <code>O(n)</code>. <span class="cite">L05 p.8</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="d">
-	<p class="q"><span class="badge ok">easy</span> A3. Which application of scan gives <code>O(1)</code> box filters of any size?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc3" value="a"> Stream compaction</label>
-		<label><input type="radio" name="p0016mc3" value="b"> Partitioning</label>
-		<label><input type="radio" name="p0016mc3" value="c"> Merge path</label>
-		<label><input type="radio" name="p0016mc3" value="d"> Summed-area tables</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>A 2-D scan of the image; four lookups per box. <span class="cite">L05 p.12</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> A4. What characterises a sorting network?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc4" value="a"> It compares only neighbouring keys</label>
-		<label><input type="radio" name="p0016mc4" value="b"> Its comparisons are fixed in advance</label>
-		<label><input type="radio" name="p0016mc4" value="c"> It uses no comparisons at all</label>
-		<label><input type="radio" name="p0016mc4" value="d"> It is always work-efficient</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>A data-independent sequence of compare-and-swap operations. <span class="cite">L05 p.18</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="c">
-	<p class="q"><span class="badge ok">easy</span> A5. How many banks does shared memory have?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc5" value="a"> Sixteen banks</label>
-		<label><input type="radio" name="p0016mc5" value="b"> Sixty-four banks</label>
-		<label><input type="radio" name="p0016mc5" value="c"> Thirty-two banks</label>
-		<label><input type="radio" name="p0016mc5" value="d"> One hundred twenty-eight</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>32 banks of successive 32-bit words. <span class="cite">L05 p.23</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> A6. What is the first element of an exclusive scan with addition?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc6" value="a"> <code>a[0]</code></label>
-		<label><input type="radio" name="p0016mc6" value="b"> <code>0</code> (the neutral element)</label>
-		<label><input type="radio" name="p0016mc6" value="c"> <code>a[n − 1]</code></label>
-		<label><input type="radio" name="p0016mc6" value="d"> The sum of all elements</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Exclusive means: up to <code>a[j−1]</code>, so the first output is empty. <span class="cite">L05 p.7</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge ok">easy</span> A7. Which scan adds, at step <code>d</code>, the element <code>d</code> positions to the left?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc7" value="a"> Hillis–Steele</label>
-		<label><input type="radio" name="p0016mc7" value="b"> Blelloch</label>
-		<label><input type="radio" name="p0016mc7" value="c"> Merge path</label>
-		<label><input type="radio" name="p0016mc7" value="d"> Bitonic</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>d = 1, 2, 4, …</code> <span class="cite">L05 p.8</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="c">
-	<p class="q"><span class="badge ok">easy</span> A8. What does stream compaction preserve?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc8" value="a"> Nothing about the order</label>
-		<label><input type="radio" name="p0016mc8" value="b"> Only the number of elements</label>
-		<label><input type="radio" name="p0016mc8" value="c"> The relative order of the kept elements</label>
-		<label><input type="radio" name="p0016mc8" value="d"> The sorted order</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>The exclusive scan gives increasing output indices. <span class="cite">L05 p.14</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> A9. Why does Hillis–Steele need double buffering when <code>p &lt; n</code>?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc9" value="a"> It saves shared memory</label>
-		<label><input type="radio" name="p0016mc9" value="b"> Elements are read and written in the same step</label>
-		<label><input type="radio" name="p0016mc9" value="c"> The scan is not associative</label>
-		<label><input type="radio" name="p0016mc9" value="d"> It avoids bank conflicts</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Read from one array, write to the other, then swap. <span class="cite">L05 p.8</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="d">
-	<p class="q"><span class="badge ok">easy</span> A10. What is a stable sort?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc10" value="a"> It never changes the array</label>
-		<label><input type="radio" name="p0016mc10" value="b"> It sorts in <code>O(n)</code></label>
-		<label><input type="radio" name="p0016mc10" value="c"> It is data-independent</label>
-		<label><input type="radio" name="p0016mc10" value="d"> Equal keys keep their original relative order</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Important when sorting by one key after another. <span class="cite">L05 p.16</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge warn">hard</span> A11. Additions of the work-efficient scan for <code>n = 16</code> (up-sweep + down-sweep)?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc11" value="a"> Thirty additions</label>
-		<label><input type="radio" name="p0016mc11" value="b"> Forty-nine additions</label>
-		<label><input type="radio" name="p0016mc11" value="c"> Sixty-four additions</label>
-		<label><input type="radio" name="p0016mc11" value="d"> Fifteen additions</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>2(n − 1) = 30</code>; Hillis–Steele needs <code>16·4 − 15 = 49</code>. <span class="cite">L05 pp.8–10</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="d">
-	<p class="q"><span class="badge warn">hard</span> A12. Partition with <code>P = [1, 0, 0, 1]</code> (false first). Resulting order?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc12" value="a"> <code>d0 d3 d1 d2</code></label>
-		<label><input type="radio" name="p0016mc12" value="b"> <code>d1 d2 d3 d0</code></label>
-		<label><input type="radio" name="p0016mc12" value="c"> <code>d2 d1 d0 d3</code></label>
-		<label><input type="radio" name="p0016mc12" value="d"> <code>d1 d2 d0 d3</code></label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>f = [0,0,1,2]</code>, <code>m = 2</code>; d1→0, d2→1, d0→t=2, d3→t=3 — stable. <span class="cite">L05 p.13</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge warn">hard</span> A13. Work of the partitioning step of merge path with p threads?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc13" value="a"> <code>O(p log n)</code></label>
-		<label><input type="radio" name="p0016mc13" value="b"> <code>O(n log p)</code></label>
-		<label><input type="radio" name="p0016mc13" value="c"> <code>O(n / p)</code></label>
-		<label><input type="radio" name="p0016mc13" value="d"> <code>O(p²)</code></label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>p binary searches of <code>O(log n)</code>; merging itself is <code>O(n)</code>. <span class="cite">L05 p.20</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="c">
-	<p class="q"><span class="badge warn">hard</span> A14. Bubble sort on already sorted input runs in:</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc14" value="a"> <code>O(n log n)</code></label>
-		<label><input type="radio" name="p0016mc14" value="b"> <code>O(n²)</code></label>
-		<label><input type="radio" name="p0016mc14" value="c"> <code>O(n)</code></label>
-		<label><input type="radio" name="p0016mc14" value="d"> <code>O(log n)</code></label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>With a tiny constant — asymptotics alone mislead. <span class="cite">L05 p.17</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="c">
-	<p class="q"><span class="badge warn">hard</span> A15. A warp reads <code>s[4 · lane]</code> (4-byte words). Bank-conflict degree?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc15" value="a"> No conflict at all</label>
-		<label><input type="radio" name="p0016mc15" value="b"> Two-way conflict</label>
-		<label><input type="radio" name="p0016mc15" value="c"> Four-way conflict</label>
-		<label><input type="radio" name="p0016mc15" value="d"> Thirty-two-way</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Banks <code>4·lane mod 32</code> → 8 distinct banks, 4 lanes each → 4-way, 4× slower. <span class="cite">L05 p.23</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge warn">hard</span> A16. Hillis–Steele on <code>n = 1024</code>: how many additions in total?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc16" value="a"> <code>9217</code></label>
-		<label><input type="radio" name="p0016mc16" value="b"> <code>10,240</code></label>
-		<label><input type="radio" name="p0016mc16" value="c"> <code>1023</code></label>
-		<label><input type="radio" name="p0016mc16" value="d"> <code>2046</code></label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>n·log₂n − n + 1 = 10,240 − 1023</code>; the work-efficient scan needs <code>2(n−1) = 2046</code>. <span class="cite">L05 pp.8–10</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> A17. In merge path, what does the binary search of thread <code>k</code> find?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc17" value="a"> The median of both inputs</label>
-		<label><input type="radio" name="p0016mc17" value="b"> Where the merge path crosses its cross-diagonal: the start of its output segment</label>
-		<label><input type="radio" name="p0016mc17" value="c"> The largest element of <code>a</code></label>
-		<label><input type="radio" name="p0016mc17" value="d"> A free bank in shared memory</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Each thread then merges its segment without conflicts. <span class="cite">L05 p.20</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="d">
-	<p class="q"><span class="badge warn">hard</span> A18. A warp reads <code>s[32 · lane]</code> (4-byte words). Bank-conflict degree?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc18" value="a"> No conflict</label>
-		<label><input type="radio" name="p0016mc18" value="b"> Two-way conflict</label>
-		<label><input type="radio" name="p0016mc18" value="c"> Sixteen-way conflict</label>
-		<label><input type="radio" name="p0016mc18" value="d"> Thirty-two-way conflict</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>32·lane mod 32 = 0</code>: all lanes hit bank 0, a 32× slowdown. <span class="cite">L05 p.23</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="c">
-	<p class="q"><span class="badge warn">hard</span> A19. Why does padding a shared 32×32 tile to 32×33 help for column access?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc19" value="a"> It makes the tile larger than the cache</label>
-		<label><input type="radio" name="p0016mc19" value="b"> It enables broadcast</label>
-		<label><input type="radio" name="p0016mc19" value="c"> The stride 33 is odd and therefore coprime with 32 banks</label>
-		<label><input type="radio" name="p0016mc19" value="d"> It removes the need for a barrier</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>An odd stride spreads the 32 lanes over 32 different banks. <span class="cite">L05 p.23</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge warn">hard</span> A20. Which sort cannot be used if you only have an arbitrary comparison operator?</p>
-	<div class="options">
-		<label><input type="radio" name="p0016mc20" value="a"> Radix sort</label>
-		<label><input type="radio" name="p0016mc20" value="b"> Bitonic mergesort</label>
-		<label><input type="radio" name="p0016mc20" value="c"> Merge sort</label>
-		<label><input type="radio" name="p0016mc20" value="d"> Quicksort</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Radix sort works on the digits of the key, not on comparisons. <span class="cite">L05 p.17</span></div>
-</div>
+
+<div class="quiz" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>A1. Exclusive scan (addition) of <code>&#91;1, 2, 3&#93;</code>?</p>
+<button class="opt"><code>&#91;1, 3, 6&#93;</code></button><button class="opt"><code>&#91;0, 1, 3&#93;</code></button><button class="opt"><code>&#91;0, 1, 2&#93;</code></button><button class="opt"><code>&#91;1, 2, 3&#93;</code></button>
+<p class="why">Each entry is the sum of the elements before it. <span class="cite">L05 p.7</span></p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>A2. Total work of the Hillis–Steele scan?</p>
+<button class="opt"><code>O(n log n)</code></button><button class="opt"><code>O(n)</code></button><button class="opt"><code>O(log n)</code></button><button class="opt"><code>O(n²)</code></button>
+<p class="why">Not work-efficient; the serial scan is <code>O(n)</code>. <span class="cite">L05 p.8</span></p></div>
+
+<div class="quiz" data-answer="3">
+<p class="q"><span class="lv easy">easy</span>A3. Which application of scan gives <code>O(1)</code> box filters of any size?</p>
+<button class="opt">Stream compaction</button><button class="opt">Partitioning</button><button class="opt">Merge path</button><button class="opt">Summed-area tables</button>
+<p class="why">A 2-D scan of the image; four lookups per box. <span class="cite">L05 p.12</span></p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>A4. What characterises a sorting network?</p>
+<button class="opt">It compares only neighbouring keys</button><button class="opt">Its comparisons are fixed in advance</button><button class="opt">It uses no comparisons at all</button><button class="opt">It is always work-efficient</button>
+<p class="why">A data-independent sequence of compare-and-swap operations. <span class="cite">L05 p.18</span></p></div>
+
+<div class="quiz" data-answer="2">
+<p class="q"><span class="lv easy">easy</span>A5. How many banks does shared memory have?</p>
+<button class="opt">Sixteen banks</button><button class="opt">Sixty-four banks</button><button class="opt">Thirty-two banks</button><button class="opt">One hundred twenty-eight</button>
+<p class="why">32 banks of successive 32-bit words. <span class="cite">L05 p.23</span></p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>A6. What is the first element of an exclusive scan with addition?</p>
+<button class="opt"><code>a&#91;0&#93;</code></button><button class="opt"><code>0</code> (the neutral element)</button><button class="opt"><code>a&#91;n − 1&#93;</code></button><button class="opt">The sum of all elements</button>
+<p class="why">Exclusive means: up to <code>a&#91;j−1&#93;</code>, so the first output is empty. <span class="cite">L05 p.7</span></p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q"><span class="lv easy">easy</span>A7. Which scan adds, at step <code>d</code>, the element <code>d</code> positions to the left?</p>
+<button class="opt">Hillis–Steele</button><button class="opt">Blelloch</button><button class="opt">Merge path</button><button class="opt">Bitonic</button>
+<p class="why"><code>d = 1, 2, 4, …</code> <span class="cite">L05 p.8</span></p></div>
+
+<div class="quiz" data-answer="2">
+<p class="q"><span class="lv easy">easy</span>A8. What does stream compaction preserve?</p>
+<button class="opt">Nothing about the order</button><button class="opt">Only the number of elements</button><button class="opt">The relative order of the kept elements</button><button class="opt">The sorted order</button>
+<p class="why">The exclusive scan gives increasing output indices. <span class="cite">L05 p.14</span></p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q"><span class="lv easy">easy</span>A9. Why does Hillis–Steele need double buffering when <code>p &lt; n</code>?</p>
+<button class="opt">It saves shared memory</button><button class="opt">Elements are read and written in the same step</button><button class="opt">The scan is not associative</button><button class="opt">It avoids bank conflicts</button>
+<p class="why">Read from one array, write to the other, then swap. <span class="cite">L05 p.8</span></p></div>
+
+<div class="quiz" data-answer="3">
+<p class="q"><span class="lv easy">easy</span>A10. What is a stable sort?</p>
+<button class="opt">It never changes the array</button><button class="opt">It sorts in <code>O(n)</code></button><button class="opt">It is data-independent</button><button class="opt">Equal keys keep their original relative order</button>
+<p class="why">Important when sorting by one key after another. <span class="cite">L05 p.16</span></p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>A11. Additions of the work-efficient scan for <code>n = 16</code> (up-sweep + down-sweep)?</p>
+<button class="opt">Thirty additions</button><button class="opt">Forty-nine additions</button><button class="opt">Sixty-four additions</button><button class="opt">Fifteen additions</button>
+<p class="why"><code>2(n − 1) = 30</code>; Hillis–Steele needs <code>16·4 − 15 = 49</code>. <span class="cite">L05 pp.8–10</span></p></div>
+
+<div class="quiz" data-answer="3">
+<p class="q"><span class="lv hard">hard</span>A12. Partition with <code>P = &#91;1, 0, 0, 1&#93;</code> (false first). Resulting order?</p>
+<button class="opt"><code>d0 d3 d1 d2</code></button><button class="opt"><code>d1 d2 d3 d0</code></button><button class="opt"><code>d2 d1 d0 d3</code></button><button class="opt"><code>d1 d2 d0 d3</code></button>
+<p class="why"><code>f = &#91;0,0,1,2&#93;</code>, <code>m = 2</code>; d1→0, d2→1, d0→t=2, d3→t=3 — stable. <span class="cite">L05 p.13</span></p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>A13. Work of the partitioning step of merge path with p threads?</p>
+<button class="opt"><code>O(p log n)</code></button><button class="opt"><code>O(n log p)</code></button><button class="opt"><code>O(n / p)</code></button><button class="opt"><code>O(p²)</code></button>
+<p class="why">p binary searches of <code>O(log n)</code>; merging itself is <code>O(n)</code>. <span class="cite">L05 p.20</span></p></div>
+
+<div class="quiz" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>A14. Bubble sort on already sorted input runs in:</p>
+<button class="opt"><code>O(n log n)</code></button><button class="opt"><code>O(n²)</code></button><button class="opt"><code>O(n)</code></button><button class="opt"><code>O(log n)</code></button>
+<p class="why">With a tiny constant — asymptotics alone mislead. <span class="cite">L05 p.17</span></p></div>
+
+<div class="quiz" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>A15. A warp reads <code>s&#91;4 · lane&#93;</code> (4-byte words). Bank-conflict degree?</p>
+<button class="opt">No conflict at all</button><button class="opt">Two-way conflict</button><button class="opt">Four-way conflict</button><button class="opt">Thirty-two-way</button>
+<p class="why">Banks <code>4·lane mod 32</code> → 8 distinct banks, 4 lanes each → 4-way, 4× slower. <span class="cite">L05 p.23</span></p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>A16. Hillis–Steele on <code>n = 1024</code>: how many additions in total?</p>
+<button class="opt"><code>9217</code></button><button class="opt"><code>10,240</code></button><button class="opt"><code>1023</code></button><button class="opt"><code>2046</code></button>
+<p class="why"><code>n·log₂n − n + 1 = 10,240 − 1023</code>; the work-efficient scan needs <code>2(n−1) = 2046</code>. <span class="cite">L05 pp.8–10</span></p></div>
+
+<div class="quiz" data-answer="1">
+<p class="q"><span class="lv hard">hard</span>A17. In merge path, what does the binary search of thread <code>k</code> find?</p>
+<button class="opt">The median of both inputs</button><button class="opt">Where the merge path crosses its cross-diagonal: the start of its output segment</button><button class="opt">The largest element of <code>a</code></button><button class="opt">A free bank in shared memory</button>
+<p class="why">Each thread then merges its segment without conflicts. <span class="cite">L05 p.20</span></p></div>
+
+<div class="quiz" data-answer="3">
+<p class="q"><span class="lv hard">hard</span>A18. A warp reads <code>s&#91;32 · lane&#93;</code> (4-byte words). Bank-conflict degree?</p>
+<button class="opt">No conflict</button><button class="opt">Two-way conflict</button><button class="opt">Sixteen-way conflict</button><button class="opt">Thirty-two-way conflict</button>
+<p class="why"><code>32·lane mod 32 = 0</code>: all lanes hit bank 0, a 32× slowdown. <span class="cite">L05 p.23</span></p></div>
+
+<div class="quiz" data-answer="2">
+<p class="q"><span class="lv hard">hard</span>A19. Why does padding a shared 32×32 tile to 32×33 help for column access?</p>
+<button class="opt">It makes the tile larger than the cache</button><button class="opt">It enables broadcast</button><button class="opt">The stride 33 is odd and therefore coprime with 32 banks</button><button class="opt">It removes the need for a barrier</button>
+<p class="why">An odd stride spreads the 32 lanes over 32 different banks. <span class="cite">L05 p.23</span></p></div>
+
+<div class="quiz" data-answer="0">
+<p class="q"><span class="lv hard">hard</span>A20. Which sort cannot be used if you only have an arbitrary comparison operator?</p>
+<button class="opt">Radix sort</button><button class="opt">Bitonic mergesort</button><button class="opt">Merge sort</button><button class="opt">Quicksort</button>
+<p class="why">Radix sort works on the digits of the key, not on comparisons. <span class="cite">L05 p.17</span></p></div>
 <h3 id="pq-tf">B · True or false — decide, then justify in one sentence</h3>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge ok">easy</span> B1. The first element of an exclusive scan is the neutral element.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf1" value="a"> True</label>
-		<label><input type="radio" name="p0016tf1" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>On the slide: <code>b[0] = -0.f</code>. <span class="cite">L05 p.7</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> B2. Radix sort can sort with an arbitrary comparison operator.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf2" value="a"> True</label>
-		<label><input type="radio" name="p0016tf2" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>It needs keys split into digits. <span class="cite">L05 p.17</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge ok">easy</span> B3. Stream compaction keeps the kept elements in their original order.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf3" value="a"> True</label>
-		<label><input type="radio" name="p0016tf3" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>The exclusive scan assigns increasing indices. <span class="cite">L05 p.14</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> B4. Many threads of a warp reading the same 32-bit word cause a bank conflict.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf4" value="a"> True</label>
-		<label><input type="radio" name="p0016tf4" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Broadcast — no conflict. <span class="cite">L05 p.23</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> B5. The Hillis–Steele scan is work-efficient.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf5" value="a"> True</label>
-		<label><input type="radio" name="p0016tf5" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>O(n log n)</code> vs <code>O(n)</code>. <span class="cite">L05 p.8</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge ok">easy</span> B6. A serial scan costs <code>O(n)</code>.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf6" value="a"> True</label>
-		<label><input type="radio" name="p0016tf6" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>One pass over the data. <span class="cite">L05 p.7</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge ok">easy</span> B7. A summed-area table is a 2-D inclusive scan of the image.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf7" value="a"> True</label>
-		<label><input type="radio" name="p0016tf7" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Any box sum then needs four lookups. <span class="cite">L05 p.12</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> B8. Radix sort is a comparison sort.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf8" value="a"> True</label>
-		<label><input type="radio" name="p0016tf8" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>It is a non-comparison sort over digits. <span class="cite">L05 p.17</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge ok">easy</span> B9. The comparisons of a sorting network depend on the data.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf9" value="a"> True</label>
-		<label><input type="radio" name="p0016tf9" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>A fixed, data-independent sequence. <span class="cite">L05 p.18</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge ok">easy</span> B10. Bank conflicts concern shared memory.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf10" value="a"> True</label>
-		<label><input type="radio" name="p0016tf10" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>32 banks of 32-bit words. <span class="cite">L05 p.23</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge warn">hard</span> B11. The work-efficient scan can be done in place in shared memory.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf11" value="a"> True</label>
-		<label><input type="radio" name="p0016tf11" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Values are not read and written in the same pass. <span class="cite">L05 p.10</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> B12. Bitonic sort performs <code>O(n log n)</code> comparisons.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf12" value="a"> True</label>
-		<label><input type="radio" name="p0016tf12" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>O(n log² n)</code> — not work-efficient. <span class="cite">L05 p.18</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> B13. Quicksort has <code>O(n log n)</code> worst-case complexity.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf13" value="a"> True</label>
-		<label><input type="radio" name="p0016tf13" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Average <code>O(n log n)</code>, worst <code>O(n²)</code>. <span class="cite">L05 p.17</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge warn">hard</span> B14. With 4-byte words, accessing shared memory with an odd stride avoids bank conflicts.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf14" value="a"> True</label>
-		<label><input type="radio" name="p0016tf14" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Odd strides are coprime with 32. <span class="cite">L05 p.23</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> B15. In merge path, threads must communicate to find where their output segments start.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf15" value="a"> True</label>
-		<label><input type="radio" name="p0016tf15" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Each thread does its own binary search on its diagonal. <span class="cite">L05 p.20</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge warn">hard</span> B16. The down-sweep of the work-efficient scan starts by setting the root to the neutral element.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf16" value="a"> True</label>
-		<label><input type="radio" name="p0016tf16" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Then it travels back down, updating partial sums. <span class="cite">L05 p.9</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge warn">hard</span> B17. Merge path partitioning costs <code>O(p log n)</code> work.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf17" value="a"> True</label>
-		<label><input type="radio" name="p0016tf17" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>p</code> binary searches of <code>O(log n)</code>. <span class="cite">L05 p.20</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> B18. With 32-bit words, an even stride avoids bank conflicts.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf18" value="a"> True</label>
-		<label><input type="radio" name="p0016tf18" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Even strides cause conflicts, odd strides avoid them. <span class="cite">L05 p.23</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="a">
-	<p class="q"><span class="badge warn">hard</span> B19. A large-array scan must scan the block sums before the fix-up step.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf19" value="a"> True</label>
-		<label><input type="radio" name="p0016tf19" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>The scanned sums are added to the blocks. <span class="cite">L05 p.11</span></div>
-</div>
-<div class="quiz" data-quiz data-answer="b">
-	<p class="q"><span class="badge warn">hard</span> B20. Asymptotic complexity alone decides which sort is fastest in practice.</p>
-	<div class="options">
-		<label><input type="radio" name="p0016tf20" value="a"> True</label>
-		<label><input type="radio" name="p0016tf20" value="b"> False</label>
-	</div>
-	<button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Constants and cache locality matter: bubble sort is <code>O(n)</code> on presorted data. <span class="cite">L05 p.17</span></div>
+
+<div class="qbank">
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>B1. The first element of an exclusive scan is the neutral element.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">On the slide: <code>b&#91;0&#93; = -0.f</code>. <span class="cite">L05 p.7</span></p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>B2. Radix sort can sort with an arbitrary comparison operator.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">It needs keys split into digits. <span class="cite">L05 p.17</span></p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>B3. Stream compaction keeps the kept elements in their original order.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">The exclusive scan assigns increasing indices. <span class="cite">L05 p.14</span></p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>B4. Many threads of a warp reading the same 32-bit word cause a bank conflict.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">Broadcast — no conflict. <span class="cite">L05 p.23</span></p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>B5. The Hillis–Steele scan is work-efficient.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why"><code>O(n log n)</code> vs <code>O(n)</code>. <span class="cite">L05 p.8</span></p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>B6. A serial scan costs <code>O(n)</code>.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">One pass over the data. <span class="cite">L05 p.7</span></p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>B7. A summed-area table is a 2-D inclusive scan of the image.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">Any box sum then needs four lookups. <span class="cite">L05 p.12</span></p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>B8. Radix sort is a comparison sort.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">It is a non-comparison sort over digits. <span class="cite">L05 p.17</span></p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>B9. The comparisons of a sorting network depend on the data.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">A fixed, data-independent sequence. <span class="cite">L05 p.18</span></p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv easy">easy</span>B10. Bank conflicts concern shared memory.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">32 banks of 32-bit words. <span class="cite">L05 p.23</span></p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>B11. The work-efficient scan can be done in place in shared memory.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">Values are not read and written in the same pass. <span class="cite">L05 p.10</span></p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>B12. Bitonic sort performs <code>O(n log n)</code> comparisons.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why"><code>O(n log² n)</code> — not work-efficient. <span class="cite">L05 p.18</span></p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>B13. Quicksort has <code>O(n log n)</code> worst-case complexity.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">Average <code>O(n log n)</code>, worst <code>O(n²)</code>. <span class="cite">L05 p.17</span></p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>B14. With 4-byte words, accessing shared memory with an odd stride avoids bank conflicts.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">Odd strides are coprime with 32. <span class="cite">L05 p.23</span></p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>B15. In merge path, threads must communicate to find where their output segments start.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">Each thread does its own binary search on its diagonal. <span class="cite">L05 p.20</span></p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>B16. The down-sweep of the work-efficient scan starts by setting the root to the neutral element.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">Then it travels back down, updating partial sums. <span class="cite">L05 p.9</span></p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>B17. Merge path partitioning costs <code>O(p log n)</code> work.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why"><code>p</code> binary searches of <code>O(log n)</code>. <span class="cite">L05 p.20</span></p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>B18. With 32-bit words, an even stride avoids bank conflicts.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">Even strides cause conflicts, odd strides avoid them. <span class="cite">L05 p.23</span></p></div>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>B19. A large-array scan must scan the block sums before the fix-up step.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">The scanned sums are added to the blocks. <span class="cite">L05 p.11</span></p></div>
+<div class="item quiz" data-answer="1">
+<p class="q"><span class="qtype tf">T / F</span><span class="lv hard">hard</span>B20. Asymptotic complexity alone decides which sort is fastest in practice.</p>
+<button class="opt">True</button><button class="opt">False</button>
+<p class="why">Constants and cache locality matter: bubble sort is <code>O(n)</code> on presorted data. <span class="cite">L05 p.17</span></p></div>
 </div>
 <h3 id="pq-ex">C · Exercises — work on paper first</h3>
-<div class="drill" data-numeric data-answer="14" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C1. Inclusive scan of <code>[3, 1, 4, 1, 5]</code>: last element?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C1"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>[3, 4, 8, 9, 14]</code> → <strong>14</strong>. <span class="cite">L05 p.7</span></div>
-</div>
-<div class="drill" data-numeric data-answer="8" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C2. Exclusive scan of <code>[3, 1, 4, 1, 5]</code>: element at index 3?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C2"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>[0, 3, 4, 8, 9]</code> → <strong>8</strong>. <span class="cite">L05 p.7</span></div>
-</div>
-<div class="drill" data-numeric data-answer="4" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C3. Stream compaction with <code>P = [1, 0, 1, 1, 0, 1]</code>: how many elements are kept?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C3"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Exclusive scan <code>[0,1,1,2,3,3]</code>; count = last scan value + last flag = <code>3 + 1 = 4</code>. <span class="cite">L05 p.14</span></div>
-</div>
-<div class="drill" data-numeric data-answer="6" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C4. Which bank holds 32-bit word 70 of shared memory?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C4"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>70 mod 32 = 6</code>. <span class="cite">L05 p.23</span></div>
-</div>
-<div class="drill" data-numeric data-answer="6" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C5. Hillis–Steele on <code>n = 64</code>: how many steps?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C5"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>log₂ 64 = 6</code> (d = 1, 2, 4, 8, 16, 32). <span class="cite">L05 p.8</span></div>
-</div>
-<div class="drill" data-numeric data-answer="8" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C6. Exclusive scan of <code>[2, 5, 1, 3]</code>: the last element?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C6"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>[0, 2, 7, 8]</code> → <strong>8</strong>. <span class="cite">L05 p.7</span></div>
-</div>
-<div class="drill" data-numeric data-answer="11" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C7. Inclusive scan of <code>[2, 5, 1, 3]</code>: the last element?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C7"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>[2, 7, 8, 11]</code> → <strong>11</strong>. <span class="cite">L05 p.7</span></div>
-</div>
-<div class="drill" data-numeric data-answer="2" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C8. Compaction with <code>P = [0, 1, 1, 0, 1]</code>: output index of the last kept element?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C8"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Exclusive scan of <code>P</code> = <code>[0, 0, 1, 2, 2]</code>; the last element (index 4) gets <strong>2</strong>. <span class="cite">L05 p.14</span></div>
-</div>
-<div class="drill" data-numeric data-answer="4" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C9. Which bank holds 32-bit word 100 of shared memory?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C9"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>100 mod 32 = 4</code>. <span class="cite">L05 p.23</span></div>
-</div>
-<div class="drill" data-numeric data-answer="5" data-tol="0">
-	<p class="q"><span class="badge ok">easy</span> C10. Work-efficient scan on <code>n = 32</code>: how many up-sweep steps?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C10"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>log₂ 32 = 5</code>. <span class="cite">L05 p.9</span></div>
-</div>
-<div class="drill" data-numeric data-answer="321" data-tol="0">
-	<p class="q"><span class="badge warn">hard</span> C11. Hillis–Steele on <code>n = 64</code>: total additions (step d does n − d)?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C11"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>6·64 − 63 = 321</code>, vs <code>2·63 = 126</code> for the work-efficient scan. <span class="cite">L05 pp.8–10</span></div>
-</div>
-<div class="drill" data-numeric data-answer="5" data-tol="0">
-	<p class="q"><span class="badge warn">hard</span> C12. Partition <code>P = [1, 0, 1, 1, 0, 0]</code>. New index of <code>d3</code>?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C12"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>¬P = [0,1,0,0,1,1]</code>, <code>f = [0,0,1,1,1,2]</code>, <code>m = 2 + 1 = 3</code>; d3 is true: <code>t = 3 − 1 + 3 = 5</code>. Order: <code>d1 d4 d5 d0 d2 d3</code>. <span class="cite">L05 p.13</span></div>
-</div>
-<div class="drill" data-numeric data-answer="80" data-tol="0">
-	<p class="q"><span class="badge warn">hard</span> C13. Bitonic sort of <code>n = 16</code>: <code>log₂n(log₂n+1)/2</code> stages of <code>n/2</code> comparators. Total comparators?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C13"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>4·5/2 = 10</code> stages × 8 = <strong>80</strong>. <span class="cite">L05 p.18</span></div>
-</div>
-<div class="drill" data-numeric data-answer="21" data-tol="0">
-	<p class="q"><span class="badge warn">hard</span> C14. Large-array inclusive scan: blocks <code>[1,2,3] [4,5,6] [7,8,9]</code>. What value is added to every element of block 2 in the fix-up step?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C14"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden>Block sums <code>[6, 15, 24]</code>, exclusive scan <code>[0, 6, 21]</code> → <strong>21</strong>; block 2 becomes <code>[28, 36, 45]</code>. <span class="cite">L05 p.11</span></div>
-</div>
-<div class="drill">
-	<p class="q"><span class="badge warn">hard</span> C15. Trace the work-efficient scan on <code>[2, 1, 3, 4]</code>: write the array after every up-sweep and down-sweep step.</p>
-	<details><summary>Show worked solution — only after trying</summary><div class="body"><p>Up d=1: <code>[2, 3, 3, 7]</code> · up d=2: <code>[2, 3, 3, 10]</code> · set last to 0: <code>[2, 3, 3, 0]</code> · down d=2 (pair 1,3): <code>[2, 0, 3, 3]</code> · down d=1 (pairs 0,1 and 2,3): <code>[0, 2, 3, 6]</code> = exclusive scan ✓.</p> <span class="cite">L05 pp.9–10</span></div></details>
-</div>
-<div class="drill" data-numeric data-answer="9217" data-tol="0">
-	<p class="q"><span class="badge warn">hard</span> C16. Hillis–Steele on <code>n = 1024</code>: total additions?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C16"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>10·1024 − 1023 = 9217</code>, against <code>2·1023 = 2046</code> for the work-efficient scan. <span class="cite">L05 pp.8–10</span></div>
-</div>
-<div class="drill" data-numeric data-answer="2" data-tol="0">
-	<p class="q"><span class="badge warn">hard</span> C17. Partition <code>P = [0, 1, 0, 1, 1]</code>. New index of <code>d1</code>?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C17"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>¬P = [1,0,1,0,0]</code>, <code>f = [0,1,1,2,2]</code>, <code>m = 2 + 0 = 2</code>; d1 is true: <code>t = 1 − 1 + 2 = 2</code>. Order: <code>d0 d2 d1 d3 d4</code>. <span class="cite">L05 p.13</span></div>
-</div>
-<div class="drill" data-numeric data-answer="24" data-tol="0">
-	<p class="q"><span class="badge warn">hard</span> C18. Bitonic sort of <code>n = 8</code>: total comparators (<code>log₂n(log₂n+1)/2</code> stages of <code>n/2</code>)?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C18"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>3·4/2 = 6</code> stages × 4 = <strong>24</strong>. <span class="cite">L05 p.18</span></div>
-</div>
-<div class="drill" data-numeric data-answer="1024" data-tol="0">
-	<p class="q"><span class="badge warn">hard</span> C19. A large scan over <code>n = 2²⁰</code> elements uses blocks of 1024. How many block sums does the auxiliary array hold?</p>
-	<input type="text" inputmode="decimal" aria-label="answer C19"> <button type="button" data-check>Check</button>
-	<p class="feedback"></p>
-	<div class="explain" hidden><code>2²⁰ / 2¹⁰ = 1024</code>, which a single block of 1024 threads can scan in one more launch. <span class="cite">L05 p.11</span></div>
-</div>
-<div class="drill">
-	<p class="q"><span class="badge warn">hard</span> C20. Trace the work-efficient scan on <code>[1, 2, 3, 4, 5, 6, 7, 8]</code>: array after every step.</p>
-	<details><summary>Show worked solution — only after trying</summary><div class="body"><p>Up d=1: <code>[1,3,3,7,5,11,7,15]</code> · up d=2: <code>[1,3,3,10,5,11,7,26]</code> · up d=4: <code>[1,3,3,10,5,11,7,36]</code> · root := 0: <code>[1,3,3,10,5,11,7,0]</code> · down d=4: <code>[1,3,3,0,5,11,7,10]</code> · down d=2: <code>[1,0,3,3,5,10,7,21]</code> · down d=1: <code>[0,1,3,6,10,15,21,28]</code> = exclusive scan ✓.</p> <span class="cite">L05 pp.9–10</span></div></details>
+
+<div class="qbank">
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>C1. Inclusive scan of <code>&#91;3, 1, 4, 1, 5&#93;</code>: last element?</p>
+<div class="calc-check" data-num="14" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>&#91;3, 4, 8, 9, 14&#93;</code> → <strong>14</strong>. <span class="cite">L05 p.7</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>C2. Exclusive scan of <code>&#91;3, 1, 4, 1, 5&#93;</code>: element at index 3?</p>
+<div class="calc-check" data-num="8" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>&#91;0, 3, 4, 8, 9&#93;</code> → <strong>8</strong>. <span class="cite">L05 p.7</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>C3. Stream compaction with <code>P = &#91;1, 0, 1, 1, 0, 1&#93;</code>: how many elements are kept?</p>
+<div class="calc-check" data-num="4" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>Exclusive scan <code>&#91;0,1,1,2,3,3&#93;</code>; count = last scan value + last flag = <code>3 + 1 = 4</code>. <span class="cite">L05 p.14</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>C4. Which bank holds 32-bit word 70 of shared memory?</p>
+<div class="calc-check" data-num="6" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>70 mod 32 = 6</code>. <span class="cite">L05 p.23</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>C5. Hillis–Steele on <code>n = 64</code>: how many steps?</p>
+<div class="calc-check" data-num="6" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>log₂ 64 = 6</code> (d = 1, 2, 4, 8, 16, 32). <span class="cite">L05 p.8</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>C6. Exclusive scan of <code>&#91;2, 5, 1, 3&#93;</code>: the last element?</p>
+<div class="calc-check" data-num="8" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>&#91;0, 2, 7, 8&#93;</code> → <strong>8</strong>. <span class="cite">L05 p.7</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>C7. Inclusive scan of <code>&#91;2, 5, 1, 3&#93;</code>: the last element?</p>
+<div class="calc-check" data-num="11" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>&#91;2, 7, 8, 11&#93;</code> → <strong>11</strong>. <span class="cite">L05 p.7</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>C8. Compaction with <code>P = &#91;0, 1, 1, 0, 1&#93;</code>: output index of the last kept element?</p>
+<div class="calc-check" data-num="2" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>Exclusive scan of <code>P</code> = <code>&#91;0, 0, 1, 2, 2&#93;</code>; the last element (index 4) gets <strong>2</strong>. <span class="cite">L05 p.14</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>C9. Which bank holds 32-bit word 100 of shared memory?</p>
+<div class="calc-check" data-num="4" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>100 mod 32 = 4</code>. <span class="cite">L05 p.23</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv easy">easy</span>C10. Work-efficient scan on <code>n = 32</code>: how many up-sweep steps?</p>
+<div class="calc-check" data-num="5" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>log₂ 32 = 5</code>. <span class="cite">L05 p.9</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>C11. Hillis–Steele on <code>n = 64</code>: total additions (step d does n − d)?</p>
+<div class="calc-check" data-num="321" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>6·64 − 63 = 321</code>, vs <code>2·63 = 126</code> for the work-efficient scan. <span class="cite">L05 pp.8–10</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>C12. Partition <code>P = &#91;1, 0, 1, 1, 0, 0&#93;</code>. New index of <code>d3</code>?</p>
+<div class="calc-check" data-num="5" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>¬P = &#91;0,1,0,0,1,1&#93;</code>, <code>f = &#91;0,0,1,1,1,2&#93;</code>, <code>m = 2 + 1 = 3</code>; d3 is true: <code>t = 3 − 1 + 3 = 5</code>. Order: <code>d1 d4 d5 d0 d2 d3</code>. <span class="cite">L05 p.13</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>C13. Bitonic sort of <code>n = 16</code>: <code>log₂n(log₂n+1)/2</code> stages of <code>n/2</code> comparators. Total comparators?</p>
+<div class="calc-check" data-num="80" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>4·5/2 = 10</code> stages × 8 = <strong>80</strong>. <span class="cite">L05 p.18</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>C14. Large-array inclusive scan: blocks <code>&#91;1,2,3&#93; &#91;4,5,6&#93; &#91;7,8,9&#93;</code>. What value is added to every element of block 2 in the fix-up step?</p>
+<div class="calc-check" data-num="21" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p>Block sums <code>&#91;6, 15, 24&#93;</code>, exclusive scan <code>&#91;0, 6, 21&#93;</code> → <strong>21</strong>; block 2 becomes <code>&#91;28, 36, 45&#93;</code>. <span class="cite">L05 p.11</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>C15. Trace the work-efficient scan on <code>&#91;2, 1, 3, 4&#93;</code>: write the array after every up-sweep and down-sweep step.</p>
+<details><summary>Show solution</summary>Up d=1: <code>&#91;2, 3, 3, 7&#93;</code> · up d=2: <code>&#91;2, 3, 3, 10&#93;</code> · set last to 0: <code>&#91;2, 3, 3, 0&#93;</code> · down d=2 (pair 1,3): <code>&#91;2, 0, 3, 3&#93;</code> · down d=1 (pairs 0,1 and 2,3): <code>&#91;0, 2, 3, 6&#93;</code> = exclusive scan ✓.</p>
+<p><span class="cite">L05 pp.9–10</span></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>C16. Hillis–Steele on <code>n = 1024</code>: total additions?</p>
+<div class="calc-check" data-num="9217" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>10·1024 − 1023 = 9217</code>, against <code>2·1023 = 2046</code> for the work-efficient scan. <span class="cite">L05 pp.8–10</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>C17. Partition <code>P = &#91;0, 1, 0, 1, 1&#93;</code>. New index of <code>d1</code>?</p>
+<div class="calc-check" data-num="2" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>¬P = &#91;1,0,1,0,0&#93;</code>, <code>f = &#91;0,1,1,2,2&#93;</code>, <code>m = 2 + 0 = 2</code>; d1 is true: <code>t = 1 − 1 + 2 = 2</code>. Order: <code>d0 d2 d1 d3 d4</code>. <span class="cite">L05 p.13</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>C18. Bitonic sort of <code>n = 8</code>: total comparators (<code>log₂n(log₂n+1)/2</code> stages of <code>n/2</code>)?</p>
+<div class="calc-check" data-num="24" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>3·4/2 = 6</code> stages × 4 = <strong>24</strong>. <span class="cite">L05 p.18</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>C19. A large scan over <code>n = 2²⁰</code> elements uses blocks of 1024. How many block sums does the auxiliary array hold?</p>
+<div class="calc-check" data-num="1024" data-tol="0"><input type="text" inputmode="decimal" aria-label="Your answer"> <button type="button">Check</button> <span class="feedback" aria-live="polite"></span></div>
+<details><summary>Show solution</summary><p><code>2²⁰ / 2¹⁰ = 1024</code>, which a single block of 1024 threads can scan in one more launch. <span class="cite">L05 p.11</span></p></details></div>
+<div class="item"><p><span class="qtype calc">Compute</span><span class="lv hard">hard</span>C20. Trace the work-efficient scan on <code>&#91;1, 2, 3, 4, 5, 6, 7, 8&#93;</code>: array after every step.</p>
+<details><summary>Show solution</summary>Up d=1: <code>&#91;1,3,3,7,5,11,7,15&#93;</code> · up d=2: <code>&#91;1,3,3,10,5,11,7,26&#93;</code> · up d=4: <code>&#91;1,3,3,10,5,11,7,36&#93;</code> · root := 0: <code>&#91;1,3,3,10,5,11,7,0&#93;</code> · down d=4: <code>&#91;1,3,3,0,5,11,7,10&#93;</code> · down d=2: <code>&#91;1,0,3,3,5,10,7,21&#93;</code> · down d=1: <code>&#91;0,1,3,6,10,15,21,28&#93;</code> = exclusive scan ✓.</p>
+<p><span class="cite">L05 pp.9–10</span></details></div>
 </div>
 <h3 id="pq-open">D · Open-ended — no answers given</h3>
-<p>Answer in full sentences using the keywords. Then paste your answers into the chat: the agent grades them like an examiner and asks follow-up questions.</p>
-<ol class="examq">
-<li><span class="badge ok">easy</span> Define inclusive and exclusive scan and give an example of each on five values <span class="cite">L05 p.7</span>.</li>
-<li><span class="badge ok">easy</span> What is stream compaction, how is it computed with a scan, and where would you use it <span class="cite">L05 pp.12, 14</span>?</li>
-<li><span class="badge ok">easy</span> What is a stable sort, and why does it matter for sorting by key <span class="cite">L05 p.16</span>?</li>
-<li><span class="badge ok">easy</span> When do shared-memory bank conflicts occur, when does a broadcast avoid them, and how does padding help <span class="cite">L05 p.23</span>?</li>
-<li><span class="badge ok">easy</span> Why are sorting networks a good fit for sorting inside a block even though they are not work-efficient <span class="cite">L05 p.18</span>?</li>
-<li><span class="badge ok">easy</span> Compare the serial and the parallel scan. Name three applications of scan <span class="cite">L05 pp.7, 12–14</span>.</li>
-<li><span class="badge ok">easy</span> Explain the Hillis–Steele scan step by step on eight values, including why it needs double buffering when <code>p &lt; n</code> <span class="cite">L05 p.8</span>.</li>
-<li><span class="badge ok">easy</span> What is a summed-area table, and how does it give box filters of any size in <code>O(1)</code> <span class="cite">L05 p.12</span>?</li>
-<li><span class="badge ok">easy</span> What is a sorting network? Give two properties and two examples <span class="cite">L05 p.18</span>.</li>
-<li><span class="badge ok">easy</span> What is the idea of radix sort, and what are its limits <span class="cite">L05 p.17</span>?</li>
-<li><span class="badge warn">hard</span> For <code>n = 1024</code>, compute additions and steps of Hillis–Steele and of the work-efficient scan. Which is better on a GPU, and why <span class="cite">L05 pp.8–10</span>?</li>
-<li><span class="badge warn">hard</span> Partition <code>P = [1, 0, 1, 1, 0, 0]</code> with the scan-based method: give <code>f</code>, <code>m</code>, <code>t</code> and the final order, and explain why the result is stable <span class="cite">L05 p.13</span>.</li>
-<li><span class="badge warn">hard</span> How do you scan an array much larger than one block? Why does this need several kernel launches <span class="cite">L05 p.11; L04 p.9</span>?</li>
-<li><span class="badge warn">hard</span> Radix sort is <code>O(n)</code> and quicksort <code>O(n log n)</code>. Why is radix sort not always faster, and which factors decide the choice of sorting algorithm <span class="cite">L05 pp.16–17</span>?</li>
-<li><span class="badge warn">hard</span> Explain the merge matrix and merge path, how p threads find their output segment independently, and why the GPU version uses a shared-memory window <span class="cite">L05 pp.20–21</span>.</li>
-<li><span class="badge warn">hard</span> Derive the work and the number of steps of the up-sweep/down-sweep scan, and explain why the total is <code>2(n − 1)</code> additions <span class="cite">L05 pp.9–10</span>.</li>
-<li><span class="badge warn">hard</span> Explain the GPU merge path: shared-memory window, search inside the window, coalesced loads and stores, refill <span class="cite">L05 p.21</span>.</li>
-<li><span class="badge warn">hard</span> Describe the three kernels of a large-array scan and explain why each kernel boundary is needed <span class="cite">L05 p.11; L04 p.9</span>.</li>
-<li><span class="badge warn">hard</span> You must compact an array and then sort the survivors by an integer key. Choose algorithms and justify them with the factors from the lecture <span class="cite">L05 pp.14–17</span>.</li>
-<li><span class="badge warn">hard</span> A 32 × 32 float tile in shared memory is read by column. Analyse the bank conflicts, and fix them with padding <span class="cite">L05 p.23</span>.</li>
-</ol>
 
+<p>Answer in full sentences using the keywords. Then paste your answers into the chat: the agent grades them like an examiner and asks follow-up questions.</p>
+
+<ol class="examq">
+<li><span class="lv easy">easy</span>Define inclusive and exclusive scan and give an example of each on five values <span class="cite">L05 p.7</span>.</li>
+<li><span class="lv easy">easy</span>What is stream compaction, how is it computed with a scan, and where would you use it <span class="cite">L05 pp.12, 14</span>?</li>
+<li><span class="lv easy">easy</span>What is a stable sort, and why does it matter for sorting by key <span class="cite">L05 p.16</span>?</li>
+<li><span class="lv easy">easy</span>When do shared-memory bank conflicts occur, when does a broadcast avoid them, and how does padding help <span class="cite">L05 p.23</span>?</li>
+<li><span class="lv easy">easy</span>Why are sorting networks a good fit for sorting inside a block even though they are not work-efficient <span class="cite">L05 p.18</span>?</li>
+<li><span class="lv easy">easy</span>Compare the serial and the parallel scan. Name three applications of scan <span class="cite">L05 pp.7, 12–14</span>.</li>
+<li><span class="lv easy">easy</span>Explain the Hillis–Steele scan step by step on eight values, including why it needs double buffering when <code>p &lt; n</code> <span class="cite">L05 p.8</span>.</li>
+<li><span class="lv easy">easy</span>What is a summed-area table, and how does it give box filters of any size in <code>O(1)</code> <span class="cite">L05 p.12</span>?</li>
+<li><span class="lv easy">easy</span>What is a sorting network? Give two properties and two examples <span class="cite">L05 p.18</span>.</li>
+<li><span class="lv easy">easy</span>What is the idea of radix sort, and what are its limits <span class="cite">L05 p.17</span>?</li>
+<li><span class="lv hard">hard</span>For <code>n = 1024</code>, compute additions and steps of Hillis–Steele and of the work-efficient scan. Which is better on a GPU, and why <span class="cite">L05 pp.8–10</span>?</li>
+<li><span class="lv hard">hard</span>Partition <code>P = &#91;1, 0, 1, 1, 0, 0&#93;</code> with the scan-based method: give <code>f</code>, <code>m</code>, <code>t</code> and the final order, and explain why the result is stable <span class="cite">L05 p.13</span>.</li>
+<li><span class="lv hard">hard</span>How do you scan an array much larger than one block? Why does this need several kernel launches <span class="cite">L05 p.11; L04 p.9</span>?</li>
+<li><span class="lv hard">hard</span>Radix sort is <code>O(n)</code> and quicksort <code>O(n log n)</code>. Why is radix sort not always faster, and which factors decide the choice of sorting algorithm <span class="cite">L05 pp.16–17</span>?</li>
+<li><span class="lv hard">hard</span>Explain the merge matrix and merge path, how p threads find their output segment independently, and why the GPU version uses a shared-memory window <span class="cite">L05 pp.20–21</span>.</li>
+<li><span class="lv hard">hard</span>Derive the work and the number of steps of the up-sweep/down-sweep scan, and explain why the total is <code>2(n − 1)</code> additions <span class="cite">L05 pp.9–10</span>.</li>
+<li><span class="lv hard">hard</span>Explain the GPU merge path: shared-memory window, search inside the window, coalesced loads and stores, refill <span class="cite">L05 p.21</span>.</li>
+<li><span class="lv hard">hard</span>Describe the three kernels of a large-array scan and explain why each kernel boundary is needed <span class="cite">L05 p.11; L04 p.9</span>.</li>
+<li><span class="lv hard">hard</span>You must compact an array and then sort the survivors by an integer key. Choose algorithms and justify them with the factors from the lecture <span class="cite">L05 pp.14–17</span>.</li>
+<li><span class="lv hard">hard</span>A 32 × 32 float tile in shared memory is read by column. Analyse the bank conflicts, and fix them with padding <span class="cite">L05 p.23</span>.</li>
+</ol>
+<p>&nbsp;</p>
 <h2>Read next</h2>
 <p>Primary source: <a href="https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda">GPU Gems 3, ch. 39</a> (scan) and <em>PMPP</em> chapters 11–13, as listed on <span class="cite">L05 pp.15, 22</span>. Practice: lessons <a href="0007-scan-and-compaction.html">0007</a> and <a href="0011-work-efficient-scan-partition-sort.html">0011</a>. Checklist: <a href="../reference/slide-checklist.html#l05">lecture 05</a>.</p>
-
-
-<footer>
-	<p>Something unclear? Ask in chat — say <em>I don't get X</em> and the agent explains it again step by step, starting from what X builds on (in Vietnamese first if you ask, then in English). Say <em>quiz me on lecture NN</em> for a Socratic drill. </p>
+<footer><p>Something unclear? Ask in chat — say <em>I don't get X</em> and the agent explains it again step by step, starting from what X builds on (in Vietnamese first if you ask, then in English). Say <em>quiz me on lecture NN</em> for a Socratic drill. </p></footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
 </footer>
-
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

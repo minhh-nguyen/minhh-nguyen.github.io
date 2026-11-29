@@ -12,9 +12,45 @@
 })();
 </script>
 <meta charset="utf-8"><title>Unit 2 – Nationality, Place, 吗/哪里/哪, 不</title>
-<style>body{font:16px/1.5 Georgia,serif;max-width:820px;margin:0 auto;padding:16px;background:#faf7f2;color:#222}h2{border-bottom:1px solid #ccc;margin-top:28px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left}.n{color:#666;font-size:.9em}</style></head><body>
+<link rel="stylesheet" href="assets/style.css">
+<script src="/assets/theme.js" defer></script>
+<style>body{font:16px/1.5 Georgia,serif;max-width:820px;margin:0 auto;padding:16px;background:var(--bg);color:var(--fg)}h2{border-bottom:1px solid var(--rule);margin-top:28px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--rule);padding:5px 8px;text-align:left}.n{color:var(--muted);font-size:.9em}</style></head><body>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/" aria-current="page">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <h1>Unit 2 · Nationality &amp; Place</h1>
 <p class="n">Book pp. 28–36 (Unit 2 Lessons 1–3 + review).</p>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Unit 2 · Nationality &amp; Place&quot;]
+    s1[&quot;1. Dialogue (Lesson 1)&quot;]
+    s2[&quot;2. Vocabulary (target words)&quot;]
+    s3[&quot;3. Countries (Lesson 1 &amp; 2) – country / person&quot;]
+    s4[&quot;4. Grammar&quot;]
+      k4_1[&quot;a) Yes/no questions with 吗&quot;]
+      k4_2[&quot;b) Questions with 哪里 / 哪&quot;]
+      k4_3[&quot;c) Negation with 不&quot;]
+      k4_4[&quot;d) Chinese to go&quot;]
+    s5[&quot;5. Sentence frames (book)&quot;]
+    s6[&quot;6. Radicals/characters&quot;]
+    s7[&quot;7. Culture&quot;]
+    s8[&quot;8. Self-check&quot;]
+</pre>
+</div>
+</div>
 
 <h2>1. Dialogue (Lesson 1)</h2>
 <p>史蒂夫：早上好！ 王玉：早上好！<br>史蒂夫：你是日本人吗？<br>王玉：不是，我不是日本人。我是中国人。<br>史蒂夫：你是哪里人？ → (book also: 你是哪国人？)<br>王玉：我是中国人。你是哪国人？ 史蒂夫：我是英国人。<br>王玉：你住在伦敦吗？ 史蒂夫：不，我住在北京。</p>
@@ -63,4 +99,17 @@
 <li>Negate: 她住在北京。</li>
 <li>Which of these can take 吗 at the end: 你姓什么 / 他是中国人 / 她叫王玉 ?</li>
 </ol>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body></html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>
@@ -15,17 +15,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L01 cheat sheet</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
-<main class="wrap">
-<nav class="breadcrumb"><a href="../index.html">PMPP</a> · Reference · <a href="../lessons/0012-l01-introduction-keywords.html">Lesson 0012</a></nav>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">PMPP</a> · Reference · <a href="../lessons/0012-l01-introduction-keywords.html">Lesson 0012</a></nav>
 <h1>Lecture 01 · Why massively parallel</h1>
-<p class="lede">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
+<p class="subtitle">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
 
 <h2>Numbers to memorise</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>What</th><th>Value</th><th>p.</th></tr>
 <tr><td>CPU clocks grew exponentially until</td><td>~2003</td><td>22</td></tr>
 <tr><td>dynamic power</td><td>P ~ C · V² · f</td><td>23</td></tr>
@@ -38,10 +52,11 @@
 <tr><td>CPU core counts (Threadripper 9995WX / Xeon 6990E+)</td><td>96 / 288</td><td>34</td></tr>
 <tr><td>GPU cores (MI455X / B300)</td><td>32,768 stream processors / 18,944 CUDA cores</td><td>34</td></tr>
 <tr><td>Bonus</td><td>≤ ⅓ grade exercises + ≤ ⅔ grade project, only if the exam is passed</td><td>10</td></tr>
-</table></div>
+</table></div></div>
 
 <h2>Keywords</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>Keyword</th><th>One line</th><th>p.</th></tr>
 <tr><td>Moore's law</td><td>Transistor count doubles about every 2 years; still going.</td><td>22</td></tr>
 <tr><td>end of clock scaling</td><td>Clocks stalled ~2003 because of power → parallelism.</td><td>22</td></tr>
@@ -62,7 +77,11 @@
 <tr><td>specialisation, not convergence</td><td>Power limits keep CPUs and GPUs specialised.</td><td>35</td></tr>
 <tr><td>RAII</td><td>Constructor acquires, destructor releases; no paired calls.</td><td>20</td></tr>
 <tr><td>rule of zero / rule of five</td><td>All five special functions or none; one resource per class.</td><td>20</td></tr>
-</table></div>
+</table></div></div>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 </body>
 </html>

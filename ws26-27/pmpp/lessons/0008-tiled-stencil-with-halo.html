@@ -15,14 +15,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0008 — Tiled stencil with halo</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
-<script src="../assets/course.js" defer></script>
 <script src="../assets/drills.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb">
 	<a href="../index.html">learn</a> / lessons / 0008
 </nav>
@@ -35,7 +47,33 @@
 	You can take the 3×3 convolution you already wrote for task 1.3 (plain global memory) and explain, in the exam or in a later exercise, how a shared-memory version would be organised and why it is or is not worth it.
 </div>
 
-<div class="mm"><strong> </strong><ul><li>Tiled stencil with a halo<ul><li>Where the waste is<ul><li>9 word loads per output pixel</li><li>109,734,912</li></ul></li><li>Tile + halo geometry<ul><li>output tile</li><li>bigger block</li><li>bigger filter</li><li>4,624 B</li></ul></li><li>More input than threads: who loads the halo?<ul><li>global x</li></ul></li><li>The border: clamp while loading</li><li>Exactly one barrier — and the early-return trap<ul><li>read-before-write race</li></ul></li><li>Bank conflicts: when the 34-word stride matters<ul><li>no conflicts</li></ul></li><li>Is it worth it? Be honest in the exam<ul><li>Caches already help</li><li>The filter belongs in constant memory</li><li>Cost of the extra code</li></ul></li></ul></li></ul></div>
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Tiled stencil with a halo&quot;]
+    s1[&quot;Where the waste is&quot;]
+      k1_1[&quot;9 word loads per output pixel&quot;]
+      k1_2[&quot;109,734,912&quot;]
+    s2[&quot;Tile + halo geometry&quot;]
+      k2_1[&quot;output tile&quot;]
+      k2_2[&quot;bigger block&quot;]
+      k2_3[&quot;bigger filter&quot;]
+      k2_4[&quot;4,624 B&quot;]
+    s3[&quot;More input than threads: who loads the halo?&quot;]
+      k3_1[&quot;global x&quot;]
+    s4[&quot;The border: clamp while loading&quot;]
+    s5[&quot;Exactly one barrier — and the early-return trap&quot;]
+      k5_1[&quot;read-before-write race&quot;]
+    s6[&quot;Bank conflicts: when the 34-word stride matters&quot;]
+      k6_1[&quot;no conflicts&quot;]
+    s7[&quot;Is it worth it? Be honest in the exam&quot;]
+      k7_1[&quot;Caches already help&quot;]
+      k7_2[&quot;The filter belongs in constant memory&quot;]
+      k7_3[&quot;Cost of the extra code&quot;]
+</pre>
+</div>
+</div>
 
 <div class="note">
 	<span class="label">Before you start — 60-second warm-up (no peeking)</span>
@@ -270,7 +308,19 @@ phase 2  compute every thread with a valid output: read 9 taps from tile[][], wr
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher. A good question to bring: <em>quiz me on tiling</em> — the agent will run you through it Socratically. Next: <a href="0009-interleaved-review.html">0009 — Interleaved review</a>.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

@@ -15,14 +15,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0010 — Streams, events, overlap</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
-<script src="../assets/course.js" defer></script>
 <script src="../assets/drills.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb">
 	<a href="../index.html">learn</a> / lessons / 0010
 </nav>
@@ -35,7 +47,29 @@
 	You can read stream/event code from the exam and predict its schedule, compute the speedup of a copy–compute pipeline, and explain the three classic reasons a concurrent version does not overlap at all.
 </div>
 
-<div class="mm"><strong> </strong><ul><li>Streams, events, and overlap<ul><li>A stream is a queue<ul><li>no ordering at all</li><li>copy engines</li></ul></li><li>The copy–compute pipeline<ul><li>19 ms</li></ul></li><li>Three reasons there is no overlap<ul><li>page-locked</li></ul></li><li>Events: ordering across streams<ul><li>Order of calls matters</li><li>Events are reusable</li></ul></li><li>Two more ways to synchronise<ul><li>Make block sync explicit</li><li>Grid-wide sync</li><li>not executed</li><li>Instantiate</li></ul></li></ul></li></ul></div>
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Streams, events, and overlap&quot;]
+    s1[&quot;A stream is a queue&quot;]
+      k1_1[&quot;no ordering at all&quot;]
+      k1_2[&quot;copy engines&quot;]
+    s2[&quot;The copy–compute pipeline&quot;]
+      k2_1[&quot;19 ms&quot;]
+    s3[&quot;Three reasons there is no overlap&quot;]
+      k3_1[&quot;page-locked&quot;]
+    s4[&quot;Events: ordering across streams&quot;]
+      k4_1[&quot;Order of calls matters&quot;]
+      k4_2[&quot;Events are reusable&quot;]
+    s5[&quot;Two more ways to synchronise&quot;]
+      k5_1[&quot;Make block sync explicit&quot;]
+      k5_2[&quot;Grid-wide sync&quot;]
+      k5_3[&quot;not executed&quot;]
+      k5_4[&quot;Instantiate&quot;]
+</pre>
+</div>
+</div>
 
 <div class="note">
 	<span class="label">Warm-up from memory (lesson 0003)</span>
@@ -223,7 +257,19 @@ kernel2 ∥ kernel2b may overlap · kernel3 waits for both</div>
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher. Try: <em>quiz me on streams</em>. Next: <a href="0011-work-efficient-scan-partition-sort.html">0011 — Work-efficient scan, partition, sort</a>.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

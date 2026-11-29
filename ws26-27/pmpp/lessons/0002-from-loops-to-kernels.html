@@ -15,13 +15,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0002 — From loops to kernels</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
-<script src="../assets/course.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb">
 	<a href="../index.html">learn</a> / lessons / 0002
 </nav>
@@ -34,7 +46,20 @@
 	You know a kernel is the <strong>innermost loop body</strong> of a hierarchical parallel loop, and can deduce how many blocks, how many threads, and where the guard goes.
 </div>
 
-<div class="mm"><strong> </strong><ul><li>From loops to kernels<ul><li>The core idea<ul><li>two levels</li><li>loop body</li><li>index reconstruction</li></ul></li><li>Three questions before writing a kernel</li><li>Thread mappings</li></ul></li></ul></div>
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;From loops to kernels&quot;]
+    s1[&quot;The core idea&quot;]
+      k1_1[&quot;two levels&quot;]
+      k1_2[&quot;loop body&quot;]
+      k1_3[&quot;index reconstruction&quot;]
+    s2[&quot;Three questions before writing a kernel&quot;]
+    s3[&quot;Thread mappings&quot;]
+</pre>
+</div>
+</div>
 
 <h2>1. The core idea</h2>
 
@@ -187,7 +212,19 @@
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher. Next: <a href="0003-choosing-memory-spaces.html">0003 — Choosing a memory space</a>.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

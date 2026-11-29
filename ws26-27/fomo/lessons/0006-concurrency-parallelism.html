@@ -16,17 +16,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0006 · Concurrency and parallelism, in 16 keywords</title>
 <link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main>
-<nav class="crumbs">FOMO · Lecture 06 Concurrency and Parallelism on CPUs · Lesson 0006 · <a href="../cheat-sheets/l06-concurrency-parallelism.html">L06 cheat sheet</a> · next: <a href="0007-gpus.html">0007</a></nav>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/" aria-current="page">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">FOMO</a> · Lecture 06 Concurrency and Parallelism on CPUs · Lesson 0006 · <a href="../cheat-sheets/l06-concurrency-parallelism.html">L06 cheat sheet</a> · next: <a href="0007-gpus.html">0007</a></nav>
 <h1>Concurrency and parallelism, in 16 keywords</h1>
 <p class="subtitle">Learn what limits parallel speedup, what synchronization costs, and which lock or pattern fits a workload.</p>
 
 <div class="win"><strong>Your win today</strong>
 You can solve the disk + 32-core example on Concurrency pp.10–18 with Amdahl's law, explain why more cores give only 1.04×, and say which redesign gives 16×. About 40 minutes.</div>
 
-<div class="mm"><strong> </strong>
+<div class="mm">
 <div class="mm-canvas">
 <pre class="mermaid">
 mindmap
@@ -279,16 +294,19 @@ Split time into serial and parallel parts → Amdahl → name the serial bottlen
 <p>Primary source: the deck (<code>../lectures/Lecture_06_ConcurrencyParallelism.pdf</code>). The slides recommend for futexes Franke et al., <em>Fuss, Futexes and Furwocks</em> (https://cis.temple.edu/~giorgio/cis307/readings/futex.pdf) and <em>Basics of Futexes</em> (https://eli.thegreenplace.net/2018/basics-of-futexes/) <span class="cite">Concurrency p.31</span>. Review with the cheat sheet.</p>
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.
 Next: <a href="0007-gpus.html">0007 · GPUs</a>.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
 (function () {
   if (!window.mermaid) return;
-  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
   mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
 })();
 </script>
-<script src="../assets/quiz.js"></script>
 </body>
 </html>

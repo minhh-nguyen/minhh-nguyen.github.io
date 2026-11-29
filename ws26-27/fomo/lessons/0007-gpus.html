@@ -16,17 +16,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0007 · GPUs, in 15 keywords</title>
 <link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main>
-<nav class="crumbs">FOMO · Lecture 07 GPU Architecture and Execution · Lesson 0007 · <a href="../cheat-sheets/l07-gpus.html">L07 cheat sheet</a></nav>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/" aria-current="page">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">FOMO</a> · Lecture 07 GPU Architecture and Execution · Lesson 0007 · <a href="../cheat-sheets/l07-gpus.html">L07 cheat sheet</a></nav>
 <h1>GPUs, in 15 keywords</h1>
 <p class="subtitle">Learn how a GPU differs from a CPU, how CUDA schedules thousands of threads, and when moving data onto the GPU is actually worth it.</p>
 
 <div class="win"><strong>Your win today</strong>
 You can work out how many warps a GPU needs to hide a 400-cycle memory stall on GPUs p.28, explain why a divergent warp runs slower, and judge from the PCIe/HBM numbers whether a workload belongs on the GPU. About 40 minutes.</div>
 
-<div class="mm"><strong> </strong>
+<div class="mm">
 <div class="mm-canvas">
 <pre class="mermaid">
 mindmap
@@ -272,16 +287,19 @@ Count the cycles of the stall → divide by cycles per issued instruction → sc
 <h2>Read next</h2>
 <p>Primary source: the deck (<code>../lectures/Lecture_07_GPUs.pdf</code>). Review with the cheat sheet.</p>
 <footer>Something unclear? Ask me in chat. Say “I don’t get X” and I’ll explain it again, starting from what X builds on.</footer>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
 (function () {
   if (!window.mermaid) return;
-  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
   mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
 })();
 </script>
-<script src="../assets/quiz.js"></script>
 </body>
 </html>

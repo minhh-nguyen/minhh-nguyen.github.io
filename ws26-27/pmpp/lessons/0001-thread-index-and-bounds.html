@@ -15,13 +15,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0001 — Which thread owns which pixel?</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
-<script src="../assets/course.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb">
 	<a href="../index.html">learn</a> / lessons / 0001
 </nav>
@@ -34,7 +46,21 @@
 	You can derive the global index of any thread from <code>&lt;&lt;&lt;grid, block&gt;&gt;&gt;</code>, know when a bounds check is mandatory, and know why the fastest axis should follow <code>threadIdx.x</code>.
 </div>
 
-<div class="mm"><strong> </strong><ul><li>Which thread owns which pixel?<ul><li>Three levels, no more<ul><li>cannot see</li></ul></li><li>From local ID to global coordinate</li><li>Why threads must be blocked (bounds check)<ul><li>16 surplus thread rows</li></ul></li><li>From coordinate to memory address<ul><li>number of columns</li></ul></li></ul></li></ul></div>
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Which thread owns which pixel?&quot;]
+    s1[&quot;Three levels, no more&quot;]
+      k1_1[&quot;cannot see&quot;]
+    s2[&quot;From local ID to global coordinate&quot;]
+    s3[&quot;Why threads must be blocked (bounds check)&quot;]
+      k3_1[&quot;16 surplus thread rows&quot;]
+    s4[&quot;From coordinate to memory address&quot;]
+      k4_1[&quot;number of columns&quot;]
+</pre>
+</div>
+</div>
 
 <h2>1. Three levels, no more</h2>
 
@@ -116,7 +142,7 @@
 
 <h2>5. Quick check</h2>
 
-<div class="quiz" data-quiz data-answer="a">
+<div class="quiz" data-quiz data-answer="a" data-fixed>
 	<p class="q">Question 1. Block 32×32, <code>blockIdx = (3,2)</code>, <code>threadIdx = (5,7)</code>. The global coordinate is?</p>
 	<div class="options">
 		<label><input type="radio" name="l1q1" value="a"> The pair x = 101, y = 71</label>
@@ -128,7 +154,7 @@
 	<div class="explain" hidden><strong>A.</strong> <code>x = 3·32+5 = 101</code>, <code>y = 2·32+7 = 71</code>. Option B computes <code>2·16+7</code>, option C computes <code>1·32+5</code>.</div>
 </div>
 
-<div class="quiz" data-quiz data-answer="b">
+<div class="quiz" data-quiz data-answer="b" data-fixed>
 	<p class="q">Question 2. Image 4032×3024, block 32×32. What is <code>grid.y</code>?</p>
 	<div class="options">
 		<label><input type="radio" name="l1q2" value="a"> Exactly ninety-four blocks</label>
@@ -140,7 +166,7 @@
 	<div class="explain" hidden><strong>B.</strong> <code>ceil(3024/32) = ceil(94.5) = 95</code>. Choosing 94 loses the last half row; 96 adds a whole surplus block.</div>
 </div>
 
-<div class="quiz" data-quiz data-answer="c">
+<div class="quiz" data-quiz data-answer="c" data-fixed>
 	<p class="q">Question 3. A thread has <code>x ≥ w</code> (past the right edge). What should it do?</p>
 	<div class="options">
 		<label><input type="radio" name="l1q3" value="a"> Write into the last pixel of the row</label>
@@ -163,7 +189,19 @@
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher, not a code generator. Next: <a href="0002-from-loops-to-kernels.html">0002 — From loops to kernels</a>.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

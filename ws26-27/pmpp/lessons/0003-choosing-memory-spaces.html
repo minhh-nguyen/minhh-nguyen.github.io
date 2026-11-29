@@ -15,13 +15,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>0003 — Choosing a memory space</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
-<script src="../assets/course.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb">
 	<a href="../index.html">learn</a> / lessons / 0003
 </nav>
@@ -34,7 +46,20 @@
 	You can tell host, device and managed memory apart at the pointer level, explain why a PCIe copy costs about 130× a GPU-memory read, and know when managed memory is the wrong choice.
 </div>
 
-<div class="mm"><strong> </strong><ul><li>Choosing a memory space<ul><li>Three places data can live</li><li>The cost of a copy<ul><li>reduce the number of PCIe crossings</li></ul></li><li>Why not use managed memory for everything</li><li>cudaMemcpy: direction and synchrony<ul><li>synchronous</li></ul></li></ul></li></ul></div>
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Choosing a memory space&quot;]
+    s1[&quot;Three places data can live&quot;]
+    s2[&quot;The cost of a copy&quot;]
+      k2_1[&quot;reduce the number of PCIe crossings&quot;]
+    s3[&quot;Why not use managed memory for everything&quot;]
+    s4[&quot;cudaMemcpy: direction and synchrony&quot;]
+      k4_1[&quot;synchronous&quot;]
+</pre>
+</div>
+</div>
 
 <h2>1. Three places data can live</h2>
 
@@ -177,7 +202,19 @@ using cuda_ptr = std::unique_ptr&lt;T, cuda_deleter&gt;; // make_managed_cuda_ar
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher. Next: <a href="0004-shared-memory-and-reduction.html">0004 — Shared memory &amp; reduction</a>.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

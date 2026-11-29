@@ -12,9 +12,44 @@
 })();
 </script>
 <meta charset="utf-8"><title>Unit 1 – Greetings, Names</title>
-<style>body{font:16px/1.5 Georgia,serif;max-width:820px;margin:0 auto;padding:16px;background:#faf7f2;color:#222}h2{border-bottom:1px solid #ccc;margin-top:28px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left}.n{color:#666;font-size:.9em}</style></head><body>
+<link rel="stylesheet" href="assets/style.css">
+<script src="/assets/theme.js" defer></script>
+<style>body{font:16px/1.5 Georgia,serif;max-width:820px;margin:0 auto;padding:16px;background:var(--bg);color:var(--fg)}h2{border-bottom:1px solid var(--rule);margin-top:28px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--rule);padding:5px 8px;text-align:left}.n{color:var(--muted);font-size:.9em}</style></head><body>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/" aria-current="page">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <h1>Unit 1 · Greetings, Names, 叫 / 姓 / 是, 呢</h1>
 <p class="n">Book pp. 17–26 (Unit 1 Lessons 1–3 + review).</p>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Unit 1 · Greetings, Names, 叫 / 姓 / 是, 呢&quot;]
+    s1[&quot;1. Characters in the book&quot;]
+    s2[&quot;2. Dialogue (Lesson 1)&quot;]
+    s3[&quot;3. Vocabulary (target words)&quot;]
+    s4[&quot;4. Grammar&quot;]
+      k4_1[&quot;a) Word order of simple sentences: Subject + Verb + Object&quot;]
+      k4_2[&quot;b) 叫 / 姓 / 是&quot;]
+      k4_3[&quot;c) Question words (什么)&quot;]
+      k4_4[&quot;d) 呢 follow-up question&quot;]
+      k4_5[&quot;e) Possessive with 的&quot;]
+      k4_6[&quot;f) Name-given exercises (book)&quot;]
+    s5[&quot;5. Self-check&quot;]
+</pre>
+</div>
+</div>
 
 <h2>1. Characters in the book</h2>
 <p>马克 Mǎkè (Mark Johnson, Australia) · 安娜 Ānnà (Anna Pollard, New York) · 史蒂夫 Shǐdìfū (Steve Brown, London) · 金永民 Jīn Yǒngmín (Kim Yeong-min, Seoul) · 王玉 Wáng Yù (born in Beijing, studies music).</p>
@@ -62,4 +97,17 @@
 <li>Order the words: 什么 / 叫 / 你 / 名字 / ?</li>
 <li>Complete: 我是王玉，你___？</li>
 </ol>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body></html>

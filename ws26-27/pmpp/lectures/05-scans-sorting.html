@@ -15,13 +15,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lecture 05 — Scans, Sorting, and Synopsis</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
-<script src="../assets/course.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb">
 	<a href="../index.html">learn</a> / lectures / 05
 </nav>
@@ -49,6 +61,35 @@
 		<li><a href="#exercises">Exercises</a></li>
 		<li><a href="#quiz">Quick check</a></li>
 	</ol>
+</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Lecture 05 — Scans, Sorting, and Synopsis&quot;]
+    s1[&quot;1. Learning goals&quot;]
+    s2[&quot;2. What a scan is&quot;]
+    s3[&quot;3. Hillis–Steele&quot;]
+    s4[&quot;4. Work-efficient scan (Blelloch)&quot;]
+    s5[&quot;5. Scanning large arrays&quot;]
+      k5_1[&quot;5.1 Applications&quot;]
+    s6[&quot;6. Partition and stream compaction&quot;]
+      k6_1[&quot;6.1 Partition&quot;]
+      k6_2[&quot;6.2 Stream compaction&quot;]
+    s7[&quot;7. Sorting&quot;]
+      k7_1[&quot;7.1 Sorting networks&quot;]
+      k7_2[&quot;7.2 Sorting large arrays&quot;]
+    s8[&quot;8. Merge path&quot;]
+      k8_1[&quot;8.1 GPU merge path&quot;]
+    s9[&quot;9. Bank conflicts&quot;]
+    s10[&quot;10. Exercises&quot;]
+      k10_1[&quot;10.1 Paper&quot;]
+      k10_2[&quot;10.2 Code and verification&quot;]
+    s11[&quot;11. Quick check&quot;]
+    s12[&quot;12. Further reading&quot;]
+</pre>
+</div>
 </div>
 
 <h2 id="goals">1. Learning goals</h2>
@@ -480,7 +521,19 @@ d = 4:  b[i] = a[i] + a[i-4]
 <footer>
 	<p>If anything is unclear, ask the agent.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

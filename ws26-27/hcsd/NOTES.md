@@ -32,3 +32,11 @@
 - Lecture 2 is large (74 slides), so lesson 0002 has 39 keywords and ~60 min. Split it in two if it feels too long.
 - Lecture 2 numbers (optimisers by hand, backprop by hand, param counts) were re-computed in Python and match the slides. Lectures 3–6 numbers were re-computed by their agents; “Hypothetical:” marks invented ones.
 - Lectures 7–12: add when slides arrive.
+
+## 2026-11-29 — one renderer for the whole site
+
+- This replaces the earlier `lessongen`/`kwgen` generators, `course.css`, `components.css`, `course.js` and `bq.js`, which were removed.
+- Sources: `src/ws26-27/hcsd/` (site repo root). Render with `uv run ~/.claude/skills/lecture-slides/scripts/render.py <source>`.
+- Header/footer: `template/header.html`; hand-written pages get it from the skill's `scripts/chrome.py`.
+- `assets/style.css` and `assets/quiz.js` are copies of the skill's files. Answer options are shuffled on every load.
+- Keyword lessons use `bank: 20` (20 per format, 10 easy + 10 hard).

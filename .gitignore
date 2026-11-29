@@ -1,2 +1,4 @@
 .DS_Store
 raw/*
+# design notes and plans are drafts: the deploy uploads the whole repo
+docs/superpowers/

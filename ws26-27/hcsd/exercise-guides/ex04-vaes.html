@@ -15,13 +15,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exercise 04 · VAEs: our first face generator (guide)</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
-<script src="../assets/course.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb"><a href="../index.html">HCSD</a> · Exercise 04 guide · <a href="../lessons/0004-l04-vaes-keywords.html">Lesson for lecture 04</a> · prev: <a href="ex03-representation-learning.html">Exercise 03 guide</a></nav>
 
 <h1>Exercise 04 · VAEs: our first face generator</h1>
@@ -32,6 +44,20 @@ You worked through 8 tasks: you implemented the VAE machinery yourself (reparame
 
 <div class="warn"><span class="label">How to use this guide</span>
 This page explains <em>what each TODO asks and why</em>. It does not contain the code. You write the code in the Colab notebook <code>HCSD_Ex04_VAEs_Student_v2.ipynb</code>, run the ✅ checks, then bring your ✍️ answers to the chat.</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Exercise 04 · VAEs: our first face generator&quot;]
+    s1[&quot;1 · Before you open the notebook&quot;]
+    s2[&quot;2 · Task map&quot;]
+    s3[&quot;3 · Check your understanding before coding&quot;]
+    s4[&quot;4 · Common pitfalls&quot;]
+    s5[&quot;5 · After the run: interpretation questions (written)&quot;]
+</pre>
+</div>
+</div>
 
 <h2>1 · Before you open the notebook</h2>
 <p><strong>Story.</strong> WP4 of Project MIRROR: the first work package that generates faces instead of analysing them. You build a variational autoencoder trained on the CelebA training people only (the test people stay unseen for the leakage tests of later work packages), measure the reconstruction versus regularisation trade-off with the FaceNet identity meter, interpolate between two people, and train a pose-conditioned VAE that tries to produce the rare turned faces from WP1.</p>
@@ -182,8 +208,19 @@ This page explains <em>what each TODO asks and why</em>. It does not contain the
 <footer>
 <p>Stuck on a TODO? Ask me in chat. I'll teach the concept step by step (in Vietnamese if you ask) and let you write the code. Next: <a href="ex05-gans.html">Exercise 05 guide</a>.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
-<script src="../assets/bq.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

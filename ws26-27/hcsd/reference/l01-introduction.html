@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <script>
@@ -15,17 +15,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L01 cheat sheet</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css?v=2026-11-23">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
-<main class="wrap">
-<nav class="breadcrumb"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0001-l01-synthetic-human-data-keywords.html">Lesson 0001</a></nav>
+<main>
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/">PMPP</a>
+        <a href="/ws26-27/hcsd/" aria-current="page">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
+<nav class="crumbs"><a href="../index.html">HCSD</a> · Reference · <a href="../lessons/0001-l01-synthetic-human-data-keywords.html">Lesson 0001</a></nav>
 <h1>Lecture 01 · Why synthetic human data</h1>
-<p class="lede">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
+<p class="subtitle">Keywords → one line each. Page numbers refer to the PDF in <code>slides/</code>.</p>
 
 <h2>Numbers to memorise</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>What</th><th>Value</th><th>p.</th></tr>
 <tr><td>Spectrum of real → synthetic</td><td>Real · Augmented · Edited · Conditioned · Fully synthetic</td><td>11</td></tr>
 <tr><td>Routes to synthetic humans</td><td>1 graphics/simulation · 2 learned generative models · 3 hybrid 3D + neural</td><td>12</td></tr>
@@ -42,10 +56,11 @@
 <tr><td>Precision / recall</td><td>precision = realism, recall = coverage</td><td>35</td></tr>
 <tr><td>EU AI Act</td><td>2024: bans untargeted scraping for face databases; AI-generated content must be labelled</td><td>20, 37</td></tr>
 <tr><td>Course format</td><td>12 weekly 90-minute lectures; lectures 1–3 foundations, 4–6 generative models, 7–12 applications and evaluation</td><td>2, 6</td></tr>
-</table></div>
+</table></div></div>
 
 <h2>Keywords</h2>
-<div class="table-scroll"><table>
+
+<div class="table-scroll"><div class="table-wrap"><table>
 <tr><th>Keyword</th><th>One line</th><th>p.</th></tr>
 <tr><td>synthetic human data</td><td>Produced by rendering, simulation or a generative model, not captured from real people.</td><td>8</td></tr>
 <tr><td>spectrum</td><td>Real · Augmented · Edited · Conditioned · Fully synthetic.</td><td>11</td></tr>
@@ -78,7 +93,11 @@
 <tr><td>five quality dimensions</td><td>Realism, diversity, consistency, utility, privacy.</td><td>35</td></tr>
 <tr><td>misuse and dual use</td><td>Same tech helps and harms; document, disclose, consider misuse.</td><td>36</td></tr>
 <tr><td>regulatory grey areas</td><td>Personal data? Consent for the generator? Likeness? Disclosure?</td><td>37</td></tr>
-</table></div>
+</table></div></div>
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
 </body>
 </html>

@@ -37,3 +37,9 @@
 - Not covered by these lessons: class-only handout content (A-不-A questions, 定语 + 的, extended family terms, extra countries) — see AI-slide/Class-Notes-Folders-1-6.html.
 - Workspace moved by the learner to `AI-Chinese-study/AI-slide/` (git repo). Home page: `lessons/index.html`, rendered from `src/index.md` with `-o lessons/index.html` (kind: cheat, so ../assets paths resolve).
 - Language override (2026-11-27): all lessons, cheat sheets and the index rewritten in English; all re-rendered with exit 0; index links checked.
+
+## 2026-11-29 — one renderer for the whole site
+
+- Sources: `src/ws26-27/chinese/AI-slide/` (site repo root). Render with `uv run ~/.claude/skills/lecture-slides/scripts/render.py <source>`.
+- Header/footer: `template/header.html`; hand-written pages get it from the skill's `scripts/chrome.py`.
+- `assets/style.css` and `assets/quiz.js` are copies of the skill's files. Answer options are shuffled on every load.

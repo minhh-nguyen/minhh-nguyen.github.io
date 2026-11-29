@@ -15,13 +15,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lecture 04 — Synchronization Across Blocks</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
-<script src="../assets/course.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb">
 	<a href="../index.html">learn</a> / lectures / 04
 </nav>
@@ -48,6 +60,39 @@
 		<li><a href="#exercises">Exercises</a></li>
 		<li><a href="#quiz">Quick check</a></li>
 	</ol>
+</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Lecture 04 — Synchronization Across Blocks&quot;]
+    s1[&quot;1. Learning goals&quot;]
+    s2[&quot;2. From one block to large arrays&quot;]
+    s3[&quot;3. Two-pass reduction and launch as join&quot;]
+      k3_1[&quot;3.1 Neutral element&quot;]
+    s4[&quot;4. Grid-stride, neutral element, fusion&quot;]
+      k4_1[&quot;4.1 Kernel fusion&quot;]
+      k4_2[&quot;4.2 Complexity&quot;]
+    s5[&quot;5. Atomics: correct but expensive&quot;]
+      k5_1[&quot;5.1 Why not use atomics for every reduction&quot;]
+    s6[&quot;6. Histogram — task 1.4&quot;]
+      k6_1[&quot;6.1 Why += is wrong&quot;]
+      k6_2[&quot;6.2 The minimal fix, and the fast fix&quot;]
+      k6_3[&quot;6.3 Verification&quot;]
+    s7[&quot;7. Streams, events, graphs&quot;]
+      k7_1[&quot;7.1 Default stream&quot;]
+      k7_2[&quot;7.2 Events&quot;]
+      k7_3[&quot;7.3 Graphs&quot;]
+    s8[&quot;8. CUB, Thrust, cooperative groups&quot;]
+    s9[&quot;9. Exercises&quot;]
+      k9_1[&quot;9.1 Paper&quot;]
+      k9_2[&quot;9.2 Code exercise — task 1.4 histogram&quot;]
+      k9_3[&quot;9.3 Cluster verification&quot;]
+    s10[&quot;10. Quick check&quot;]
+    s11[&quot;11. Further reading&quot;]
+</pre>
+</div>
 </div>
 
 <h2 id="goals">1. Learning goals</h2>
@@ -438,7 +483,19 @@ cudaStreamWaitEvent(stream[1], event[0]);   // stream 1 waits for it</code></pre
 <footer>
 	<p>If anything is unclear, ask the agent. Next: <a href="05-scans-sorting.html">05 — Scans, Sorting, and Synopsis</a>.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>

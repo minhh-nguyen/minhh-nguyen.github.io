@@ -15,13 +15,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lecture 01 — Preliminaries and Introduction</title>
-<link rel="stylesheet" href="../assets/course.css">
-<link rel="stylesheet" href="../assets/components.css">
-<script src="../assets/course.js" defer></script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="/assets/theme.js" defer></script>
 </head>
 <body>
 <main class="wrap">
-
+<header class="site-header">
+    <a class="site-name" href="/">Minh Nguyen</a>
+    <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/ws26-27/">WS 26/27</a>
+        <a href="/blog/">Blog</a>
+        <a href="/ws26-27/fomo/">FOMO</a>
+        <a href="/ws26-27/pmpp/" aria-current="page">PMPP</a>
+        <a href="/ws26-27/hcsd/">HCSD</a>
+        <a href="/ws26-27/chinese/">Chinese I &amp; II</a>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">&#9728;</button>
+    </nav>
+</header>
 <nav class="breadcrumb">
 	<a href="../index.html">learn</a> / lectures / 01
 </nav>
@@ -48,6 +60,35 @@
 		<li><a href="#exercises">Exercises</a></li>
 		<li><a href="#quiz">Quick check</a></li>
 	</ol>
+</div>
+
+<div class="mm">
+<div class="mm-canvas">
+<pre class="mermaid">
+mindmap
+  root[&quot;Lecture 01 — Preliminaries and Introduction&quot;]
+    s1[&quot;1. Learning goals and content&quot;]
+    s2[&quot;2. Three walls: transistors, clock, power&quot;]
+      k2_1[&quot;2.1 Moore&#x27;s law still holds — but it no longer makes CPUs faster&quot;]
+      k2_2[&quot;2.2 Why the clock cannot keep rising&quot;]
+      k2_3[&quot;2.3 Consequence for HPC&quot;]
+    s3[&quot;3. Amdahl&#x27;s law&quot;]
+    s4[&quot;4. CPU vs massively parallel processor&quot;]
+      k4_1[&quot;CPU — latency-oriented&quot;]
+      k4_2[&quot;GPU — throughput-oriented&quot;]
+    s5[&quot;5. Bandwidth: the number that decides&quot;]
+      k5_1[&quot;5.1 Applied to Exercise 1&quot;]
+    s6[&quot;6. A CUDA core is not a CPU core&quot;]
+    s7[&quot;7. MPP does not mean GPU&quot;]
+    s8[&quot;8. C++ and RAII inside the exercise&quot;]
+    s9[&quot;9. Exercises&quot;]
+      k9_1[&quot;9.1 Paper exercises (exam style)&quot;]
+      k9_2[&quot;9.2 Code exercises&quot;]
+      k9_3[&quot;9.3 Cluster verification&quot;]
+    s10[&quot;10. Quick check&quot;]
+    s11[&quot;11. Further reading&quot;]
+</pre>
+</div>
 </div>
 
 <h2 id="goals">1. Learning goals and content</h2>
@@ -380,7 +421,19 @@
 <footer>
 	<p>If anything is unclear, ask the agent — it is your teacher. Next: <a href="02-programming-model.html">02 — The CUDA Programming Model</a>.</p>
 </footer>
-
+<footer class="site-footer">
+    <a href="/ws26-27/">&larr; All WS 26/27 courses</a> &middot;
+    <a href="/">minhh.systems</a>
+</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default' });
+  mermaid.run({ querySelector: '.mermaid' }).catch(function (e) { console.error('mermaid:', e); });
+})();
+</script>
 </body>
 </html>
