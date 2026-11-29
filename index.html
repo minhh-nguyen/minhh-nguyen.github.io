@@ -9,20 +9,8 @@
             content="Minh Nguyen's academic notebook: course study sites and writing on data systems, parallel computing, and learning in public."
         />
         <link rel="stylesheet" href="/assets/site.css" />
-        <script>
-            (function () {
-                try {
-                    var t = localStorage.getItem("theme");
-                    if (t !== "light" && t !== "dark") {
-                        t = window.matchMedia("(prefers-color-scheme: dark)")
-                            .matches
-                            ? "dark"
-                            : "light";
-                    }
-                    document.documentElement.setAttribute("data-theme", t);
-                } catch (e) {}
-            })();
-        </script>
+        <link rel="icon" href="/assets/favicon.ico" />
+        <script src="/assets/theme.js?v=2"></script>
     </head>
     <body>
         <main class="wrap">
@@ -84,6 +72,5 @@
                 </p>
             </footer>
         </main>
-        <script src="/assets/theme.js" defer></script>
     </body>
 </html>
