@@ -47,7 +47,7 @@ Page numbers are the numbers printed on the slides of `../lectures/Lecture_07_GP
 
 - Costs: issuing a warp instruction ≈4 cycles; register-dependency latency ≈24 cycles; global (off-chip) memory access ≈400 cycles [[p.28]]
 - Warps needed to hide a stall = stall cycles ÷ 4, scaled by how often that stall happens: 24/4 = 6 warps for register latency; 400/4 = 100 warps for memory, or ≈12.5 if only 1-in-8 instructions is a memory access [[p.28]]
-- Stride-1 (sequential) access by a warp coalesces into one 128-byte cache-line read (32 threads × 4 B); a stride equal to the grid size needs one separate read per thread instead [[pp.31–34]]
+- Sequential accesses by the threads of one warp coalesce into one 128-byte cache-line read (32 threads × 4 B) [[p.34]]. The stride is the gap between the elements one thread accesses: stride = grid size gives this pattern and is faster; stride 1 puts neighbouring threads several elements apart [[pp.31–34]]
 
 ## Getting data to the GPU
 

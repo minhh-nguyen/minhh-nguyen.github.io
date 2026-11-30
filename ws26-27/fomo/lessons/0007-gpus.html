@@ -184,8 +184,8 @@ mindmap
 <div id="k-hide"><dt>latency hiding with warps <span class="alt">enough warps per block</span></dt>
 <dd>Scheduling a warp instruction costs 4 cycles; register-dependency latency is ≈24 cycles; a global memory access is ≈400 cycles. While one warp stalls, another warp can run <span class="cite">GPUs p.28</span>.
 <span class="so">Rule of thumb: ~6 concurrent warps hide a register stall, ~100 hide a memory stall — too few warps means a stall, not a speedup.</span></dd></div>
-<div id="k-coalesce"><dt>memory coalescing / stride <span class="alt">sequential beats strided</span></dt>
-<dd>If the 32 threads of a warp access sequential, aligned addresses (stride 1), the accesses coalesce into one 128-byte cache-line read; a large stride needs one read per thread instead <span class="cite">GPUs p.34</span>.
+<div id="k-coalesce"><dt>memory coalescing / stride <span class="alt">stride = grid size beats stride 1</span></dt>
+<dd>If the 32 threads of a warp access sequential, aligned addresses at the same moment, the accesses coalesce into one 128-byte cache-line read <span class="cite">GPUs p.34</span>. The stride is the gap between the elements that one thread accesses <span class="cite">GPUs p.30</span>: stride = grid size gives exactly this pattern (thread 0 reads 0, thread 1 reads 1, …), while stride 1 puts neighbouring threads several elements apart and needs more reads <span class="cite">GPUs pp.31–34</span>.
 <span class="so">Same total data, very different number of memory transactions — this is often the real bottleneck, not compute.</span></dd></div>
 </dl>
 <div class="quiz" data-answer="2">
@@ -208,7 +208,7 @@ mindmap
 <button class="opt">About 100</button><button class="opt">About 12.5</button><button class="opt">About 6</button>
 <p class="why">400/4 = 100 warps if every instruction stalls; with 1 in 8, 100/8 ≈ 12.5 warps <span class="cite">GPUs p.28</span>.</p></div>
 <div class="quiz" data-answer="1">
-<p class="q">32 threads in a warp each read 4 aligned bytes, sequentially (stride 1). What happens?</p>
+<p class="q">32 threads in a warp each read 4 aligned bytes; consecutive threads read consecutive elements. What happens?</p>
 <button class="opt">32 separate 4-byte memory transactions</button><button class="opt">The accesses coalesce into one 128-byte read</button><button class="opt">The warp must diverge</button>
 <p class="why">32 × 4 B = 128 B, exactly one GPU cache line, so one transaction serves the whole warp <span class="cite">GPUs p.34</span>.</p></div>
 <h2>5 · Getting data to the GPU, and when it's worth it</h2>
@@ -262,7 +262,7 @@ Count the cycles of the stall → divide by cycles per issued instruction → sc
 <details><summary>branch divergence</summary>If even one thread in a warp enters a branch, all 32 threads "execute" it; a warp whose threads disagree runs its paths sequentially instead of in parallel.</details>
 <details><summary>fine-grained warp scheduling</summary>From Volta onward, the scheduler can pick and interleave subsets of a warp's threads instead of running the whole warp in strict lockstep.</details>
 <details><summary>latency hiding with warps</summary>Scheduling a warp instruction costs 4 cycles; register-dependency latency is ≈24 cycles; a global memory access is ≈400 cycles.</details>
-<details><summary>memory coalescing / stride</summary>If the 32 threads of a warp access sequential, aligned addresses (stride 1), the accesses coalesce into one 128-byte cache-line read; a large stride needs one read per thread instead.</details>
+<details><summary>memory coalescing / stride</summary>If the 32 threads of a warp access sequential, aligned addresses at the same moment, the accesses coalesce into one 128-byte cache-line read.</details>
 <details><summary>PCIe bottleneck</summary>The PCIe bus (≈256 GB/s on PCIe 6) is far slower than GPU HBM, so ad-hoc transfers are expensive; the fix is to cache data on the GPU and process it locally.</details>
 <details><summary>coherent CPU+GPU superchips</summary>Superchips such as Grace Hopper / Vera Rubin put CPU and GPU on one coherent NVLink-C2C fabric (900 GB/s → 1.8 TB/s), so both can access DDR and HBM without explicit copies.</details>
 <details><summary>run-to-finish vs batching</summary>If the input fits in GPU memory: copy once, run all kernels, copy the result back (run-to-finish).</details>
@@ -301,10 +301,10 @@ Count the cycles of the stall → divide by cycles per issued instruction → sc
 <p class="q"><span class="qtype tf">T / F</span>Fine-grained warp scheduling (Volta onward) can interleave subsets of a warp's threads instead of running them in strict lockstep.</p>
 <button class="opt">True</button><button class="opt">False</button>
 <p class="why">True <span class="cite">GPUs p.25</span>.</p></div>
-<div class="item quiz" data-answer="1">
-<p class="q"><span class="qtype tf">T / F</span>A stride-1 memory access by a warp performs worse than a large-stride access.</p>
+<div class="item quiz" data-answer="0">
+<p class="q"><span class="qtype tf">T / F</span>In the slides' grid-stride example, stride = grid size is faster than stride 1.</p>
 <button class="opt">True</button><button class="opt">False</button>
-<p class="why">False. Stride 1 coalesces into one cache-line read; a large stride needs many separate reads <span class="cite">GPUs p.34</span>.</p></div>
+<p class="why">True. With stride = grid size, the threads of a warp read consecutive elements at the same moment, which coalesces into one cache-line read; with stride 1 they are several elements apart <span class="cite">GPUs pp.31–34</span>.</p></div>
 <div class="item quiz" data-answer="0">
 <p class="q"><span class="qtype tf">T / F</span>On a coherent CPU+GPU superchip, CPU and GPU can access the same address space without explicit copies.</p>
 <button class="opt">True</button><button class="opt">False</button>
@@ -411,7 +411,7 @@ Count the cycles of the stall → divide by cycles per issued instruction → sc
 <li><strong>Compare.</strong> Compare the CPU and GPU execution models: how do they differ in thread weight, who schedules them, and whether threads in a group must run the same code <span class="cite">GPUs p.11</span>?</li>
 <li><strong>Argue.</strong> A workload has large, non-partitionable intermediate data and is not SIMD-friendly. Argue whether GPU acceleration is a good fit, using the lecture's rules of thumb <span class="cite">GPUs p.42</span>.</li>
 <li><strong>Design.</strong> Design the data-transfer strategy for a workload whose input is larger than GPU memory: which execution model do you pick, and what do you overlap <span class="cite">GPUs p.38</span>?</li>
-<li><strong>Explain.</strong> Explain why stride 1 beats stride = grid size for a warp's memory accesses <span class="cite">GPUs pp.31–34</span>.</li>
+<li><strong>Explain.</strong> Explain why stride = grid size beats stride 1 for a warp's memory accesses <span class="cite">GPUs pp.31–34</span>.</li>
 <li><strong>Compare.</strong> Compare discrete GPUs and coherent CPU+GPU superchips as memory models: what moves, and why locality still matters <span class="cite">GPUs p.37</span>.</li>
 <li><strong>Argue.</strong> "Get the data onto the GPU, keep it there." Argue why, using the CPU, interconnect and GPU bandwidth numbers <span class="cite">GPUs p.41</span>.</li>
 <li><strong>Transfer.</strong> What benefits could fine-grained warp scheduling (Volta onward) bring compared with lock-step execution <span class="cite">GPUs pp.24–25</span>?</li>
