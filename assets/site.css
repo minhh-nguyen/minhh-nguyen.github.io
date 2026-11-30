@@ -1,5 +1,5 @@
-/* site.css — root homepage + blog. Shares the palette of the course sites
-   (Tufte-ish paper, serif body, maroon accent). No external fonts. */
+/* site.css — homepage and blog. Tufte-ish paper, serif body, maroon accent.
+   No external fonts, no build step. */
 
 :root {
     --ink: #1c1b19;
@@ -197,6 +197,22 @@ kbd {
     border-radius: 3px;
 }
 
+blockquote {
+    margin: 0 0 1.2rem;
+    padding: 0.1rem 0 0.1rem 1.1rem;
+    border-left: 3px solid var(--rule);
+    color: var(--muted);
+    font-style: italic;
+}
+blockquote p {
+    margin: 0 0 0.6rem;
+}
+
+/* Anchored section headings clear the top edge when jumped to */
+h2[id] {
+    scroll-margin-top: 1.5rem;
+}
+
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
@@ -360,7 +376,7 @@ footer p {
     }
 }
 
-/* Tables (course list on the WS 26/27 hub); colours come from the theme variables */
+/* Tables (publications or any tabular list); colours come from the theme variables */
 .table-wrap {
     overflow-x: auto;
 }

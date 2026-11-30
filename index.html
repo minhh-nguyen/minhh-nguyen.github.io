@@ -4,7 +4,10 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Minh Nguyen</title>
-        <meta name="description" content="Minh Nguyen's notebook" />
+        <meta
+            name="description"
+            content="Minh Nguyen — researcher and engineer. Data systems, parallel computing, and writing about what I learn."
+        />
         <link rel="stylesheet" href="/assets/site.css" />
         <link rel="icon" href="/assets/favicon.ico" />
         <script src="/assets/theme.js?v=2"></script>
@@ -15,8 +18,8 @@
                 <a class="site-name" href="/">Minh Nguyen</a>
                 <nav class="site-nav" aria-label="Site">
                     <a href="/" aria-current="page">Home</a>
-                    <a href="/ws26-27/">Courses</a>
-                    <a href="/blog/">Blog</a>
+                    <a href="/blog/">Writing</a>
+                    <a href="#contact">Contact</a>
                     <button
                         type="button"
                         class="theme-toggle"
@@ -28,37 +31,107 @@
                 </nav>
             </header>
 
+            <h1>Minh Nguyen</h1>
             <p class="lede">
-                I turn my lectures at TU Darmstadt into study sites, and write
-                about the parts that took me too long to understand. Data
-                systems, parallel computing, and the occasional language detour.
+                Researcher and engineer. I work on data systems and parallel
+                computing, and I write down the parts that took me too long to
+                understand.
             </p>
 
-            <h2 id="courses">Courses</h2>
-            <p>All four study sites for this term live together on one page.</p>
+            <h2 id="about">About</h2>
+            <p>
+                <!-- TODO: one paragraph on who you are, where you work or study,
+                and what you are currently focused on. -->
+                I am based at TU Darmstadt, where I study how modern computing
+                systems move and process data — from cache hierarchies and
+                memory models to GPUs and accelerators.
+            </p>
+            <p>
+                <!-- TODO: a second, shorter paragraph — how you got here, or
+                what you care about beyond research. -->
+                This site is where I keep my research notes, teaching material,
+                and longer writing in one place, without a build step or a
+                tracking script.
+            </p>
 
-            <a class="card" href="/ws26-27/">
-                <span class="badge accent">Winter Semester 2026/27</span>
-                <h3>WS 26/27 course sites</h3>
-                <p>
-                    Foundations of Modern Data Systems, Programming Massively
-                    Parallel Processors, Human-Centric Synthetic Data, and
-                    Chinese I &amp; II.
-                </p>
-                <span class="meta">View courses →</span>
-            </a>
+            <h2 id="research">Research</h2>
+            <p>
+                <!-- TODO: replace with your actual areas; keep it to three or
+                four, each one line. -->
+                My interests sit where hardware behaviour meets software
+                design:
+            </p>
+            <ul>
+                <li>Data systems and storage hierarchies.</li>
+                <li>Parallel and GPU programming, performance portability.</li>
+                <li>Machine learning systems and representation learning.</li>
+                <li>Teaching computing with small, reproducible examples.</li>
+            </ul>
+
+            <h2 id="publications">Publications</h2>
+            <div class="note">
+                <span class="label">Coming soon</span>
+                The publication list is being written. Preprints and talks will
+                appear here first.
+            </div>
+            <!--
+                Publication entries — newest first:
+
+                <ul class="entry-list">
+                    <li>
+                        <a href="#">
+                            <span>
+                                Lastname, A., <strong>Nguyen, M.</strong> (2026).
+                                Paper title. <em>Venue</em>.
+                            </span>
+                            <span class="date">2026</span>
+                        </a>
+                    </li>
+                </ul>
+            -->
+
+            <h2 id="teaching">Teaching</h2>
+            <p>
+                <!-- TODO: courses, semesters, and what students get out of
+                them. Link to course pages when they exist. -->
+                I teach and tutor courses on data systems and parallel
+                programming. Course material is published as static pages,
+                readable offline and printable for exams.
+            </p>
 
             <h2 id="writing">Writing</h2>
             <p>
-                The blog is where the longer notes go: paper reads, debugging
-                stories, and explanations I wish I had found earlier.
+                The blog holds the longer notes: paper reads, debugging stories,
+                and explanations I wish I had found earlier.
             </p>
 
-            <div class="note">
-                <span class="label">Coming soon</span>
-                The first posts are being written. The blog index is already set
-                up at <a href="/blog/">/blog/</a>.
-            </div>
+            <a class="card" href="/blog/">
+                <span class="badge accent">Blog</span>
+                <h3>Notes and long-form writing</h3>
+                <p>
+                    Essays on systems, performance, and learning in public —
+                    posted whenever something is worth writing down.
+                </p>
+                <span class="meta">Read the blog →</span>
+            </a>
+
+            <h2 id="contact">Contact</h2>
+            <ul>
+                <li>
+                    Email: <a href="mailto:hello@example.com">hello@example.com</a>
+                    <!-- TODO: replace with your address -->
+                </li>
+                <li>
+                    GitHub:
+                    <a href="https://github.com/minhh-nguyen"
+                        >github.com/minhh-nguyen</a
+                    >
+                </li>
+                <li>
+                    <!-- TODO: link your Google Scholar and ORCID profiles. -->
+                    Google Scholar / ORCID: profiles to be added.
+                </li>
+            </ul>
 
             <footer>
                 <p>
@@ -67,6 +140,7 @@
                         >github.com/minhh-nguyen</a
                     >
                 </p>
+                <p>Static HTML, no tracking, no build step.</p>
             </footer>
         </main>
     </body>

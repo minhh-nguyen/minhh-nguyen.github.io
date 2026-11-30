@@ -1,0 +1,89 @@
+<!--
+    Post template.
+
+    1. Copy this file:  cp blog/_template.html blog/my-post-slug.html
+    2. Replace the title, description, date, headline, lede and body.
+    3. Delete the robots meta line (it only exists to keep this template
+       out of search results).
+    4. Add an <li> to the .entry-list on blog/index.html.
+
+    Keep the head, header and footer exactly as they are: they carry the
+    theme script, favicon, and cross-page navigation.
+-->
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Post title — Minh Nguyen</title>
+        <meta name="description" content="One sentence describing the post." />
+        <meta name="robots" content="noindex" />
+        <link rel="stylesheet" href="/assets/site.css" />
+        <link rel="icon" href="/assets/favicon.ico" />
+        <script src="/assets/theme.js?v=2"></script>
+    </head>
+    <body>
+        <main class="wrap">
+            <header class="site-header">
+                <a class="site-name" href="/">Minh Nguyen</a>
+                <nav class="site-nav" aria-label="Site">
+                    <a href="/">Home</a>
+                    <a href="/blog/" aria-current="page">Writing</a>
+                    <a href="mailto:hello@example.com">Contact</a>
+                    <button
+                        type="button"
+                        class="theme-toggle"
+                        data-theme-toggle
+                        aria-label="Switch theme"
+                    >
+                        &#9728;
+                    </button>
+                </nav>
+            </header>
+
+            <article>
+                <h1>Post title</h1>
+                <p class="meta">30 Nov 2026 · 6 min read</p>
+                <p class="lede">
+                    The lede: why this post exists and what the reader should
+                    take away. One or two sentences, no more.
+                </p>
+
+                <p>
+                    Opening paragraph. Keep the voice close to speech — the site
+                    is a notebook, not a journal.
+                </p>
+
+                <h2>A section</h2>
+                <p>
+                    Body text. Use <code>inline code</code>, <em>emphasis</em>,
+                    and <a href="#">links</a> sparingly. Footnotes are just
+                    parentheticals here; there is no footnote machinery.
+                </p>
+
+                <blockquote>
+                    <p>
+                        A quote or a pulled-out claim, when the argument needs
+                        one.
+                    </p>
+                </blockquote>
+
+                <h2>Another section</h2>
+                <p>
+                    More body text. Close with what changed your mind, what you
+                    would do differently, or what to read next.
+                </p>
+            </article>
+
+            <footer>
+                <p>
+                    © 2026 Minh Nguyen ·
+                    <a href="https://github.com/minhh-nguyen"
+                        >github.com/minhh-nguyen</a
+                    >
+                </p>
+                <p><a href="/blog/">← All posts</a></p>
+            </footer>
+        </main>
+    </body>
+</html>
