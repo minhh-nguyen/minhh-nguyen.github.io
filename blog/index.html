@@ -11,6 +11,7 @@
         <link rel="stylesheet" href="/assets/site.css" />
         <link rel="icon" href="/assets/favicon.ico" />
         <script src="/assets/theme.js?v=2"></script>
+        <script src="/assets/posts.js?v=1" defer></script>
     </head>
     <body>
         <main class="wrap">
@@ -19,7 +20,7 @@
                 <nav class="site-nav" aria-label="Site">
                     <a href="/">Home</a>
                     <a href="/blog/" aria-current="page">Writing</a>
-                    <a href="mailto:hello@example.com">Contact</a>
+                    <a href="mailto:minhnguyen.work.de@gmail.com">Contact</a>
                     <button
                         type="button"
                         class="theme-toggle"
@@ -39,25 +40,17 @@
 
             <h2>Posts</h2>
 
-            <div class="note">
-                <span class="label">No posts yet</span>
-                The first post is being written. Start a new one from
-                <code>blog/_template.html</code> — see the comment at the top of
-                that file.
-            </div>
+            <a class="card post-card" href="/blog/database_in_the_AI_era.html">
+                <span class="meta">07 Dec 2026</span>
+                <h3 class="post-title">Database in the AI Era</h3>
+                <p class="post-summary"></p>
+            </a>
 
             <!--
                 Add posts above, newest first. Copy blog/_template.html to
-                blog/<slug>.html, then uncomment and edit this list:
-
-                <ul class="entry-list">
-                    <li>
-                        <a href="/blog/your-slug.html">
-                            <span>Post title</span>
-                            <span class="date">30 Nov 2026</span>
-                        </a>
-                    </li>
-                </ul>
+                blog/<slug>.html, then copy the card above and change its
+                href: assets/posts.js fills in the date, title and summary
+                from the post.
             -->
 
             <footer>

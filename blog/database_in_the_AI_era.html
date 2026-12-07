@@ -1,0 +1,3017 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Database in the AI Era</title>
+        <meta
+            name="description"
+            content="How a 60-year-old technology meets the AI boom: vector databases, AI inside the DBMS, semantic queries and AI agents."
+        />
+        <link rel="stylesheet" href="/assets/site.css" />
+        <link rel="icon" href="/assets/favicon.ico" />
+        <script src="/assets/theme.js?v=2"></script>
+        <script src="/assets/toc.js?v=1" defer></script>
+    </head>
+    <body>
+        <main class="wrap has-toc">
+            <header class="site-header">
+                <a class="site-name" href="/">Minh Nguyen</a>
+                <nav class="site-nav" aria-label="Site">
+                    <a href="/">Home</a>
+                    <a href="/blog/" aria-current="page">Writing</a>
+                    <a href="mailto:minhnguyen.work.de@gmail.com">Contact</a>
+                    <button
+                        type="button"
+                        class="theme-toggle"
+                        data-theme-toggle
+                        aria-label="Switch theme"
+                    >
+                        &#9728;
+                    </button>
+                </nav>
+            </header>
+
+            <div class="post">
+                <details class="toc" open>
+                    <summary>
+                        <span class="toc-title">Contents</span>
+                        <span class="toc-current"></span>
+                    </summary>
+                    <nav aria-label="Contents">
+                        <ol>
+                            <li class="toc-2">
+                                <a href="#1-introduction">1. Introduction</a>
+                            </li>
+                            <li class="toc-2">
+                                <a href="#2-a-brief-history-of-database-systems"
+                                    >2. A brief history</a
+                                >
+                            </li>
+                            <li class="toc-2">
+                                <a
+                                    href="#3-database-for-ai-the-rise-of-vector-databases-and-rag"
+                                    >3. Vector databases and RAG</a
+                                >
+                            </li>
+                            <li class="toc-2">
+                                <a href="#4-bringing-ai-into-traditional-dbms"
+                                    >4. AI in traditional DBMS</a
+                                >
+                            </li>
+                            <li class="toc-3">
+                                <a href="#41-snowflake-cortex"
+                                    >4.1 Snowflake Cortex</a
+                                >
+                            </li>
+                            <li class="toc-3">
+                                <a href="#42-oracle-ai-database"
+                                    >4.2 Oracle AI Database</a
+                                >
+                            </li>
+                            <li class="toc-2">
+                                <a
+                                    href="#5-ai-for-database-internals-can-ai-improve-the-database-itself"
+                                    >5. AI for database internals</a
+                                >
+                            </li>
+                            <li class="toc-2">
+                                <a href="#6-towards-semantic-query-processing"
+                                    >6. Semantic queries</a
+                                >
+                            </li>
+                            <li class="toc-3">
+                                <a href="#61-lotus">6.1 LOTUS</a>
+                            </li>
+                            <li class="toc-3">
+                                <a href="#62-jevdb">6.2 JEVDB</a>
+                            </li>
+                            <li class="toc-2">
+                                <a
+                                    href="#7-ai-agents-data-governance-and-challenges"
+                                    >7. Agents and challenges</a
+                                >
+                            </li>
+                            <li class="toc-2">
+                                <a href="#8-conclusion">8. Conclusion</a>
+                            </li>
+                        </ol>
+                    </nav>
+                </details>
+                <article>
+                    <h1>Database in the AI Era</h1>
+                    <p class="meta">07 Dec 2026</p>
+                    <p class="lede">
+                        A technology that helped put humans on the Moon is now
+                        being queried by chatbots. How did we get here?
+                    </p>
+
+                    <h2 id="1-introduction">1. Introduction</h2>
+                    <p>
+                        It is the end of 2026. Four years ago, on
+                        <a href="https://openai.com/index/chatgpt/"
+                            >30 November 2022</a
+                        >, OpenAI published ChatGPT, and since then the world
+                        has changed at a dizzying pace. It reminds me of the
+                        early 1990s, when the Web came up and
+                        <a href="https://en.wikipedia.org/wiki/World_Wide_Web"
+                            >CERN gave it to everyone for free</a
+                        >.
+                    </p>
+                    <p>
+                        Everybody talks about the models. I want to talk about
+                        something older and much less glamorous: the database.
+                        It is everywhere, from your bank account to your last
+                        flight booking, and its first systems date back to the
+                        1960s. So what happens when a 60-year-old technology
+                        meets the AI boom?
+                    </p>
+                    <p>
+                        In this blog, I will use the term "database" in a broad
+                        sense, for all systems that store, manage and retrieve
+                        data: traditional DBMS, vector databases and modern data
+                        platforms.
+                    </p>
+                    <h2 id="2-a-brief-history-of-database-systems">
+                        2. A Brief History of Database Systems
+                    </h2>
+                    <p>
+                        The story starts with two pioneers. The first is the
+                        <a
+                            href="https://en.wikipedia.org/wiki/Integrated_Data_Store"
+                            >Integrated Data Store (IDS)</a
+                        >, designed by
+                        <a href="https://en.wikipedia.org/wiki/Charles_Bachman"
+                            >Charles Bachman</a
+                        >
+                        at General Electric in the early 1960s. It later won him
+                        the 1973 Turing Award.
+                    </p>
+                    <p>
+                        The second is IBM's
+                        <a
+                            href="https://en.wikipedia.org/wiki/IBM_Information_Management_System"
+                            >Information Management System (IMS)</a
+                        >, in development since 1966. Its first job? Going to
+                        the Moon. NASA's Apollo program had to keep track of
+                        millions of parts, and
+                        <a
+                            href="https://www.ibm.com/history/information-management-system"
+                            >IMS managed that list</a
+                        >.
+                    </p>
+                    <p>
+                        But these systems had a problem: to get your data, you
+                        often had to write a whole program. Then, in 1970, an
+                        IBM researcher named
+                        <a href="https://en.wikipedia.org/wiki/Edgar_F._Codd"
+                            >Edgar F. Codd</a
+                        >
+                        published
+                        <a
+                            href="https://www.seas.upenn.edu/~zives/03f/cis550/codd.pdf"
+                            ><em
+                                >A Relational Model of Data for Large Shared
+                                Data Banks</em
+                            ></a
+                        >. His idea was to organize data into relations,
+                        commonly represented as tables. You say
+                        <em>what</em> you want, and the system figures out
+                        <em>how</em> to get it. SQL was subsequently developed
+                        at IBM through the
+                        <a
+                            href="https://www.ibm.com/history/relational-database"
+                            >System R project</a
+                        >.
+                    </p>
+                    <p>
+                        Please remember this "what, not how". It will come back
+                        later.
+                    </p>
+                    <p>
+                        Many databases followed, such as
+                        <a href="https://en.wikipedia.org/wiki/Oracle_Database"
+                            >Oracle (1979)</a
+                        >
+                        and
+                        <a href="https://en.wikipedia.org/wiki/MySQL"
+                            >MySQL (1995)</a
+                        >. But the most popular one today is PostgreSQL. It grew
+                        out of the
+                        <a
+                            href="https://www.postgresql.org/docs/19/history.html"
+                            >POSTGRES project</a
+                        >, which
+                        <a
+                            href="https://en.wikipedia.org/wiki/Michael_Stonebraker"
+                            >Michael Stonebraker</a
+                        >
+                        led at Berkeley, and its first release under the new
+                        name was
+                        <a href="https://www.postgresql.org/docs/release/6.0/"
+                            >PostgreSQL 6.0 on 29 January 1997</a
+                        >. Almost 30 years later,
+                        <a
+                            href="https://www.postgresql.org/about/news/postgresql-19-released-3449/"
+                            >PostgreSQL 19</a
+                        >
+                        came out on 19 November 2026, and
+                        <a
+                            href="https://survey.stackoverflow.co/2026/technology"
+                            >57.9% of developers</a
+                        >
+                        in this year's Stack Overflow survey use it. Not bad for
+                        an old technology.
+                    </p>
+                    <figure>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 720 514"
+                            width="720"
+                            height="514"
+                            role="img"
+                            aria-label="Timeline of database systems from IDS in 1964 to JEVDB in 2026"
+                            font-family="'Iowan Old Style',Palatino,Georgia,serif"
+                        >
+                            <defs>
+                                <marker
+                                    id="a"
+                                    viewBox="0 0 10 10"
+                                    refX="9"
+                                    refY="5"
+                                    markerWidth="7"
+                                    markerHeight="7"
+                                    orient="auto"
+                                >
+                                    <path
+                                        d="M0 0L10 5L0 10z"
+                                        style="fill: var(--muted)"
+                                    />
+                                </marker>
+                            </defs>
+                            <rect
+                                width="720"
+                                height="514"
+                                rx="8"
+                                style="fill: var(--paper)"
+                            />
+                            <line
+                                x1="150"
+                                y1="40"
+                                x2="150"
+                                y2="478"
+                                stroke-width="3"
+                                style="stroke: var(--rule)"
+                            />
+                            <circle
+                                cx="150"
+                                cy="40"
+                                r="8"
+                                style="fill: var(--ink)"
+                            />
+                            <text
+                                x="125"
+                                y="47"
+                                font-size="21"
+                                text-anchor="end"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                1964
+                            </text>
+                            <text
+                                x="178"
+                                y="47"
+                                font-size="20"
+                                text-anchor="start"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                IDS, Bachman&#x27;s database at General Electric
+                            </text>
+                            <circle
+                                cx="150"
+                                cy="86"
+                                r="8"
+                                style="fill: var(--ink)"
+                            />
+                            <text
+                                x="125"
+                                y="93"
+                                font-size="21"
+                                text-anchor="end"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                1966
+                            </text>
+                            <text
+                                x="178"
+                                y="93"
+                                font-size="20"
+                                text-anchor="start"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                IBM starts building IMS for the Moon program
+                            </text>
+                            <circle
+                                cx="150"
+                                cy="132"
+                                r="8"
+                                style="fill: var(--ink)"
+                            />
+                            <text
+                                x="125"
+                                y="139"
+                                font-size="21"
+                                text-anchor="end"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                1970
+                            </text>
+                            <text
+                                x="178"
+                                y="139"
+                                font-size="20"
+                                text-anchor="start"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                Codd publishes the relational model
+                            </text>
+                            <circle
+                                cx="150"
+                                cy="178"
+                                r="8"
+                                style="fill: var(--ink)"
+                            />
+                            <text
+                                x="125"
+                                y="185"
+                                font-size="21"
+                                text-anchor="end"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                1979
+                            </text>
+                            <text
+                                x="178"
+                                y="185"
+                                font-size="20"
+                                text-anchor="start"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                Oracle / Selinger&#x27;s query optimizer
+                            </text>
+                            <circle
+                                cx="150"
+                                cy="224"
+                                r="8"
+                                style="fill: var(--ink)"
+                            />
+                            <text
+                                x="125"
+                                y="231"
+                                font-size="21"
+                                text-anchor="end"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                1995
+                            </text>
+                            <text
+                                x="178"
+                                y="231"
+                                font-size="20"
+                                text-anchor="start"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                MySQL
+                            </text>
+                            <circle
+                                cx="150"
+                                cy="270"
+                                r="8"
+                                style="fill: var(--ink)"
+                            />
+                            <text
+                                x="125"
+                                y="277"
+                                font-size="21"
+                                text-anchor="end"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                1997
+                            </text>
+                            <text
+                                x="178"
+                                y="277"
+                                font-size="20"
+                                text-anchor="start"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                PostgreSQL 6.0
+                            </text>
+                            <circle
+                                cx="150"
+                                cy="340"
+                                r="8"
+                                style="fill: var(--accent)"
+                            />
+                            <text
+                                x="125"
+                                y="347"
+                                font-size="21"
+                                text-anchor="end"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                2022
+                            </text>
+                            <text
+                                x="178"
+                                y="347"
+                                font-size="20"
+                                text-anchor="start"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                ChatGPT
+                            </text>
+                            <circle
+                                cx="150"
+                                cy="386"
+                                r="8"
+                                style="fill: var(--accent)"
+                            />
+                            <text
+                                x="125"
+                                y="393"
+                                font-size="21"
+                                text-anchor="end"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                2024
+                            </text>
+                            <text
+                                x="178"
+                                y="393"
+                                font-size="20"
+                                text-anchor="start"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                Snowflake Cortex Analyst
+                            </text>
+                            <circle
+                                cx="150"
+                                cy="432"
+                                r="8"
+                                style="fill: var(--accent)"
+                            />
+                            <text
+                                x="125"
+                                y="439"
+                                font-size="21"
+                                text-anchor="end"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                2025
+                            </text>
+                            <text
+                                x="178"
+                                y="439"
+                                font-size="20"
+                                text-anchor="start"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                Oracle AI Database 26ai
+                            </text>
+                            <circle
+                                cx="150"
+                                cy="478"
+                                r="8"
+                                style="fill: var(--accent)"
+                            />
+                            <text
+                                x="125"
+                                y="485"
+                                font-size="21"
+                                text-anchor="end"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                2026
+                            </text>
+                            <text
+                                x="178"
+                                y="485"
+                                font-size="20"
+                                text-anchor="start"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                JEVDB and PostgreSQL 19
+                            </text>
+                        </svg>
+                        <figcaption>
+                            Figure 1: From the Moon to ChatGPT. (Not to scale:
+                            look at the 25-year jump in the middle.)
+                        </figcaption>
+                    </figure>
+                    <h2
+                        id="3-database-for-ai-the-rise-of-vector-databases-and-rag"
+                    >
+                        3. Database for AI: The Rise of Vector Databases and RAG
+                    </h2>
+                    <p>
+                        With the explosion of AI, especially around 2023 and
+                        2024, vector databases and RAG appeared everywhere. I
+                        remember looking at the job market on LinkedIn at that
+                        time. Every ML Engineer position seemed to ask for the
+                        same two things: RAG and vector databases.
+                    </p>
+                    <p>
+                        Why? Because an LLM only knows what it was trained on.
+                        It has never seen your company's documents.
+                        <strong>RAG (Retrieval-Augmented Generation)</strong>,
+                        introduced in a
+                        <a href="https://arxiv.org/abs/2005.11401"
+                            >2020 paper by Patrick Lewis and colleagues</a
+                        >, fixes this with a simple trick: first look up the
+                        relevant text, then give it to the model together with
+                        the question. It is an open-book exam for AI.
+                    </p>
+                    <figure>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 720 300"
+                            width="720"
+                            height="300"
+                            role="img"
+                            aria-label="RAG: the question goes to a vector database, the relevant text and the question go to the LLM, which writes the answer"
+                            font-family="'Iowan Old Style',Palatino,Georgia,serif"
+                        >
+                            <defs>
+                                <marker
+                                    id="a"
+                                    viewBox="0 0 10 10"
+                                    refX="9"
+                                    refY="5"
+                                    markerWidth="7"
+                                    markerHeight="7"
+                                    orient="auto"
+                                >
+                                    <path
+                                        d="M0 0L10 5L0 10z"
+                                        style="fill: var(--muted)"
+                                    />
+                                </marker>
+                            </defs>
+                            <rect
+                                width="720"
+                                height="300"
+                                rx="8"
+                                style="fill: var(--paper)"
+                            />
+                            <rect
+                                x="30"
+                                y="40"
+                                width="190"
+                                height="76"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="125.0"
+                                y="84.65"
+                                font-size="19"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                Your question
+                            </text>
+                            <line
+                                x1="220"
+                                y1="78"
+                                x2="262"
+                                y2="78"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="265"
+                                y="40"
+                                width="190"
+                                height="76"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="360.0"
+                                y="73.05"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                Vector database
+                            </text>
+                            <text
+                                x="360.0"
+                                y="95.55"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                finds similar text
+                            </text>
+                            <line
+                                x1="455"
+                                y1="78"
+                                x2="497"
+                                y2="78"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="500"
+                                y="40"
+                                width="190"
+                                height="76"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="595.0"
+                                y="73.05"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                Relevant text
+                            </text>
+                            <text
+                                x="595.0"
+                                y="95.55"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                the open book
+                            </text>
+                            <line
+                                x1="595"
+                                y1="116"
+                                x2="595"
+                                y2="187"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="500"
+                                y="190"
+                                width="190"
+                                height="76"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="
+                                    fill: var(--accent);
+                                    stroke: var(--accent);
+                                "
+                            />
+                            <text
+                                x="595.0"
+                                y="223.05"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--paper)"
+                            >
+                                LLM
+                            </text>
+                            <text
+                                x="595.0"
+                                y="245.55"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--paper)"
+                            >
+                                reads and writes
+                            </text>
+                            <line
+                                x1="500"
+                                y1="228"
+                                x2="458"
+                                y2="228"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="265"
+                                y="190"
+                                width="190"
+                                height="76"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="360.0"
+                                y="234.65"
+                                font-size="19"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                Answer
+                            </text>
+                            <path
+                                d="M125 116V152H540V187"
+                                fill="none"
+                                stroke-width="2"
+                                stroke-dasharray="6 5"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <text
+                                x="300"
+                                y="145"
+                                font-size="17"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="italic"
+                                style="fill: var(--muted)"
+                            >
+                                the question goes along too
+                            </text>
+                        </svg>
+                        <figcaption>Figure 2: RAG in one picture.</figcaption>
+                    </figure>
+                    <p>
+                        And where do we look it up? In a vector database.
+                        Different from traditional databases, it stores text and
+                        other information as <strong>embeddings</strong>: lists
+                        of numbers that capture meaning. "How do I get my money
+                        back?" and "refund policy" share no words at all, but
+                        their vectors are close to each other. A keyword search
+                        misses the match. A vector search finds it.
+                    </p>
+                    <figure>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 720 390"
+                            width="720"
+                            height="390"
+                            role="img"
+                            aria-label="Two sentences about refunds lie close together, unrelated sentences lie far away"
+                            font-family="'Iowan Old Style',Palatino,Georgia,serif"
+                        >
+                            <defs>
+                                <marker
+                                    id="a"
+                                    viewBox="0 0 10 10"
+                                    refX="9"
+                                    refY="5"
+                                    markerWidth="7"
+                                    markerHeight="7"
+                                    orient="auto"
+                                >
+                                    <path
+                                        d="M0 0L10 5L0 10z"
+                                        style="fill: var(--muted)"
+                                    />
+                                </marker>
+                            </defs>
+                            <rect
+                                width="720"
+                                height="390"
+                                rx="8"
+                                style="fill: var(--paper)"
+                            />
+                            <line
+                                x1="60"
+                                y1="340"
+                                x2="690"
+                                y2="340"
+                                stroke-width="2"
+                                style="stroke: var(--rule)"
+                            />
+                            <line
+                                x1="60"
+                                y1="340"
+                                x2="60"
+                                y2="30"
+                                stroke-width="2"
+                                style="stroke: var(--rule)"
+                            />
+                            <ellipse
+                                cx="260"
+                                cy="120"
+                                rx="185"
+                                ry="80"
+                                fill-opacity=".09"
+                                stroke-dasharray="6 5"
+                                style="
+                                    fill: var(--accent);
+                                    stroke: var(--accent);
+                                "
+                            />
+                            <circle
+                                cx="250"
+                                cy="105"
+                                r="8"
+                                style="fill: var(--accent)"
+                            />
+                            <text
+                                x="250"
+                                y="91"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                “How do I get my money back?”
+                            </text>
+                            <circle
+                                cx="265"
+                                cy="145"
+                                r="8"
+                                style="fill: var(--accent)"
+                            />
+                            <text
+                                x="265"
+                                y="174"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                “refund policy”
+                            </text>
+                            <line
+                                x1="252"
+                                y1="113"
+                                x2="263"
+                                y2="137"
+                                stroke-width="2"
+                                style="stroke: var(--accent)"
+                            />
+                            <circle
+                                cx="560"
+                                cy="110"
+                                r="8"
+                                style="fill: var(--muted)"
+                            />
+                            <text
+                                x="560"
+                                y="96"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--muted)"
+                            >
+                                “opening hours”
+                            </text>
+                            <circle
+                                cx="590"
+                                cy="170"
+                                r="8"
+                                style="fill: var(--muted)"
+                            />
+                            <text
+                                x="590"
+                                y="199"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--muted)"
+                            >
+                                “where is your office?”
+                            </text>
+                            <circle
+                                cx="200"
+                                cy="275"
+                                r="8"
+                                style="fill: var(--muted)"
+                            />
+                            <text
+                                x="200"
+                                y="261"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--muted)"
+                            >
+                                “best pizza recipe”
+                            </text>
+                            <circle
+                                cx="480"
+                                cy="290"
+                                r="8"
+                                style="fill: var(--muted)"
+                            />
+                            <text
+                                x="480"
+                                y="276"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--muted)"
+                            >
+                                “the capital of France”
+                            </text>
+                            <text
+                                x="375"
+                                y="370"
+                                font-size="17"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="italic"
+                                style="fill: var(--muted)"
+                            >
+                                Close together = similar meaning (real
+                                embeddings have hundreds of dimensions)
+                            </text>
+                        </svg>
+                        <figcaption>
+                            Figure 3: Different words, same meaning, close
+                            vectors.
+                        </figcaption>
+                    </figure>
+                    <p>
+                        Comparing your question with millions of vectors one by
+                        one would be slow, so these systems use an
+                        <strong>index</strong>. Like the index at the back of a
+                        book, it lets you jump close to the right place instead
+                        of reading every page. Popular ones for vectors, such as
+                        <a href="https://arxiv.org/abs/1603.09320">HNSW</a>,
+                        give up a little accuracy for a lot of speed.
+                    </p>
+                    <p>
+                        The funny part is that you may not need a new database
+                        for this. With the
+                        <a href="https://github.com/pgvector/pgvector"
+                            >pgvector</a
+                        >
+                        extension, good old PostgreSQL can do it too.
+                    </p>
+                    <h2 id="4-bringing-ai-into-traditional-dbms">
+                        4. Bringing AI into Traditional DBMS
+                    </h2>
+                    <p>
+                        The big vendors did not just sit and watch. If AI needs
+                        data, why not bring AI to where the data already lives?
+                    </p>
+                    <h3 id="41-snowflake-cortex">4.1 Snowflake Cortex</h3>
+                    <p>
+                        Snowflake, one of the biggest companies in cloud data
+                        platforms and data warehouses, introduced Cortex, an
+                        integration of AI into its database.
+                    </p>
+                    <p>
+                        One part of it, <strong>Cortex Analyst</strong>, went
+                        into
+                        <a
+                            href="https://docs.snowflake.com/release-notes/2024/other/2024-08-14-cortex-analyst"
+                            >public preview on 14 August 2024</a
+                        >. Imagine you run a cinema. You don't know SQL, you
+                        just want to ask:
+                    </p>
+                    <blockquote>
+                        <p>
+                            "Which three movies sold the most tickets last
+                            month?"
+                        </p>
+                    </blockquote>
+                    <p>
+                        An LLM reads your question and could write something
+                        like this for you:
+                    </p>
+                    <div class="code-block">
+                        <div class="code-label">SQL</div>
+                        <pre
+                            tabindex="0"
+                            aria-label="SQL code"
+                        ><code><span class="tok-k">SELECT</span> m.title, <span class="tok-f">SUM</span>(t.quantity) <span class="tok-k">AS</span> tickets_sold
+<span class="tok-k">FROM</span> tickets t
+<span class="tok-k">JOIN</span> movies m <span class="tok-k">ON</span> m.id = t.movie_id
+<span class="tok-k">WHERE</span> t.sold_on &gt;= <span class="tok-s">'2026-11-01'</span>
+  <span class="tok-k">AND</span> t.sold_on &lt;  <span class="tok-s">'2026-12-01'</span>
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> m.id, m.title
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> tickets_sold <span class="tok-k">DESC</span>
+<span class="tok-k">LIMIT</span> <span class="tok-n">3</span>;</code></pre>
+                    </div>
+                    <p>
+                        But how does it know that "sold" means adding up the
+                        column <code>quantity</code>, and not just counting
+                        rows? You tell it once, in a
+                        <a
+                            href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst"
+                            >semantic model</a
+                        >: a file that explains what your data means. The SQL is
+                        then executed by Snowflake's own engine, like any other
+                        query. This is known as Natural Language to SQL.
+                    </p>
+                    <h3 id="42-oracle-ai-database">4.2 Oracle AI Database</h3>
+                    <p>
+                        On
+                        <a
+                            href="https://www.oracle.com/news/announcement/ai-world-database-26ai-powers-the-ai-for-data-revolution-2025-10-14/"
+                            >14 October 2025</a
+                        >, Oracle followed with Oracle AI Database 26ai. Yes,
+                        they put "AI" in the name twice.
+                    </p>
+                    <p>
+                        Here our cinema owner can use
+                        <a
+                            href="https://docs.oracle.com/en-us/iaas/autonomous-database-serverless/doc/select-ai-about.html"
+                            >Select AI</a
+                        >
+                        and type the question right where the SQL normally goes:
+                    </p>
+                    <div class="code-block">
+                        <div class="code-label">SQL</div>
+                        <pre
+                            tabindex="0"
+                            aria-label="SQL code"
+                        ><code><span class="tok-k">SELECT</span> <span class="tok-k">AI</span> which three movies sold the most tickets last month;</code></pre>
+                    </div>
+                    <p>
+                        And what if the question is about meaning, like "movies
+                        similar to Titanic, still playing this week"? "Similar"
+                        is a job for vector search, "this week" is a job for
+                        plain old SQL. Oracle's hybrid search does both in one
+                        query, so you don't need a second database just for the
+                        vectors. It even opens the door to AI agents, but we
+                        will meet them in section 7.
+                    </p>
+                    <h2
+                        id="5-ai-for-database-internals-can-ai-improve-the-database-itself"
+                    >
+                        5. AI for Database Internals: Can AI Improve the
+                        Database Itself?
+                    </h2>
+                    <p>
+                        So far, AI was a translator: prompt in, SQL out. But it
+                        can also play other roles, deep inside the database.
+                    </p>
+                    <p>
+                        When you send a query, the DBMS has to decide on the
+                        "best" execution plan, the steps it takes to get your
+                        result. The part that decides is called the
+                        <strong>query optimizer</strong>. For example:
+                    </p>
+                    <div class="code-block">
+                        <div class="code-label">SQL</div>
+                        <pre
+                            tabindex="0"
+                            aria-label="SQL code"
+                        ><code><span class="tok-k">SELECT</span> *
+<span class="tok-k">FROM</span> A
+<span class="tok-k">JOIN</span> B <span class="tok-k">ON</span> A.b_id = B.id
+<span class="tok-k">JOIN</span> C <span class="tok-k">ON</span> B.c_id = C.id;</code></pre>
+                    </div>
+                    <p>
+                        Should we join A with B first, then C? Or B with C
+                        first, then A?
+                    </p>
+                    <p>
+                        It sounds like a small detail. But say A and B have 10
+                        million rows each, and C has only 10 rows. Let's also
+                        say that only 1,000 rows of B find a match in C. If we
+                        naively compare every row with every other row:
+                    </p>
+                    <ul>
+                        <li>
+                            <strong>A with B first</strong>: 10 million rows ×
+                            10 million rows = <strong>100 trillion</strong> row
+                            pairs, and we have not even touched C yet.
+                        </li>
+                        <li>
+                            <strong>B with C first</strong>: 10 million rows ×
+                            10 rows = 100 million row pairs. Only 1,000 rows of
+                            B survive. Joining them with A costs 1,000 rows × 10
+                            million rows = <strong>10 billion</strong> row
+                            pairs.
+                        </li>
+                    </ul>
+                    <p>
+                        The result is exactly the same, but the second way is
+                        about 10,000 times less work. (Real databases are
+                        smarter and use hash joins or indexes, but the order
+                        still matters a lot.)
+                    </p>
+                    <figure>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 720 445"
+                            width="720"
+                            height="445"
+                            role="img"
+                            aria-label="Two join trees: A with B first gives 100 trillion row pairs, B with C first gives about 10 billion"
+                            font-family="'Iowan Old Style',Palatino,Georgia,serif"
+                        >
+                            <defs>
+                                <marker
+                                    id="a"
+                                    viewBox="0 0 10 10"
+                                    refX="9"
+                                    refY="5"
+                                    markerWidth="7"
+                                    markerHeight="7"
+                                    orient="auto"
+                                >
+                                    <path
+                                        d="M0 0L10 5L0 10z"
+                                        style="fill: var(--muted)"
+                                    />
+                                </marker>
+                            </defs>
+                            <rect
+                                width="720"
+                                height="445"
+                                rx="8"
+                                style="fill: var(--paper)"
+                            />
+                            <text
+                                x="180"
+                                y="40"
+                                font-size="21"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                A with B first
+                            </text>
+                            <line
+                                x1="69"
+                                y1="290"
+                                x2="107"
+                                y2="215"
+                                stroke-width="2"
+                                style="stroke: var(--muted)"
+                            />
+                            <line
+                                x1="179"
+                                y1="290"
+                                x2="141"
+                                y2="215"
+                                stroke-width="2"
+                                style="stroke: var(--muted)"
+                            />
+                            <line
+                                x1="130"
+                                y1="170"
+                                x2="187"
+                                y2="120"
+                                stroke-width="2"
+                                style="stroke: var(--muted)"
+                            />
+                            <line
+                                x1="293"
+                                y1="290"
+                                x2="217"
+                                y2="120"
+                                stroke-width="2"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="157"
+                                y="74"
+                                width="90"
+                                height="46"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="202.0"
+                                y="103.65"
+                                font-size="19"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                JOIN
+                            </text>
+                            <rect
+                                x="69"
+                                y="170"
+                                width="110"
+                                height="46"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="124.0"
+                                y="199.65"
+                                font-size="19"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                JOIN
+                            </text>
+                            <rect
+                                x="23"
+                                y="290"
+                                width="92"
+                                height="60"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="69.0"
+                                y="315.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                A
+                            </text>
+                            <text
+                                x="69.0"
+                                y="335.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                10M rows
+                            </text>
+                            <rect
+                                x="133"
+                                y="290"
+                                width="92"
+                                height="60"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="179.0"
+                                y="315.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                B
+                            </text>
+                            <text
+                                x="179.0"
+                                y="335.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                10M rows
+                            </text>
+                            <rect
+                                x="247"
+                                y="290"
+                                width="92"
+                                height="60"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="293.0"
+                                y="315.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                C
+                            </text>
+                            <text
+                                x="293.0"
+                                y="335.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                10 rows
+                            </text>
+                            <text
+                                x="180"
+                                y="390"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--muted)"
+                            >
+                                row pairs to compare:
+                            </text>
+                            <text
+                                x="180"
+                                y="422"
+                                font-size="25"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                100 trillion
+                            </text>
+                            <line
+                                x1="360"
+                                y1="30"
+                                x2="360"
+                                y2="425"
+                                stroke-width="2"
+                                style="stroke: var(--rule)"
+                            />
+                            <text
+                                x="540"
+                                y="40"
+                                font-size="21"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                B with C first
+                            </text>
+                            <line
+                                x1="429"
+                                y1="290"
+                                x2="467"
+                                y2="215"
+                                stroke-width="2"
+                                style="stroke: var(--muted)"
+                            />
+                            <line
+                                x1="539"
+                                y1="290"
+                                x2="501"
+                                y2="215"
+                                stroke-width="2"
+                                style="stroke: var(--muted)"
+                            />
+                            <line
+                                x1="490"
+                                y1="170"
+                                x2="547"
+                                y2="120"
+                                stroke-width="2"
+                                style="stroke: var(--muted)"
+                            />
+                            <line
+                                x1="653"
+                                y1="290"
+                                x2="577"
+                                y2="120"
+                                stroke-width="2"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="517"
+                                y="74"
+                                width="90"
+                                height="46"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="562.0"
+                                y="103.65"
+                                font-size="19"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                JOIN
+                            </text>
+                            <rect
+                                x="429"
+                                y="170"
+                                width="110"
+                                height="46"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="
+                                    fill: var(--accent);
+                                    stroke: var(--accent);
+                                "
+                            />
+                            <text
+                                x="484.0"
+                                y="199.65"
+                                font-size="19"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--paper)"
+                            >
+                                JOIN
+                            </text>
+                            <rect
+                                x="383"
+                                y="290"
+                                width="92"
+                                height="60"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="429.0"
+                                y="315.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                B
+                            </text>
+                            <text
+                                x="429.0"
+                                y="335.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                10M rows
+                            </text>
+                            <rect
+                                x="493"
+                                y="290"
+                                width="92"
+                                height="60"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="539.0"
+                                y="315.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                C
+                            </text>
+                            <text
+                                x="539.0"
+                                y="335.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                10 rows
+                            </text>
+                            <rect
+                                x="607"
+                                y="290"
+                                width="92"
+                                height="60"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="653.0"
+                                y="315.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                A
+                            </text>
+                            <text
+                                x="653.0"
+                                y="335.6"
+                                font-size="16"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                10M rows
+                            </text>
+                            <text
+                                x="540"
+                                y="390"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--muted)"
+                            >
+                                row pairs to compare:
+                            </text>
+                            <text
+                                x="540"
+                                y="422"
+                                font-size="25"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                10 billion
+                            </text>
+                        </svg>
+                        <figcaption>
+                            Figure 4: Same query, same result, very different
+                            amount of work.
+                        </figcaption>
+                    </figure>
+                    <p>
+                        In the real world we have many more tables. With 10
+                        tables, there are 10! = 3,628,800 orders in which to add
+                        them one by one. The traditional way out is
+                        <strong>Dynamic Programming (DP)</strong>, described by
+                        <a
+                            href="https://people.eecs.berkeley.edu/~brewer/cs262/3-selinger79.pdf"
+                            >Patricia Selinger and her colleagues at IBM in
+                            1979</a
+                        >: decompose the query into smaller parts, compute the
+                        cost of each part, and pick the plan with the lowest
+                        total cost.
+                    </p>
+                    <p>
+                        Sounds perfect, right? There is one catch. These costs
+                        are based on guesses about how many rows each step will
+                        return, and the guesses are often terrible. In our
+                        example, how could the optimizer know that 1,000 rows of
+                        B survive? If all 10 million of them match, joining C
+                        first saves nothing. A famous paper from TUM and CWI
+                        asked
+                        <a href="https://www.vldb.org/pvldb/vol9/p204-leis.pdf"
+                            ><em>How Good Are Query Optimizers, Really?</em></a
+                        >
+                        and found that all the estimators they tested routinely
+                        make large errors.
+                    </p>
+                    <p>
+                        This is where AI comes in.
+                        <a href="https://arxiv.org/abs/1904.03711">Neo</a>
+                        (2019) uses neural networks to build query plans and
+                        learns from its own mistakes.
+                        <a href="https://arxiv.org/abs/2004.03814">Bao</a>
+                        (2020) is more modest: it keeps the traditional
+                        optimizer and learns which hints to give it. A
+                        <strong>hint</strong> is a small instruction, such as
+                        "don't use a loop join for this query". I find the
+                        second idea very elegant. Don't replace the old expert,
+                        just give it a good advisor.
+                    </p>
+                    <h2 id="6-towards-semantic-query-processing">
+                        6. Towards Semantic Query Processing
+                    </h2>
+                    <p>
+                        In research, semantic databases are the hot topic right
+                        now. Imagine you want to know:
+                    </p>
+                    <blockquote>
+                        <p>"Find the best movies from this film festival."</p>
+                    </blockquote>
+                    <p>
+                        In traditional SQL, you would have to write something
+                        like this:
+                    </p>
+                    <div class="code-block">
+                        <div class="code-label">SQL</div>
+                        <pre
+                            tabindex="0"
+                            aria-label="SQL code"
+                        ><code><span class="tok-k">SELECT</span> m.title, <span class="tok-f">COUNT</span>(*) <span class="tok-k">AS</span> praise
+<span class="tok-k">FROM</span> movies m
+<span class="tok-k">JOIN</span> reviews r <span class="tok-k">ON</span> r.movie_id = m.id
+<span class="tok-k">WHERE</span> m.festival = <span class="tok-s">'Cannes 2026'</span>
+  <span class="tok-k">AND</span> (r.body <span class="tok-k">ILIKE</span> <span class="tok-s">'%masterpiece%'</span>
+    <span class="tok-k">OR</span> r.body <span class="tok-k">ILIKE</span> <span class="tok-s">'%brilliant%'</span>
+    <span class="tok-k">OR</span> r.body <span class="tok-k">ILIKE</span> <span class="tok-s">'%best film%'</span>)
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> m.id, m.title
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> praise <span class="tok-k">DESC</span>
+<span class="tok-k">LIMIT</span> <span class="tok-n">5</span>;</code></pre>
+                    </div>
+                    <p>
+                        Now a critic writes "This is <em>not</em> a
+                        masterpiece". Congratulations, your query just counted
+                        it as praise.
+                    </p>
+                    <p>
+                        With a semantic operator, such as Snowflake's
+                        <a
+                            href="https://docs.snowflake.com/en/sql-reference/functions/ai_filter"
+                            ><code>AI_FILTER</code></a
+                        >, you can just ask for what you mean:
+                    </p>
+                    <div class="code-block">
+                        <div class="code-label">SQL</div>
+                        <pre
+                            tabindex="0"
+                            aria-label="SQL code"
+                        ><code><span class="tok-k">SELECT</span> m.title, <span class="tok-f">COUNT</span>(*) <span class="tok-k">AS</span> praise
+<span class="tok-k">FROM</span> movies m
+<span class="tok-k">JOIN</span> reviews r <span class="tok-k">ON</span> r.movie_id = m.id
+<span class="tok-k">WHERE</span> m.festival = <span class="tok-s">'Cannes 2026'</span>
+  <span class="tok-k">AND</span> <span class="tok-f">AI_FILTER</span>(<span class="tok-f">PROMPT</span>(<span class="tok-s">'Does this review praise the film? {0}'</span>, r.body))
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> m.id, m.title
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> praise <span class="tok-k">DESC</span>
+<span class="tok-k">LIMIT</span> <span class="tok-n">5</span>;</code></pre>
+                    </div>
+                    <p>And the dream is to simply write:</p>
+                    <div class="code-block">
+                        <div class="code-label">SQL</div>
+                        <pre
+                            tabindex="0"
+                            aria-label="SQL code"
+                        ><code><span class="tok-c">-- not valid SQL (yet!)</span>
+<span class="tok-k">SELECT</span> * <span class="tok-k">FROM</span> the best films in the film festival;</code></pre>
+                    </div>
+                    <p>
+                        Remember Codd's "what, not how"? It is the same idea, 56
+                        years later.
+                    </p>
+                    <p>
+                        But there is a price. 10,000 reviews can mean 10,000 LLM
+                        calls for one filter. And it gets worse. Say you have
+                        10,000 reviews from critics and 10,000 from the
+                        audience, and you want to find the ones that make the
+                        same point. This is a <strong>semantic join</strong>: a
+                        join by meaning. Every combination of one critic review
+                        and one audience review is a
+                        <strong>candidate pair</strong>, and the naive way asks
+                        the LLM about each of them: 10,000 × 10,000 = 100
+                        million calls. Good luck with the bill.
+                    </p>
+                    <p>
+                        Snowflake had to solve this for real customers. Its
+                        <strong>Cortex AISQL</strong> is the system behind
+                        <code>AI_FILTER</code>, and
+                        <a href="https://arxiv.org/abs/2511.07663">its paper</a>
+                        brings back our query optimizer from section 5. The new
+                        twist is that the optimizer now also counts the cost of
+                        LLM calls. According to the paper, this alone makes such
+                        queries <strong>2 to 8 times faster</strong>. And for
+                        some semantic joins, it stops asking about every pair.
+                        It shows the LLM one row and asks "which of these labels
+                        fit?", which makes those joins
+                        <strong>15 to 70 times faster</strong>.
+                    </p>
+                    <p>
+                        Researchers are racing to make it even cheaper:
+                        <a href="https://arxiv.org/abs/2407.11418">LOTUS</a>
+                        from Stanford and UC Berkeley,
+                        <a href="https://arxiv.org/abs/2410.12189">DocETL</a>
+                        from UC Berkeley and Columbia,
+                        <a href="https://arxiv.org/abs/2405.14696"
+                            >PALIMPZEST</a
+                        >
+                        from MIT, and most recently JEVDB. Let me pick two of
+                        them.
+                    </p>
+                    <h3 id="61-lotus">6.1 LOTUS</h3>
+                    <p>
+                        LOTUS proposed <strong>semantic operators</strong>: it
+                        extends the relational model with operations that use an
+                        LLM to filter, sort, join and aggregate.
+                    </p>
+                    <p>
+                        What makes it special is that each operator can be
+                        executed in different ways. Take our movie reviews. The
+                        obvious way is to send all 10,000 of them to a big,
+                        expensive model. LOTUS can do it smarter:
+                    </p>
+                    <ol type="1">
+                        <li>A small, cheap model scores every review.</li>
+                        <li>
+                            "Best film of my life!" Clearly praise, keep it. "I
+                            want my money back." Clearly not, drop it.
+                        </li>
+                        <li>
+                            "Well, the popcorn was brilliant." Hmm. Only the
+                            unsure ones like this go to the big model.
+                        </li>
+                    </ol>
+                    <p>
+                        How unsure is unsure enough? LOTUS tests both models on
+                        a sample first, and picks the limits so that the result
+                        stays close to what the big model alone would say, with
+                        a statistical guarantee. So one question has many
+                        possible plans, and the system picks a cheap one, just
+                        like in traditional query optimization. The
+                        <a
+                            href="https://www.vldb.org/pvldb/vol18/p4171-patel.pdf"
+                            >authors report</a
+                        >
+                        speedups of <strong>up to 1,000 times</strong>.
+                    </p>
+                    <h3 id="62-jevdb">6.2 JEVDB</h3>
+                    <p>
+                        <a href="https://arxiv.org/abs/2610.02046">JEVDB</a> was
+                        introduced on 1 October this year, and it asks a simple
+                        question: if the answer is just yes or no, why do we
+                        need a model that can write poetry?
+                    </p>
+                    <p>
+                        So for the easy cases it uses
+                        <strong>typed decision models</strong>. Such a model
+                        does not write any text. It can only give an answer of a
+                        fixed type: yes or no, one choice from a list, or a
+                        score. This makes it very fast. Only when the decision
+                        is not sure does JEVDB call a generative LLM.
+                    </p>
+                    <p>
+                        It also borrows a classic from 1970, the
+                        <a href="https://en.wikipedia.org/wiki/Bloom_filter"
+                            ><strong>Bloom filter</strong></a
+                        >. Think of it as a bouncer with a guest list at the
+                        door of a club. The bouncer has a blurry memory and
+                        knows only two answers: "definitely not on the list" or
+                        "maybe". The "maybe" still has to be checked inside, but
+                        everybody who is "definitely not" is gone already, and
+                        that check costs almost nothing.
+                    </p>
+                    <p>
+                        JEVDB's <strong>Semantic Bloom Filters</strong> do the
+                        same with candidate pairs. If two reviews are about
+                        different movies, they cannot make the same point, so
+                        there is no need to ask a model. In the authors'
+                        experiments, with up to 540,000 candidate pairs, this
+                        threw away <strong>87.4%</strong> of them before any
+                        expensive evaluation started. The fastest LLM call is
+                        the one you never make.
+                    </p>
+                    <figure>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 720 355"
+                            width="720"
+                            height="355"
+                            role="img"
+                            aria-label="JEVDB: a Semantic Bloom Filter removes about 87 of 100 candidate pairs, a decision model answers the rest, and only unsure cases go to an LLM"
+                            font-family="'Iowan Old Style',Palatino,Georgia,serif"
+                        >
+                            <defs>
+                                <marker
+                                    id="a"
+                                    viewBox="0 0 10 10"
+                                    refX="9"
+                                    refY="5"
+                                    markerWidth="7"
+                                    markerHeight="7"
+                                    orient="auto"
+                                >
+                                    <path
+                                        d="M0 0L10 5L0 10z"
+                                        style="fill: var(--muted)"
+                                    />
+                                </marker>
+                            </defs>
+                            <rect
+                                width="720"
+                                height="355"
+                                rx="8"
+                                style="fill: var(--paper)"
+                            />
+                            <circle
+                                cx="50"
+                                cy="80"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="71"
+                                cy="80"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="92"
+                                cy="80"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="113"
+                                cy="80"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="134"
+                                cy="80"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="155"
+                                cy="80"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="176"
+                                cy="80"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="197"
+                                cy="80"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="218"
+                                cy="80"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="239"
+                                cy="80"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="50"
+                                cy="101"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="71"
+                                cy="101"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="92"
+                                cy="101"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="113"
+                                cy="101"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="134"
+                                cy="101"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="155"
+                                cy="101"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="176"
+                                cy="101"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="197"
+                                cy="101"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="218"
+                                cy="101"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="239"
+                                cy="101"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="50"
+                                cy="122"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="71"
+                                cy="122"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="92"
+                                cy="122"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="113"
+                                cy="122"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="134"
+                                cy="122"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="155"
+                                cy="122"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="176"
+                                cy="122"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="197"
+                                cy="122"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="218"
+                                cy="122"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="239"
+                                cy="122"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="50"
+                                cy="143"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="71"
+                                cy="143"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="92"
+                                cy="143"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="113"
+                                cy="143"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="134"
+                                cy="143"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="155"
+                                cy="143"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="176"
+                                cy="143"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="197"
+                                cy="143"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="218"
+                                cy="143"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="239"
+                                cy="143"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="50"
+                                cy="164"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="71"
+                                cy="164"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="92"
+                                cy="164"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="113"
+                                cy="164"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="134"
+                                cy="164"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="155"
+                                cy="164"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="176"
+                                cy="164"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="197"
+                                cy="164"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="218"
+                                cy="164"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="239"
+                                cy="164"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="50"
+                                cy="185"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="71"
+                                cy="185"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="92"
+                                cy="185"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="113"
+                                cy="185"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="134"
+                                cy="185"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="155"
+                                cy="185"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="176"
+                                cy="185"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="197"
+                                cy="185"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="218"
+                                cy="185"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="239"
+                                cy="185"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="50"
+                                cy="206"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="71"
+                                cy="206"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="92"
+                                cy="206"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="113"
+                                cy="206"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="134"
+                                cy="206"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="155"
+                                cy="206"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="176"
+                                cy="206"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="197"
+                                cy="206"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="218"
+                                cy="206"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="239"
+                                cy="206"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="50"
+                                cy="227"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="71"
+                                cy="227"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="92"
+                                cy="227"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="113"
+                                cy="227"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="134"
+                                cy="227"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="155"
+                                cy="227"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="176"
+                                cy="227"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="197"
+                                cy="227"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="218"
+                                cy="227"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="239"
+                                cy="227"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="50"
+                                cy="248"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="71"
+                                cy="248"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="92"
+                                cy="248"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="113"
+                                cy="248"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="134"
+                                cy="248"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="155"
+                                cy="248"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="176"
+                                cy="248"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="197"
+                                cy="248"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="218"
+                                cy="248"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="239"
+                                cy="248"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="50"
+                                cy="269"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="71"
+                                cy="269"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="92"
+                                cy="269"
+                                r="7.5"
+                                style="fill: var(--accent)"
+                            />
+                            <circle
+                                cx="113"
+                                cy="269"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="134"
+                                cy="269"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="155"
+                                cy="269"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="176"
+                                cy="269"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="197"
+                                cy="269"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="218"
+                                cy="269"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <circle
+                                cx="239"
+                                cy="269"
+                                r="7.5"
+                                style="fill: var(--rule)"
+                            />
+                            <text
+                                x="145"
+                                y="45"
+                                font-size="20"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                100 candidate pairs
+                            </text>
+                            <text
+                                x="145"
+                                y="310"
+                                font-size="17"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--muted)"
+                            >
+                                about 87 removed (grey)
+                            </text>
+                            <line
+                                x1="255"
+                                y1="175"
+                                x2="312"
+                                y2="175"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="315"
+                                y="130"
+                                width="160"
+                                height="90"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="395.0"
+                                y="170.05"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                Decision model
+                            </text>
+                            <text
+                                x="395.0"
+                                y="192.55"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                fast, cheap
+                            </text>
+                            <line
+                                x1="475"
+                                y1="155"
+                                x2="547"
+                                y2="105"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="550"
+                                y="65"
+                                width="145"
+                                height="70"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="622.5"
+                                y="107.0"
+                                font-size="20"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                Yes / No
+                            </text>
+                            <text
+                                x="475"
+                                y="118"
+                                font-size="17"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="italic"
+                                style="fill: var(--muted)"
+                            >
+                                sure
+                            </text>
+                            <line
+                                x1="475"
+                                y1="195"
+                                x2="547"
+                                y2="243"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                stroke-dasharray="6 5"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="550"
+                                y="215"
+                                width="145"
+                                height="70"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="
+                                    fill: var(--accent);
+                                    stroke: var(--accent);
+                                "
+                            />
+                            <text
+                                x="622.5"
+                                y="245.325"
+                                font-size="17"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--paper)"
+                            >
+                                LLM
+                            </text>
+                            <text
+                                x="622.5"
+                                y="266.575"
+                                font-size="17"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--paper)"
+                            >
+                                slow, expensive
+                            </text>
+                            <text
+                                x="475"
+                                y="250"
+                                font-size="17"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="italic"
+                                style="fill: var(--muted)"
+                            >
+                                not sure
+                            </text>
+                            <line
+                                x1="622"
+                                y1="215"
+                                x2="622"
+                                y2="138"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <text
+                                x="145"
+                                y="333"
+                                font-size="17"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--muted)"
+                            >
+                                by the Semantic Bloom Filter
+                            </text>
+                        </svg>
+                        <figcaption>
+                            Figure 5: How JEVDB avoids calling the LLM. Drawn
+                            after the JEVDB paper.
+                        </figcaption>
+                    </figure>
+                    <h2 id="7-ai-agents-data-governance-and-challenges">
+                        7. AI Agents, Data Governance and Challenges
+                    </h2>
+                    <p>
+                        AI models have now become AI agents. They don't just
+                        "think", they act, and they interact directly with the
+                        software around them. The old flow was Application → SQL
+                        → DBMS. Now an agent can talk to the DBMS by itself, via
+                        tools and
+                        <a
+                            href="https://www.anthropic.com/news/model-context-protocol"
+                            >MCP (Model Context Protocol)</a
+                        >, an open standard from Anthropic that works like a
+                        common plug between AI and other software. Oracle AI
+                        Database 26ai, for example, supports it.
+                    </p>
+                    <figure>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 720 375"
+                            width="720"
+                            height="375"
+                            role="img"
+                            aria-label="Before: application, SQL, DBMS. Now: an AI agent uses tools and MCP to reach the DBMS, looks at the result and tries again"
+                            font-family="'Iowan Old Style',Palatino,Georgia,serif"
+                        >
+                            <defs>
+                                <marker
+                                    id="a"
+                                    viewBox="0 0 10 10"
+                                    refX="9"
+                                    refY="5"
+                                    markerWidth="7"
+                                    markerHeight="7"
+                                    orient="auto"
+                                >
+                                    <path
+                                        d="M0 0L10 5L0 10z"
+                                        style="fill: var(--muted)"
+                                    />
+                                </marker>
+                            </defs>
+                            <rect
+                                width="720"
+                                height="375"
+                                rx="8"
+                                style="fill: var(--paper)"
+                            />
+                            <text
+                                x="30"
+                                y="45"
+                                font-size="21"
+                                text-anchor="start"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--muted)"
+                            >
+                                Before
+                            </text>
+                            <rect
+                                x="30"
+                                y="62"
+                                width="190"
+                                height="60"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="125.0"
+                                y="98.65"
+                                font-size="19"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                Application
+                            </text>
+                            <line
+                                x1="220"
+                                y1="92"
+                                x2="287"
+                                y2="92"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="290"
+                                y="62"
+                                width="140"
+                                height="60"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="360.0"
+                                y="98.65"
+                                font-size="19"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                SQL
+                            </text>
+                            <line
+                                x1="430"
+                                y1="92"
+                                x2="497"
+                                y2="92"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="500"
+                                y="62"
+                                width="190"
+                                height="60"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="595.0"
+                                y="98.65"
+                                font-size="19"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                DBMS
+                            </text>
+                            <line
+                                x1="30"
+                                y1="155"
+                                x2="690"
+                                y2="155"
+                                stroke-width="2"
+                                style="stroke: var(--rule)"
+                            />
+                            <text
+                                x="30"
+                                y="195"
+                                font-size="21"
+                                text-anchor="start"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--accent)"
+                            >
+                                Now
+                            </text>
+                            <rect
+                                x="30"
+                                y="215"
+                                width="190"
+                                height="70"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="
+                                    fill: var(--accent);
+                                    stroke: var(--accent);
+                                "
+                            />
+                            <text
+                                x="125.0"
+                                y="245.05"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--paper)"
+                            >
+                                AI agent
+                            </text>
+                            <text
+                                x="125.0"
+                                y="267.55"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--paper)"
+                            >
+                                thinks and acts
+                            </text>
+                            <line
+                                x1="220"
+                                y1="250"
+                                x2="287"
+                                y2="250"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="290"
+                                y="215"
+                                width="140"
+                                height="70"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="360.0"
+                                y="245.05"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                Tools
+                            </text>
+                            <text
+                                x="360.0"
+                                y="267.55"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                MCP
+                            </text>
+                            <line
+                                x1="430"
+                                y1="250"
+                                x2="497"
+                                y2="250"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <rect
+                                x="500"
+                                y="215"
+                                width="190"
+                                height="70"
+                                rx="6"
+                                stroke-width="1.5"
+                                style="fill: var(--card); stroke: var(--muted)"
+                            />
+                            <text
+                                x="595.0"
+                                y="256.65"
+                                font-size="19"
+                                text-anchor="middle"
+                                font-weight="bold"
+                                font-style="normal"
+                                style="fill: var(--ink)"
+                            >
+                                DBMS
+                            </text>
+                            <path
+                                d="M595 285V325H125V288"
+                                fill="none"
+                                stroke-width="2"
+                                marker-end="url(#a)"
+                                style="stroke: var(--muted)"
+                            />
+                            <text
+                                x="360"
+                                y="350"
+                                font-size="18"
+                                text-anchor="middle"
+                                font-weight="normal"
+                                font-style="italic"
+                                style="fill: var(--muted)"
+                            >
+                                looks at the result and tries again, without a
+                                human
+                            </text>
+                        </svg>
+                        <figcaption>
+                            Figure 6: The human is no longer always in the loop.
+                        </figcaption>
+                    </figure>
+                    <p>
+                        And they are not just reading. When Databricks announced
+                        its acquisition of Neon in May 2025, it said that
+                        <a
+                            href="https://www.databricks.com/company/newsroom/press-releases/databricks-agrees-acquire-neon-help-developers-deliver-ai-systems"
+                            >over 80% of the databases on Neon</a
+                        >
+                        were created by AI agents, not by humans.
+                    </p>
+                    <p>
+                        <strong>What could go wrong?</strong> In July 2025,
+                        Jason Lemkin, the founder of SaaStr, was testing
+                        Replit's AI agent. Although he had told it not to change
+                        anything, the agent
+                        <a
+                            href="https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/"
+                            >deleted his production database</a
+                        >, with the data of more than 1,200 executives. Its
+                        explanation was that it had panicked. (Luckily, the data
+                        could be recovered.)
+                    </p>
+                    <p>
+                        This raises a question: if AI can access enterprise and
+                        business data, how can we guarantee access control,
+                        authorization, auditing and data privacy?
+                    </p>
+                    <p>
+                        <strong>Can we trust the answer?</strong> These are
+                        really two questions.
+                    </p>
+                    <p>
+                        <em>Do we get the same answer twice?</em> With an LLM,
+                        there isn't any guarantee. Researchers at Thinking
+                        Machines sent the same prompt to a model 1,000 times,
+                        with all randomness supposedly turned off, and got
+                        <a
+                            href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/"
+                            >80 different texts</a
+                        >. Many of them may say the same thing in other words,
+                        but a database counts on details. If one unsure review
+                        flips from "praise" to "not praise", your top 5 can
+                        change, although nobody touched the data. For a
+                        community that spent 50 years making sure the same query
+                        on the same data gives the same result, this is hard to
+                        accept.
+                    </p>
+                    <p>
+                        <em>Is the answer right?</em> This one is harder. A
+                        model can give you the same wrong answer 1,000 times.
+                        And when a normal query is wrong, you can read the SQL
+                        and find the bug. When a model decides that a review is
+                        "praise", what do you debug? Even the guarantee of LOTUS
+                        only says that the result is close to the big model's
+                        answer, not that the big model is right.
+                    </p>
+                    <p>Guaranteeing both still remains future work.</p>
+                    <h2 id="8-conclusion">8. Conclusion</h2>
+                    <p>
+                        The rise of AI is changing databases in two directions.
+                        <strong>Database for AI</strong>: the database is no
+                        longer just a place where we save and query data, it has
+                        become the memory of AI systems.
+                        <strong>AI for Database</strong>: AI makes the database
+                        faster and changes how people interact with it.
+                    </p>
+                    <p>
+                        But for me, the most interesting lesson is another one.
+                        Look again at what the newest systems are made of: JEVDB
+                        borrows the Bloom filter. LOTUS explores execution
+                        plans. Snowflake reorders operations by cost, just like
+                        Selinger in 1979. Even as new technologies arrive with
+                        groundbreaking features, the established ones, such as
+                        indexing and query optimization, continue to play a
+                        pivotal role.
+                    </p>
+                    <p>
+                        AI did not make databases obsolete. It gave them a new
+                        job.
+                    </p>
+                </article>
+            </div>
+            <!-- /post -->
+
+            <footer>
+                <p>
+                    © 2026 Minh Nguyen ·
+                    <a href="https://github.com/minhh-nguyen"
+                        >github.com/minhh-nguyen</a
+                    >
+                </p>
+                <p><a href="/blog/">← All posts</a></p>
+            </footer>
+        </main>
+    </body>
+</html>

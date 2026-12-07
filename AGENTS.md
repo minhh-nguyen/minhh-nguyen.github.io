@@ -8,7 +8,7 @@ This file holds only rules specific to this repo.
 ## What this repo is
 
 A personal academic website at `https://minhh.systems/`: hand-written static HTML/CSS.
-No build step, no package manager, no framework, no tests, no JS beyond the theme toggle.
+No build step, no package manager, no framework, no tests, no JS beyond the theme toggle, the post sidebar and the post list.
 
 It used to host WS 26/27 course study sites. Those were removed to start a clean,
 academic personal site; the last version with them is tagged `ws26-27-archive`.
@@ -16,10 +16,12 @@ academic personal site; the last version with them is tagged `ws26-27-archive`.
 ## Layout
 
 - `index.html` — home: about, research, publications, teaching, writing, contact.
-- `blog/index.html` — writing index (`.entry-list` of posts).
+- `blog/index.html` — writing index (one `.post-card` per post).
 - `blog/_template.html` — post template; not linked, `noindex`.
 - `assets/site.css` — the only stylesheet.
 - `assets/theme.js` — theme logic for `[data-theme-toggle]` and `data-theme` on `<html>`.
+- `assets/toc.js` — post sidebar: current section, folding on small screens.
+- `assets/posts.js` — fills each `.post-card` from the post's `h1`, `.meta` and `.lede`.
 - `assets/favicon.ico` — 1×1 transparent icon; every page links it.
 - `.github/workflows/static.yml` — deploys the repo root on push to `main`.
 
@@ -55,7 +57,10 @@ button.
 ## Adding content
 
 - New post: `cp blog/_template.html blog/<slug>.html`, edit, remove the `robots` meta,
-  add an `<li>` to the `.entry-list` in `blog/index.html`.
+  copy a `.post-card` in `blog/index.html` and change its `href`; put the same card
+  under Writing in `index.html` to feature it there. The comment at the top
+  of the template explains the sidebar, code blocks and figures. Bump `?v=N` when
+  `toc.js` or `posts.js` changes.
 - Publications: `.entry-list` entries, newest first, `<span class="date">` holds the year.
 - Keep pages self-contained; no JS unless it earns its place.
 

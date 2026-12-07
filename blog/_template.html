@@ -5,10 +5,27 @@
     2. Replace the title, description, date, headline, lede and body.
     3. Delete the robots meta line (it only exists to keep this template
        out of search results).
-    4. Add an <li> to the .entry-list on blog/index.html.
+    4. Copy a .post-card on blog/index.html and change its href. To show the
+       post on the homepage, put the same card in index.html. The card
+       reads the h1, .meta and .lede from the post. Keep the date in the
+       form "30 Nov 2026".
 
-    Keep the head, header and footer exactly as they are: they carry the
-    theme script, favicon, and cross-page navigation.
+    Sidebar: one <li> per heading in .toc. class="toc-2" for an h2,
+    class="toc-3" for an h3. Each href must match the id of a heading, so
+    change both together. Keep the entries short.
+
+    Code: one .code-block per snippet. Inside <pre> every space and line
+    break shows, so do not indent the code, and do not let a formatter
+    re-indent it. Write < as &lt; and > as &gt;. Colouring is by hand and
+    optional: tok-k keyword, tok-f function, tok-s string, tok-n number,
+    tok-c comment.
+
+    Figures: inline SVG, coloured with the site variables (var(--ink),
+    var(--accent), ...) so it follows light and dark mode. Give every
+    <marker> a different id on the page.
+
+    Keep the head, header and footer as they are: they carry the scripts,
+    favicon, and cross-page navigation.
 -->
 <!doctype html>
 <html lang="en">
@@ -21,15 +38,16 @@
         <link rel="stylesheet" href="/assets/site.css" />
         <link rel="icon" href="/assets/favicon.ico" />
         <script src="/assets/theme.js?v=2"></script>
+        <script src="/assets/toc.js?v=1" defer></script>
     </head>
     <body>
-        <main class="wrap">
+        <main class="wrap has-toc">
             <header class="site-header">
                 <a class="site-name" href="/">Minh Nguyen</a>
                 <nav class="site-nav" aria-label="Site">
                     <a href="/">Home</a>
                     <a href="/blog/" aria-current="page">Writing</a>
-                    <a href="mailto:hello@example.com">Contact</a>
+                    <a href="mailto:minhnguyen.work.de@gmail.com">Contact</a>
                     <button
                         type="button"
                         class="theme-toggle"
@@ -41,39 +59,122 @@
                 </nav>
             </header>
 
-            <article>
-                <h1>Post title</h1>
-                <p class="meta">30 Nov 2026 · 6 min read</p>
-                <p class="lede">
-                    The lede: why this post exists and what the reader should
-                    take away. One or two sentences, no more.
-                </p>
+            <div class="post">
+                <details class="toc" open>
+                    <summary>
+                        <span class="toc-title">Contents</span>
+                        <span class="toc-current"></span>
+                    </summary>
+                    <nav aria-label="Contents">
+                        <ol>
+                            <li class="toc-2">
+                                <a href="#introduction">1. Introduction</a>
+                            </li>
+                            <li class="toc-2">
+                                <a href="#main-idea">2. The main idea</a>
+                            </li>
+                            <li class="toc-3">
+                                <a href="#example">2.1 An example</a>
+                            </li>
+                            <li class="toc-2">
+                                <a href="#conclusion">3. Conclusion</a>
+                            </li>
+                        </ol>
+                    </nav>
+                </details>
 
-                <p>
-                    Opening paragraph. Keep the voice close to speech — the site
-                    is a notebook, not a journal.
-                </p>
-
-                <h2>A section</h2>
-                <p>
-                    Body text. Use <code>inline code</code>, <em>emphasis</em>,
-                    and <a href="#">links</a> sparingly. Footnotes are just
-                    parentheticals here; there is no footnote machinery.
-                </p>
-
-                <blockquote>
-                    <p>
-                        A quote or a pulled-out claim, when the argument needs
-                        one.
+                <article>
+                    <h1>Post title</h1>
+                    <p class="meta">30 Nov 2026</p>
+                    <p class="lede">
+                        The hook: one surprising fact or question that makes the
+                        reader want the rest. One or two sentences, no more.
                     </p>
-                </blockquote>
 
-                <h2>Another section</h2>
-                <p>
-                    More body text. Close with what changed your mind, what you
-                    would do differently, or what to read next.
-                </p>
-            </article>
+                    <h2 id="introduction">1. Introduction</h2>
+                    <p>
+                        Why this topic, why now. Say what you mean by the main
+                        term before you use it.
+                    </p>
+
+                    <h2 id="main-idea">2. The main idea</h2>
+                    <p>
+                        Explain one idea per section. Define a new term in
+                        <strong>bold</strong> the first time, in one plain
+                        sentence. Link names, dates and numbers to their
+                        <a href="https://example.com/">source</a>.
+                    </p>
+
+                    <h3 id="example">2.1 An example</h3>
+                    <p>Start from a question a person would really ask:</p>
+
+                    <blockquote>
+                        <p>"Which three movies sold the most tickets?"</p>
+                    </blockquote>
+
+                    <p>
+                        Then show the code, and use <code>inline code</code> for
+                        a single name.
+                    </p>
+
+                    <div class="code-block">
+                        <div class="code-label">SQL</div>
+                        <pre
+                            tabindex="0"
+                            aria-label="SQL code"
+                        ><code><span class="tok-c">-- a comment</span>
+<span class="tok-k">SELECT</span> title, <span class="tok-f">SUM</span>(quantity) <span class="tok-k">AS</span> sold
+<span class="tok-k">FROM</span> tickets
+<span class="tok-k">WHERE</span> sold_on &gt;= <span class="tok-s">'2026-11-01'</span>
+<span class="tok-k">GROUP</span> <span class="tok-k">BY</span> title
+<span class="tok-k">ORDER</span> <span class="tok-k">BY</span> sold <span class="tok-k">DESC</span>
+<span class="tok-k">LIMIT</span> <span class="tok-n">3</span>;</code></pre>
+                    </div>
+
+                    <p>
+                        A picture helps where the text has steps, sizes or a
+                        comparison.
+                    </p>
+
+                    <figure>
+                        <svg
+                            viewBox="0 0 720 100"
+                            width="720"
+                            height="100"
+                            role="img"
+                            aria-label="A question is turned into SQL"
+                            font-size="19"
+                            text-anchor="middle"
+                        >
+                            <defs>
+                                <marker
+                                    id="arrow-1"
+                                    viewBox="0 0 10 10"
+                                    refX="9"
+                                    refY="5"
+                                    markerWidth="7"
+                                    markerHeight="7"
+                                    orient="auto"
+                                >
+                                    <path d="M0 0L10 5L0 10z" style="fill: var(--muted)" />
+                                </marker>
+                            </defs>
+                            <rect x="100" y="20" width="200" height="60" rx="6" style="fill: var(--card); stroke: var(--muted)" />
+                            <text x="200" y="57" style="fill: var(--ink)">Question</text>
+                            <line x1="300" y1="50" x2="417" y2="50" marker-end="url(#arrow-1)" style="stroke: var(--muted); stroke-width: 2" />
+                            <rect x="420" y="20" width="200" height="60" rx="6" style="fill: var(--accent)" />
+                            <text x="520" y="57" style="fill: var(--paper)">SQL</text>
+                        </svg>
+                        <figcaption>Figure 1: What the reader should see here.</figcaption>
+                    </figure>
+
+                    <h2 id="conclusion">3. Conclusion</h2>
+                    <p>
+                        Answer the question from the hook, and say what you
+                        think or what is still open.
+                    </p>
+                </article>
+            </div>
 
             <footer>
                 <p>

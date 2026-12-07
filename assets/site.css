@@ -399,3 +399,190 @@ th {
     color: var(--muted);
     font-weight: 600;
 }
+
+/* Posts: subsections, code blocks and figures */
+article h3 {
+    margin-top: 1.8rem;
+}
+figure {
+    margin: 1.8rem 0;
+    text-align: center;
+}
+figure svg,
+figure img {
+    max-width: 100%;
+    height: auto;
+}
+figcaption {
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--muted);
+}
+
+/* Post sidebar: folded bar on top on small screens, sticky column on the left on wide ones */
+.toc {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 0 1.6rem;
+    padding: 0.6rem 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.84rem;
+    line-height: 1.4;
+    max-height: 100vh;
+    overflow-y: auto;
+}
+.toc summary {
+    cursor: pointer;
+}
+.toc-title {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.toc-current {
+    margin-left: 0.5rem;
+    color: var(--accent);
+}
+.toc ol {
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+}
+.toc li {
+    margin: 0;
+}
+.toc a {
+    display: block;
+    padding: 0.28rem 0 0.28rem 0.8rem;
+    border-bottom: none;
+    border-left: 2px solid var(--rule);
+    color: var(--muted);
+}
+.toc .toc-3 a {
+    padding-left: 1.8rem;
+}
+.toc a:hover {
+    color: var(--accent);
+}
+.toc a[aria-current] {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 600;
+}
+.post article {
+    min-width: 0;
+}
+.post h2[id],
+.post h3[id] {
+    scroll-margin-top: 4rem;
+}
+
+@media (min-width: 1100px) {
+    .has-toc {
+        max-width: 80rem;
+    }
+    .post {
+        display: grid;
+        grid-template-columns: 13rem minmax(0, 1fr);
+        column-gap: 3rem;
+    }
+    .toc {
+        align-self: start;
+        top: 1.5rem;
+        max-height: calc(100vh - 3rem);
+        margin: 0;
+        padding: 0;
+        border-bottom: none;
+    }
+    .toc summary {
+        list-style: none;
+        pointer-events: none;
+    }
+    .toc summary::-webkit-details-marker,
+    .toc-current {
+        display: none;
+    }
+    .post h2[id],
+    .post h3[id] {
+        scroll-margin-top: 1.5rem;
+    }
+}
+@media print {
+    .toc {
+        display: none;
+    }
+    .post {
+        display: block;
+    }
+}
+
+/* Code blocks */
+.code-block {
+    margin: 1.4rem 0 1.6rem;
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    border-radius: 4px;
+    background: var(--card);
+    overflow: hidden;
+}
+.code-label {
+    padding: 0.35rem 1.1rem;
+    background: var(--code-bg);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+}
+pre {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    line-height: 1.55;
+}
+pre code {
+    background: none;
+    padding: 0;
+}
+.tok-k {
+    color: var(--accent);
+    font-weight: 600;
+}
+.tok-f,
+.tok-n {
+    color: var(--warn);
+}
+.tok-s {
+    color: var(--ok);
+}
+.tok-c {
+    color: var(--muted);
+    font-style: italic;
+}
+
+/* Writing index: post cards, tinted so they stand out from the paper */
+.post-card {
+    margin: 0 0 1rem;
+    padding: 0.7rem 1rem;
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+}
+.post-card .meta {
+    color: var(--accent);
+}
+.post-card .post-title {
+    margin: 0.1rem 0 0.15rem;
+    font-size: 1.4rem;
+    line-height: 1.25;
+}
+.post-card:hover .post-title {
+    color: var(--accent);
+}
+.post-card p {
+    margin: 0;
+    font-style: italic;
+}
