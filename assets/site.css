@@ -586,3 +586,11 @@ pre code {
     margin: 0;
     font-style: italic;
 }
+
+/* Detailed diagrams scroll sideways on small screens instead of shrinking */
+figure.wide {
+    overflow-x: auto;
+}
+figure.wide svg {
+    min-width: 34rem;
+}
